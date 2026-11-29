@@ -2242,7 +2242,7 @@ if not isKeyValid() then
     keyHelp.TextSize = 12
     keyHelp.TextColor3 = Color3.fromRGB(180, 180, 180)
     keyHelp.TextWrapped = true
-    keyHelp.Text = "Consigue tu key en Discord con /key. Te dura 24 horas."
+    keyHelp.Text = "Consigue tu key en Discord, canal #consigue-tu-key, con /key. Te dura 24 horas."
     keyHelp.Parent = keyBox
 
     keyEnterBtn.MouseButton1Click:Connect(function()
