@@ -1,23 +1,18 @@
--- STAR BABY SCRIPTS | Hub v2
+-- STAR BABY SCRIPTS | Hub v3
 -- Para Delta Executor en iPhone.
--- CAMBIO v2 (Sena Hub ya no jala, lo reemplaza Zeroin Hub):
---  * Sena Hub quedo DESACTUALIZADO: al correrlo, el mismo Sena avisa
---    que esa version ya no sirve con la actualizacion del juego y se
---    desactiva solo (Brandon lo probo y le salio ese aviso). Revise el
---    repo senarblx/sena: sus 3 archivos (loader, loaderv2sena y
---    senav3go) son EL MISMO archivo viejo (mismo md5), asi que no hay
---    version nueva en GitHub. La version nueva solo esta en el Discord
---    de Sena (dsc.gg/senahub), al que Muse no puede entrar a leer el
---    canal. Por eso Sena sale del hub.
---  * En su lugar entra ZERO-IN HUB (ZN Hub), el mejor sin key segun
---    varias paginas: Auto Steal, Steal por valor, Auto Treadmill, Anti
---    Knock Back, Egg ESP, Auto Hatch, Auto Sell. SIN KEY. URL verificada
---    (HTTP 200, 366 KB, codigo Lua real). Si Brandon consigue el loader
---    nuevo de Sena en su Discord, se puede volver a poner Sena.
---  * Los otros 5 scripts siguen iguales (Chilli, Monarch, FoxName,
---    BigFroot, CloutHub) y sus URLs se re-verificaron (todas HTTP 200).
---  * La URL del webhook de Discord sigue puesta, asi que el envio de
---    sugerencias sigue activo. Todo lo demas igual que v1.
+-- CAMBIO v3 (aviso de actualizacion, como Sena):
+--  * Brandon pidio que cuando haya una actualizacion del hub, la
+--    version vieja ya no se abra, y que salga un aviso como el de Sena.
+--    Ahora el hub tiene su version (HUB_VERSION = 3) y al arrancar baja
+--    version.txt del repo (que siempre tiene la version mas nueva). Si
+--    la del repo es mayor, sale un aviso "¡HAY UNA VERSIÓN NUEVA!" con
+--    el loadstring nuevo para copiar, y el hub viejo NO se abre. Si la
+--    descarga falla o no hay version nueva, el hub corre normal (el
+--    chequeo nunca bloquea el hub por un error).
+--  * version.txt vive en el repo (sepa12/star-baby-scripts) y hay que
+--    subirlo con el numero nuevo cada vez que se actualiza el hub.
+--  * Todo lo demas igual que v2 (Zeroin Hub en lugar de Sena Hub, los
+--    otros 5 scripts iguales, webhook de Discord activo).
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -46,6 +41,132 @@ end
 
 -- Link de la pagina del hub (se muestra en la vista Info)
 local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
+
+-- ============ VERSION DEL HUB (aviso de actualizacion, como Sena) ============
+-- Cuando sale una version nueva, la version vieja YA NO SE ABRE: en su
+-- lugar sale un aviso de que hay que actualizar (igual que hizo Sena
+-- cuando quedo desactualizado). Asi nadie sigue usando un hub viejo.
+-- Como funciona: el hub tiene su version (HUB_VERSION) y al arrancar
+-- baja version.txt del repo, que siempre tiene la version mas nueva.
+-- Si la del repo es mayor que la del hub, sale el aviso y el hub viejo
+-- no se abre. Si la descarga falla o no hay version nueva, el hub corre
+-- normal (nunca se bloquea por un error del chequeo).
+-- OJO: cada vez que se sube una version nueva del hub, hay que subir
+-- tambien version.txt con el numero nuevo, si no el aviso no sale.
+local HUB_VERSION = 3
+local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
+local LOADSTRING = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()'
+
+local function latestVersionFromWeb()
+    local ok, latest = pcall(function()
+        local text = game:HttpGet(VERSION_URL)
+        return tonumber((text or ""):match("^%s*(%d+)%s*$"))
+    end)
+    if ok and latest and latest > HUB_VERSION then
+        return latest
+    end
+    return nil
+end
+
+do
+    local latest = latestVersionFromWeb()
+    if latest then
+        -- Hay version nueva: aviso estilo Sena y NO se abre el hub viejo.
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "StarBabyUpdate"
+        gui.ResetOnSpawn = false
+        gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        gui.Parent = parent
+
+        local box = Instance.new("Frame")
+        box.Size = UDim2.new(0, 380, 0, 290)
+        box.Position = UDim2.new(0.5, -190, 0.5, -145)
+        box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        box.BorderColor3 = Color3.fromRGB(255, 255, 255)
+        box.BorderSizePixel = 2
+        box.Parent = gui
+        local boxCorner = Instance.new("UICorner")
+        boxCorner.CornerRadius = UDim.new(0, 10)
+        boxCorner.Parent = box
+
+        local title = Instance.new("TextLabel")
+        title.Size = UDim2.new(1, -20, 0, 30)
+        title.Position = UDim2.new(0, 10, 0, 12)
+        title.BackgroundTransparency = 1
+        title.Text = "★ ¡HAY UNA VERSIÓN NUEVA! ★"
+        title.TextColor3 = Color3.fromRGB(255, 255, 255)
+        title.TextSize = 18
+        title.Font = Enum.Font.GothamBold
+        title.Parent = box
+
+        local msg = Instance.new("TextLabel")
+        msg.Size = UDim2.new(1, -24, 0, 96)
+        msg.Position = UDim2.new(0, 12, 0, 48)
+        msg.BackgroundTransparency = 1
+        msg.Text = "Estás usando la versión v" .. tostring(HUB_VERSION) .. " y ya salió la v" .. tostring(latest) .. ". Esta versión ya no funciona. Actualiza el hub con el loadstring de la página."
+        msg.TextColor3 = Color3.fromRGB(255, 255, 255)
+        msg.TextSize = 14
+        msg.Font = Enum.Font.Gotham
+        msg.TextWrapped = true
+        msg.TextXAlignment = Enum.TextXAlignment.Left
+        msg.TextYAlignment = Enum.TextYAlignment.Top
+        msg.Parent = box
+
+        local pageLabel = Instance.new("TextLabel")
+        pageLabel.Size = UDim2.new(1, -24, 0, 18)
+        pageLabel.Position = UDim2.new(0, 12, 0, 150)
+        pageLabel.BackgroundTransparency = 1
+        pageLabel.Text = PAGE_URL
+        pageLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+        pageLabel.TextSize = 12
+        pageLabel.Font = Enum.Font.Gotham
+        pageLabel.TextXAlignment = Enum.TextXAlignment.Center
+        pageLabel.Parent = box
+
+        local copyBtn = Instance.new("TextButton")
+        copyBtn.Size = UDim2.new(1, -24, 0, 38)
+        copyBtn.Position = UDim2.new(0, 12, 0, 178)
+        copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        copyBtn.BorderSizePixel = 0
+        copyBtn.Text = "Copiar loadstring nuevo"
+        copyBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+        copyBtn.TextSize = 15
+        copyBtn.Font = Enum.Font.GothamBold
+        copyBtn.Parent = box
+        local copyCorner = Instance.new("UICorner")
+        copyCorner.CornerRadius = UDim.new(0, 8)
+        copyCorner.Parent = copyBtn
+        copyBtn.MouseButton1Click:Connect(function()
+            pcall(function() setclipboard(LOADSTRING) end)
+            copyBtn.Text = "¡Copiado! Pégalo en Delta"
+            task.delay(2, function()
+                if copyBtn and copyBtn.Parent then
+                    copyBtn.Text = "Copiar loadstring nuevo"
+                end
+            end)
+        end)
+
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.new(1, -24, 0, 32)
+        closeBtn.Position = UDim2.new(0, 12, 0, 226)
+        closeBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        closeBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+        closeBtn.BorderSizePixel = 1
+        closeBtn.Text = "Cerrar"
+        closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        closeBtn.TextSize = 14
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.Parent = box
+        local closeCorner = Instance.new("UICorner")
+        closeCorner.CornerRadius = UDim.new(0, 8)
+        closeCorner.Parent = closeBtn
+        closeBtn.MouseButton1Click:Connect(function()
+            gui:Destroy()
+        end)
+
+        return
+    end
+end
 
 -- ============================================================
 -- SCRIPTS (todos de Steal an Egg, todos SIN KEY)
@@ -1142,7 +1263,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v2")
+makeInfoRow(36, "Versión", "v3")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -1946,4 +2067,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v2 cargado.")
+print("STAR BABY SCRIPTS Hub v3 cargado.")
