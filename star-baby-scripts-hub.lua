@@ -1,5 +1,9 @@
--- STAR BABY SCRIPTS | Hub v7 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v8 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
+-- CAMBIO v8 (link de la pagina en el hub):
+--  * NUEVO: en la vista Info ahora sale el link de la pagina del hub
+--    (https://sepa12.github.io/star-baby-scripts/) con un boton
+--    "Copiar link de la pagina" que lo copia al portapapeles.
 -- CAMBIO v7 (mas scripts de Steal an Egg, puros SIN KEY):
 --  * NUEVOS: Monarch Hub, FoxName Hub, BigFroot, CloutHub.
 --    - Monarch Hub: Auto Steal Eggs, Auto Farm, Auto Place. SIN KEY.
@@ -26,6 +30,9 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
+
+-- Link de la pagina del hub (se muestra en la vista Info)
+local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 
 -- UI parent: gethui / CoreGui (PlayerGui no mostro la UI en Delta)
 local parent
@@ -480,6 +487,40 @@ infoText.TextYAlignment = Enum.TextYAlignment.Top
 infoText.TextWrapped = true
 infoText.Parent = infoPanel
 
+-- Boton para copiar el link de la pagina (solo se muestra en Info)
+local copyPageBtn = Instance.new("TextButton")
+copyPageBtn.Size = UDim2.new(1, -16, 0, 32)
+copyPageBtn.Position = UDim2.new(0, 8, 1, -40)
+copyPageBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+copyPageBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+copyPageBtn.Font = Enum.Font.GothamBold
+copyPageBtn.TextSize = 13
+copyPageBtn.Text = "Copiar link de la pagina"
+copyPageBtn.Visible = false
+copyPageBtn.Parent = infoPanel
+
+local copyPageCorner = Instance.new("UICorner")
+copyPageCorner.CornerRadius = UDim.new(0, 8)
+copyPageCorner.Parent = copyPageBtn
+
+copyPageBtn.MouseButton1Click:Connect(function()
+    local ok = false
+    pcall(function()
+        if setclipboard then
+            setclipboard(PAGE_URL)
+            ok = true
+        end
+    end)
+    if ok then
+        copyPageBtn.Text = "¡Copiado! ✓"
+    else
+        copyPageBtn.Text = "No se pudo copiar"
+    end
+    task.delay(1.5, function()
+        copyPageBtn.Text = "Copiar link de la pagina"
+    end)
+end)
+
 -- Barra de estado (abajo, como la foto)
 local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
@@ -578,6 +619,8 @@ local function setView(view)
         listScroll.Visible = false
         searchBox.Visible = false
         infoPanel.Visible = true
+        copyPageBtn.Visible = false
+        infoText.Size = UDim2.new(1, -16, 1, -16)
         infoText.Text = "AJUSTES\n\n• Los scripts se prenden con Ejecutar y se apagan con Detener.\n• Para agregar un script, ponlo en la tabla scriptsList y su funcion en scriptFuncs, o pasamelo a mi y yo lo pongo.\n• Si un script no jala, avisame y lo arreglo."
         headerTitle.Text = "Ajustes"
         headerSub.Text = "Configuracion del hub"
@@ -585,13 +628,16 @@ local function setView(view)
         listScroll.Visible = false
         searchBox.Visible = false
         infoPanel.Visible = true
-        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS\nLos mejores scripts en un solo lugar.\n\nVersion: v7\nScripts: " .. tostring(#scriptsList) .. "\nEstado: Online\n\nComunidad STAR BABY.\nUnete a nuestro servidor."
+        copyPageBtn.Visible = true
+        infoText.Size = UDim2.new(1, -16, 1, -52)
+        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS v8\nScripts: " .. tostring(#scriptsList) .. " — Estado: Online\n\nPagina:\n" .. PAGE_URL
         headerTitle.Text = "Info"
         headerSub.Text = "Acerca del hub"
     else
         listScroll.Visible = true
         searchBox.Visible = true
         infoPanel.Visible = false
+        copyPageBtn.Visible = false
         headerTitle.Text = "STAR BABY SCRIPTS"
         headerSub.Text = "Los mejores scripts en un solo lugar ★"
     end
@@ -769,4 +815,4 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v7 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v8 cargado (SIN PROBAR).")
