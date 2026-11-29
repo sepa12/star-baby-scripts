@@ -1,17 +1,12 @@
--- STAR BABY SCRIPTS | Hub v16 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v1
 -- Para Delta Executor en iPhone.
--- CAMBIO v16 (quitar dos botones de Sugerencias):
---  * Brandon pidio quitar de Sugerencias los botones "Copiar link de
---    Discord" y "Panel del propietario" (los marco en rojo en su
---    captura). Se eliminaron los dos, junto con la nota ADMIN que
---    acompanaba al boton de copiar.
---  * OJO: al quitar el boton "Panel del propietario", el panel del
---    propietario (cambiar contrasena / restablecer mis datos) ya NO
---    se puede abrir desde el hub. El panel sigue en el codigo, solo
---    le falta el boton. Si Brandon lo quiere de vuelta, se puede poner
---    el boton en Info.
---  * La URL del webhook de Discord sigue puesta (igual que v14/v15),
---    asi que el envio a Discord sigue activo. Todo lo demas igual.
+-- v1 OFICIAL (primera version terminada): la v16 era la version de
+-- desarrollo, cuando todavia lo estabamos haciendo, asi que no cuenta.
+-- Esta es la v1, la primera version oficial, ya probada: Inicio con
+-- la informacion del usuario, 6 scripts de Steal an Egg (todos SIN
+-- KEY), Favoritos, Sugerencias con envio a Discord (probado: las
+-- sugerencias llegan al canal privado) e Info. Sin botones de
+-- propietario en Sugerencias (se quitaron en la v16).
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -1136,7 +1131,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v16")
+makeInfoRow(36, "Versión", "v1")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -1940,4 +1935,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v16 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v1 cargado.")
