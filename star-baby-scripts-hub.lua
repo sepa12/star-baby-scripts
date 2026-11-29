@@ -1,20 +1,33 @@
--- STAR BABY SCRIPTS | Hub v12 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v13 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v12 (se quito Ajustes, se puso Ayuda):
---  * Se ELIMINO la pestana "Ajustes". Tenia cosas que solo Brandon y
---    Muse deben saber (como que Muse agrega los scripts), y no deben
---    verlas los usuarios normales.
---  * Nueva pestana "AYUDA" (recomendacion de Muse): solo ayuda para el
---    usuario, sin nada privado. Apartados: COMO USAR, SI UN SCRIPT NO
---    JALA, SOPORTE (Discord y TikTok). El boton "Panel del
---    propietario" sigue en Ayuda pero SOLO se ve con la cuenta de
---    Brandon (UserId).
---  * El boton "Restablecer mis datos" se movio DENTRO del panel del
---    propietario (solo Brandon lo ve). Al restablecer tambien se borra
---    la contrasena del panel (habria que crear una nueva).
---  * El panel del propietario ya no tiene el boton de copiar link (ya
---    esta en Info). Quedo: Cambiar contraseña, Restablecer mis datos,
---    Volver.
+-- CAMBIO v13 (SUGERENCIAS, reemplaza Ayuda):
+--  * Se ELIMINO la pestana "Ayuda". En su lugar, nueva pestana
+--    "SUGERENCIAS": formulario para enviar ideas y reportes a Brandon.
+--  * Formulario: 4 categorias (Nueva idea, Nuevo script, Nueva función,
+--    Reportar error), caja de texto (max 500 caracteres, con contador),
+--    boton ENVIAR SUGERENCIA y confirmacion. No deja enviar vacio.
+--  * Envio a Discord: cada sugerencia se manda al canal privado de
+--    Brandon con un webhook (nombre, categoria, contenido, fecha/hora
+--    e ID unico "SB-..."). Si el envio falla, se guarda en el archivo
+--    local (StarBabyHub/suggestions.json) y se reintenta al abrir el
+--    hub. "MIS SUGERENCIAS" muestra las que TU enviaste (este dispositivo).
+--  * El boton "Panel del propietario" sigue en esta pestana pero SOLO
+--    se ve con la cuenta de Brandon (UserId). La ayuda corta quedo al
+--    final de Sugerencias (cierra el hub y vuelve a ejecutarlo + Discord).
+--  * LIMITES HONESTOS (sin servidor no se puede mas):
+--    - El panel de administrador con TODAS las sugerencias NO puede
+--      vivir en el hub: cada usuario guarda sus sugerencias en SU
+--      dispositivo, y no hay un servidor que las junte. El lugar
+--      donde Brandon ve TODAS las sugerencias es su canal privado de
+--      Discord (cada mensaje trae usuario, categoria, contenido,
+--      fecha e ID). Ahi las marca con reacciones (PENDIENTE/APROBADA/
+--      RECHAZADA) o las borra. El hub solo muestra MIS sugerencias.
+--    - La URL del webhook queda escrita en este script publico: quien
+--      la lea podria mandar mensajes a ese canal. Si eso pasa, Brandon
+--      borra el webhook en Discord, crea uno nuevo y se actualiza aqui.
+--    - SUGGESTION_WEBHOOK_URL esta VACIA hasta que Brandon pase la URL
+--      de su webhook. Sin ella, las sugerencias solo se guardan en el
+--      dispositivo y se envian cuando se configure.
 --  * No se elimino ni se modifico ninguna funcion actual. Los 6 scripts,
 --    sus URLs, el guardado de datos y el loadstring siguen iguales.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
@@ -73,7 +86,7 @@ local scriptFuncs = {}
 local running = {}
 -- Favoritos (por nombre)
 local favorites = {}
--- Vista actual: "Inicio", "Scripts", "Favoritos", "Ayuda", "Info"
+-- Vista actual: "Inicio", "Scripts", "Favoritos", "Sugerencias", "Info"
 local currentView = "Inicio"
 -- Texto de busqueda
 local searchText = ""
@@ -165,6 +178,80 @@ local function hashPassword(s)
     end
     return tostring(h)
 end
+
+-- ============ SUGERENCIAS (envio a Discord) ============
+-- Las sugerencias se envian al canal privado de Discord de Brandon con
+-- un webhook. La URL del webhook la pone Brandon (su canal privado).
+-- IMPORTANTE: la URL del webhook queda escrita en este script publico.
+-- Quien la lea podria mandar mensajes a ese canal. Si eso pasa, Brandon
+-- borra el webhook en Discord y crea uno nuevo, y se actualiza aqui.
+-- Si el envio a Discord falla (o no hay URL), la sugerencia se guarda
+-- en el archivo local y se reintenta al abrir el hub.
+-- NOTA: HttpService NO funciona desde un script de cliente (LocalScript).
+-- Por eso se usa la funcion "request" del executor (Delta), que corre
+-- en el dispositivo del jugador. Eso tambien evita el bloqueo que
+-- Discord aplica a las IPs de los servidores de Roblox.
+local SUGGESTION_WEBHOOK_URL = "" -- Brandon pone aqui la URL del webhook de su canal privado
+local SUGGESTION_FILE = DATA_FOLDER .. "/suggestions.json"
+local mySuggestions = {} -- las sugerencias que TU enviaste desde este dispositivo
+
+local function saveSuggestions()
+    pcall(function()
+        if makefolder and isfolder and not isfolder(DATA_FOLDER) then
+            makefolder(DATA_FOLDER)
+        end
+        writefile(SUGGESTION_FILE, HttpService:JSONEncode(mySuggestions))
+    end)
+end
+
+local function loadSuggestions()
+    local ok, content = pcall(function() return readfile(SUGGESTION_FILE) end)
+    if ok and content and content ~= "" then
+        local ok2, data = pcall(function() return HttpService:JSONDecode(content) end)
+        if ok2 and type(data) == "table" then
+            mySuggestions = data
+        end
+    end
+end
+
+-- Envia UNA sugerencia al webhook de Discord. Devuelve true si Discord
+-- respondio OK (200 o 204), false si fallo o no hay URL.
+local function sendSuggestionToDiscord(sug)
+    if SUGGESTION_WEBHOOK_URL == "" then
+        return false
+    end
+    local reqFunc = request or (http and http.request) or (syn and syn.request)
+    if not reqFunc then
+        return false
+    end
+    local embed = {
+        title = "Nueva sugerencia — STAR BABY SCRIPTS",
+        color = 16777215,
+        fields = {
+            {name = "Usuario", value = "@" .. player.Name .. " (" .. player.DisplayName .. ") — ID: " .. tostring(player.UserId), inline = false},
+            {name = "Categoría", value = sug.category, inline = true},
+            {name = "ID", value = sug.id, inline = true},
+            {name = "Fecha", value = sug.date, inline = true},
+            {name = "Sugerencia", value = sug.text, inline = false},
+        },
+    }
+    local body = HttpService:JSONEncode({embeds = {embed}})
+    local ok, res = pcall(function()
+        return reqFunc({
+            Url = SUGGESTION_WEBHOOK_URL,
+            Method = "POST",
+            Headers = {["Content-Type"] = "application/json"},
+            Body = body,
+        })
+    end)
+    if not ok or not res then
+        return false
+    end
+    local code = res.StatusCode or res.status or res.Status
+    return code == 200 or code == 204
+end
+
+loadSuggestions()
 
 -- ============ UI ============
 local gui = Instance.new("ScreenGui")
@@ -275,7 +362,7 @@ logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
-local navNames = {"Inicio", "Scripts", "Favoritos", "Ayuda", "Info"}
+local navNames = {"Inicio", "Scripts", "Favoritos", "Sugerencias", "Info"}
 local navBtns = {}
 local navY = 76
 for _, n in ipairs(navNames) do
@@ -695,86 +782,369 @@ local function onScriptExecuted()
     updateHome()
 end
 
--- Panel de AYUDA: solo ayuda para el usuario, sin nada privado.
--- (Lo que solo Brandon y Muse deben saber ya no esta aqui.)
-local helpPanel = Instance.new("ScrollingFrame")
-helpPanel.Size = UDim2.new(1, -28, 0, 200)
-helpPanel.Position = UDim2.new(0, 14, 0, 52)
-helpPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-helpPanel.BorderSizePixel = 0
-helpPanel.ScrollBarThickness = 5
-helpPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
-helpPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
-helpPanel.Visible = false
-helpPanel.Parent = content
+-- Panel de SUGERENCIAS: formulario + mis sugerencias + ayuda corta.
+local suggPanel = Instance.new("ScrollingFrame")
+suggPanel.Size = UDim2.new(1, -28, 0, 200)
+suggPanel.Position = UDim2.new(0, 14, 0, 52)
+suggPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+suggPanel.BorderSizePixel = 0
+suggPanel.ScrollBarThickness = 5
+suggPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
+suggPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+suggPanel.Visible = false
+suggPanel.Parent = content
 
-local helpCorner = Instance.new("UICorner")
-helpCorner.CornerRadius = UDim.new(0, 10)
-helpCorner.Parent = helpPanel
+local suggCorner = Instance.new("UICorner")
+suggCorner.CornerRadius = UDim.new(0, 10)
+suggCorner.Parent = suggPanel
 
-local helpStroke = Instance.new("UIStroke")
-helpStroke.Color = Color3.fromRGB(255, 255, 255)
-helpStroke.Thickness = 1
-helpStroke.Transparency = 0.7
-helpStroke.Parent = helpPanel
+local suggStroke = Instance.new("UIStroke")
+suggStroke.Color = Color3.fromRGB(255, 255, 255)
+suggStroke.Thickness = 1
+suggStroke.Transparency = 0.7
+suggStroke.Parent = suggPanel
 
-local helpLayout = Instance.new("UIListLayout")
-helpLayout.Padding = UDim.new(0, 6)
-helpLayout.Parent = helpPanel
+local suggLayout = Instance.new("UIListLayout")
+suggLayout.Padding = UDim.new(0, 6)
+suggLayout.Parent = suggPanel
 
-local helpPad = Instance.new("UIPadding")
-helpPad.PaddingTop = UDim.new(0, 6)
-helpPad.PaddingBottom = UDim.new(0, 6)
-helpPad.PaddingLeft = UDim.new(0, 8)
-helpPad.PaddingRight = UDim.new(0, 8)
-helpPad.Parent = helpPanel
+local suggPad = Instance.new("UIPadding")
+suggPad.PaddingTop = UDim.new(0, 6)
+suggPad.PaddingBottom = UDim.new(0, 6)
+suggPad.PaddingLeft = UDim.new(0, 8)
+suggPad.PaddingRight = UDim.new(0, 8)
+suggPad.Parent = suggPanel
 
--- Apartado de ayuda: titulo + texto
-local function makeHelpSection(title, body, height)
-    local sec = Instance.new("Frame")
-    sec.Size = UDim2.new(1, 0, 0, height)
-    sec.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-    sec.BorderSizePixel = 0
-    sec.Parent = helpPanel
-    local sc = Instance.new("UICorner")
-    sc.CornerRadius = UDim.new(0, 8)
-    sc.Parent = sec
-    local ss = Instance.new("UIStroke")
-    ss.Color = Color3.fromRGB(255, 255, 255)
-    ss.Thickness = 1
-    ss.Transparency = 0.6
-    ss.Parent = sec
-    local t = Instance.new("TextLabel")
-    t.Size = UDim2.new(1, -16, 0, 16)
-    t.Position = UDim2.new(0, 8, 0, 6)
-    t.BackgroundTransparency = 1
-    t.Font = Enum.Font.GothamBold
-    t.TextSize = 12
-    t.TextColor3 = Color3.fromRGB(255, 255, 255)
-    t.TextXAlignment = Enum.TextXAlignment.Left
-    t.Text = title
-    t.Parent = sec
-    local b = Instance.new("TextLabel")
-    b.Size = UDim2.new(1, -16, 0, height - 26)
-    b.Position = UDim2.new(0, 8, 0, 22)
-    b.BackgroundTransparency = 1
-    b.Font = Enum.Font.Gotham
-    b.TextSize = 11
-    b.TextColor3 = Color3.fromRGB(200, 200, 200)
-    b.TextXAlignment = Enum.TextXAlignment.Left
-    b.TextYAlignment = Enum.TextYAlignment.Top
-    b.TextWrapped = true
-    b.Text = body
-    b.Parent = sec
-    return sec
+-- ============ SUGERENCIAS ============
+-- Formulario para enviar ideas/reportes a Brandon. Se envian a su
+-- canal privado de Discord (webhook). Si el envio falla, la sugerencia
+-- se guarda en el archivo local y se reintenta al abrir el hub.
+
+local SUGGESTION_MAX_CHARS = 500
+local SUGGESTION_CATEGORIES = {"Nueva idea", "Nuevo script", "Nueva función", "Reportar error"}
+local selectedCategory = "Nueva idea"
+
+-- Etiqueta de categoria
+local suggCatLabel = Instance.new("TextLabel")
+suggCatLabel.Size = UDim2.new(1, 0, 0, 16)
+suggCatLabel.BackgroundTransparency = 1
+suggCatLabel.Font = Enum.Font.GothamBold
+suggCatLabel.TextSize = 12
+suggCatLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+suggCatLabel.TextXAlignment = Enum.TextXAlignment.Left
+suggCatLabel.Text = "Categoría"
+suggCatLabel.Parent = suggPanel
+
+-- Cuadro de categorias (2x2)
+local suggCatFrame = Instance.new("Frame")
+suggCatFrame.Size = UDim2.new(1, 0, 0, 62)
+suggCatFrame.BackgroundTransparency = 1
+suggCatFrame.Parent = suggPanel
+
+local catBtns = {}
+local function updateCatBtns()
+    for name, b in pairs(catBtns) do
+        if name == selectedCategory then
+            b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            b.TextColor3 = Color3.fromRGB(0, 0, 0)
+        else
+            b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+        end
+    end
 end
 
-makeHelpSection("CÓMO USAR",
-    "Enciende un script con Ejecutar. Los scripts con su propio menú se abren al ejecutarlos. Los demás se apagan con Detener.", 56)
-makeHelpSection("SI UN SCRIPT NO JALA",
-    "Cierra el hub y vuelve a ejecutarlo. Si sigue sin jalar, puede ser que el juego se actualizó. Repórtalo en nuestro Discord.", 56)
-makeHelpSection("SOPORTE",
-    "Discord: https://discord.gg/GyNWxNBJCV\nTikTok: @deltax_oficial1", 56)
+for i, cat in ipairs(SUGGESTION_CATEGORIES) do
+    local col = (i - 1) % 2
+    local row = math.floor((i - 1) / 2)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0, 190, 0, 28)
+    b.Position = UDim2.new(0, col * 196, 0, row * 34)
+    b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    b.BorderSizePixel = 0
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Text = cat
+    b.Parent = suggCatFrame
+    local bc = Instance.new("UICorner")
+    bc.CornerRadius = UDim.new(0, 8)
+    bc.Parent = b
+    local bs = Instance.new("UIStroke")
+    bs.Color = Color3.fromRGB(255, 255, 255)
+    bs.Thickness = 1
+    bs.Transparency = 0.6
+    bs.Parent = b
+    catBtns[cat] = b
+    b.MouseButton1Click:Connect(function()
+        selectedCategory = cat
+        updateCatBtns()
+    end)
+end
+updateCatBtns()
+
+-- Etiqueta del texto
+local suggTextLabel = Instance.new("TextLabel")
+suggTextLabel.Size = UDim2.new(1, 0, 0, 16)
+suggTextLabel.BackgroundTransparency = 1
+suggTextLabel.Font = Enum.Font.GothamBold
+suggTextLabel.TextSize = 12
+suggTextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+suggTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+suggTextLabel.Text = "Tu sugerencia"
+suggTextLabel.Parent = suggPanel
+
+-- Caja de texto (varias lineas, max 500 caracteres)
+local suggTextBox = Instance.new("TextBox")
+suggTextBox.Size = UDim2.new(1, 0, 0, 64)
+suggTextBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+suggTextBox.BorderSizePixel = 0
+suggTextBox.Font = Enum.Font.Gotham
+suggTextBox.TextSize = 12
+suggTextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+suggTextBox.TextXAlignment = Enum.TextXAlignment.Left
+suggTextBox.TextYAlignment = Enum.TextYAlignment.Top
+suggTextBox.TextWrapped = true
+suggTextBox.MultiLine = true
+suggTextBox.TextStrokeTransparency = 1
+suggTextBox.PlaceholderText = "Escribe tu idea, el script que quieres o el error que encontraste..."
+suggTextBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+suggTextBox.Text = ""
+suggTextBox.ClearTextOnFocus = false
+suggTextBox.MaxLength = SUGGESTION_MAX_CHARS
+suggTextBox.Parent = suggPanel
+
+local suggTextCorner = Instance.new("UICorner")
+suggTextCorner.CornerRadius = UDim.new(0, 8)
+suggTextCorner.Parent = suggTextBox
+
+local suggTextStroke = Instance.new("UIStroke")
+suggTextStroke.Color = Color3.fromRGB(255, 255, 255)
+suggTextStroke.Thickness = 1
+suggTextStroke.Transparency = 0.4
+suggTextStroke.Parent = suggTextBox
+
+-- Contador de caracteres
+local suggCounter = Instance.new("TextLabel")
+suggCounter.Size = UDim2.new(1, 0, 0, 14)
+suggCounter.BackgroundTransparency = 1
+suggCounter.Font = Enum.Font.Gotham
+suggCounter.TextSize = 11
+suggCounter.TextColor3 = Color3.fromRGB(170, 170, 170)
+suggCounter.TextXAlignment = Enum.TextXAlignment.Right
+suggCounter.Text = "0/" .. tostring(SUGGESTION_MAX_CHARS)
+suggCounter.Parent = suggPanel
+
+suggTextBox:GetPropertyChangedSignal("Text"):Connect(function()
+    suggCounter.Text = tostring(#suggTextBox.Text) .. "/" .. tostring(SUGGESTION_MAX_CHARS)
+end)
+
+-- Boton enviar
+local suggSendBtn = Instance.new("TextButton")
+suggSendBtn.Size = UDim2.new(1, 0, 0, 32)
+suggSendBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+suggSendBtn.BorderSizePixel = 0
+suggSendBtn.Font = Enum.Font.GothamBold
+suggSendBtn.TextSize = 13
+suggSendBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+suggSendBtn.Text = "ENVIAR SUGERENCIA"
+suggSendBtn.Parent = suggPanel
+
+local suggSendCorner = Instance.new("UICorner")
+suggSendCorner.CornerRadius = UDim.new(0, 8)
+suggSendCorner.Parent = suggSendBtn
+
+-- Estado / confirmacion
+local suggStatus = Instance.new("TextLabel")
+suggStatus.Size = UDim2.new(1, 0, 0, 16)
+suggStatus.BackgroundTransparency = 1
+suggStatus.Font = Enum.Font.Gotham
+suggStatus.TextSize = 11
+suggStatus.TextColor3 = Color3.fromRGB(200, 200, 200)
+suggStatus.TextXAlignment = Enum.TextXAlignment.Left
+suggStatus.Text = ""
+suggStatus.Parent = suggPanel
+
+-- Separador
+local suggDivider = Instance.new("Frame")
+suggDivider.Size = UDim2.new(1, 0, 0, 1)
+suggDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+suggDivider.BackgroundTransparency = 0.75
+suggDivider.BorderSizePixel = 0
+suggDivider.Parent = suggPanel
+
+-- Mis sugerencias (las que TU enviaste desde este dispositivo)
+local suggMineLabel = Instance.new("TextLabel")
+suggMineLabel.Size = UDim2.new(1, 0, 0, 16)
+suggMineLabel.BackgroundTransparency = 1
+suggMineLabel.Font = Enum.Font.GothamBold
+suggMineLabel.TextSize = 12
+suggMineLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+suggMineLabel.TextXAlignment = Enum.TextXAlignment.Left
+suggMineLabel.Text = "MIS SUGERENCIAS"
+suggMineLabel.Parent = suggPanel
+
+local suggListFrame = Instance.new("Frame")
+suggListFrame.Size = UDim2.new(1, 0, 0, 0)
+suggListFrame.BackgroundTransparency = 1
+suggListFrame.Visible = false
+suggListFrame.Parent = suggPanel
+
+local suggEmptyLabel = Instance.new("TextLabel")
+suggEmptyLabel.Size = UDim2.new(1, 0, 0, 16)
+suggEmptyLabel.BackgroundTransparency = 1
+suggEmptyLabel.Font = Enum.Font.Gotham
+suggEmptyLabel.TextSize = 11
+suggEmptyLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+suggEmptyLabel.TextXAlignment = Enum.TextXAlignment.Left
+suggEmptyLabel.Text = "Aún no has enviado sugerencias."
+suggEmptyLabel.Parent = suggPanel
+
+-- Lista de mis sugerencias (se actualiza con refreshMySuggestions)
+local function refreshMySuggestions()
+    for _, child in ipairs(suggListFrame:GetChildren()) do
+        if child:IsA("TextLabel") then
+            child:Destroy()
+        end
+    end
+    local n = #mySuggestions
+    if n == 0 then
+        suggEmptyLabel.Visible = true
+        suggListFrame.Visible = false
+        suggListFrame.Size = UDim2.new(1, 0, 0, 0)
+    else
+        suggEmptyLabel.Visible = false
+        suggListFrame.Visible = true
+        local y = 0
+        for _, sug in ipairs(mySuggestions) do
+            local row = Instance.new("TextLabel")
+            row.Size = UDim2.new(1, 0, 0, 28)
+            row.Position = UDim2.new(0, 0, 0, y)
+            row.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+            row.BorderSizePixel = 0
+            row.Font = Enum.Font.Gotham
+            row.TextSize = 11
+            row.TextColor3 = Color3.fromRGB(200, 200, 200)
+            row.TextXAlignment = Enum.TextXAlignment.Left
+            row.TextTruncate = Enum.TextTruncate.AtEnd
+            local short = sug.text
+            if #short > 40 then short = short:sub(1, 40) .. "..." end
+            row.Text = "  [" .. sug.category .. "] " .. short .. " — " .. sug.status
+            row.Parent = suggListFrame
+            local rc = Instance.new("UICorner")
+            rc.CornerRadius = UDim.new(0, 6)
+            rc.Parent = row
+            y = y + 34
+        end
+        suggListFrame.Size = UDim2.new(1, 0, 0, y - 6)
+    end
+end
+
+-- Ayuda corta (para no perder el soporte que estaba en Ayuda)
+local suggHelpLabel = Instance.new("TextLabel")
+suggHelpLabel.Size = UDim2.new(1, 0, 0, 28)
+suggHelpLabel.BackgroundTransparency = 1
+suggHelpLabel.Font = Enum.Font.Gotham
+suggHelpLabel.TextSize = 11
+suggHelpLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+suggHelpLabel.TextXAlignment = Enum.TextXAlignment.Left
+suggHelpLabel.TextYAlignment = Enum.TextYAlignment.Top
+suggHelpLabel.TextWrapped = true
+suggHelpLabel.Text = "¿Un script no jala? Cierra el hub y vuelve a ejecutarlo. Ayuda: Discord discord.gg/GyNWxNBJCV"
+suggHelpLabel.Parent = suggPanel
+
+-- Seccion del propietario (solo Brandon): las sugerencias llegan a su
+-- canal privado de Discord, ahi las revisa y las marca.
+local suggAdminLabel = nil
+local suggAdminBtn = nil
+if player.UserId == OWNER_USER_ID then
+    suggAdminLabel = Instance.new("TextLabel")
+    suggAdminLabel.Size = UDim2.new(1, 0, 0, 28)
+    suggAdminLabel.BackgroundTransparency = 1
+    suggAdminLabel.Font = Enum.Font.Gotham
+    suggAdminLabel.TextSize = 11
+    suggAdminLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+    suggAdminLabel.TextXAlignment = Enum.TextXAlignment.Left
+    suggAdminLabel.TextYAlignment = Enum.TextYAlignment.Top
+    suggAdminLabel.TextWrapped = true
+    suggAdminLabel.Text = "ADMIN: Las sugerencias llegan a tu canal privado de Discord. Revísalas y márcalas ahí."
+    suggAdminLabel.Parent = suggPanel
+
+    suggAdminBtn = Instance.new("TextButton")
+    suggAdminBtn.Size = UDim2.new(1, 0, 0, 28)
+    suggAdminBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    suggAdminBtn.BorderSizePixel = 0
+    suggAdminBtn.Font = Enum.Font.GothamBold
+    suggAdminBtn.TextSize = 12
+    suggAdminBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    suggAdminBtn.Text = "Copiar link de Discord"
+    suggAdminBtn.Parent = suggPanel
+
+    local abCorner = Instance.new("UICorner")
+    abCorner.CornerRadius = UDim.new(0, 8)
+    abCorner.Parent = suggAdminBtn
+
+    local abStroke = Instance.new("UIStroke")
+    abStroke.Color = Color3.fromRGB(255, 255, 255)
+    abStroke.Thickness = 1
+    abStroke.Transparency = 0.6
+    abStroke.Parent = suggAdminBtn
+
+    suggAdminBtn.MouseButton1Click:Connect(function()
+        local ok = false
+        pcall(function()
+            if setclipboard then
+                setclipboard("https://discord.gg/GyNWxNBJCV")
+                ok = true
+            end
+        end)
+        if ok then
+            suggAdminBtn.Text = "¡Copiado!"
+        else
+            suggAdminBtn.Text = "No se pudo copiar"
+        end
+        task.delay(1.5, function()
+            suggAdminBtn.Text = "Copiar link de Discord"
+        end)
+    end)
+end
+
+-- Enviar la sugerencia (boton)
+suggSendBtn.MouseButton1Click:Connect(function()
+    local text = suggTextBox.Text or ""
+    text = text:gsub("^%s+", ""):gsub("%s+$", "")
+    if text == "" then
+        suggStatus.Text = "Escribe tu sugerencia antes de enviarla."
+        return
+    end
+    if #text > SUGGESTION_MAX_CHARS then
+        suggStatus.Text = "Tu sugerencia es muy larga (máx. 500 caracteres)."
+        return
+    end
+    local sug = {
+        id = "SB-" .. tostring(os.time()) .. "-" .. tostring(math.random(100, 999)),
+        category = selectedCategory,
+        text = text,
+        date = os.date("%d/%m/%Y %H:%M"),
+        status = "PENDIENTE",
+    }
+    local sent = false
+    if SUGGESTION_WEBHOOK_URL ~= "" then
+        sent = sendSuggestionToDiscord(sug)
+    end
+    if sent then
+        sug.status = "ENVIADA"
+        suggStatus.Text = "¡Sugerencia enviada! Gracias por tu idea."
+    else
+        sug.status = "PENDIENTE"
+        suggStatus.Text = "Guardada. Se enviará cuando haya conexión con Discord."
+    end
+    table.insert(mySuggestions, 1, sug)
+    saveSuggestions()
+    refreshMySuggestions()
+    suggTextBox.Text = ""
+    suggCounter.Text = "0/" .. tostring(SUGGESTION_MAX_CHARS)
+end)
 
 -- Seccion del propietario: SOLO se ve con TU cuenta (tu UserId).
 -- Los demas usuarios ni siquiera ven este boton.
@@ -788,7 +1158,7 @@ if player.UserId == OWNER_USER_ID then
     ownerBtn.TextSize = 13
     ownerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     ownerBtn.Text = "Panel del propietario"
-    ownerBtn.Parent = helpPanel
+    ownerBtn.Parent = suggPanel
 
     local ownerCorner = Instance.new("UICorner")
     ownerCorner.CornerRadius = UDim.new(0, 8)
@@ -856,7 +1226,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v12")
+makeInfoRow(36, "Versión", "v13")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -1230,7 +1600,7 @@ lockCancelStroke.Parent = lockCancelBtn
 
 -- Logica del panel del propietario
 local lockMode = "enter" -- "enter" | "set" | "change"
-local lockReturn = "help" -- a donde volver al cancelar ("help" o "owner")
+local lockReturn = "sugg" -- a donde volver al cancelar ("sugg" o "owner")
 
 local function hideOwnerLock()
     ownerLockFrame.Visible = false
@@ -1241,7 +1611,7 @@ end
 
 local function openOwnerPanel()
     ownerPanel.Visible = true
-    helpPanel.Visible = false
+    suggPanel.Visible = false
     ownerLockFrame.Visible = false
     listScroll.Visible = false
     searchFrame.Visible = false
@@ -1251,12 +1621,12 @@ end
 
 local function closeOwnerPanel()
     ownerPanel.Visible = false
-    helpPanel.Visible = true
+    suggPanel.Visible = true
 end
 
 local function showOwnerLock(mode, returnTo)
     lockMode = mode
-    lockReturn = returnTo or "help"
+    lockReturn = returnTo or "sugg"
     lockPassBox.Text = ""
     lockPassBox2.Text = ""
     lockStatus.Text = ""
@@ -1279,7 +1649,7 @@ local function showOwnerLock(mode, returnTo)
         lockActionBtn.Text = "Cambiar"
     end
     ownerLockFrame.Visible = true
-    helpPanel.Visible = false
+    suggPanel.Visible = false
     ownerPanel.Visible = false
     listScroll.Visible = false
     searchFrame.Visible = false
@@ -1326,7 +1696,7 @@ lockCancelBtn.MouseButton1Click:Connect(function()
     if lockReturn == "owner" then
         ownerPanel.Visible = true
     else
-        helpPanel.Visible = true
+        suggPanel.Visible = true
     end
 end)
 
@@ -1379,7 +1749,7 @@ local viewHeaders = {
     Inicio = {"INICIO", "Información del usuario"},
     Scripts = {"SCRIPTS", "Scripts disponibles"},
     Favoritos = {"FAVORITOS", "Mis favoritos"},
-    Ayuda = {"AYUDA", "Cómo usar el hub"},
+    Sugerencias = {"SUGERENCIAS", "Envía tus ideas y reportes"},
     Info = {"INFO", "Acerca de STAR BABY"},
 }
 
@@ -1409,26 +1779,26 @@ local function setView(view)
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = true
-        helpPanel.Visible = false
+        suggPanel.Visible = false
         infoPanel.Visible = false
         updateHome()
     elseif view == "Scripts" or view == "Favoritos" then
         listScroll.Visible = true
         searchFrame.Visible = true
         homePanel.Visible = false
-        helpPanel.Visible = false
+        suggPanel.Visible = false
         infoPanel.Visible = false
-    elseif view == "Ayuda" then
+    elseif view == "Sugerencias" then
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = false
-        helpPanel.Visible = true
+        suggPanel.Visible = true
         infoPanel.Visible = false
     elseif view == "Info" then
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = false
-        helpPanel.Visible = false
+        suggPanel.Visible = false
         infoPanel.Visible = true
         infoScriptsValue.Text = tostring(#scriptsList)
     end
@@ -1629,9 +1999,9 @@ end)
 if ownerBtn then
     ownerBtn.MouseButton1Click:Connect(function()
         if userData.ownerPassHash == nil then
-            showOwnerLock("set", "help")
+            showOwnerLock("set", "sugg")
         else
-            showOwnerLock("enter", "help")
+            showOwnerLock("enter", "sugg")
         end
     end)
 end
@@ -1649,4 +2019,26 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v12 cargado (SIN PROBAR).")
+-- Al abrir el hub: muestra mis sugerencias guardadas y reintenta enviar
+-- las que quedaron PENDIENTES (si ya hay webhook configurado).
+refreshMySuggestions()
+task.spawn(function()
+    task.wait(2)
+    if SUGGESTION_WEBHOOK_URL ~= "" then
+        local changed = false
+        for _, sug in ipairs(mySuggestions) do
+            if sug.status == "PENDIENTE" then
+                if sendSuggestionToDiscord(sug) then
+                    sug.status = "ENVIADA"
+                    changed = true
+                end
+            end
+        end
+        if changed then
+            saveSuggestions()
+            refreshMySuggestions()
+        end
+    end
+end)
+
+print("STAR BABY SCRIPTS Hub v13 cargado (SIN PROBAR).")
