@@ -1,17 +1,17 @@
--- STAR BABY SCRIPTS | Hub v15 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v16 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v15 (arreglo de la v14, que se rompia al abrir):
---  * La v14 tenia "suggTextBox.MaxLength = 500" y resulta que TextBox
---    NO tiene la propiedad MaxLength en Roblox. Al ponerla, el script
---    se rompia ahi mismo y ya no corria nada mas: no se creaban las
---    filas de scripts, no corria setView, Inicio quedaba vacio y el
---    buscador se quedaba visible. Por eso la captura se veia asi.
---  * Se QUITO esa linea. El limite de 500 caracteres sigue existiendo:
---    se revisa al picar ENVIAR SUGERENCIA (si te pasas, te avisa).
---  * Ademas, el buscador ahora nace oculto (Visible = false) para que
---    nunca se quede visible en Inicio aunque algo falle.
---  * La URL del webhook de Discord sigue puesta (igual que v14), asi
---    que el envio a Discord sigue activo. Todo lo demas igual que v14.
+-- CAMBIO v16 (quitar dos botones de Sugerencias):
+--  * Brandon pidio quitar de Sugerencias los botones "Copiar link de
+--    Discord" y "Panel del propietario" (los marco en rojo en su
+--    captura). Se eliminaron los dos, junto con la nota ADMIN que
+--    acompanaba al boton de copiar.
+--  * OJO: al quitar el boton "Panel del propietario", el panel del
+--    propietario (cambiar contrasena / restablecer mis datos) ya NO
+--    se puede abrir desde el hub. El panel sigue en el codigo, solo
+--    le falta el boton. Si Brandon lo quiere de vuelta, se puede poner
+--    el boton en Info.
+--  * La URL del webhook de Discord sigue puesta (igual que v14/v15),
+--    asi que el envio a Discord sigue activo. Todo lo demas igual.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -1037,61 +1037,9 @@ suggHelpLabel.TextWrapped = true
 suggHelpLabel.Text = "¿Un script no jala? Cierra el hub y vuelve a ejecutarlo. Ayuda: Discord discord.gg/GyNWxNBJCV"
 suggHelpLabel.Parent = suggPanel
 
--- Seccion del propietario (solo Brandon): las sugerencias llegan a su
--- canal privado de Discord, ahi las revisa y las marca.
-local suggAdminLabel = nil
-local suggAdminBtn = nil
-if player.UserId == OWNER_USER_ID then
-    suggAdminLabel = Instance.new("TextLabel")
-    suggAdminLabel.Size = UDim2.new(1, 0, 0, 28)
-    suggAdminLabel.BackgroundTransparency = 1
-    suggAdminLabel.Font = Enum.Font.Gotham
-    suggAdminLabel.TextSize = 11
-    suggAdminLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
-    suggAdminLabel.TextXAlignment = Enum.TextXAlignment.Left
-    suggAdminLabel.TextYAlignment = Enum.TextYAlignment.Top
-    suggAdminLabel.TextWrapped = true
-    suggAdminLabel.Text = "ADMIN: Las sugerencias llegan a tu canal privado de Discord. Revísalas y márcalas ahí."
-    suggAdminLabel.Parent = suggPanel
-
-    suggAdminBtn = Instance.new("TextButton")
-    suggAdminBtn.Size = UDim2.new(1, 0, 0, 28)
-    suggAdminBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-    suggAdminBtn.BorderSizePixel = 0
-    suggAdminBtn.Font = Enum.Font.GothamBold
-    suggAdminBtn.TextSize = 12
-    suggAdminBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    suggAdminBtn.Text = "Copiar link de Discord"
-    suggAdminBtn.Parent = suggPanel
-
-    local abCorner = Instance.new("UICorner")
-    abCorner.CornerRadius = UDim.new(0, 8)
-    abCorner.Parent = suggAdminBtn
-
-    local abStroke = Instance.new("UIStroke")
-    abStroke.Color = Color3.fromRGB(255, 255, 255)
-    abStroke.Thickness = 1
-    abStroke.Transparency = 0.6
-    abStroke.Parent = suggAdminBtn
-
-    suggAdminBtn.MouseButton1Click:Connect(function()
-        local ok = false
-        pcall(function()
-            if setclipboard then
-                setclipboard("https://discord.gg/GyNWxNBJCV")
-                ok = true
-            end
-        end)
-        if ok then
-            suggAdminBtn.Text = "¡Copiado!"
-        else
-            suggAdminBtn.Text = "No se pudo copiar"
-        end
-        task.delay(1.5, function()
-            suggAdminBtn.Text = "Copiar link de Discord"
-        end)
-    end)
-end
+-- (La seccion del propietario y el boton "Copiar link de Discord" se
+-- quitaron en v16 por peticion de Brandon. El panel del propietario
+-- sigue en el codigo pero ya no tiene boton para abrirse.)
 
 -- Enviar la sugerencia (boton)
 suggSendBtn.MouseButton1Click:Connect(function()
@@ -1130,30 +1078,8 @@ suggSendBtn.MouseButton1Click:Connect(function()
     suggCounter.Text = "0/" .. tostring(SUGGESTION_MAX_CHARS)
 end)
 
--- Seccion del propietario: SOLO se ve con TU cuenta (tu UserId).
--- Los demas usuarios ni siquiera ven este boton.
-local ownerBtn = nil
-if player.UserId == OWNER_USER_ID then
-    ownerBtn = Instance.new("TextButton")
-    ownerBtn.Size = UDim2.new(1, 0, 0, 32)
-    ownerBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-    ownerBtn.BorderSizePixel = 0
-    ownerBtn.Font = Enum.Font.GothamBold
-    ownerBtn.TextSize = 13
-    ownerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    ownerBtn.Text = "Panel del propietario"
-    ownerBtn.Parent = suggPanel
-
-    local ownerCorner = Instance.new("UICorner")
-    ownerCorner.CornerRadius = UDim.new(0, 8)
-    ownerCorner.Parent = ownerBtn
-
-    local ownerStroke = Instance.new("UIStroke")
-    ownerStroke.Color = Color3.fromRGB(255, 255, 255)
-    ownerStroke.Thickness = 1
-    ownerStroke.Transparency = 0.6
-    ownerStroke.Parent = ownerBtn
-end
+-- (El boton "Panel del propietario" se quito en v16 por peticion de
+-- Brandon. El panel sigue en el codigo pero ya no tiene boton.)
 
 -- Panel de INFO: filas ordenadas + enlace de la pagina + copiar
 local infoPanel = Instance.new("Frame")
@@ -1210,7 +1136,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v15")
+makeInfoRow(36, "Versión", "v16")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -1979,17 +1905,6 @@ resetBtn.MouseButton1Click:Connect(function()
     end)
 end)
 
--- Boton del panel del propietario (solo existe con tu cuenta)
-if ownerBtn then
-    ownerBtn.MouseButton1Click:Connect(function()
-        if userData.ownerPassHash == nil then
-            showOwnerLock("set", "sugg")
-        else
-            showOwnerLock("enter", "sugg")
-        end
-    end)
-end
-
 for n, b in pairs(navBtns) do
     b.MouseButton1Click:Connect(function()
         setView(n)
@@ -2025,4 +1940,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v15 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v16 cargado (SIN PROBAR).")
