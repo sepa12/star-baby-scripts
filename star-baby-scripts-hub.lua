@@ -1,18 +1,17 @@
--- STAR BABY SCRIPTS | Hub v14 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v15 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v14 (webhook de Discord ACTIVADO):
---  * SUGGESTION_WEBHOOK_URL ya tiene la URL del webhook del canal
---    privado de Brandon. El envio a Discord YA ESTA ACTIVO.
---  * La URL se PROBO con curl antes de subirla: HTTP 204 (Discord
---    acepto el mensaje de prueba, que llego al canal privado).
---  * ADVERTENCIA: la URL del webhook queda escrita en este script
---    publico. Quien la lea podria mandar mensajes a ese canal. Si eso
---    pasa, Brandon borra el webhook en Discord, crea uno nuevo y se
---    actualiza aqui.
---  * Lo demas es igual que v13 (formulario, categorias, 500 caracteres,
---    guardado local y reintento, MIS SUGERENCIAS, panel del propietario).
---  * No se elimino ni se modifico ninguna funcion actual. Los 6 scripts,
---    sus URLs, el guardado de datos y el loadstring siguen iguales.
+-- CAMBIO v15 (arreglo de la v14, que se rompia al abrir):
+--  * La v14 tenia "suggTextBox.MaxLength = 500" y resulta que TextBox
+--    NO tiene la propiedad MaxLength en Roblox. Al ponerla, el script
+--    se rompia ahi mismo y ya no corria nada mas: no se creaban las
+--    filas de scripts, no corria setView, Inicio quedaba vacio y el
+--    buscador se quedaba visible. Por eso la captura se veia asi.
+--  * Se QUITO esa linea. El limite de 500 caracteres sigue existiendo:
+--    se revisa al picar ENVIAR SUGERENCIA (si te pasas, te avisa).
+--  * Ademas, el buscador ahora nace oculto (Visible = false) para que
+--    nunca se quede visible en Inicio aunque algo falle.
+--  * La URL del webhook de Discord sigue puesta (igual que v14), asi
+--    que el envio a Discord sigue activo. Todo lo demas igual que v14.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -535,6 +534,7 @@ searchFrame.Size = UDim2.new(0, 140, 0, 26)
 searchFrame.Position = UDim2.new(1, -154, 0, 52)
 searchFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 searchFrame.BorderSizePixel = 0
+searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts/Favoritos)
 searchFrame.Parent = content
 
 local searchCorner = Instance.new("UICorner")
@@ -894,7 +894,8 @@ suggTextBox.PlaceholderText = "Escribe tu idea, el script que quieres o el error
 suggTextBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
 suggTextBox.Text = ""
 suggTextBox.ClearTextOnFocus = false
-suggTextBox.MaxLength = SUGGESTION_MAX_CHARS
+-- (Sin MaxLength: TextBox NO tiene esa propiedad en Roblox; ponerla
+-- rompia todo el hub. El limite de 500 se revisa al enviar.)
 suggTextBox.Parent = suggPanel
 
 local suggTextCorner = Instance.new("UICorner")
@@ -1209,7 +1210,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v14")
+makeInfoRow(36, "Versión", "v15")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -2024,4 +2025,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v14 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v15 cargado (SIN PROBAR).")
