@@ -1,10 +1,14 @@
--- STAR BABY SCRIPTS | Hub v3 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v4 (con KEY del hub)
 -- Para Delta Executor en iPhone.
+-- Version 4: Sena Hub VUELVE (2026-11-29). Brandon paso el loader nuevo
+-- (https://senahub.xyz/senaexclusive, verificado: da 200 con UA de Roblox,
+-- el servidor bloquea navegadores con 404). Va ABAJO DE CHILLI HUB, como
+-- pidio Brandon. El hub queda con 7 scripts.
 -- Version 3: Brandon pidio BORRAR Axur Hub, Goha Hub y ZWARE
 -- (2026-11-29, los probo en el juego y no los quiere). NUNCA volver
 -- a ponerlos. El hub queda con 6 scripts.
 -- Version 2 habia agregado esos 3 (todos SIN KEY, HTTP 200).
--- La version sube a v3 porque CAMBIO EL SCRIPT (se quitaron scripts),
+-- La version sube a v4 porque CAMBIO EL SCRIPT (se agrego Sena),
 -- como dijo Brandon: el numero solo sube cuando cambia el script.
 -- Todo lo demas igual que v1 (aviso de actualizacion con version.txt,
 -- aviso que copia el link de la pagina, Sugerencias a Discord).
@@ -58,7 +62,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 3
+local HUB_VERSION = 4
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -184,6 +188,7 @@ end
 -- ============================================================
 local scriptsList = {
     {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
+    {name = "Sena Hub", desc = "Auto Steal, Botting Mode, Rift, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "Zeroin Hub", desc = "Auto Steal, Steal por valor, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://zeroinhub.com/api/script"},
     {name = "Monarch Hub", desc = "Auto Steal Eggs, Auto Farm, Auto Place.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/nobuxy/monarch.win/refs/heads/main/Monarch.lua"},
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
