@@ -1,13 +1,10 @@
--- STAR BABY SCRIPTS | Hub v2 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v3 (con KEY del hub)
 -- Para Delta Executor en iPhone.
--- Version 2: Brandon pidio mas scripts (2026-11-29). Se agregaron 3
--- nuevos, todos SIN KEY y verificados HTTP 200 (sirven Lua real):
---  * Axur Hub — Auto Steal, Auto Hatch (GitHub XE3Scripts).
---  * Goha Hub — Auto Race, Auto Steal, Auto Hatch (api.goha.dev).
---    OJO: el menu principal es SIN KEY, pero su pestana Event pide key.
---  * ZWARE — Hub de Steal an Egg (loader Luarmor).
--- El hub ahora tiene 9 scripts (los 6 de v1 + estos 3).
--- La version sube a v2 porque CAMBIO EL SCRIPT (se agregaron scripts),
+-- Version 3: Brandon pidio BORRAR Axur Hub, Goha Hub y ZWARE
+-- (2026-11-29, los probo en el juego y no los quiere). NUNCA volver
+-- a ponerlos. El hub queda con 6 scripts.
+-- Version 2 habia agregado esos 3 (todos SIN KEY, HTTP 200).
+-- La version sube a v3 porque CAMBIO EL SCRIPT (se quitaron scripts),
 -- como dijo Brandon: el numero solo sube cuando cambia el script.
 -- Todo lo demas igual que v1 (aviso de actualizacion con version.txt,
 -- aviso que copia el link de la pagina, Sugerencias a Discord).
@@ -61,7 +58,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 2
+local HUB_VERSION = 3
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -192,9 +189,6 @@ local scriptsList = {
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
-    {name = "Axur Hub", desc = "Auto Steal, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/XE3Scripts/Axur-sGamesHub/refs/heads/main/StealAnEgg"},
-    {name = "Goha Hub", desc = "Auto Race, Auto Steal, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://api.goha.dev/loader"},
-    {name = "ZWARE", desc = "Hub de Steal an Egg, SIN KEY.", icon = "★", key = "SIN KEY", url = "https://api.luarmor.net/files/v4/loaders/53f54e99aa490d4741858889f586475a.lua"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
