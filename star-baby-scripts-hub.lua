@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v2
+-- STAR BABY SCRIPTS | Hub v2 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- Version 2: Brandon pidio mas scripts (2026-11-29). Se agregaron 3
 -- nuevos, todos SIN KEY y verificados HTTP 200 (sirven Lua real):
@@ -16,6 +16,16 @@
 -- favoritos, guardados en StarBabyHub/userdata.json.
 -- CAMBIO v8 (link de la pagina en el hub): vista Info con PAGE_URL y
 -- boton "Copiar link de la pagina".
+-- CAMBIO KEY (2026-11-29): el hub pide una KEY para abrirse. La key se
+-- consigue en Discord con /key. Hay 50 keys validas; cada key le dura 24h
+-- a quien la usa (el hub guarda la key + la hora de primer uso en
+-- userdata.json). Si pasan 24h, pide otra key (puede ser la misma: al
+-- volver a ponerla se reinicia el timer). OJO: las keys viven en este
+-- archivo publico, asi que cualquiera que lo lea las puede ver. No es
+-- seguridad de verdad; sirve para que la gente vaya al Discord.
+-- La version se queda en v2: la regla de Brandon es que el numero solo
+-- sube cuando cambia un SCRIPT (se agrega/quita/cambia), y esto no
+-- agrega ni quita scripts del hub.
 -- NO PROBADO en el juego todavia.
 -- ADVERTENCIA: usar scripts te puede banear la cuenta. Usalo bajo tu propio riesgo.
 
@@ -207,7 +217,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil }
 
 local function favoritesArray()
     local t = {}
@@ -236,6 +246,8 @@ local function saveUserData()
             executed = userData.executed,
             favorites = favoritesArray(),
             ownerPassHash = userData.ownerPassHash,
+            key = userData.key,
+            keyFirstUse = userData.keyFirstUse,
         }
         writefile(DATA_FILE, HttpService:JSONEncode(data))
     end)
@@ -249,6 +261,8 @@ local function loadUserData()
             userData.firstUse = data.firstUse or os.time()
             userData.executed = data.executed or 0
             userData.ownerPassHash = data.ownerPassHash
+            userData.key = data.key
+            userData.keyFirstUse = data.keyFirstUse
             if type(data.favorites) == "table" then
                 for _, name in ipairs(data.favorites) do
                     favorites[name] = true
@@ -261,10 +275,52 @@ local function loadUserData()
     userData.firstUse = os.time()
     userData.executed = 0
     userData.ownerPassHash = nil
+    userData.key = nil
+    userData.keyFirstUse = nil
     saveUserData()
 end
 
 loadUserData()
+
+-- ============ KEY DEL HUB (24h por usuario) ============
+-- El hub pide una key para abrirse. La key se consigue en Discord con /key.
+-- Hay 50 keys validas. Cada key le dura 24h a quien la usa: el hub guarda
+-- la key + la hora en que se uso por primera vez en userdata.json. Si pasan
+-- 24h, pide otra key (puede ser la misma: al volver a ponerla se reinicia
+-- el timer, porque el bot le da la misma key a cada usuario).
+-- OJO: las keys viven en este archivo publico, asi que cualquiera que lo
+-- lea las puede ver. No es seguridad de verdad; sirve para que la gente
+-- vaya al Discord.
+local KEY_LIST = {
+    "STARBABY-0PQB47", "STARBABY-16ZA1Q", "STARBABY-1H5G1T", "STARBABY-2TMKWX", "STARBABY-3B2MAL",
+    "STARBABY-3GKRW7", "STARBABY-3RZAE3", "STARBABY-5W9RZP", "STARBABY-61WQ02", "STARBABY-694D70",
+    "STARBABY-AGUP1W", "STARBABY-ARG5D1", "STARBABY-BCVS5H", "STARBABY-D4O6TI", "STARBABY-E7BFWK",
+    "STARBABY-EIW74X", "STARBABY-ENTK4L", "STARBABY-EQJ1OF", "STARBABY-G2SB61", "STARBABY-G6YR5I",
+    "STARBABY-GA7GIL", "STARBABY-GO4GRM", "STARBABY-I9KOSD", "STARBABY-ICR821", "STARBABY-IDMVFE",
+    "STARBABY-JAT8ZI", "STARBABY-JESVV3", "STARBABY-JN3CPU", "STARBABY-JO645Y", "STARBABY-JPA1FZ",
+    "STARBABY-L7B0C3", "STARBABY-LGSW27", "STARBABY-LQUOHX", "STARBABY-M1L09X", "STARBABY-MY6C21",
+    "STARBABY-NZ3DM1", "STARBABY-O3OQOA", "STARBABY-QCYXG4", "STARBABY-QE9M8B", "STARBABY-R1J310",
+    "STARBABY-R6T18M", "STARBABY-RTA1GI", "STARBABY-SVCGXJ", "STARBABY-TRW03F", "STARBABY-U42EMR",
+    "STARBABY-VJGIRX", "STARBABY-VL64IH", "STARBABY-WLXH73", "STARBABY-X1CE4C", "STARBABY-XDVSNJ",
+}
+
+local KEY_SET = {}
+for _, k in ipairs(KEY_LIST) do KEY_SET[k] = true end
+local KEY_DURATION = 86400 -- 24 horas en segundos
+
+local function normalizeKey(s)
+    s = tostring(s or "")
+    s = s:gsub("^%s+", ""):gsub("%s+$", "")
+    return s:upper()
+end
+
+local function isKeyValid()
+    local k = userData.key
+    local t = userData.keyFirstUse
+    if not k or k == "" or not KEY_SET[normalizeKey(k)] then return false end
+    if not t or type(t) ~= "number" then return false end
+    return (os.time() - t) < KEY_DURATION
+end
 
 -- ============ PANEL DEL PROPIETARIO (seguridad) ============
 -- NOTA: este hub es un script de cliente (Lua) que se descarga de una
@@ -2017,6 +2073,8 @@ resetBtn.MouseButton1Click:Connect(function()
     userData.firstUse = os.time()
     userData.executed = 0
     userData.ownerPassHash = nil
+    userData.key = nil
+    userData.keyFirstUse = nil
     for name, _ in pairs(favorites) do
         favorites[name] = nil
     end
@@ -2042,6 +2100,125 @@ searchBox:GetPropertyChangedSignal("Text"):Connect(function()
     searchText = searchBox.Text
     refreshList()
 end)
+
+-- ============ KEY DEL HUB (pantalla de entrada) ============
+-- Si no hay una key valida guardada (o ya pasaron 24h), el hub no se
+-- muestra: sale esta pantalla y solo se abre al poner una key valida.
+if not isKeyValid() then
+    main.Visible = false
+    floatBtn.Visible = false
+
+    local keyGui = Instance.new("ScreenGui")
+    keyGui.Name = "StarBabyKey"
+    keyGui.ResetOnSpawn = false
+    keyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    keyGui.Parent = parent
+
+    local keyBox = Instance.new("Frame")
+    keyBox.Size = UDim2.new(0, 380, 0, 280)
+    keyBox.Position = UDim2.new(0.5, -190, 0.5, -140)
+    keyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    keyBox.BorderSizePixel = 0
+    keyBox.Parent = keyGui
+
+    local keyBoxCorner = Instance.new("UICorner")
+    keyBoxCorner.CornerRadius = UDim.new(0, 10)
+    keyBoxCorner.Parent = keyBox
+
+    local keyBoxStroke = Instance.new("UIStroke")
+    keyBoxStroke.Color = Color3.fromRGB(255, 255, 255)
+    keyBoxStroke.Thickness = 2
+    keyBoxStroke.Parent = keyBox
+
+    local keyTitle = Instance.new("TextLabel")
+    keyTitle.Size = UDim2.new(1, -20, 0, 30)
+    keyTitle.Position = UDim2.new(0, 10, 0, 14)
+    keyTitle.BackgroundTransparency = 1
+    keyTitle.Font = Enum.Font.GothamBold
+    keyTitle.TextSize = 20
+    keyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyTitle.Text = "★ STAR BABY SCRIPTS ★"
+    keyTitle.Parent = keyBox
+
+    local keySub = Instance.new("TextLabel")
+    keySub.Size = UDim2.new(1, -20, 0, 20)
+    keySub.Position = UDim2.new(0, 10, 0, 48)
+    keySub.BackgroundTransparency = 1
+    keySub.Font = Enum.Font.Gotham
+    keySub.TextSize = 13
+    keySub.TextColor3 = Color3.fromRGB(200, 200, 200)
+    keySub.Text = "Pon tu key para entrar al hub"
+    keySub.Parent = keyBox
+
+    local keyInput = Instance.new("TextBox")
+    keyInput.Size = UDim2.new(1, -40, 0, 36)
+    keyInput.Position = UDim2.new(0, 20, 0, 84)
+    keyInput.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    keyInput.Font = Enum.Font.GothamBold
+    keyInput.TextSize = 15
+    keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyInput.PlaceholderText = "STARBABY-XXXXXX"
+    keyInput.Text = ""
+    keyInput.ClearTextOnFocus = false
+    keyInput.Parent = keyBox
+
+    local keyInputCorner = Instance.new("UICorner")
+    keyInputCorner.CornerRadius = UDim.new(0, 6)
+    keyInputCorner.Parent = keyInput
+
+    local keyInputStroke = Instance.new("UIStroke")
+    keyInputStroke.Color = Color3.fromRGB(255, 255, 255)
+    keyInputStroke.Thickness = 1
+    keyInputStroke.Parent = keyInput
+
+    local keyEnterBtn = Instance.new("TextButton")
+    keyEnterBtn.Size = UDim2.new(1, -40, 0, 36)
+    keyEnterBtn.Position = UDim2.new(0, 20, 0, 132)
+    keyEnterBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    keyEnterBtn.Font = Enum.Font.GothamBold
+    keyEnterBtn.TextSize = 16
+    keyEnterBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    keyEnterBtn.Text = "ENTRAR"
+    keyEnterBtn.Parent = keyBox
+
+    local keyEnterCorner = Instance.new("UICorner")
+    keyEnterCorner.CornerRadius = UDim.new(0, 6)
+    keyEnterCorner.Parent = keyEnterBtn
+
+    local keyStatus = Instance.new("TextLabel")
+    keyStatus.Size = UDim2.new(1, -20, 0, 20)
+    keyStatus.Position = UDim2.new(0, 10, 0, 178)
+    keyStatus.BackgroundTransparency = 1
+    keyStatus.Font = Enum.Font.Gotham
+    keyStatus.TextSize = 13
+    keyStatus.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyStatus.Text = ""
+    keyStatus.Parent = keyBox
+
+    local keyHelp = Instance.new("TextLabel")
+    keyHelp.Size = UDim2.new(1, -20, 0, 40)
+    keyHelp.Position = UDim2.new(0, 10, 0, 206)
+    keyHelp.BackgroundTransparency = 1
+    keyHelp.Font = Enum.Font.Gotham
+    keyHelp.TextSize = 12
+    keyHelp.TextColor3 = Color3.fromRGB(180, 180, 180)
+    keyHelp.TextWrapped = true
+    keyHelp.Text = "Consigue tu key en Discord con /key. Te dura 24 horas."
+    keyHelp.Parent = keyBox
+
+    keyEnterBtn.MouseButton1Click:Connect(function()
+        local entered = normalizeKey(keyInput.Text)
+        if entered ~= "" and KEY_SET[entered] then
+            userData.key = entered
+            userData.keyFirstUse = os.time()
+            saveUserData()
+            keyGui:Destroy()
+            main.Visible = true
+        else
+            keyStatus.Text = "Key incorrecta, revisa y prueba otra vez."
+        end
+    end)
+end
 
 setView("Inicio")
 
