@@ -1,17 +1,14 @@
--- STAR BABY SCRIPTS | Hub v6 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v7 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v6 (scripts de Steal an Egg):
---  * PRIMEROS SCRIPTS: Chilli Hub y Sena Hub (Steal an Egg).
---    - Chilli Hub: loadstring de tienkhanh1/spicy (Chilli.lua). SIN KEY.
---      Actualizado 23 nov 2026 (Turkey Rampage). Auto Steal, Instant
---      Steal, ESP, Fly y mas. Verificado: el archivo existe (HTTP 200).
---    - Sena Hub: loadstring de senarblx/sena (loader, v3). SIN KEY.
---      Botting Mode, Auto Steal, Rift, Auto Hatch y mas. Verificado: el
---      archivo existe (HTTP 200). "loader" y "senav3go" son el mismo
---      archivo v3, por eso se usa "loader".
---    Los dos son SIN KEY (no piden key). Se checo que siguen jalando
---    segun las paginas de scripts (nov 2026); la prueba final es en el
+-- CAMBIO v7 (mas scripts de Steal an Egg, puros SIN KEY):
+--  * NUEVOS: Monarch Hub, FoxName Hub, BigFroot, CloutHub.
+--    - Monarch Hub: Auto Steal Eggs, Auto Farm, Auto Place. SIN KEY.
+--    - FoxName Hub: Auto Steal, God Mode, Auto Upgrade Base, Fuse. SIN KEY.
+--    - BigFroot: Auto Steal Eggs, Auto Hatch, Anti-Ban. SIN KEY.
+--    - CloutHub: Egg Sniper, Auto Steal, God Mode, Auto Claim. SIN KEY.
+--    Los 4 verificados (HTTP 200, nov 2026); la prueba final es en el
 --    juego, porque un script puede dejar de jalar despues de un update.
+--  * Se mantienen: Chilli Hub y Sena Hub (SIN KEY).
 --  * ETIQUETA DE KEY: cada script muestra una etiqueta en su fila:
 --    "SIN KEY" (blanca, no pide key) o "KEY" (gris, si pide key).
 --  * Los scripts externos (con "url") se abren con Ejecutar (corre su
@@ -53,6 +50,10 @@ end
 local scriptsList = {
     {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "»", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
     {name = "Sena Hub", desc = "Auto Steal, Botting Mode, Rift, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/senarblx/sena/refs/heads/main/loader"},
+    {name = "Monarch Hub", desc = "Auto Steal Eggs, Auto Farm, Auto Place.", icon = "»", key = "SIN KEY", url = "https://raw.githubusercontent.com/nobuxy/monarch.win/refs/heads/main/Monarch.lua"},
+    {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
+    {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "»", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
+    {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
     -- EJEMPLO (borralo y pon los tuyos):
     -- {name = "Mi Script", desc = "Descripcion de mi script.", icon = "★", key = "SIN KEY"},
 }
@@ -584,7 +585,7 @@ local function setView(view)
         listScroll.Visible = false
         searchBox.Visible = false
         infoPanel.Visible = true
-        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS\nLos mejores scripts en un solo lugar.\n\nVersion: v6\nScripts: " .. tostring(#scriptsList) .. "\nEstado: Online\n\nComunidad STAR BABY.\nUnete a nuestro servidor."
+        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS\nLos mejores scripts en un solo lugar.\n\nVersion: v7\nScripts: " .. tostring(#scriptsList) .. "\nEstado: Online\n\nComunidad STAR BABY.\nUnete a nuestro servidor."
         headerTitle.Text = "Info"
         headerSub.Text = "Acerca del hub"
     else
@@ -768,4 +769,4 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v6 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v7 cargado (SIN PROBAR).")
