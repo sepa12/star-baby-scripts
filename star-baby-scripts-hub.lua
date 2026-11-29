@@ -217,7 +217,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false }
 
 local function favoritesArray()
     local t = {}
@@ -248,6 +248,7 @@ local function saveUserData()
             ownerPassHash = userData.ownerPassHash,
             key = userData.key,
             keyFirstUse = userData.keyFirstUse,
+            welcomeUsed = userData.welcomeUsed,
         }
         writefile(DATA_FILE, HttpService:JSONEncode(data))
     end)
@@ -263,6 +264,7 @@ local function loadUserData()
             userData.ownerPassHash = data.ownerPassHash
             userData.key = data.key
             userData.keyFirstUse = data.keyFirstUse
+            userData.welcomeUsed = data.welcomeUsed or false
             if type(data.favorites) == "table" then
                 for _, name in ipairs(data.favorites) do
                     favorites[name] = true
@@ -277,6 +279,7 @@ local function loadUserData()
     userData.ownerPassHash = nil
     userData.key = nil
     userData.keyFirstUse = nil
+    userData.welcomeUsed = false
     saveUserData()
 end
 
@@ -302,11 +305,18 @@ local KEY_LIST = {
     "STARBABY-NZ3DM1", "STARBABY-O3OQOA", "STARBABY-QCYXG4", "STARBABY-QE9M8B", "STARBABY-R1J310",
     "STARBABY-R6T18M", "STARBABY-RTA1GI", "STARBABY-SVCGXJ", "STARBABY-TRW03F", "STARBABY-U42EMR",
     "STARBABY-VJGIRX", "STARBABY-VL64IH", "STARBABY-WLXH73", "STARBABY-X1CE4C", "STARBABY-XDVSNJ",
+    -- KEY DE BIENVENIDA (la ultima de la lista): dura 7 dias, solo se puede
+    -- usar una vez por persona, y se muestra en la pagina. NO es una de las
+    -- 50 keys del bot de Discord.
+    "STARBABY-6FMUUP",
 }
 
-local KEY_SET = {}
-for _, k in ipairs(KEY_LIST) do KEY_SET[k] = true end
 local KEY_DURATION = 86400 -- 24 horas en segundos
+local KEY_SET = {}
+for _, k in ipairs(KEY_LIST) do KEY_SET[k] = KEY_DURATION end
+-- La key de bienvenida (ultima de KEY_LIST) dura 7 dias, las demas 24h.
+-- El valor guardado es la duracion, asi isKeyValid sabe cuanto le queda.
+KEY_SET[KEY_LIST[#KEY_LIST]] = 7 * 86400
 
 local function normalizeKey(s)
     s = tostring(s or "")
@@ -317,9 +327,11 @@ end
 local function isKeyValid()
     local k = userData.key
     local t = userData.keyFirstUse
-    if not k or k == "" or not KEY_SET[normalizeKey(k)] then return false end
+    if not k or k == "" then return false end
+    local dur = KEY_SET[normalizeKey(k)]
+    if not dur then return false end
     if not t or type(t) ~= "number" then return false end
-    return (os.time() - t) < KEY_DURATION
+    return (os.time() - t) < dur
 end
 
 -- ============ PANEL DEL PROPIETARIO (seguridad) ============
@@ -718,9 +730,15 @@ do
         if not t or type(t) ~= "number" then
             return "KEY: --"
         end
-        local left = KEY_DURATION - (os.time() - t)
+        local dur = KEY_SET[normalizeKey(userData.key or "")] or KEY_DURATION
+        local left = dur - (os.time() - t)
         if left <= 0 then
             return "KEY EXPIRADA"
+        end
+        if left > 86400 then
+            local d = math.floor(left / 86400)
+            local h = math.floor((left % 86400) / 3600)
+            return string.format("KEY: %dd %02dh", d, h)
         end
         local h = math.floor(left / 3600)
         local m = math.floor((left % 3600) / 60)
@@ -2248,20 +2266,33 @@ if not isKeyValid() then
     keyEnterBtn.MouseButton1Click:Connect(function()
         local entered = normalizeKey(keyInput.Text)
         if entered ~= "" and KEY_SET[entered] then
-            userData.key = entered
-            userData.keyFirstUse = os.time()
-            saveUserData()
-            keyGui:Destroy()
-            main.Visible = true
-            -- Refresca el tiempo de la key al entrar (el loop lo actualiza
-            -- cada 30s, esto es para que se vea bien desde el primer segundo)
-            local kl = content:FindFirstChild("KeyTimeLabel")
-            if kl then
-                local left = KEY_DURATION - (os.time() - userData.keyFirstUse)
-                if left > 0 then
-                    kl.Text = string.format("KEY: %dh %02dm", math.floor(left / 3600), math.floor((left % 3600) / 60))
-                else
-                    kl.Text = "KEY EXPIRADA"
+            -- Key de bienvenida: solo se puede usar una vez por persona
+            if entered == KEY_LIST[#KEY_LIST] and userData.welcomeUsed then
+                keyStatus.Text = "Esta key de bienvenida ya la usaste, consigue una en Discord con /key."
+            else
+                userData.key = entered
+                userData.keyFirstUse = os.time()
+                if entered == KEY_LIST[#KEY_LIST] then
+                    userData.welcomeUsed = true
+                end
+                saveUserData()
+                keyGui:Destroy()
+                main.Visible = true
+                -- Refresca el tiempo de la key al entrar (el loop lo actualiza
+                -- cada 30s, esto es para que se vea bien desde el primer segundo)
+                local kl = content:FindFirstChild("KeyTimeLabel")
+                if kl then
+                    local dur = KEY_SET[entered] or KEY_DURATION
+                    local left = dur - (os.time() - userData.keyFirstUse)
+                    if left > 0 then
+                        if left > 86400 then
+                            kl.Text = string.format("KEY: %dd %02dh", math.floor(left / 86400), math.floor((left % 86400) / 3600))
+                        else
+                            kl.Text = string.format("KEY: %dh %02dm", math.floor(left / 3600), math.floor((left % 3600) / 60))
+                        end
+                    else
+                        kl.Text = "KEY EXPIRADA"
+                    end
                 end
             end
         else
