@@ -1,33 +1,20 @@
--- STAR BABY SCRIPTS | Hub v11 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v12 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v11 (RENOVACION Y MEJORAS, con capturas de v10):
---  * INICIO: la tarjeta subio (ahora empieza en y=52, altura 200) para
---    que no quede tanto espacio vacio entre el titulo y la tarjeta.
---  * SCRIPTS: el buscador se reconstruyo (marco + caja de texto con
---    relleno a la izquierda y sin contorno en el texto). La lista ahora
---    tiene relleno abajo para que la ultima tarjeta no quede cortada.
---  * FAVORITOS: mensaje vacio centrado: "Todavía no tienes scripts
---    favoritos". Se conserva el buscador.
---  * AJUSTES: el panel subio (y=52, altura 200) y las secciones son mas
---    compactas, para que el ultimo apartado y el boton ya no queden
---    cortados. Se agrego la seccion "Panel del propietario".
---  * PANEL DEL PROPIETARIO (nuevo, en Ajustes): solo se ve con TU
---    cuenta (UserId). Pide contrasena para entrar. La contrasena NUNCA
---    se guarda en el codigo: solo se guarda su huella (hash) en TU
---    archivo local (StarBabyHub/userdata.json). Tiene opcion para
---    cambiar la contrasena. La contrasena solo protege este panel.
---  * BARRA INFERIOR: ahora solo 3 elementos (Estado, Scripts,
---    STAR BABY), distribuidos uniformemente, sin "¡Disfruta!".
---  * DISENO: menos estrellas decorativas (4 en la barra, 6 en el
---    contenido), mas tenues, para un fondo mas limpio.
---  * NOTA DE SEGURIDAD DEL PANEL: este hub es un script de cliente
---    (Lua) que se descarga de una URL publica de GitHub. NO hay un
---    servidor ni un backend que valide la contrasena. Por eso la
---    contrasena NO es seguridad real: cualquiera que abra el script
---    puede ver como funciona y saltarse el bloqueo. Lo que SI hace:
---    solo tu cuenta ve el boton, y un usuario normal que corre el
---    loadstring NO puede entrar. Un usuario que edite el codigo a
---    proposito SI podria saltarlo. Es lo maximo posible sin servidor.
+-- CAMBIO v12 (se quito Ajustes, se puso Ayuda):
+--  * Se ELIMINO la pestana "Ajustes". Tenia cosas que solo Brandon y
+--    Muse deben saber (como que Muse agrega los scripts), y no deben
+--    verlas los usuarios normales.
+--  * Nueva pestana "AYUDA" (recomendacion de Muse): solo ayuda para el
+--    usuario, sin nada privado. Apartados: COMO USAR, SI UN SCRIPT NO
+--    JALA, SOPORTE (Discord y TikTok). El boton "Panel del
+--    propietario" sigue en Ayuda pero SOLO se ve con la cuenta de
+--    Brandon (UserId).
+--  * El boton "Restablecer mis datos" se movio DENTRO del panel del
+--    propietario (solo Brandon lo ve). Al restablecer tambien se borra
+--    la contrasena del panel (habria que crear una nueva).
+--  * El panel del propietario ya no tiene el boton de copiar link (ya
+--    esta en Info). Quedo: Cambiar contraseña, Restablecer mis datos,
+--    Volver.
 --  * No se elimino ni se modifico ninguna funcion actual. Los 6 scripts,
 --    sus URLs, el guardado de datos y el loadstring siguen iguales.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
@@ -86,7 +73,7 @@ local scriptFuncs = {}
 local running = {}
 -- Favoritos (por nombre)
 local favorites = {}
--- Vista actual: "Inicio", "Scripts", "Favoritos", "Ajustes", "Info"
+-- Vista actual: "Inicio", "Scripts", "Favoritos", "Ayuda", "Info"
 local currentView = "Inicio"
 -- Texto de busqueda
 local searchText = ""
@@ -288,7 +275,7 @@ logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
-local navNames = {"Inicio", "Scripts", "Favoritos", "Ajustes", "Info"}
+local navNames = {"Inicio", "Scripts", "Favoritos", "Ayuda", "Info"}
 local navBtns = {}
 local navY = 76
 for _, n in ipairs(navNames) do
@@ -708,46 +695,47 @@ local function onScriptExecuted()
     updateHome()
 end
 
--- Panel de AJUSTES: panel de configuracion real (con scroll si hace falta)
-local settingsPanel = Instance.new("ScrollingFrame")
-settingsPanel.Size = UDim2.new(1, -28, 0, 200)
-settingsPanel.Position = UDim2.new(0, 14, 0, 52)
-settingsPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-settingsPanel.BorderSizePixel = 0
-settingsPanel.ScrollBarThickness = 5
-settingsPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
-settingsPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
-settingsPanel.Visible = false
-settingsPanel.Parent = content
+-- Panel de AYUDA: solo ayuda para el usuario, sin nada privado.
+-- (Lo que solo Brandon y Muse deben saber ya no esta aqui.)
+local helpPanel = Instance.new("ScrollingFrame")
+helpPanel.Size = UDim2.new(1, -28, 0, 200)
+helpPanel.Position = UDim2.new(0, 14, 0, 52)
+helpPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+helpPanel.BorderSizePixel = 0
+helpPanel.ScrollBarThickness = 5
+helpPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
+helpPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+helpPanel.Visible = false
+helpPanel.Parent = content
 
-local settingsCorner = Instance.new("UICorner")
-settingsCorner.CornerRadius = UDim.new(0, 10)
-settingsCorner.Parent = settingsPanel
+local helpCorner = Instance.new("UICorner")
+helpCorner.CornerRadius = UDim.new(0, 10)
+helpCorner.Parent = helpPanel
 
-local settingsStroke = Instance.new("UIStroke")
-settingsStroke.Color = Color3.fromRGB(255, 255, 255)
-settingsStroke.Thickness = 1
-settingsStroke.Transparency = 0.7
-settingsStroke.Parent = settingsPanel
+local helpStroke = Instance.new("UIStroke")
+helpStroke.Color = Color3.fromRGB(255, 255, 255)
+helpStroke.Thickness = 1
+helpStroke.Transparency = 0.7
+helpStroke.Parent = helpPanel
 
-local settingsLayout = Instance.new("UIListLayout")
-settingsLayout.Padding = UDim.new(0, 6)
-settingsLayout.Parent = settingsPanel
+local helpLayout = Instance.new("UIListLayout")
+helpLayout.Padding = UDim.new(0, 6)
+helpLayout.Parent = helpPanel
 
-local settingsPad = Instance.new("UIPadding")
-settingsPad.PaddingTop = UDim.new(0, 6)
-settingsPad.PaddingBottom = UDim.new(0, 6)
-settingsPad.PaddingLeft = UDim.new(0, 8)
-settingsPad.PaddingRight = UDim.new(0, 8)
-settingsPad.Parent = settingsPanel
+local helpPad = Instance.new("UIPadding")
+helpPad.PaddingTop = UDim.new(0, 6)
+helpPad.PaddingBottom = UDim.new(0, 6)
+helpPad.PaddingLeft = UDim.new(0, 8)
+helpPad.PaddingRight = UDim.new(0, 8)
+helpPad.Parent = helpPanel
 
--- Apartado de ajustes: titulo + texto
-local function makeSettingSection(title, body, height)
+-- Apartado de ayuda: titulo + texto
+local function makeHelpSection(title, body, height)
     local sec = Instance.new("Frame")
     sec.Size = UDim2.new(1, 0, 0, height)
     sec.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
     sec.BorderSizePixel = 0
-    sec.Parent = settingsPanel
+    sec.Parent = helpPanel
     local sc = Instance.new("UICorner")
     sc.CornerRadius = UDim.new(0, 8)
     sc.Parent = sec
@@ -781,27 +769,12 @@ local function makeSettingSection(title, body, height)
     return sec
 end
 
-makeSettingSection("CÓMO USAR",
+makeHelpSection("CÓMO USAR",
     "Enciende un script con Ejecutar. Los scripts con su propio menú se abren al ejecutarlos. Los demás se apagan con Detener.", 56)
-makeSettingSection("AGREGAR SCRIPTS",
-    "Pásame el script con su nombre y yo lo agrego al hub.", 40)
-makeSettingSection("MIS DATOS",
-    "Tus datos se guardan en tu dispositivo.", 40)
-
--- Boton que SI funciona: restablecer mis datos
-local resetBtn = Instance.new("TextButton")
-resetBtn.Size = UDim2.new(1, 0, 0, 28)
-resetBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-resetBtn.BorderSizePixel = 0
-resetBtn.Font = Enum.Font.GothamBold
-resetBtn.TextSize = 13
-resetBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-resetBtn.Text = "Restablecer mis datos"
-resetBtn.Parent = settingsPanel
-
-local resetCorner = Instance.new("UICorner")
-resetCorner.CornerRadius = UDim.new(0, 8)
-resetCorner.Parent = resetBtn
+makeHelpSection("SI UN SCRIPT NO JALA",
+    "Cierra el hub y vuelve a ejecutarlo. Si sigue sin jalar, puede ser que el juego se actualizó. Repórtalo en nuestro Discord.", 56)
+makeHelpSection("SOPORTE",
+    "Discord: https://discord.gg/GyNWxNBJCV\nTikTok: @deltax_oficial1", 56)
 
 -- Seccion del propietario: SOLO se ve con TU cuenta (tu UserId).
 -- Los demas usuarios ni siquiera ven este boton.
@@ -815,7 +788,7 @@ if player.UserId == OWNER_USER_ID then
     ownerBtn.TextSize = 13
     ownerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     ownerBtn.Text = "Panel del propietario"
-    ownerBtn.Parent = settingsPanel
+    ownerBtn.Parent = helpPanel
 
     local ownerCorner = Instance.new("UICorner")
     ownerCorner.CornerRadius = UDim.new(0, 8)
@@ -883,7 +856,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v11")
+makeInfoRow(36, "Versión", "v12")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -1089,26 +1062,20 @@ local changePassCorner = Instance.new("UICorner")
 changePassCorner.CornerRadius = UDim.new(0, 8)
 changePassCorner.Parent = changePassBtn
 
-local ownerCopyBtn = Instance.new("TextButton")
-ownerCopyBtn.Size = UDim2.new(1, -16, 0, 28)
-ownerCopyBtn.Position = UDim2.new(0, 8, 0, 120)
-ownerCopyBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-ownerCopyBtn.BorderSizePixel = 0
-ownerCopyBtn.Font = Enum.Font.GothamBold
-ownerCopyBtn.TextSize = 13
-ownerCopyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ownerCopyBtn.Text = "Copiar link de la pagina"
-ownerCopyBtn.Parent = ownerPanel
+local resetBtn = Instance.new("TextButton")
+resetBtn.Size = UDim2.new(1, -16, 0, 28)
+resetBtn.Position = UDim2.new(0, 8, 0, 120)
+resetBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+resetBtn.BorderSizePixel = 0
+resetBtn.Font = Enum.Font.GothamBold
+resetBtn.TextSize = 13
+resetBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+resetBtn.Text = "Restablecer mis datos"
+resetBtn.Parent = ownerPanel
 
-local ownerCopyCorner = Instance.new("UICorner")
-ownerCopyCorner.CornerRadius = UDim.new(0, 8)
-ownerCopyCorner.Parent = ownerCopyBtn
-
-local ownerCopyStroke = Instance.new("UIStroke")
-ownerCopyStroke.Color = Color3.fromRGB(255, 255, 255)
-ownerCopyStroke.Thickness = 1
-ownerCopyStroke.Transparency = 0.6
-ownerCopyStroke.Parent = ownerCopyBtn
+local resetCorner = Instance.new("UICorner")
+resetCorner.CornerRadius = UDim.new(0, 8)
+resetCorner.Parent = resetBtn
 
 local ownerBackBtn = Instance.new("TextButton")
 ownerBackBtn.Size = UDim2.new(1, -16, 0, 28)
@@ -1263,7 +1230,7 @@ lockCancelStroke.Parent = lockCancelBtn
 
 -- Logica del panel del propietario
 local lockMode = "enter" -- "enter" | "set" | "change"
-local lockReturn = "settings" -- a donde volver al cancelar ("settings" o "owner")
+local lockReturn = "help" -- a donde volver al cancelar ("help" o "owner")
 
 local function hideOwnerLock()
     ownerLockFrame.Visible = false
@@ -1274,7 +1241,7 @@ end
 
 local function openOwnerPanel()
     ownerPanel.Visible = true
-    settingsPanel.Visible = false
+    helpPanel.Visible = false
     ownerLockFrame.Visible = false
     listScroll.Visible = false
     searchFrame.Visible = false
@@ -1284,12 +1251,12 @@ end
 
 local function closeOwnerPanel()
     ownerPanel.Visible = false
-    settingsPanel.Visible = true
+    helpPanel.Visible = true
 end
 
 local function showOwnerLock(mode, returnTo)
     lockMode = mode
-    lockReturn = returnTo or "settings"
+    lockReturn = returnTo or "help"
     lockPassBox.Text = ""
     lockPassBox2.Text = ""
     lockStatus.Text = ""
@@ -1312,7 +1279,7 @@ local function showOwnerLock(mode, returnTo)
         lockActionBtn.Text = "Cambiar"
     end
     ownerLockFrame.Visible = true
-    settingsPanel.Visible = false
+    helpPanel.Visible = false
     ownerPanel.Visible = false
     listScroll.Visible = false
     searchFrame.Visible = false
@@ -1359,30 +1326,12 @@ lockCancelBtn.MouseButton1Click:Connect(function()
     if lockReturn == "owner" then
         ownerPanel.Visible = true
     else
-        settingsPanel.Visible = true
+        helpPanel.Visible = true
     end
 end)
 
 changePassBtn.MouseButton1Click:Connect(function()
     showOwnerLock("change", "owner")
-end)
-
-ownerCopyBtn.MouseButton1Click:Connect(function()
-    local ok = false
-    pcall(function()
-        if setclipboard then
-            setclipboard(PAGE_URL)
-            ok = true
-        end
-    end)
-    if ok then
-        ownerCopyBtn.Text = "¡Copiado!"
-    else
-        ownerCopyBtn.Text = "No se pudo copiar"
-    end
-    task.delay(1.5, function()
-        ownerCopyBtn.Text = "Copiar link de la pagina"
-    end)
 end)
 
 ownerBackBtn.MouseButton1Click:Connect(function()
@@ -1430,7 +1379,7 @@ local viewHeaders = {
     Inicio = {"INICIO", "Información del usuario"},
     Scripts = {"SCRIPTS", "Scripts disponibles"},
     Favoritos = {"FAVORITOS", "Mis favoritos"},
-    Ajustes = {"AJUSTES", "Configuración del hub"},
+    Ayuda = {"AYUDA", "Cómo usar el hub"},
     Info = {"INFO", "Acerca de STAR BABY"},
 }
 
@@ -1460,26 +1409,26 @@ local function setView(view)
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = true
-        settingsPanel.Visible = false
+        helpPanel.Visible = false
         infoPanel.Visible = false
         updateHome()
     elseif view == "Scripts" or view == "Favoritos" then
         listScroll.Visible = true
         searchFrame.Visible = true
         homePanel.Visible = false
-        settingsPanel.Visible = false
+        helpPanel.Visible = false
         infoPanel.Visible = false
-    elseif view == "Ajustes" then
+    elseif view == "Ayuda" then
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = false
-        settingsPanel.Visible = true
+        helpPanel.Visible = true
         infoPanel.Visible = false
     elseif view == "Info" then
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = false
-        settingsPanel.Visible = false
+        helpPanel.Visible = false
         infoPanel.Visible = true
         infoScriptsValue.Text = tostring(#scriptsList)
     end
@@ -1654,7 +1603,7 @@ for _, info in ipairs(scriptsList) do
     favBtns[info.name] = favBtn
 end
 
--- Restablecer mis datos (Ajustes): borra el archivo y reinicia todo
+-- Restablecer mis datos (panel del propietario): borra el archivo y reinicia todo
 -- (incluye la contrasena del propietario: habria que crearla de nuevo)
 resetBtn.MouseButton1Click:Connect(function()
     pcall(function() delfile(DATA_FILE) end)
@@ -1680,9 +1629,9 @@ end)
 if ownerBtn then
     ownerBtn.MouseButton1Click:Connect(function()
         if userData.ownerPassHash == nil then
-            showOwnerLock("set", "settings")
+            showOwnerLock("set", "help")
         else
-            showOwnerLock("enter", "settings")
+            showOwnerLock("enter", "help")
         end
     end)
 end
@@ -1700,4 +1649,4 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v11 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v12 cargado (SIN PROBAR).")
