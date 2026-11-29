@@ -152,7 +152,7 @@
   <header class="hero">
     <span class="badge"><span class="dot"></span> ★ STAR BABY SCRIPTS</span>
     <h1>The best<br><span class="thin">Steal An Egg</span><br>scripts</h1>
-    <p class="sub">6 scripts en un solo hub. Todos SIN KEY. Auto steal, ESP, Finder tools y más. Suave en teléfono y PC.</p>
+    <p class="sub">Todos los scripts de Steal An Egg en un solo hub. Todos SIN KEY. Suave en teléfono y PC.</p>
     <div class="cta-row">
       <a class="btn" href="#hub">Get Hub →</a>
       <a class="btn ghost" href="https://discord.gg/GyNWxNBJCV" target="_blank" rel="noopener">Discord</a>
@@ -164,20 +164,12 @@
     <p class="note">Copia el loadstring, pégalo en Delta y presiona Ejecutar. El hub se abre dentro del juego.</p>
   </header>
 
-  <section id="scripts">
-    <p class="kicker">LOS SCRIPTS</p>
-    <h2>6 scripts.<br><span class="thin">Un solo hub.</span></h2>
-    <p class="sec-sub">Todos son de Steal An Egg y todos son SIN KEY. Toca "Copy" en el que quieras o usa el hub para tenerlos todos juntos.</p>
-    <div class="grid" id="scriptGrid"></div>
-  </section>
-
   <section id="hub">
     <div class="hubbox">
       <p class="kicker">THE HUB</p>
       <h3>★ STAR BABY SCRIPTS</h3>
       <p>El hub completo de STAR BABY. Un solo loadstring te abre la ventana con todos los scripts, buscador y favoritos. En blanco y negro, hecho para Delta en iPhone.</p>
       <ul class="hubfeats">
-        <li>6 scripts incluidos</li>
         <li>Todos SIN KEY</li>
         <li>Buscador</li>
         <li>Favoritos</li>
@@ -208,10 +200,6 @@
         <p>Copia el loadstring de arriba, ábrelo en Delta dentro de Steal An Egg y pégalo. Se abre la ventana de STAR BABY SCRIPTS. Elige un script y presiona Ejecutar.</p>
       </details>
       <details>
-        <summary>¿Qué scripts trae?</summary>
-        <p>Chilli Hub, Sena Hub, Monarch Hub, FoxName Hub, BigFroot y CloutHub. Todos de Steal An Egg, todos SIN KEY.</p>
-      </details>
-      <details>
         <summary>¿Me pueden banear por usar scripts?</summary>
         <p>Usar scripts te puede banear la cuenta. Úsalos bajo tu propio riesgo.</p>
       </details>
@@ -236,7 +224,7 @@
       <div class="foot-links">
         <div>
           <h4>Scripts</h4>
-          <a href="#scripts">STAR BABY SCRIPTS</a>
+          <a href="#hub">STAR BABY SCRIPTS</a>
           <a href="#hub">Get Hub</a>
           <a href="#faq">FAQ</a>
         </div>
@@ -279,29 +267,6 @@
     window.addEventListener('resize', resize);
     resize(); draw();
   })();
-
-  // ---------- Script cards ----------
-  var SCRIPTS = [
-    { name: "Chilli Hub", desc: "Auto Steal, Instant Steal, ESP, Fly y más.", feats: ["Auto Steal", "Instant Steal", "ESP", "Fly"], url: "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua" },
-    { name: "Sena Hub", desc: "Auto Steal, Botting Mode, Rift, Auto Hatch y más.", feats: ["Auto Steal", "Botting Mode", "Rift", "Auto Hatch"], url: "https://raw.githubusercontent.com/senarblx/sena/refs/heads/main/loader" },
-    { name: "Monarch Hub", desc: "Auto Steal Eggs, Auto Farm y Auto Place.", feats: ["Auto Steal Eggs", "Auto Farm", "Auto Place"], url: "https://raw.githubusercontent.com/nobuxy/monarch.win/refs/heads/main/Monarch.lua" },
-    { name: "FoxName Hub", desc: "Auto Steal, God Mode, Auto Upgrade Base y Fuse.", feats: ["Auto Steal", "God Mode", "Auto Upgrade Base", "Fuse"], url: "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua" },
-    { name: "BigFroot", desc: "Auto Steal Eggs, Auto Hatch y Anti-Ban.", feats: ["Auto Steal Eggs", "Auto Hatch", "Anti-Ban"], url: "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua" },
-    { name: "CloutHub", desc: "Egg Sniper, Auto Steal, God Mode y Auto Claim.", feats: ["Egg Sniper", "Auto Steal", "God Mode", "Auto Claim"], url: "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua" }
-  ];
-  var grid = document.getElementById('scriptGrid');
-  SCRIPTS.forEach(function (s, i) {
-    var card = document.createElement('div');
-    card.className = 'card';
-    var feats = s.feats.map(function (f) { return '<li>' + f + '</li>'; }).join('');
-    var load = 'loadstring(game:HttpGet("' + s.url + '"))()';
-    card.innerHTML =
-      '<div class="card-top"><h3>' + s.name + '</h3><span class="keybadge">SIN KEY</span></div>' +
-      '<p>' + s.desc + '</p>' +
-      '<ul class="feats">' + feats + '</ul>' +
-      '<div class="row"><button class="copybtn" data-load="' + load.replace(/"/g, '&quot;') + '">Copy script</button></div>';
-    grid.appendChild(card);
-  });
 
   // ---------- Copy buttons ----------
   function copyText(text, btn) {
