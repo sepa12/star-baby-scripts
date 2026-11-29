@@ -1,16 +1,23 @@
--- STAR BABY SCRIPTS | Hub v4
+-- STAR BABY SCRIPTS | Hub v1
 -- Para Delta Executor en iPhone.
--- CAMBIO v4 (el aviso ya no da el script, manda a la pagina):
---  * Brandon pidio que el aviso de actualizacion NO le de el script
---    al usuario: tiene que irse a fuerzas a la pagina. Se quito el
---    boton "Copiar loadstring nuevo" (y la constante LOADSTRING) y
---    ahora el aviso trae el link de la pagina en grande y un boton
---    "Copiar link de la página" que copia PAGE_URL. El usuario lo pega
---    en su navegador (Safari/Chrome) y ahi agarra el loadstring nuevo.
---    Roblox/Delta no puede abrir el navegador desde el juego, por eso
---    es copiar el link, no un boton de abrir.
---  * Todo lo demas igual que v3 (chequeo de version con version.txt,
---    Zeroin Hub en lugar de Sena Hub, webhook de Discord activo).
+-- Version 1 (la oficial). Tiene todo lo de las pruebas v2/v3/v4, pero
+-- Brandon dijo que sigue siendo v1: el numero solo sube cuando CAMBIA
+-- EL SCRIPT (se agrega/quita/cambia un script de verdad). Los cambios
+-- de diseno o del aviso no suben la version.
+-- Lo que trae esta v1:
+--  * 6 scripts SIN KEY: Chilli, Zeroin (entro por Sena, que ya no jala),
+--    Monarch, FoxName, BigFroot, CloutHub.
+--  * Aviso de actualizacion (como Sena): al arrancar baja version.txt
+--    del repo; si la del repo es mayor, sale "¡HAY UNA VERSIÓN NUEVA!"
+--    y el hub viejo NO se abre. El aviso NO da el script: trae el link
+--    de la pagina en grande y un boton "Copiar link de la página" que
+--    copia PAGE_URL; el usuario lo pega en su navegador y ahi agarra el
+--    loadstring nuevo. Roblox/Delta no puede abrir el navegador desde
+--    el juego, por eso es copiar el link.
+--  * Sugerencias a Discord (webhook activo), Inicio con info del usuario,
+--    Favoritos, Info con el link de la pagina.
+--  * version.txt vive en el repo y hay que subirlo con el numero nuevo
+--    solo cuando CAMBIA EL SCRIPT (ahi si sube la version).
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -51,7 +58,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 4
+local HUB_VERSION = 1
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -1260,7 +1267,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v4")
+makeInfoRow(36, "Versión", "v1")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -2064,4 +2071,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v4 cargado.")
+print("STAR BABY SCRIPTS Hub v1 cargado.")
