@@ -675,7 +675,7 @@ floatBtn.MouseButton1Click:Connect(showHub)
 
 -- Encabezado (titulo y subtitulo cambian en cada vista)
 local headerTitle = Instance.new("TextLabel")
-headerTitle.Size = UDim2.new(1, -70, 0, 26)
+headerTitle.Size = UDim2.new(1, -230, 0, 26)
 headerTitle.Position = UDim2.new(0, 14, 0, 6)
 headerTitle.BackgroundTransparency = 1
 headerTitle.Font = Enum.Font.GothamBold
@@ -708,6 +708,45 @@ headerSub.TextColor3 = Color3.fromRGB(195, 195, 195)
 headerSub.TextXAlignment = Enum.TextXAlignment.Left
 headerSub.Text = "Información del usuario"
 headerSub.Parent = content
+
+-- Tiempo que le queda a la key (arriba a la derecha, junto a minimizar/cerrar).
+-- Va en un bloque do para no gastar variables locales del archivo (Lua
+-- solo permite 200 por funcion y el hub ya esta al limite).
+do
+    local function fmtKeyLeft()
+        local t = userData.keyFirstUse
+        if not t or type(t) ~= "number" then
+            return "KEY: --"
+        end
+        local left = KEY_DURATION - (os.time() - t)
+        if left <= 0 then
+            return "KEY EXPIRADA"
+        end
+        local h = math.floor(left / 3600)
+        local m = math.floor((left % 3600) / 60)
+        return string.format("KEY: %dh %02dm", h, m)
+    end
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Name = "KeyTimeLabel"
+    lbl.Size = UDim2.new(0, 160, 0, 24)
+    lbl.Position = UDim2.new(1, -222, 0, 6)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 13
+    lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    lbl.TextXAlignment = Enum.TextXAlignment.Right
+    lbl.Text = fmtKeyLeft()
+    lbl.Parent = content
+
+    -- Actualiza el tiempo que le queda a la key (cada 30 segundos)
+    task.spawn(function()
+        while lbl.Parent do
+            lbl.Text = fmtKeyLeft()
+            task.wait(30)
+        end
+    end)
+end
 
 -- Buscador (solo se ve en Scripts y Favoritos)
 -- Marco visible + caja de texto adentro con relleno a la izquierda,
@@ -2214,6 +2253,17 @@ if not isKeyValid() then
             saveUserData()
             keyGui:Destroy()
             main.Visible = true
+            -- Refresca el tiempo de la key al entrar (el loop lo actualiza
+            -- cada 30s, esto es para que se vea bien desde el primer segundo)
+            local kl = content:FindFirstChild("KeyTimeLabel")
+            if kl then
+                local left = KEY_DURATION - (os.time() - userData.keyFirstUse)
+                if left > 0 then
+                    kl.Text = string.format("KEY: %dh %02dm", math.floor(left / 3600), math.floor((left % 3600) / 60))
+                else
+                    kl.Text = "KEY EXPIRADA"
+                end
+            end
         else
             keyStatus.Text = "Key incorrecta, revisa y prueba otra vez."
         end
