@@ -1,12 +1,23 @@
--- STAR BABY SCRIPTS | Hub v1
+-- STAR BABY SCRIPTS | Hub v2
 -- Para Delta Executor en iPhone.
--- v1 OFICIAL (primera version terminada): la v16 era la version de
--- desarrollo, cuando todavia lo estabamos haciendo, asi que no cuenta.
--- Esta es la v1, la primera version oficial, ya probada: Inicio con
--- la informacion del usuario, 6 scripts de Steal an Egg (todos SIN
--- KEY), Favoritos, Sugerencias con envio a Discord (probado: las
--- sugerencias llegan al canal privado) e Info. Sin botones de
--- propietario en Sugerencias (se quitaron en la v16).
+-- CAMBIO v2 (Sena Hub ya no jala, lo reemplaza Zeroin Hub):
+--  * Sena Hub quedo DESACTUALIZADO: al correrlo, el mismo Sena avisa
+--    que esa version ya no sirve con la actualizacion del juego y se
+--    desactiva solo (Brandon lo probo y le salio ese aviso). Revise el
+--    repo senarblx/sena: sus 3 archivos (loader, loaderv2sena y
+--    senav3go) son EL MISMO archivo viejo (mismo md5), asi que no hay
+--    version nueva en GitHub. La version nueva solo esta en el Discord
+--    de Sena (dsc.gg/senahub), al que Muse no puede entrar a leer el
+--    canal. Por eso Sena sale del hub.
+--  * En su lugar entra ZERO-IN HUB (ZN Hub), el mejor sin key segun
+--    varias paginas: Auto Steal, Steal por valor, Auto Treadmill, Anti
+--    Knock Back, Egg ESP, Auto Hatch, Auto Sell. SIN KEY. URL verificada
+--    (HTTP 200, 366 KB, codigo Lua real). Si Brandon consigue el loader
+--    nuevo de Sena en su Discord, se puede volver a poner Sena.
+--  * Los otros 5 scripts siguen iguales (Chilli, Monarch, FoxName,
+--    BigFroot, CloutHub) y sus URLs se re-verificaron (todas HTTP 200).
+--  * La URL del webhook de Discord sigue puesta, asi que el envio de
+--    sugerencias sigue activo. Todo lo demas igual que v1.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -48,7 +59,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- ============================================================
 local scriptsList = {
     {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
-    {name = "Sena Hub", desc = "Auto Steal, Botting Mode, Rift, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/senarblx/sena/refs/heads/main/loader"},
+    {name = "Zeroin Hub", desc = "Auto Steal, Steal por valor, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://zeroinhub.com/api/script"},
     {name = "Monarch Hub", desc = "Auto Steal Eggs, Auto Farm, Auto Place.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/nobuxy/monarch.win/refs/heads/main/Monarch.lua"},
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
@@ -1131,7 +1142,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v1")
+makeInfoRow(36, "Versión", "v2")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -1832,7 +1843,7 @@ for _, info in ipairs(scriptsList) do
 
     runBtn.MouseButton1Click:Connect(function()
         if info.url then
-            -- Script externo (Chilli Hub, Sena Hub, etc.): corre su
+            -- Script externo (Chilli Hub, Zeroin Hub, etc.): corre su
             -- loadstring y abre su propio menu. No se apaga con Detener
             -- porque ya abrio su hub. El boton muestra "Abierto" para
             -- que se vea que ya se ejecuto.
@@ -1935,4 +1946,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v1 cargado.")
+print("STAR BABY SCRIPTS Hub v2 cargado.")
