@@ -1,39 +1,45 @@
--- STAR BABY SCRIPTS | Hub v9 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v10 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO):
---  * NUEVO: la vista Inicio ya NO muestra la lista de scripts. Ahora
---    muestra un panel "INFORMACION DEL USUARIO" con: avatar de Roblox,
---    nombre de usuario, Display Name, ID, fecha de primera vez que uso
---    el hub, scripts ejecutados y favoritos guardados.
---  * Los datos se guardan en un archivo (StarBabyHub/userdata.json) con
---    writefile/readfile, asi se mantienen al volver a abrir el hub.
---    Si el executor no deja guardar archivos, los datos solo viven
---    mientras el hub esta abierto (se avisa en el codigo con pcall).
---  * El contador de ejecutados sube cada vez que se ejecuta un script.
---  * Los favoritos se guardan en el mismo archivo y su cantidad es real.
---  * La vista SCRIPTS sigue siendo la biblioteca de todos los scripts.
---  * No se elimino ni se modifico ninguna funcion actual.
--- CAMBIO v8 (link de la pagina en el hub):
---  * NUEVO: en la vista Info ahora sale el link de la pagina del hub
---    (https://sepa12.github.io/star-baby-scripts/) con un boton
---    "Copiar link de la pagina" que lo copia al portapapeles.
--- CAMBIO v7 (mas scripts de Steal an Egg, puros SIN KEY):
---  * NUEVOS: Monarch Hub, FoxName Hub, BigFroot, CloutHub.
---    - Monarch Hub: Auto Steal Eggs, Auto Farm, Auto Place. SIN KEY.
---    - FoxName Hub: Auto Steal, God Mode, Auto Upgrade Base, Fuse. SIN KEY.
---    - BigFroot: Auto Steal Eggs, Auto Hatch, Anti-Ban. SIN KEY.
---    - CloutHub: Egg Sniper, Auto Steal, God Mode, Auto Claim. SIN KEY.
---    Los 4 verificados (HTTP 200, nov 2026); la prueba final es en el
---    juego, porque un script puede dejar de jalar despues de un update.
---  * Se mantienen: Chilli Hub y Sena Hub (SIN KEY).
---  * ETIQUETA DE KEY: cada script muestra una etiqueta en su fila:
---    "SIN KEY" (blanca, no pide key) o "KEY" (gris, si pide key).
---  * Los scripts externos (con "url") se abren con Ejecutar (corre su
---    loadstring y abre su propio menu). No se apagan con Detener porque
---    ya abrieron su hub.
---  * Estilo del video del logo (v5): estrellas ✦, botones con borde
---    blanco, textos claros. Ventana 560x300, horizontal.
---  * Todo en blanco y negro (estilo STAR BABY, sin colores).
+-- CAMBIO v10 (RENOVACION VISUAL COMPLETA, con capturas de referencia):
+--  * PIE DE PAGINA: las 4 etiquetas del pie ya no se enciman. Posiciones
+--    fijas con anchos medidos, fuente 11, "¡Disfruta tu experiencia!" se
+--    acorta a "¡Disfruta!" y cada texto lleva TextTruncate por seguridad.
+--  * ENCABEZADOS: cada vista tiene su propio titulo y subtitulo:
+--    Inicio = INICIO / Informacion del usuario; Scripts = SCRIPTS /
+--    Scripts disponibles; Favoritos = FAVORITOS / Mis favoritos;
+--    Ajustes = AJUSTES / Configuracion del hub; Info = INFO /
+--    Acerca de STAR BABY. Se elimino la fila "» Scripts Disponibles"
+--    que salia en todas las pestanas (era redundante con el encabezado).
+--  * INICIO: tarjeta redisenada. Avatar + nombre + Display Name + ID +
+--    fecha "Desde:" en el bloque de identidad. Las estadisticas ahora
+--    son 2 cajas visuales (EJECUTADOS y FAVORITOS) con numero grande.
+--  * SCRIPTS: iconos uniformes "★" en todas las filas (antes "»" y "★"
+--    se veian al azar). El buscador ahora alinea el texto a la izquierda.
+--    Al ejecutar un script externo, el boton pasa a "Abierto" para que
+--    se vea que ya se ejecuto. Los locales siguen con Ejecutar/Detener.
+--  * FAVORITOS: mensaje elegante cuando no hay favoritos, y mensajes
+--    distintos para "sin scripts" y "sin resultados de busqueda".
+--  * AJUSTES: ahora es un panel de configuracion real con 3 apartados
+--    (COMO USAR, AGREGAR SCRIPTS, MIS DATOS) y un boton que SI funciona:
+--    "Restablecer mis datos" (borra el archivo y reinicia contadores y
+--    favoritos). No se agregaron opciones sin funcionamiento.
+--  * INFO: filas ordenadas (Version / Estado / Scripts), enlace de la
+--    pagina en su propia linea y boton Copiar. No hay boton "Abrir"
+--    porque Roblox/Delta no deja abrir el navegador desde el juego.
+--  * DISENO: se quitaron las estrellas de 4 puntas (no existen en la
+--    se veian como cuadritos □). Solo queda "★", que si se ve, y hay
+--    menos estrellas decorativas (6 en la barra, 10 en el contenido)
+--    para un fondo mas limpio. El boton de cerrar ya no es rojo:
+--    ahora es blanco con X negra (negro, gris y blanco solamente).
+--    El boton flotante ahora esta arriba a la izquierda (antes al
+--    centro), para que no tape el centro de la pantalla.
+--  * No se elimino ni se modifico ninguna funcion actual. Los 6 scripts,
+--    sus URLs, el guardado de datos y el loadstring siguen iguales.
+-- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
+-- nombre, Display Name, ID, fecha de primera vez, ejecutados y
+-- favoritos, guardados en StarBabyHub/userdata.json.
+-- CAMBIO v8 (link de la pagina en el hub): vista Info con PAGE_URL y
+-- boton "Copiar link de la pagina".
 -- NO PROBADO en el juego todavia.
 -- ADVERTENCIA: usar scripts te puede banear la cuenta. Usalo bajo tu propio riesgo.
 
@@ -41,11 +47,9 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
 
 local player = Players.LocalPlayer
-
--- Link de la pagina del hub (se muestra en la vista Info)
-local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 
 -- UI parent: gethui / CoreGui (PlayerGui no mostro la UI en Delta)
 local parent
@@ -57,9 +61,12 @@ if not parent then
     parent = player:WaitForChild("PlayerGui")
 end
 
+-- Link de la pagina del hub (se muestra en la vista Info)
+local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
+
 -- ============================================================
--- AGREGA TUS SCRIPTS AQUI
--- Formato: {name = "Nombre", desc = "Descripcion corta.", icon = "»",
+-- SCRIPTS (todos de Steal an Egg, todos SIN KEY)
+-- Formato: {name = "Nombre", desc = "Descripcion corta.", icon = "★",
 --           key = "SIN KEY" o "KEY", url = "https://..."}
 --  * Si pones "url", el boton Ejecutar corre ese loadstring (abre el
 --    hub externo). Si NO pones "url", pon su funcion en scriptFuncs
@@ -68,23 +75,17 @@ end
 --    o "KEY" (si pide key). Si no la pones, no sale etiqueta.
 -- ============================================================
 local scriptsList = {
-    {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "»", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
+    {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
     {name = "Sena Hub", desc = "Auto Steal, Botting Mode, Rift, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/senarblx/sena/refs/heads/main/loader"},
-    {name = "Monarch Hub", desc = "Auto Steal Eggs, Auto Farm, Auto Place.", icon = "»", key = "SIN KEY", url = "https://raw.githubusercontent.com/nobuxy/monarch.win/refs/heads/main/Monarch.lua"},
+    {name = "Monarch Hub", desc = "Auto Steal Eggs, Auto Farm, Auto Place.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/nobuxy/monarch.win/refs/heads/main/Monarch.lua"},
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
-    {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "»", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
+    {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
-    -- EJEMPLO (borralo y pon los tuyos):
-    -- {name = "Mi Script", desc = "Descripcion de mi script.", icon = "★", key = "SIN KEY"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
 -- tienen "url" arriba)
 local scriptFuncs = {}
--- EJEMPLO:
--- scriptFuncs["Mi Script"] = function(on)
---     if on then print("Mi Script prendido") else print("Mi Script apagado") end
--- end
 
 -- Estado de cada script (true = prendido)
 local running = {}
@@ -100,7 +101,6 @@ local searchText = ""
 -- El archivo vive en el executor (Delta): StarBabyHub/userdata.json
 -- Todo va en pcall: si el executor no deja guardar archivos, el hub
 -- sigue jalando, solo que los datos no se guardan al cerrar.
-local HttpService = game:GetService("HttpService")
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
 local userData = { firstUse = os.time(), executed = 0 }
@@ -167,22 +167,21 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = parent
 
 -- ---------- ESTRELLAS QUE SE MUEVEN (adentro de la ventana) ----------
--- Crea estrellas que titilan y flotan ADENTRO de un marco (barra lateral o
--- area de contenido). Llamar ANTES de poner los botones/texto para que las
--- estrellas queden detras de ellos.
-local starChars = {"✦", "✦", "★", "✦"}
+-- Solo "★" (la estrella de 4 puntas no existe en la fuente y se veia
+-- Pocas y discretas, para un fondo limpio. Llamar ANTES de poner los
+-- botones/texto para que las estrellas queden detras de ellos.
 local function makeStars(parentFrame, count)
     for i = 1, count do
+        local size = math.random(6, 11)
         local s = Instance.new("TextLabel")
-        local size = math.random(7, 14)
         s.Size = UDim2.new(0, size, 0, size)
         s.Position = UDim2.new(math.random(), 0, math.random(), 0)
         s.BackgroundTransparency = 1
         s.Font = Enum.Font.GothamBold
         s.TextSize = size
         s.TextColor3 = Color3.fromRGB(255, 255, 255)
-        s.Text = starChars[math.random(1, #starChars)]
-        s.TextTransparency = math.random() * 0.4
+        s.Text = "★"
+        s.TextTransparency = 0.3 + math.random() * 0.3
         s.Parent = parentFrame
         -- Titila (parpadea) y flota despacio dentro del marco
         task.spawn(function()
@@ -199,7 +198,6 @@ local function makeStars(parentFrame, count)
 end
 
 -- ---------- Ventana principal (ancha, como la foto) ----------
--- Mas chica que v2 (560x300) para que quepa completa en horizontal
 local main = Instance.new("Frame")
 main.Name = "Main"
 main.Size = UDim2.new(0, 560, 0, 300)
@@ -232,8 +230,8 @@ local sideCorner = Instance.new("UICorner")
 sideCorner.CornerRadius = UDim.new(0, 14)
 sideCorner.Parent = sidebar
 
--- Estrellas que se mueven en el fondo de la barra lateral
-makeStars(sidebar, 15)
+-- Estrellas que se mueven en el fondo de la barra lateral (pocas)
+makeStars(sidebar, 6)
 
 -- Logo: estrella + STAR BABY SCRIPTS
 local logoStar = Instance.new("TextLabel")
@@ -335,8 +333,8 @@ content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
 
--- Estrellas que se mueven en el fondo del area de contenido
-makeStars(content, 28)
+-- Estrellas que se mueven en el fondo del area de contenido (pocas)
+makeStars(content, 10)
 
 -- Botones minimizar / cerrar (arriba a la derecha)
 local minBtn = Instance.new("TextButton")
@@ -360,14 +358,15 @@ minStroke.Thickness = 1
 minStroke.Transparency = 0.6
 minStroke.Parent = minBtn
 
+-- Cerrar: blanco con X negra (negro, gris y blanco solamente, sin rojo)
 local closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 24, 0, 24)
 closeBtn.Position = UDim2.new(1, -30, 0, 6)
-closeBtn.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 closeBtn.BorderSizePixel = 0
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 14
-closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
 closeBtn.Text = "X"
 closeBtn.Parent = content
 
@@ -375,11 +374,11 @@ local closeCorner = Instance.new("UICorner")
 closeCorner.CornerRadius = UDim.new(0, 8)
 closeCorner.Parent = closeBtn
 
--- Boton flotante para reabrir
+-- Boton flotante para reabrir (arriba a la izquierda, no tapa el centro)
 local floatBtn = Instance.new("TextButton")
 floatBtn.Name = "FloatBtn"
 floatBtn.Size = UDim2.new(0, 80, 0, 32)
-floatBtn.Position = UDim2.new(0, 10, 0.5, -16)
+floatBtn.Position = UDim2.new(0, 10, 0, 60)
 floatBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
 floatBtn.BorderSizePixel = 0
 floatBtn.Font = Enum.Font.GothamBold
@@ -415,7 +414,7 @@ closeBtn.MouseButton1Click:Connect(hideHub)
 minBtn.MouseButton1Click:Connect(hideHub)
 floatBtn.MouseButton1Click:Connect(showHub)
 
--- Encabezado grande (como la foto)
+-- Encabezado (titulo y subtitulo cambian en cada vista)
 local headerTitle = Instance.new("TextLabel")
 headerTitle.Size = UDim2.new(1, -70, 0, 26)
 headerTitle.Position = UDim2.new(0, 14, 0, 6)
@@ -424,7 +423,7 @@ headerTitle.Font = Enum.Font.GothamBold
 headerTitle.TextSize = 20
 headerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 headerTitle.TextXAlignment = Enum.TextXAlignment.Left
-headerTitle.Text = "STAR BABY SCRIPTS"
+headerTitle.Text = "INICIO"
 headerTitle.Parent = content
 
 -- Brillo que se mueve en el encabezado
@@ -448,42 +447,10 @@ headerSub.Font = Enum.Font.Gotham
 headerSub.TextSize = 12
 headerSub.TextColor3 = Color3.fromRGB(195, 195, 195)
 headerSub.TextXAlignment = Enum.TextXAlignment.Left
-headerSub.Text = "Los mejores scripts en un solo lugar ★"
+headerSub.Text = "Información del usuario"
 headerSub.Parent = content
 
--- Fila: Scripts Disponibles + buscador
-local secIcon = Instance.new("TextLabel")
-secIcon.Size = UDim2.new(0, 24, 0, 24)
-secIcon.Position = UDim2.new(0, 14, 0, 50)
-secIcon.BackgroundTransparency = 1
-secIcon.Font = Enum.Font.GothamBold
-secIcon.TextSize = 16
-secIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
-secIcon.Text = "»"
-secIcon.Parent = content
-
-local secTitle = Instance.new("TextLabel")
-secTitle.Size = UDim2.new(0, 170, 0, 20)
-secTitle.Position = UDim2.new(0, 38, 0, 52)
-secTitle.BackgroundTransparency = 1
-secTitle.Font = Enum.Font.GothamBold
-secTitle.TextSize = 14
-secTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-secTitle.TextXAlignment = Enum.TextXAlignment.Left
-secTitle.Text = "Scripts Disponibles"
-secTitle.Parent = content
-
-local secSub = Instance.new("TextLabel")
-secSub.Size = UDim2.new(0, 220, 0, 14)
-secSub.Position = UDim2.new(0, 38, 0, 70)
-secSub.BackgroundTransparency = 1
-secSub.Font = Enum.Font.Gotham
-secSub.TextSize = 10
-secSub.TextColor3 = Color3.fromRGB(190, 190, 190)
-secSub.TextXAlignment = Enum.TextXAlignment.Left
-secSub.Text = "Selecciona un script para ejecutarlo"
-secSub.Parent = content
-
+-- Buscador (solo se ve en Scripts y Favoritos)
 local searchBox = Instance.new("TextBox")
 searchBox.Size = UDim2.new(0, 140, 0, 26)
 searchBox.Position = UDim2.new(1, -154, 0, 52)
@@ -492,6 +459,7 @@ searchBox.BorderSizePixel = 0
 searchBox.Font = Enum.Font.Gotham
 searchBox.TextSize = 12
 searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+searchBox.TextXAlignment = Enum.TextXAlignment.Left
 searchBox.PlaceholderText = "Buscar scripts..."
 searchBox.PlaceholderColor3 = Color3.fromRGB(140, 140, 140)
 searchBox.Text = ""
@@ -510,8 +478,8 @@ searchStroke.Parent = searchBox
 
 -- Lista de scripts (scroll)
 local listScroll = Instance.new("ScrollingFrame")
-listScroll.Size = UDim2.new(1, -28, 0, 162)
-listScroll.Position = UDim2.new(0, 14, 0, 86)
+listScroll.Size = UDim2.new(1, -28, 0, 170)
+listScroll.Position = UDim2.new(0, 14, 0, 82)
 listScroll.BackgroundTransparency = 1
 listScroll.BorderSizePixel = 0
 listScroll.ScrollBarThickness = 5
@@ -523,85 +491,21 @@ local listLayout = Instance.new("UIListLayout")
 listLayout.Padding = UDim.new(0, 8)
 listLayout.Parent = listScroll
 
--- Mensaje cuando no hay scripts
+-- Mensaje cuando la lista esta vacia (el texto cambia segun la vista)
 local emptyLabel = Instance.new("TextLabel")
 emptyLabel.Size = UDim2.new(1, 0, 0, 60)
 emptyLabel.BackgroundTransparency = 1
 emptyLabel.Font = Enum.Font.Gotham
 emptyLabel.TextSize = 12
 emptyLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
-emptyLabel.Text = "Sin scripts todavia.\nPasame el script + nombre y lo agrego."
+emptyLabel.Text = "Sin scripts todavia."
+emptyLabel.Visible = false
 emptyLabel.Parent = listScroll
-
--- Panel de Ajustes / Info (se muestra en vez de la lista)
-local infoPanel = Instance.new("Frame")
-infoPanel.Size = UDim2.new(1, -28, 0, 162)
-infoPanel.Position = UDim2.new(0, 14, 0, 86)
-infoPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-infoPanel.BorderSizePixel = 0
-infoPanel.Visible = false
-infoPanel.Parent = content
-
-local infoCorner = Instance.new("UICorner")
-infoCorner.CornerRadius = UDim.new(0, 10)
-infoCorner.Parent = infoPanel
-
-local infoStroke = Instance.new("UIStroke")
-infoStroke.Color = Color3.fromRGB(255, 255, 255)
-infoStroke.Thickness = 1
-infoStroke.Transparency = 0.7
-infoStroke.Parent = infoPanel
-
-local infoText = Instance.new("TextLabel")
-infoText.Size = UDim2.new(1, -16, 1, -16)
-infoText.Position = UDim2.new(0, 8, 0, 8)
-infoText.BackgroundTransparency = 1
-infoText.Font = Enum.Font.Gotham
-infoText.TextSize = 12
-infoText.TextColor3 = Color3.fromRGB(220, 220, 220)
-infoText.TextXAlignment = Enum.TextXAlignment.Left
-infoText.TextYAlignment = Enum.TextYAlignment.Top
-infoText.TextWrapped = true
-infoText.Parent = infoPanel
-
--- Boton para copiar el link de la pagina (solo se muestra en Info)
-local copyPageBtn = Instance.new("TextButton")
-copyPageBtn.Size = UDim2.new(1, -16, 0, 32)
-copyPageBtn.Position = UDim2.new(0, 8, 1, -40)
-copyPageBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-copyPageBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-copyPageBtn.Font = Enum.Font.GothamBold
-copyPageBtn.TextSize = 13
-copyPageBtn.Text = "Copiar link de la pagina"
-copyPageBtn.Visible = false
-copyPageBtn.Parent = infoPanel
-
-local copyPageCorner = Instance.new("UICorner")
-copyPageCorner.CornerRadius = UDim.new(0, 8)
-copyPageCorner.Parent = copyPageBtn
-
-copyPageBtn.MouseButton1Click:Connect(function()
-    local ok = false
-    pcall(function()
-        if setclipboard then
-            setclipboard(PAGE_URL)
-            ok = true
-        end
-    end)
-    if ok then
-        copyPageBtn.Text = "¡Copiado! ✓"
-    else
-        copyPageBtn.Text = "No se pudo copiar"
-    end
-    task.delay(1.5, function()
-        copyPageBtn.Text = "Copiar link de la pagina"
-    end)
-end)
 
 -- Panel de INICIO: INFORMACION DEL USUARIO (se muestra en vez de la lista)
 local homePanel = Instance.new("Frame")
-homePanel.Size = UDim2.new(1, -28, 0, 162)
-homePanel.Position = UDim2.new(0, 14, 0, 86)
+homePanel.Size = UDim2.new(1, -28, 0, 170)
+homePanel.Position = UDim2.new(0, 14, 0, 82)
 homePanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 homePanel.BorderSizePixel = 0
 homePanel.Visible = false
@@ -619,7 +523,7 @@ homeStroke.Parent = homePanel
 
 local homeTitle = Instance.new("TextLabel")
 homeTitle.Size = UDim2.new(1, -24, 0, 16)
-homeTitle.Position = UDim2.new(0, 12, 0, 8)
+homeTitle.Position = UDim2.new(0, 12, 0, 10)
 homeTitle.BackgroundTransparency = 1
 homeTitle.Font = Enum.Font.GothamBold
 homeTitle.TextSize = 13
@@ -631,7 +535,7 @@ homeTitle.Parent = homePanel
 -- Avatar de Roblox (se carga solo, no bloquea la UI)
 local homeAvatar = Instance.new("ImageLabel")
 homeAvatar.Size = UDim2.new(0, 64, 0, 64)
-homeAvatar.Position = UDim2.new(0, 12, 0, 32)
+homeAvatar.Position = UDim2.new(0, 12, 0, 34)
 homeAvatar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 homeAvatar.BorderSizePixel = 0
 homeAvatar.Image = ""
@@ -647,10 +551,10 @@ homeAvatarStroke.Thickness = 1
 homeAvatarStroke.Transparency = 0.5
 homeAvatarStroke.Parent = homeAvatar
 
--- Nombre de usuario de Roblox
+-- Bloque de identidad: usuario, Display Name, ID y fecha
 local homeUserName = Instance.new("TextLabel")
-homeUserName.Size = UDim2.new(1, -100, 0, 20)
-homeUserName.Position = UDim2.new(0, 88, 0, 32)
+homeUserName.Size = UDim2.new(1, -100, 0, 18)
+homeUserName.Position = UDim2.new(0, 88, 0, 34)
 homeUserName.BackgroundTransparency = 1
 homeUserName.Font = Enum.Font.GothamBold
 homeUserName.TextSize = 15
@@ -659,7 +563,6 @@ homeUserName.TextXAlignment = Enum.TextXAlignment.Left
 homeUserName.Text = "@" .. player.Name
 homeUserName.Parent = homePanel
 
--- Display Name
 local homeDisplayName = Instance.new("TextLabel")
 homeDisplayName.Size = UDim2.new(1, -100, 0, 16)
 homeDisplayName.Position = UDim2.new(0, 88, 0, 52)
@@ -671,7 +574,6 @@ homeDisplayName.TextXAlignment = Enum.TextXAlignment.Left
 homeDisplayName.Text = player.DisplayName
 homeDisplayName.Parent = homePanel
 
--- ID de usuario de Roblox
 local homeUserId = Instance.new("TextLabel")
 homeUserId.Size = UDim2.new(1, -100, 0, 16)
 homeUserId.Position = UDim2.new(0, 88, 0, 68)
@@ -683,43 +585,67 @@ homeUserId.TextXAlignment = Enum.TextXAlignment.Left
 homeUserId.Text = "ID: " .. tostring(player.UserId)
 homeUserId.Parent = homePanel
 
+local homeSince = Instance.new("TextLabel")
+homeSince.Size = UDim2.new(1, -100, 0, 16)
+homeSince.Position = UDim2.new(0, 88, 0, 84)
+homeSince.BackgroundTransparency = 1
+homeSince.Font = Enum.Font.Gotham
+homeSince.TextSize = 12
+homeSince.TextColor3 = Color3.fromRGB(170, 170, 170)
+homeSince.TextXAlignment = Enum.TextXAlignment.Left
+homeSince.Text = "Desde: —"
+homeSince.Parent = homePanel
+
 -- Linea divisoria
 local homeDivider = Instance.new("Frame")
 homeDivider.Size = UDim2.new(1, -24, 0, 1)
-homeDivider.Position = UDim2.new(0, 12, 0, 104)
+homeDivider.Position = UDim2.new(0, 12, 0, 108)
 homeDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 homeDivider.BackgroundTransparency = 0.75
 homeDivider.BorderSizePixel = 0
 homeDivider.Parent = homePanel
 
--- Estadisticas (3 columnas: valor grande + etiqueta chica)
-local function makeStat(x, valueText, captionText)
+-- Estadisticas como 2 cajas visuales (numero grande + etiqueta)
+local function makeStatBox(x, captionText)
+    local box = Instance.new("Frame")
+    box.Size = UDim2.new(0, 182, 0, 44)
+    box.Position = UDim2.new(0, x, 0, 118)
+    box.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    box.BorderSizePixel = 0
+    box.Parent = homePanel
+    local bc = Instance.new("UICorner")
+    bc.CornerRadius = UDim.new(0, 10)
+    bc.Parent = box
+    local bs = Instance.new("UIStroke")
+    bs.Color = Color3.fromRGB(255, 255, 255)
+    bs.Thickness = 1
+    bs.Transparency = 0.6
+    bs.Parent = box
     local v = Instance.new("TextLabel")
-    v.Size = UDim2.new(0, 120, 0, 18)
-    v.Position = UDim2.new(0, x, 0, 112)
+    v.Size = UDim2.new(1, 0, 0, 20)
+    v.Position = UDim2.new(0, 0, 0, 4)
     v.BackgroundTransparency = 1
     v.Font = Enum.Font.GothamBold
-    v.TextSize = 14
+    v.TextSize = 18
     v.TextColor3 = Color3.fromRGB(255, 255, 255)
     v.TextXAlignment = Enum.TextXAlignment.Center
-    v.Text = valueText
-    v.Parent = homePanel
+    v.Text = "0"
+    v.Parent = box
     local c = Instance.new("TextLabel")
-    c.Size = UDim2.new(0, 120, 0, 12)
-    c.Position = UDim2.new(0, x, 0, 130)
+    c.Size = UDim2.new(1, 0, 0, 12)
+    c.Position = UDim2.new(0, 0, 0, 26)
     c.BackgroundTransparency = 1
     c.Font = Enum.Font.Gotham
     c.TextSize = 9
     c.TextColor3 = Color3.fromRGB(170, 170, 170)
     c.TextXAlignment = Enum.TextXAlignment.Center
     c.Text = captionText
-    c.Parent = homePanel
+    c.Parent = box
     return v
 end
 
-local homeFirstUse = makeStat(12, "—", "PRIMERA VEZ")
-local homeExecuted = makeStat(138, "0", "EJECUTADOS")
-local homeFavs = makeStat(264, "0", "FAVORITOS")
+local homeExecuted = makeStatBox(12, "EJECUTADOS")
+local homeFavs = makeStatBox(208, "FAVORITOS")
 
 -- Cargar el avatar del usuario (no bloquea la UI)
 task.spawn(function()
@@ -733,7 +659,7 @@ end)
 
 -- Actualiza los datos del usuario en Inicio
 local function updateHome()
-    homeFirstUse.Text = os.date("%d/%m/%Y", userData.firstUse)
+    homeSince.Text = "Desde: " .. os.date("%d/%m/%Y", userData.firstUse)
     homeExecuted.Text = tostring(userData.executed)
     homeFavs.Text = tostring(favoritesCount())
 end
@@ -745,7 +671,225 @@ local function onScriptExecuted()
     updateHome()
 end
 
--- Barra de estado (abajo, como la foto)
+-- Panel de AJUSTES: panel de configuracion real (con scroll si hace falta)
+local settingsPanel = Instance.new("ScrollingFrame")
+settingsPanel.Size = UDim2.new(1, -28, 0, 170)
+settingsPanel.Position = UDim2.new(0, 14, 0, 82)
+settingsPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+settingsPanel.BorderSizePixel = 0
+settingsPanel.ScrollBarThickness = 5
+settingsPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
+settingsPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+settingsPanel.Visible = false
+settingsPanel.Parent = content
+
+local settingsCorner = Instance.new("UICorner")
+settingsCorner.CornerRadius = UDim.new(0, 10)
+settingsCorner.Parent = settingsPanel
+
+local settingsStroke = Instance.new("UIStroke")
+settingsStroke.Color = Color3.fromRGB(255, 255, 255)
+settingsStroke.Thickness = 1
+settingsStroke.Transparency = 0.7
+settingsStroke.Parent = settingsPanel
+
+local settingsLayout = Instance.new("UIListLayout")
+settingsLayout.Padding = UDim.new(0, 8)
+settingsLayout.Parent = settingsPanel
+
+local settingsPad = Instance.new("UIPadding")
+settingsPad.PaddingTop = UDim.new(0, 8)
+settingsPad.PaddingBottom = UDim.new(0, 8)
+settingsPad.PaddingLeft = UDim.new(0, 8)
+settingsPad.PaddingRight = UDim.new(0, 8)
+settingsPad.Parent = settingsPanel
+
+-- Apartado de ajustes: titulo + texto
+local function makeSettingSection(title, body, height)
+    local sec = Instance.new("Frame")
+    sec.Size = UDim2.new(1, 0, 0, height)
+    sec.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    sec.BorderSizePixel = 0
+    sec.Parent = settingsPanel
+    local sc = Instance.new("UICorner")
+    sc.CornerRadius = UDim.new(0, 8)
+    sc.Parent = sec
+    local ss = Instance.new("UIStroke")
+    ss.Color = Color3.fromRGB(255, 255, 255)
+    ss.Thickness = 1
+    ss.Transparency = 0.6
+    ss.Parent = sec
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.new(1, -16, 0, 16)
+    t.Position = UDim2.new(0, 8, 0, 6)
+    t.BackgroundTransparency = 1
+    t.Font = Enum.Font.GothamBold
+    t.TextSize = 12
+    t.TextColor3 = Color3.fromRGB(255, 255, 255)
+    t.TextXAlignment = Enum.TextXAlignment.Left
+    t.Text = title
+    t.Parent = sec
+    local b = Instance.new("TextLabel")
+    b.Size = UDim2.new(1, -16, 0, height - 26)
+    b.Position = UDim2.new(0, 8, 0, 22)
+    b.BackgroundTransparency = 1
+    b.Font = Enum.Font.Gotham
+    b.TextSize = 11
+    b.TextColor3 = Color3.fromRGB(200, 200, 200)
+    b.TextXAlignment = Enum.TextXAlignment.Left
+    b.TextYAlignment = Enum.TextYAlignment.Top
+    b.TextWrapped = true
+    b.Text = body
+    b.Parent = sec
+    return sec
+end
+
+makeSettingSection("CÓMO USAR",
+    "Enciende un script con Ejecutar. Los scripts con su propio menú se abren al ejecutarlos. Los demás se apagan con Detener.", 62)
+makeSettingSection("AGREGAR SCRIPTS",
+    "Para agregar un script, pásamelo a mí con su nombre y yo lo agrego al hub.", 48)
+makeSettingSection("MIS DATOS",
+    "Tus datos (primera vez, ejecutados y favoritos) se guardan en tu dispositivo.", 48)
+
+-- Boton que SI funciona: restablecer mis datos
+local resetBtn = Instance.new("TextButton")
+resetBtn.Size = UDim2.new(1, 0, 0, 32)
+resetBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+resetBtn.BorderSizePixel = 0
+resetBtn.Font = Enum.Font.GothamBold
+resetBtn.TextSize = 13
+resetBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+resetBtn.Text = "Restablecer mis datos"
+resetBtn.Parent = settingsPanel
+
+local resetCorner = Instance.new("UICorner")
+resetCorner.CornerRadius = UDim.new(0, 8)
+resetCorner.Parent = resetBtn
+
+-- Panel de INFO: filas ordenadas + enlace de la pagina + copiar
+local infoPanel = Instance.new("Frame")
+infoPanel.Size = UDim2.new(1, -28, 0, 170)
+infoPanel.Position = UDim2.new(0, 14, 0, 82)
+infoPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+infoPanel.BorderSizePixel = 0
+infoPanel.Visible = false
+infoPanel.Parent = content
+
+local infoCorner = Instance.new("UICorner")
+infoCorner.CornerRadius = UDim.new(0, 10)
+infoCorner.Parent = infoPanel
+
+local infoStroke = Instance.new("UIStroke")
+infoStroke.Color = Color3.fromRGB(255, 255, 255)
+infoStroke.Thickness = 1
+infoStroke.Transparency = 0.7
+infoStroke.Parent = infoPanel
+
+local infoTitle = Instance.new("TextLabel")
+infoTitle.Size = UDim2.new(1, -24, 0, 16)
+infoTitle.Position = UDim2.new(0, 12, 0, 10)
+infoTitle.BackgroundTransparency = 1
+infoTitle.Font = Enum.Font.GothamBold
+infoTitle.TextSize = 13
+infoTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+infoTitle.TextXAlignment = Enum.TextXAlignment.Left
+infoTitle.Text = "★  STAR BABY SCRIPTS"
+infoTitle.Parent = infoPanel
+
+-- Fila de info: etiqueta a la izquierda, valor a la derecha
+local function makeInfoRow(y, labelText, valueText)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(0, 90, 0, 18)
+    l.Position = UDim2.new(0, 12, 0, y)
+    l.BackgroundTransparency = 1
+    l.Font = Enum.Font.Gotham
+    l.TextSize = 12
+    l.TextColor3 = Color3.fromRGB(170, 170, 170)
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Text = labelText
+    l.Parent = infoPanel
+    local v = Instance.new("TextLabel")
+    v.Size = UDim2.new(1, -110, 0, 18)
+    v.Position = UDim2.new(0, 102, 0, y)
+    v.BackgroundTransparency = 1
+    v.Font = Enum.Font.GothamBold
+    v.TextSize = 12
+    v.TextColor3 = Color3.fromRGB(255, 255, 255)
+    v.TextXAlignment = Enum.TextXAlignment.Right
+    v.Text = valueText
+    v.Parent = infoPanel
+    return v
+end
+
+makeInfoRow(32, "Versión", "v10")
+makeInfoRow(52, "Estado", "Online")
+local infoScriptsValue = makeInfoRow(72, "Scripts", tostring(#scriptsList))
+
+-- Linea divisoria
+local infoDivider = Instance.new("Frame")
+infoDivider.Size = UDim2.new(1, -24, 0, 1)
+infoDivider.Position = UDim2.new(0, 12, 0, 96)
+infoDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+infoDivider.BackgroundTransparency = 0.75
+infoDivider.BorderSizePixel = 0
+infoDivider.Parent = infoPanel
+
+local infoPageLabel = Instance.new("TextLabel")
+infoPageLabel.Size = UDim2.new(1, -24, 0, 12)
+infoPageLabel.Position = UDim2.new(0, 12, 0, 104)
+infoPageLabel.BackgroundTransparency = 1
+infoPageLabel.Font = Enum.Font.Gotham
+infoPageLabel.TextSize = 11
+infoPageLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+infoPageLabel.TextXAlignment = Enum.TextXAlignment.Left
+infoPageLabel.Text = "Página"
+infoPageLabel.Parent = infoPanel
+
+local infoPageUrl = Instance.new("TextLabel")
+infoPageUrl.Size = UDim2.new(1, -24, 0, 14)
+infoPageUrl.Position = UDim2.new(0, 12, 0, 118)
+infoPageUrl.BackgroundTransparency = 1
+infoPageUrl.Font = Enum.Font.Gotham
+infoPageUrl.TextSize = 11
+infoPageUrl.TextColor3 = Color3.fromRGB(255, 255, 255)
+infoPageUrl.TextXAlignment = Enum.TextXAlignment.Left
+infoPageUrl.Text = PAGE_URL
+infoPageUrl.Parent = infoPanel
+
+-- Boton para copiar el link de la pagina
+local copyPageBtn = Instance.new("TextButton")
+copyPageBtn.Size = UDim2.new(1, -16, 0, 32)
+copyPageBtn.Position = UDim2.new(0, 8, 1, -40)
+copyPageBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+copyPageBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+copyPageBtn.Font = Enum.Font.GothamBold
+copyPageBtn.TextSize = 13
+copyPageBtn.Text = "Copiar link de la pagina"
+copyPageBtn.Parent = infoPanel
+
+local copyPageCorner = Instance.new("UICorner")
+copyPageCorner.CornerRadius = UDim.new(0, 8)
+copyPageCorner.Parent = copyPageBtn
+
+copyPageBtn.MouseButton1Click:Connect(function()
+    local ok = false
+    pcall(function()
+        if setclipboard then
+            setclipboard(PAGE_URL)
+            ok = true
+        end
+    end)
+    if ok then
+        copyPageBtn.Text = "¡Copiado!"
+    else
+        copyPageBtn.Text = "No se pudo copiar"
+    end
+    task.delay(1.5, function()
+        copyPageBtn.Text = "Copiar link de la pagina"
+    end)
+end)
+
+-- Barra de estado (abajo): 4 etiquetas con anchos medidos, sin encimarse
 local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
 statusBar.Position = UDim2.new(0, 14, 1, -40)
@@ -764,49 +908,56 @@ statusStroke.Transparency = 0.7
 statusStroke.Parent = statusBar
 
 local statusText = Instance.new("TextLabel")
-statusText.Size = UDim2.new(0, 110, 1, 0)
-statusText.Position = UDim2.new(0, 5, 0, 0)
+statusText.Size = UDim2.new(0, 95, 1, 0)
+statusText.Position = UDim2.new(0, 10, 0, 0)
 statusText.BackgroundTransparency = 1
 statusText.Font = Enum.Font.GothamBold
 statusText.TextSize = 11
 statusText.TextColor3 = Color3.fromRGB(255, 255, 255)
 statusText.TextXAlignment = Enum.TextXAlignment.Left
+statusText.TextTruncate = Enum.TextTruncate.AtEnd
 statusText.Text = "Estado: Online"
 statusText.Parent = statusBar
 
 local statusCount = Instance.new("TextLabel")
-statusCount.Size = UDim2.new(0, 70, 1, 0)
-statusCount.Position = UDim2.new(0, 120, 0, 0)
+statusCount.Size = UDim2.new(0, 80, 1, 0)
+statusCount.Position = UDim2.new(0, 110, 0, 0)
 statusCount.BackgroundTransparency = 1
 statusCount.Font = Enum.Font.GothamBold
 statusCount.TextSize = 11
 statusCount.TextColor3 = Color3.fromRGB(255, 255, 255)
+statusCount.TextXAlignment = Enum.TextXAlignment.Left
+statusCount.TextTruncate = Enum.TextTruncate.AtEnd
 statusCount.Text = "Scripts: 0"
 statusCount.Parent = statusBar
 
 local statusBrand = Instance.new("TextLabel")
-statusBrand.Size = UDim2.new(0, 110, 1, 0)
+statusBrand.Size = UDim2.new(0, 95, 1, 0)
 statusBrand.Position = UDim2.new(0, 195, 0, 0)
 statusBrand.BackgroundTransparency = 1
 statusBrand.Font = Enum.Font.GothamBold
 statusBrand.TextSize = 11
 statusBrand.TextColor3 = Color3.fromRGB(255, 255, 255)
-statusBrand.Text = "★ STAR BABY Scripts"
+statusBrand.TextXAlignment = Enum.TextXAlignment.Center
+statusBrand.TextTruncate = Enum.TextTruncate.AtEnd
+statusBrand.Text = "★ STAR BABY"
 statusBrand.Parent = statusBar
 
 local statusEnjoy = Instance.new("TextLabel")
-statusEnjoy.Size = UDim2.new(0, 115, 1, 0)
-statusEnjoy.Position = UDim2.new(1, -120, 0, 0)
+statusEnjoy.Size = UDim2.new(0, 97, 1, 0)
+statusEnjoy.Position = UDim2.new(0, 295, 0, 0)
 statusEnjoy.BackgroundTransparency = 1
 statusEnjoy.Font = Enum.Font.Gotham
 statusEnjoy.TextSize = 11
 statusEnjoy.TextColor3 = Color3.fromRGB(170, 170, 170)
 statusEnjoy.TextXAlignment = Enum.TextXAlignment.Right
-statusEnjoy.Text = "¡Disfruta tu experiencia!"
+statusEnjoy.TextTruncate = Enum.TextTruncate.AtEnd
+statusEnjoy.Text = "¡Disfruta!"
 statusEnjoy.Parent = statusBar
 
 -- Crear las filas de scripts
 local rowFrames = {}
+local favBtns = {}
 
 local function refreshList()
     local count = 0
@@ -824,9 +975,30 @@ local function refreshList()
             if show then count = count + 1 end
         end
     end
-    emptyLabel.Visible = (#scriptsList == 0)
+    -- Mensaje elegante segun la vista, solo cuando no hay nada que mostrar
+    if count == 0 then
+        emptyLabel.Visible = true
+        if currentView == "Favoritos" then
+            emptyLabel.Text = "Aún no tienes favoritos.\nToca la estrella ☆ de un script para guardarlo aquí."
+        elseif #scriptsList == 0 then
+            emptyLabel.Text = "Sin scripts todavia.\nPasame el script + nombre y lo agrego."
+        else
+            emptyLabel.Text = "No se encontró ningún script.\nPrueba con otro nombre."
+        end
+    else
+        emptyLabel.Visible = false
+    end
     statusCount.Text = "Scripts: " .. tostring(#scriptsList)
 end
+
+-- Encabezados de cada vista (titulo + subtitulo)
+local viewHeaders = {
+    Inicio = {"INICIO", "Información del usuario"},
+    Scripts = {"SCRIPTS", "Scripts disponibles"},
+    Favoritos = {"FAVORITOS", "Mis favoritos"},
+    Ajustes = {"AJUSTES", "Configuración del hub"},
+    Info = {"INFO", "Acerca de STAR BABY"},
+}
 
 local function setView(view)
     currentView = view
@@ -839,51 +1011,39 @@ local function setView(view)
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
         end
     end
+    -- Encabezado propio de cada vista
+    local h = viewHeaders[view]
+    if h then
+        headerTitle.Text = h[1]
+        headerSub.Text = h[2]
+    end
+    -- Mostrar solo el panel de la vista actual
     if view == "Inicio" then
         listScroll.Visible = false
         searchBox.Visible = false
-        secTitle.Visible = false
-        secSub.Visible = false
-        infoPanel.Visible = false
-        copyPageBtn.Visible = false
         homePanel.Visible = true
+        settingsPanel.Visible = false
+        infoPanel.Visible = false
         updateHome()
-        headerTitle.Text = "INICIO"
-        headerSub.Text = "Tu información en STAR BABY"
+    elseif view == "Scripts" or view == "Favoritos" then
+        listScroll.Visible = true
+        searchBox.Visible = true
+        homePanel.Visible = false
+        settingsPanel.Visible = false
+        infoPanel.Visible = false
     elseif view == "Ajustes" then
         listScroll.Visible = false
         searchBox.Visible = false
-        secTitle.Visible = true
-        secSub.Visible = true
-        infoPanel.Visible = true
-        copyPageBtn.Visible = false
         homePanel.Visible = false
-        infoText.Size = UDim2.new(1, -16, 1, -16)
-        infoText.Text = "AJUSTES\n\n• Los scripts se prenden con Ejecutar y se apagan con Detener.\n• Para agregar un script, ponlo en la tabla scriptsList y su funcion en scriptFuncs, o pasamelo a mi y yo lo pongo.\n• Si un script no jala, avisame y lo arreglo."
-        headerTitle.Text = "Ajustes"
-        headerSub.Text = "Configuracion del hub"
+        settingsPanel.Visible = true
+        infoPanel.Visible = false
     elseif view == "Info" then
         listScroll.Visible = false
         searchBox.Visible = false
-        secTitle.Visible = true
-        secSub.Visible = true
+        homePanel.Visible = false
+        settingsPanel.Visible = false
         infoPanel.Visible = true
-        copyPageBtn.Visible = true
-        homePanel.Visible = false
-        infoText.Size = UDim2.new(1, -16, 1, -52)
-        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS v9\nScripts: " .. tostring(#scriptsList) .. " — Estado: Online\n\nPagina:\n" .. PAGE_URL
-        headerTitle.Text = "Info"
-        headerSub.Text = "Acerca del hub"
-    else
-        listScroll.Visible = true
-        searchBox.Visible = true
-        secTitle.Visible = true
-        secSub.Visible = true
-        infoPanel.Visible = false
-        copyPageBtn.Visible = false
-        homePanel.Visible = false
-        headerTitle.Text = "STAR BABY SCRIPTS"
-        headerSub.Text = "Los mejores scripts en un solo lugar ★"
+        infoScriptsValue.Text = tostring(#scriptsList)
     end
     refreshList()
 end
@@ -1012,12 +1172,15 @@ for _, info in ipairs(scriptsList) do
         if info.url then
             -- Script externo (Chilli Hub, Sena Hub, etc.): corre su
             -- loadstring y abre su propio menu. No se apaga con Detener
-            -- porque ya abrio su hub.
+            -- porque ya abrio su hub. El boton muestra "Abierto" para
+            -- que se vea que ya se ejecuto.
             local ok = pcall(function()
                 loadstring(game:HttpGet(info.url))()
             end)
             if ok then
                 onScriptExecuted()
+                runBtn.Text = "Abierto"
+                runBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
             end
         else
             local on = not running[info.name]
@@ -1050,7 +1213,28 @@ for _, info in ipairs(scriptsList) do
     end)
 
     rowFrames[info.name] = row
+    favBtns[info.name] = favBtn
 end
+
+-- Restablecer mis datos (Ajustes): borra el archivo y reinicia todo
+resetBtn.MouseButton1Click:Connect(function()
+    pcall(function() delfile(DATA_FILE) end)
+    userData.firstUse = os.time()
+    userData.executed = 0
+    for name, _ in pairs(favorites) do
+        favorites[name] = nil
+    end
+    for _, fb in pairs(favBtns) do
+        fb.Text = "☆"
+    end
+    saveUserData()
+    updateHome()
+    refreshList()
+    resetBtn.Text = "¡Datos restablecidos!"
+    task.delay(1.5, function()
+        resetBtn.Text = "Restablecer mis datos"
+    end)
+end)
 
 for n, b in pairs(navBtns) do
     b.MouseButton1Click:Connect(function()
@@ -1065,4 +1249,4 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v9 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v10 cargado (SIN PROBAR).")
