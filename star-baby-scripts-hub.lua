@@ -1,5 +1,18 @@
--- STAR BABY SCRIPTS | Hub v8 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v9 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
+-- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO):
+--  * NUEVO: la vista Inicio ya NO muestra la lista de scripts. Ahora
+--    muestra un panel "INFORMACION DEL USUARIO" con: avatar de Roblox,
+--    nombre de usuario, Display Name, ID, fecha de primera vez que uso
+--    el hub, scripts ejecutados y favoritos guardados.
+--  * Los datos se guardan en un archivo (StarBabyHub/userdata.json) con
+--    writefile/readfile, asi se mantienen al volver a abrir el hub.
+--    Si el executor no deja guardar archivos, los datos solo viven
+--    mientras el hub esta abierto (se avisa en el codigo con pcall).
+--  * El contador de ejecutados sube cada vez que se ejecuta un script.
+--  * Los favoritos se guardan en el mismo archivo y su cantidad es real.
+--  * La vista SCRIPTS sigue siendo la biblioteca de todos los scripts.
+--  * No se elimino ni se modifico ninguna funcion actual.
 -- CAMBIO v8 (link de la pagina en el hub):
 --  * NUEVO: en la vista Info ahora sale el link de la pagina del hub
 --    (https://sepa12.github.io/star-baby-scripts/) con un boton
@@ -81,6 +94,70 @@ local favorites = {}
 local currentView = "Inicio"
 -- Texto de busqueda
 local searchText = ""
+
+-- ============ DATOS DEL USUARIO (se guardan en archivo) ============
+-- Se guarda: primera vez que uso el hub, scripts ejecutados y favoritos.
+-- El archivo vive en el executor (Delta): StarBabyHub/userdata.json
+-- Todo va en pcall: si el executor no deja guardar archivos, el hub
+-- sigue jalando, solo que los datos no se guardan al cerrar.
+local HttpService = game:GetService("HttpService")
+local DATA_FOLDER = "StarBabyHub"
+local DATA_FILE = DATA_FOLDER .. "/userdata.json"
+local userData = { firstUse = os.time(), executed = 0 }
+
+local function favoritesArray()
+    local t = {}
+    for name, v in pairs(favorites) do
+        if v then table.insert(t, name) end
+    end
+    return t
+end
+
+local function favoritesCount()
+    local n = 0
+    for _, v in pairs(favorites) do
+        if v then n = n + 1 end
+    end
+    return n
+end
+
+local function saveUserData()
+    pcall(function()
+        if makefolder and isfolder and not isfolder(DATA_FOLDER) then
+            makefolder(DATA_FOLDER)
+        end
+        local data = {
+            userId = player.UserId,
+            firstUse = userData.firstUse,
+            executed = userData.executed,
+            favorites = favoritesArray(),
+        }
+        writefile(DATA_FILE, HttpService:JSONEncode(data))
+    end)
+end
+
+local function loadUserData()
+    local ok, content = pcall(function() return readfile(DATA_FILE) end)
+    if ok and content and content ~= "" then
+        local ok2, data = pcall(function() return HttpService:JSONDecode(content) end)
+        if ok2 and type(data) == "table" and data.userId == player.UserId then
+            userData.firstUse = data.firstUse or os.time()
+            userData.executed = data.executed or 0
+            if type(data.favorites) == "table" then
+                for _, name in ipairs(data.favorites) do
+                    favorites[name] = true
+                end
+            end
+            return
+        end
+    end
+    -- Usuario nuevo (o no hay archivo): la primera vez es ahora
+    userData.firstUse = os.time()
+    userData.executed = 0
+    saveUserData()
+end
+
+loadUserData()
 
 -- ============ UI ============
 local gui = Instance.new("ScreenGui")
@@ -521,6 +598,153 @@ copyPageBtn.MouseButton1Click:Connect(function()
     end)
 end)
 
+-- Panel de INICIO: INFORMACION DEL USUARIO (se muestra en vez de la lista)
+local homePanel = Instance.new("Frame")
+homePanel.Size = UDim2.new(1, -28, 0, 162)
+homePanel.Position = UDim2.new(0, 14, 0, 86)
+homePanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+homePanel.BorderSizePixel = 0
+homePanel.Visible = false
+homePanel.Parent = content
+
+local homeCorner = Instance.new("UICorner")
+homeCorner.CornerRadius = UDim.new(0, 10)
+homeCorner.Parent = homePanel
+
+local homeStroke = Instance.new("UIStroke")
+homeStroke.Color = Color3.fromRGB(255, 255, 255)
+homeStroke.Thickness = 1
+homeStroke.Transparency = 0.7
+homeStroke.Parent = homePanel
+
+local homeTitle = Instance.new("TextLabel")
+homeTitle.Size = UDim2.new(1, -24, 0, 16)
+homeTitle.Position = UDim2.new(0, 12, 0, 8)
+homeTitle.BackgroundTransparency = 1
+homeTitle.Font = Enum.Font.GothamBold
+homeTitle.TextSize = 13
+homeTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+homeTitle.TextXAlignment = Enum.TextXAlignment.Left
+homeTitle.Text = "★  INFORMACIÓN DEL USUARIO"
+homeTitle.Parent = homePanel
+
+-- Avatar de Roblox (se carga solo, no bloquea la UI)
+local homeAvatar = Instance.new("ImageLabel")
+homeAvatar.Size = UDim2.new(0, 64, 0, 64)
+homeAvatar.Position = UDim2.new(0, 12, 0, 32)
+homeAvatar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+homeAvatar.BorderSizePixel = 0
+homeAvatar.Image = ""
+homeAvatar.Parent = homePanel
+
+local homeAvatarCorner = Instance.new("UICorner")
+homeAvatarCorner.CornerRadius = UDim.new(0, 12)
+homeAvatarCorner.Parent = homeAvatar
+
+local homeAvatarStroke = Instance.new("UIStroke")
+homeAvatarStroke.Color = Color3.fromRGB(255, 255, 255)
+homeAvatarStroke.Thickness = 1
+homeAvatarStroke.Transparency = 0.5
+homeAvatarStroke.Parent = homeAvatar
+
+-- Nombre de usuario de Roblox
+local homeUserName = Instance.new("TextLabel")
+homeUserName.Size = UDim2.new(1, -100, 0, 20)
+homeUserName.Position = UDim2.new(0, 88, 0, 32)
+homeUserName.BackgroundTransparency = 1
+homeUserName.Font = Enum.Font.GothamBold
+homeUserName.TextSize = 15
+homeUserName.TextColor3 = Color3.fromRGB(255, 255, 255)
+homeUserName.TextXAlignment = Enum.TextXAlignment.Left
+homeUserName.Text = "@" .. player.Name
+homeUserName.Parent = homePanel
+
+-- Display Name
+local homeDisplayName = Instance.new("TextLabel")
+homeDisplayName.Size = UDim2.new(1, -100, 0, 16)
+homeDisplayName.Position = UDim2.new(0, 88, 0, 52)
+homeDisplayName.BackgroundTransparency = 1
+homeDisplayName.Font = Enum.Font.Gotham
+homeDisplayName.TextSize = 12
+homeDisplayName.TextColor3 = Color3.fromRGB(200, 200, 200)
+homeDisplayName.TextXAlignment = Enum.TextXAlignment.Left
+homeDisplayName.Text = player.DisplayName
+homeDisplayName.Parent = homePanel
+
+-- ID de usuario de Roblox
+local homeUserId = Instance.new("TextLabel")
+homeUserId.Size = UDim2.new(1, -100, 0, 16)
+homeUserId.Position = UDim2.new(0, 88, 0, 68)
+homeUserId.BackgroundTransparency = 1
+homeUserId.Font = Enum.Font.Gotham
+homeUserId.TextSize = 12
+homeUserId.TextColor3 = Color3.fromRGB(170, 170, 170)
+homeUserId.TextXAlignment = Enum.TextXAlignment.Left
+homeUserId.Text = "ID: " .. tostring(player.UserId)
+homeUserId.Parent = homePanel
+
+-- Linea divisoria
+local homeDivider = Instance.new("Frame")
+homeDivider.Size = UDim2.new(1, -24, 0, 1)
+homeDivider.Position = UDim2.new(0, 12, 0, 104)
+homeDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+homeDivider.BackgroundTransparency = 0.75
+homeDivider.BorderSizePixel = 0
+homeDivider.Parent = homePanel
+
+-- Estadisticas (3 columnas: valor grande + etiqueta chica)
+local function makeStat(x, valueText, captionText)
+    local v = Instance.new("TextLabel")
+    v.Size = UDim2.new(0, 120, 0, 18)
+    v.Position = UDim2.new(0, x, 0, 112)
+    v.BackgroundTransparency = 1
+    v.Font = Enum.Font.GothamBold
+    v.TextSize = 14
+    v.TextColor3 = Color3.fromRGB(255, 255, 255)
+    v.TextXAlignment = Enum.TextXAlignment.Center
+    v.Text = valueText
+    v.Parent = homePanel
+    local c = Instance.new("TextLabel")
+    c.Size = UDim2.new(0, 120, 0, 12)
+    c.Position = UDim2.new(0, x, 0, 130)
+    c.BackgroundTransparency = 1
+    c.Font = Enum.Font.Gotham
+    c.TextSize = 9
+    c.TextColor3 = Color3.fromRGB(170, 170, 170)
+    c.TextXAlignment = Enum.TextXAlignment.Center
+    c.Text = captionText
+    c.Parent = homePanel
+    return v
+end
+
+local homeFirstUse = makeStat(12, "—", "PRIMERA VEZ")
+local homeExecuted = makeStat(138, "0", "EJECUTADOS")
+local homeFavs = makeStat(264, "0", "FAVORITOS")
+
+-- Cargar el avatar del usuario (no bloquea la UI)
+task.spawn(function()
+    local ok, thumb = pcall(function()
+        return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+    end)
+    if ok and thumb and thumb ~= "" then
+        homeAvatar.Image = thumb
+    end
+end)
+
+-- Actualiza los datos del usuario en Inicio
+local function updateHome()
+    homeFirstUse.Text = os.date("%d/%m/%Y", userData.firstUse)
+    homeExecuted.Text = tostring(userData.executed)
+    homeFavs.Text = tostring(favoritesCount())
+end
+
+-- Se llama cada vez que se ejecuta un script
+local function onScriptExecuted()
+    userData.executed = userData.executed + 1
+    saveUserData()
+    updateHome()
+end
+
 -- Barra de estado (abajo, como la foto)
 local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
@@ -615,11 +839,25 @@ local function setView(view)
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
         end
     end
-    if view == "Ajustes" then
+    if view == "Inicio" then
         listScroll.Visible = false
         searchBox.Visible = false
+        secTitle.Visible = false
+        secSub.Visible = false
+        infoPanel.Visible = false
+        copyPageBtn.Visible = false
+        homePanel.Visible = true
+        updateHome()
+        headerTitle.Text = "INICIO"
+        headerSub.Text = "Tu información en STAR BABY"
+    elseif view == "Ajustes" then
+        listScroll.Visible = false
+        searchBox.Visible = false
+        secTitle.Visible = true
+        secSub.Visible = true
         infoPanel.Visible = true
         copyPageBtn.Visible = false
+        homePanel.Visible = false
         infoText.Size = UDim2.new(1, -16, 1, -16)
         infoText.Text = "AJUSTES\n\n• Los scripts se prenden con Ejecutar y se apagan con Detener.\n• Para agregar un script, ponlo en la tabla scriptsList y su funcion en scriptFuncs, o pasamelo a mi y yo lo pongo.\n• Si un script no jala, avisame y lo arreglo."
         headerTitle.Text = "Ajustes"
@@ -627,17 +865,23 @@ local function setView(view)
     elseif view == "Info" then
         listScroll.Visible = false
         searchBox.Visible = false
+        secTitle.Visible = true
+        secSub.Visible = true
         infoPanel.Visible = true
         copyPageBtn.Visible = true
+        homePanel.Visible = false
         infoText.Size = UDim2.new(1, -16, 1, -52)
-        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS v8\nScripts: " .. tostring(#scriptsList) .. " — Estado: Online\n\nPagina:\n" .. PAGE_URL
+        infoText.Text = "INFO\n\n★ STAR BABY SCRIPTS v9\nScripts: " .. tostring(#scriptsList) .. " — Estado: Online\n\nPagina:\n" .. PAGE_URL
         headerTitle.Text = "Info"
         headerSub.Text = "Acerca del hub"
     else
         listScroll.Visible = true
         searchBox.Visible = true
+        secTitle.Visible = true
+        secSub.Visible = true
         infoPanel.Visible = false
         copyPageBtn.Visible = false
+        homePanel.Visible = false
         headerTitle.Text = "STAR BABY SCRIPTS"
         headerSub.Text = "Los mejores scripts en un solo lugar ★"
     end
@@ -751,7 +995,7 @@ for _, info in ipairs(scriptsList) do
     favBtn.Font = Enum.Font.GothamBold
     favBtn.TextSize = 14
     favBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    favBtn.Text = "☆"
+    favBtn.Text = favorites[info.name] and "★" or "☆"
     favBtn.Parent = row
 
     local favCorner = Instance.new("UICorner")
@@ -769,9 +1013,12 @@ for _, info in ipairs(scriptsList) do
             -- Script externo (Chilli Hub, Sena Hub, etc.): corre su
             -- loadstring y abre su propio menu. No se apaga con Detener
             -- porque ya abrio su hub.
-            pcall(function()
+            local ok = pcall(function()
                 loadstring(game:HttpGet(info.url))()
             end)
+            if ok then
+                onScriptExecuted()
+            end
         else
             local on = not running[info.name]
             running[info.name] = on
@@ -780,6 +1027,7 @@ for _, info in ipairs(scriptsList) do
                 pcall(fn, on)
             end
             if on then
+                onScriptExecuted()
                 runBtn.Text = "■ Detener"
                 runBtn.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
             else
@@ -796,6 +1044,8 @@ for _, info in ipairs(scriptsList) do
         else
             favBtn.Text = "☆"
         end
+        saveUserData()
+        updateHome()
         refreshList()
     end)
 
@@ -815,4 +1065,4 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v8 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v9 cargado (SIN PROBAR).")
