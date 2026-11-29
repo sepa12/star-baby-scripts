@@ -1,33 +1,16 @@
--- STAR BABY SCRIPTS | Hub v13 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v14 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v13 (SUGERENCIAS, reemplaza Ayuda):
---  * Se ELIMINO la pestana "Ayuda". En su lugar, nueva pestana
---    "SUGERENCIAS": formulario para enviar ideas y reportes a Brandon.
---  * Formulario: 4 categorias (Nueva idea, Nuevo script, Nueva función,
---    Reportar error), caja de texto (max 500 caracteres, con contador),
---    boton ENVIAR SUGERENCIA y confirmacion. No deja enviar vacio.
---  * Envio a Discord: cada sugerencia se manda al canal privado de
---    Brandon con un webhook (nombre, categoria, contenido, fecha/hora
---    e ID unico "SB-..."). Si el envio falla, se guarda en el archivo
---    local (StarBabyHub/suggestions.json) y se reintenta al abrir el
---    hub. "MIS SUGERENCIAS" muestra las que TU enviaste (este dispositivo).
---  * El boton "Panel del propietario" sigue en esta pestana pero SOLO
---    se ve con la cuenta de Brandon (UserId). La ayuda corta quedo al
---    final de Sugerencias (cierra el hub y vuelve a ejecutarlo + Discord).
---  * LIMITES HONESTOS (sin servidor no se puede mas):
---    - El panel de administrador con TODAS las sugerencias NO puede
---      vivir en el hub: cada usuario guarda sus sugerencias en SU
---      dispositivo, y no hay un servidor que las junte. El lugar
---      donde Brandon ve TODAS las sugerencias es su canal privado de
---      Discord (cada mensaje trae usuario, categoria, contenido,
---      fecha e ID). Ahi las marca con reacciones (PENDIENTE/APROBADA/
---      RECHAZADA) o las borra. El hub solo muestra MIS sugerencias.
---    - La URL del webhook queda escrita en este script publico: quien
---      la lea podria mandar mensajes a ese canal. Si eso pasa, Brandon
---      borra el webhook en Discord, crea uno nuevo y se actualiza aqui.
---    - SUGGESTION_WEBHOOK_URL esta VACIA hasta que Brandon pase la URL
---      de su webhook. Sin ella, las sugerencias solo se guardan en el
---      dispositivo y se envian cuando se configure.
+-- CAMBIO v14 (webhook de Discord ACTIVADO):
+--  * SUGGESTION_WEBHOOK_URL ya tiene la URL del webhook del canal
+--    privado de Brandon. El envio a Discord YA ESTA ACTIVO.
+--  * La URL se PROBO con curl antes de subirla: HTTP 204 (Discord
+--    acepto el mensaje de prueba, que llego al canal privado).
+--  * ADVERTENCIA: la URL del webhook queda escrita en este script
+--    publico. Quien la lea podria mandar mensajes a ese canal. Si eso
+--    pasa, Brandon borra el webhook en Discord, crea uno nuevo y se
+--    actualiza aqui.
+--  * Lo demas es igual que v13 (formulario, categorias, 500 caracteres,
+--    guardado local y reintento, MIS SUGERENCIAS, panel del propietario).
 --  * No se elimino ni se modifico ninguna funcion actual. Los 6 scripts,
 --    sus URLs, el guardado de datos y el loadstring siguen iguales.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
@@ -191,7 +174,7 @@ end
 -- Por eso se usa la funcion "request" del executor (Delta), que corre
 -- en el dispositivo del jugador. Eso tambien evita el bloqueo que
 -- Discord aplica a las IPs de los servidores de Roblox.
-local SUGGESTION_WEBHOOK_URL = "" -- Brandon pone aqui la URL del webhook de su canal privado
+local SUGGESTION_WEBHOOK_URL = "https://discord.com/api/webhooks/1576479039231631500/X-f96hozYpd_DvoHPDnkaI_2peEyCl6O0nMmchn0RKx5M1Qv4b_xe5vfTfrXTm02vpWP" -- Webhook del canal privado de Brandon (Discord). PROBADO con curl: HTTP 204.
 local SUGGESTION_FILE = DATA_FOLDER .. "/suggestions.json"
 local mySuggestions = {} -- las sugerencias que TU enviaste desde este dispositivo
 
@@ -1226,7 +1209,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v13")
+makeInfoRow(36, "Versión", "v14")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -2041,4 +2024,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v13 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v14 cargado (SIN PROBAR).")
