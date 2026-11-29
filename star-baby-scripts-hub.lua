@@ -1,38 +1,33 @@
--- STAR BABY SCRIPTS | Hub v10 (SIN PROBAR)
+-- STAR BABY SCRIPTS | Hub v11 (SIN PROBAR)
 -- Para Delta Executor en iPhone.
--- CAMBIO v10 (RENOVACION VISUAL COMPLETA, con capturas de referencia):
---  * PIE DE PAGINA: las 4 etiquetas del pie ya no se enciman. Posiciones
---    fijas con anchos medidos, fuente 11, "¡Disfruta tu experiencia!" se
---    acorta a "¡Disfruta!" y cada texto lleva TextTruncate por seguridad.
---  * ENCABEZADOS: cada vista tiene su propio titulo y subtitulo:
---    Inicio = INICIO / Informacion del usuario; Scripts = SCRIPTS /
---    Scripts disponibles; Favoritos = FAVORITOS / Mis favoritos;
---    Ajustes = AJUSTES / Configuracion del hub; Info = INFO /
---    Acerca de STAR BABY. Se elimino la fila "» Scripts Disponibles"
---    que salia en todas las pestanas (era redundante con el encabezado).
---  * INICIO: tarjeta redisenada. Avatar + nombre + Display Name + ID +
---    fecha "Desde:" en el bloque de identidad. Las estadisticas ahora
---    son 2 cajas visuales (EJECUTADOS y FAVORITOS) con numero grande.
---  * SCRIPTS: iconos uniformes "★" en todas las filas (antes "»" y "★"
---    se veian al azar). El buscador ahora alinea el texto a la izquierda.
---    Al ejecutar un script externo, el boton pasa a "Abierto" para que
---    se vea que ya se ejecuto. Los locales siguen con Ejecutar/Detener.
---  * FAVORITOS: mensaje elegante cuando no hay favoritos, y mensajes
---    distintos para "sin scripts" y "sin resultados de busqueda".
---  * AJUSTES: ahora es un panel de configuracion real con 3 apartados
---    (COMO USAR, AGREGAR SCRIPTS, MIS DATOS) y un boton que SI funciona:
---    "Restablecer mis datos" (borra el archivo y reinicia contadores y
---    favoritos). No se agregaron opciones sin funcionamiento.
---  * INFO: filas ordenadas (Version / Estado / Scripts), enlace de la
---    pagina en su propia linea y boton Copiar. No hay boton "Abrir"
---    porque Roblox/Delta no deja abrir el navegador desde el juego.
---  * DISENO: se quitaron las estrellas de 4 puntas (no existen en la
---    se veian como cuadritos □). Solo queda "★", que si se ve, y hay
---    menos estrellas decorativas (6 en la barra, 10 en el contenido)
---    para un fondo mas limpio. El boton de cerrar ya no es rojo:
---    ahora es blanco con X negra (negro, gris y blanco solamente).
---    El boton flotante ahora esta arriba a la izquierda (antes al
---    centro), para que no tape el centro de la pantalla.
+-- CAMBIO v11 (RENOVACION Y MEJORAS, con capturas de v10):
+--  * INICIO: la tarjeta subio (ahora empieza en y=52, altura 200) para
+--    que no quede tanto espacio vacio entre el titulo y la tarjeta.
+--  * SCRIPTS: el buscador se reconstruyo (marco + caja de texto con
+--    relleno a la izquierda y sin contorno en el texto). La lista ahora
+--    tiene relleno abajo para que la ultima tarjeta no quede cortada.
+--  * FAVORITOS: mensaje vacio centrado: "Todavía no tienes scripts
+--    favoritos". Se conserva el buscador.
+--  * AJUSTES: el panel subio (y=52, altura 200) y las secciones son mas
+--    compactas, para que el ultimo apartado y el boton ya no queden
+--    cortados. Se agrego la seccion "Panel del propietario".
+--  * PANEL DEL PROPIETARIO (nuevo, en Ajustes): solo se ve con TU
+--    cuenta (UserId). Pide contrasena para entrar. La contrasena NUNCA
+--    se guarda en el codigo: solo se guarda su huella (hash) en TU
+--    archivo local (StarBabyHub/userdata.json). Tiene opcion para
+--    cambiar la contrasena. La contrasena solo protege este panel.
+--  * BARRA INFERIOR: ahora solo 3 elementos (Estado, Scripts,
+--    STAR BABY), distribuidos uniformemente, sin "¡Disfruta!".
+--  * DISENO: menos estrellas decorativas (4 en la barra, 6 en el
+--    contenido), mas tenues, para un fondo mas limpio.
+--  * NOTA DE SEGURIDAD DEL PANEL: este hub es un script de cliente
+--    (Lua) que se descarga de una URL publica de GitHub. NO hay un
+--    servidor ni un backend que valide la contrasena. Por eso la
+--    contrasena NO es seguridad real: cualquiera que abra el script
+--    puede ver como funciona y saltarse el bloqueo. Lo que SI hace:
+--    solo tu cuenta ve el boton, y un usuario normal que corre el
+--    loadstring NO puede entrar. Un usuario que edite el codigo a
+--    proposito SI podria saltarlo. Es lo maximo posible sin servidor.
 --  * No se elimino ni se modifico ninguna funcion actual. Los 6 scripts,
 --    sus URLs, el guardado de datos y el loadstring siguen iguales.
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
@@ -103,7 +98,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0 }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil }
 
 local function favoritesArray()
     local t = {}
@@ -131,6 +126,7 @@ local function saveUserData()
             firstUse = userData.firstUse,
             executed = userData.executed,
             favorites = favoritesArray(),
+            ownerPassHash = userData.ownerPassHash,
         }
         writefile(DATA_FILE, HttpService:JSONEncode(data))
     end)
@@ -143,6 +139,7 @@ local function loadUserData()
         if ok2 and type(data) == "table" and data.userId == player.UserId then
             userData.firstUse = data.firstUse or os.time()
             userData.executed = data.executed or 0
+            userData.ownerPassHash = data.ownerPassHash
             if type(data.favorites) == "table" then
                 for _, name in ipairs(data.favorites) do
                     favorites[name] = true
@@ -154,10 +151,33 @@ local function loadUserData()
     -- Usuario nuevo (o no hay archivo): la primera vez es ahora
     userData.firstUse = os.time()
     userData.executed = 0
+    userData.ownerPassHash = nil
     saveUserData()
 end
 
 loadUserData()
+
+-- ============ PANEL DEL PROPIETARIO (seguridad) ============
+-- NOTA: este hub es un script de cliente (Lua) que se descarga de una
+-- URL publica de GitHub. NO hay un servidor ni un backend que valide
+-- la contrasena. Por eso la contrasena NO es seguridad real: cualquiera
+-- que abra el script puede ver como funciona y saltarse el bloqueo.
+-- Lo que SI hace: solo tu cuenta (tu UserId) ve el boton, y un usuario
+-- normal que corre el loadstring NO puede entrar. La contrasena NUNCA
+-- se guarda en el codigo: solo se guarda su huella (hash) en TU archivo
+-- local (StarBabyHub/userdata.json, en tu dispositivo). La contrasena
+-- solo protege este panel, no el resto del hub.
+local OWNER_USER_ID = 11499849828 -- Brandon (Tu_bot485)
+
+-- Huella simple de la contrasena (no es criptografia, solo evita que la
+-- contrasena quede escrita en texto claro en el archivo local)
+local function hashPassword(s)
+    local h = 5381
+    for i = 1, #s do
+        h = ((h * 33) + string.byte(s, i)) % 4294967296
+    end
+    return tostring(h)
+end
 
 -- ============ UI ============
 local gui = Instance.new("ScreenGui")
@@ -181,7 +201,7 @@ local function makeStars(parentFrame, count)
         s.TextSize = size
         s.TextColor3 = Color3.fromRGB(255, 255, 255)
         s.Text = "★"
-        s.TextTransparency = 0.3 + math.random() * 0.3
+        s.TextTransparency = 0.5 + math.random() * 0.3
         s.Parent = parentFrame
         -- Titila (parpadea) y flota despacio dentro del marco
         task.spawn(function()
@@ -231,7 +251,7 @@ sideCorner.CornerRadius = UDim.new(0, 14)
 sideCorner.Parent = sidebar
 
 -- Estrellas que se mueven en el fondo de la barra lateral (pocas)
-makeStars(sidebar, 6)
+makeStars(sidebar, 4)
 
 -- Logo: estrella + STAR BABY SCRIPTS
 local logoStar = Instance.new("TextLabel")
@@ -334,7 +354,7 @@ content.ClipsDescendants = true
 content.Parent = main
 
 -- Estrellas que se mueven en el fondo del area de contenido (pocas)
-makeStars(content, 10)
+makeStars(content, 6)
 
 -- Botones minimizar / cerrar (arriba a la derecha)
 local minBtn = Instance.new("TextButton")
@@ -451,30 +471,40 @@ headerSub.Text = "Información del usuario"
 headerSub.Parent = content
 
 -- Buscador (solo se ve en Scripts y Favoritos)
-local searchBox = Instance.new("TextBox")
-searchBox.Size = UDim2.new(0, 140, 0, 26)
-searchBox.Position = UDim2.new(1, -154, 0, 52)
-searchBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-searchBox.BorderSizePixel = 0
-searchBox.Font = Enum.Font.Gotham
-searchBox.TextSize = 12
-searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-searchBox.TextXAlignment = Enum.TextXAlignment.Left
-searchBox.PlaceholderText = "Buscar scripts..."
-searchBox.PlaceholderColor3 = Color3.fromRGB(140, 140, 140)
-searchBox.Text = ""
-searchBox.ClearTextOnFocus = false
-searchBox.Parent = content
+-- Marco visible + caja de texto adentro con relleno a la izquierda,
+-- para que el texto no toque el borde ni tenga contorno raro.
+local searchFrame = Instance.new("Frame")
+searchFrame.Size = UDim2.new(0, 140, 0, 26)
+searchFrame.Position = UDim2.new(1, -154, 0, 52)
+searchFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+searchFrame.BorderSizePixel = 0
+searchFrame.Parent = content
 
 local searchCorner = Instance.new("UICorner")
 searchCorner.CornerRadius = UDim.new(0, 8)
-searchCorner.Parent = searchBox
+searchCorner.Parent = searchFrame
 
 local searchStroke = Instance.new("UIStroke")
 searchStroke.Color = Color3.fromRGB(255, 255, 255)
 searchStroke.Thickness = 1
 searchStroke.Transparency = 0.4
-searchStroke.Parent = searchBox
+searchStroke.Parent = searchFrame
+
+local searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(1, -16, 1, 0)
+searchBox.Position = UDim2.new(0, 8, 0, 0)
+searchBox.BackgroundTransparency = 1
+searchBox.BorderSizePixel = 0
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 12
+searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+searchBox.TextXAlignment = Enum.TextXAlignment.Left
+searchBox.TextStrokeTransparency = 1
+searchBox.PlaceholderText = "Buscar scripts..."
+searchBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+searchBox.Text = ""
+searchBox.ClearTextOnFocus = false
+searchBox.Parent = searchFrame
 
 -- Lista de scripts (scroll)
 local listScroll = Instance.new("ScrollingFrame")
@@ -491,21 +521,28 @@ local listLayout = Instance.new("UIListLayout")
 listLayout.Padding = UDim.new(0, 8)
 listLayout.Parent = listScroll
 
+-- Relleno abajo para que la ultima tarjeta no quede cortada
+local listPad = Instance.new("UIPadding")
+listPad.PaddingBottom = UDim.new(0, 10)
+listPad.Parent = listScroll
+
 -- Mensaje cuando la lista esta vacia (el texto cambia segun la vista)
 local emptyLabel = Instance.new("TextLabel")
-emptyLabel.Size = UDim2.new(1, 0, 0, 60)
+emptyLabel.Size = UDim2.new(1, 0, 0, 170)
 emptyLabel.BackgroundTransparency = 1
 emptyLabel.Font = Enum.Font.Gotham
 emptyLabel.TextSize = 12
 emptyLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
+emptyLabel.TextXAlignment = Enum.TextXAlignment.Center
+emptyLabel.TextYAlignment = Enum.TextYAlignment.Center
 emptyLabel.Text = "Sin scripts todavia."
 emptyLabel.Visible = false
 emptyLabel.Parent = listScroll
 
 -- Panel de INICIO: INFORMACION DEL USUARIO (se muestra en vez de la lista)
 local homePanel = Instance.new("Frame")
-homePanel.Size = UDim2.new(1, -28, 0, 170)
-homePanel.Position = UDim2.new(0, 14, 0, 82)
+homePanel.Size = UDim2.new(1, -28, 0, 200)
+homePanel.Position = UDim2.new(0, 14, 0, 52)
 homePanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 homePanel.BorderSizePixel = 0
 homePanel.Visible = false
@@ -523,7 +560,7 @@ homeStroke.Parent = homePanel
 
 local homeTitle = Instance.new("TextLabel")
 homeTitle.Size = UDim2.new(1, -24, 0, 16)
-homeTitle.Position = UDim2.new(0, 12, 0, 10)
+homeTitle.Position = UDim2.new(0, 12, 0, 14)
 homeTitle.BackgroundTransparency = 1
 homeTitle.Font = Enum.Font.GothamBold
 homeTitle.TextSize = 13
@@ -535,7 +572,7 @@ homeTitle.Parent = homePanel
 -- Avatar de Roblox (se carga solo, no bloquea la UI)
 local homeAvatar = Instance.new("ImageLabel")
 homeAvatar.Size = UDim2.new(0, 64, 0, 64)
-homeAvatar.Position = UDim2.new(0, 12, 0, 34)
+homeAvatar.Position = UDim2.new(0, 12, 0, 40)
 homeAvatar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 homeAvatar.BorderSizePixel = 0
 homeAvatar.Image = ""
@@ -554,7 +591,7 @@ homeAvatarStroke.Parent = homeAvatar
 -- Bloque de identidad: usuario, Display Name, ID y fecha
 local homeUserName = Instance.new("TextLabel")
 homeUserName.Size = UDim2.new(1, -100, 0, 18)
-homeUserName.Position = UDim2.new(0, 88, 0, 34)
+homeUserName.Position = UDim2.new(0, 88, 0, 40)
 homeUserName.BackgroundTransparency = 1
 homeUserName.Font = Enum.Font.GothamBold
 homeUserName.TextSize = 15
@@ -565,7 +602,7 @@ homeUserName.Parent = homePanel
 
 local homeDisplayName = Instance.new("TextLabel")
 homeDisplayName.Size = UDim2.new(1, -100, 0, 16)
-homeDisplayName.Position = UDim2.new(0, 88, 0, 52)
+homeDisplayName.Position = UDim2.new(0, 88, 0, 58)
 homeDisplayName.BackgroundTransparency = 1
 homeDisplayName.Font = Enum.Font.Gotham
 homeDisplayName.TextSize = 12
@@ -576,7 +613,7 @@ homeDisplayName.Parent = homePanel
 
 local homeUserId = Instance.new("TextLabel")
 homeUserId.Size = UDim2.new(1, -100, 0, 16)
-homeUserId.Position = UDim2.new(0, 88, 0, 68)
+homeUserId.Position = UDim2.new(0, 88, 0, 74)
 homeUserId.BackgroundTransparency = 1
 homeUserId.Font = Enum.Font.Gotham
 homeUserId.TextSize = 12
@@ -587,7 +624,7 @@ homeUserId.Parent = homePanel
 
 local homeSince = Instance.new("TextLabel")
 homeSince.Size = UDim2.new(1, -100, 0, 16)
-homeSince.Position = UDim2.new(0, 88, 0, 84)
+homeSince.Position = UDim2.new(0, 88, 0, 90)
 homeSince.BackgroundTransparency = 1
 homeSince.Font = Enum.Font.Gotham
 homeSince.TextSize = 12
@@ -599,7 +636,7 @@ homeSince.Parent = homePanel
 -- Linea divisoria
 local homeDivider = Instance.new("Frame")
 homeDivider.Size = UDim2.new(1, -24, 0, 1)
-homeDivider.Position = UDim2.new(0, 12, 0, 108)
+homeDivider.Position = UDim2.new(0, 12, 0, 118)
 homeDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 homeDivider.BackgroundTransparency = 0.75
 homeDivider.BorderSizePixel = 0
@@ -608,8 +645,8 @@ homeDivider.Parent = homePanel
 -- Estadisticas como 2 cajas visuales (numero grande + etiqueta)
 local function makeStatBox(x, captionText)
     local box = Instance.new("Frame")
-    box.Size = UDim2.new(0, 182, 0, 44)
-    box.Position = UDim2.new(0, x, 0, 118)
+    box.Size = UDim2.new(0, 182, 0, 52)
+    box.Position = UDim2.new(0, x, 0, 132)
     box.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
     box.BorderSizePixel = 0
     box.Parent = homePanel
@@ -622,8 +659,8 @@ local function makeStatBox(x, captionText)
     bs.Transparency = 0.6
     bs.Parent = box
     local v = Instance.new("TextLabel")
-    v.Size = UDim2.new(1, 0, 0, 20)
-    v.Position = UDim2.new(0, 0, 0, 4)
+    v.Size = UDim2.new(1, 0, 0, 22)
+    v.Position = UDim2.new(0, 0, 0, 6)
     v.BackgroundTransparency = 1
     v.Font = Enum.Font.GothamBold
     v.TextSize = 18
@@ -633,7 +670,7 @@ local function makeStatBox(x, captionText)
     v.Parent = box
     local c = Instance.new("TextLabel")
     c.Size = UDim2.new(1, 0, 0, 12)
-    c.Position = UDim2.new(0, 0, 0, 26)
+    c.Position = UDim2.new(0, 0, 0, 32)
     c.BackgroundTransparency = 1
     c.Font = Enum.Font.Gotham
     c.TextSize = 9
@@ -673,8 +710,8 @@ end
 
 -- Panel de AJUSTES: panel de configuracion real (con scroll si hace falta)
 local settingsPanel = Instance.new("ScrollingFrame")
-settingsPanel.Size = UDim2.new(1, -28, 0, 170)
-settingsPanel.Position = UDim2.new(0, 14, 0, 82)
+settingsPanel.Size = UDim2.new(1, -28, 0, 200)
+settingsPanel.Position = UDim2.new(0, 14, 0, 52)
 settingsPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 settingsPanel.BorderSizePixel = 0
 settingsPanel.ScrollBarThickness = 5
@@ -694,12 +731,12 @@ settingsStroke.Transparency = 0.7
 settingsStroke.Parent = settingsPanel
 
 local settingsLayout = Instance.new("UIListLayout")
-settingsLayout.Padding = UDim.new(0, 8)
+settingsLayout.Padding = UDim.new(0, 6)
 settingsLayout.Parent = settingsPanel
 
 local settingsPad = Instance.new("UIPadding")
-settingsPad.PaddingTop = UDim.new(0, 8)
-settingsPad.PaddingBottom = UDim.new(0, 8)
+settingsPad.PaddingTop = UDim.new(0, 6)
+settingsPad.PaddingBottom = UDim.new(0, 6)
 settingsPad.PaddingLeft = UDim.new(0, 8)
 settingsPad.PaddingRight = UDim.new(0, 8)
 settingsPad.Parent = settingsPanel
@@ -745,15 +782,15 @@ local function makeSettingSection(title, body, height)
 end
 
 makeSettingSection("CÓMO USAR",
-    "Enciende un script con Ejecutar. Los scripts con su propio menú se abren al ejecutarlos. Los demás se apagan con Detener.", 62)
+    "Enciende un script con Ejecutar. Los scripts con su propio menú se abren al ejecutarlos. Los demás se apagan con Detener.", 56)
 makeSettingSection("AGREGAR SCRIPTS",
-    "Para agregar un script, pásamelo a mí con su nombre y yo lo agrego al hub.", 48)
+    "Pásame el script con su nombre y yo lo agrego al hub.", 40)
 makeSettingSection("MIS DATOS",
-    "Tus datos (primera vez, ejecutados y favoritos) se guardan en tu dispositivo.", 48)
+    "Tus datos se guardan en tu dispositivo.", 40)
 
 -- Boton que SI funciona: restablecer mis datos
 local resetBtn = Instance.new("TextButton")
-resetBtn.Size = UDim2.new(1, 0, 0, 32)
+resetBtn.Size = UDim2.new(1, 0, 0, 28)
 resetBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 resetBtn.BorderSizePixel = 0
 resetBtn.Font = Enum.Font.GothamBold
@@ -766,10 +803,35 @@ local resetCorner = Instance.new("UICorner")
 resetCorner.CornerRadius = UDim.new(0, 8)
 resetCorner.Parent = resetBtn
 
+-- Seccion del propietario: SOLO se ve con TU cuenta (tu UserId).
+-- Los demas usuarios ni siquiera ven este boton.
+local ownerBtn = nil
+if player.UserId == OWNER_USER_ID then
+    ownerBtn = Instance.new("TextButton")
+    ownerBtn.Size = UDim2.new(1, 0, 0, 32)
+    ownerBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    ownerBtn.BorderSizePixel = 0
+    ownerBtn.Font = Enum.Font.GothamBold
+    ownerBtn.TextSize = 13
+    ownerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ownerBtn.Text = "Panel del propietario"
+    ownerBtn.Parent = settingsPanel
+
+    local ownerCorner = Instance.new("UICorner")
+    ownerCorner.CornerRadius = UDim.new(0, 8)
+    ownerCorner.Parent = ownerBtn
+
+    local ownerStroke = Instance.new("UIStroke")
+    ownerStroke.Color = Color3.fromRGB(255, 255, 255)
+    ownerStroke.Thickness = 1
+    ownerStroke.Transparency = 0.6
+    ownerStroke.Parent = ownerBtn
+end
+
 -- Panel de INFO: filas ordenadas + enlace de la pagina + copiar
 local infoPanel = Instance.new("Frame")
-infoPanel.Size = UDim2.new(1, -28, 0, 170)
-infoPanel.Position = UDim2.new(0, 14, 0, 82)
+infoPanel.Size = UDim2.new(1, -28, 0, 200)
+infoPanel.Position = UDim2.new(0, 14, 0, 52)
 infoPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 infoPanel.BorderSizePixel = 0
 infoPanel.Visible = false
@@ -787,7 +849,7 @@ infoStroke.Parent = infoPanel
 
 local infoTitle = Instance.new("TextLabel")
 infoTitle.Size = UDim2.new(1, -24, 0, 16)
-infoTitle.Position = UDim2.new(0, 12, 0, 10)
+infoTitle.Position = UDim2.new(0, 12, 0, 12)
 infoTitle.BackgroundTransparency = 1
 infoTitle.Font = Enum.Font.GothamBold
 infoTitle.TextSize = 13
@@ -821,14 +883,14 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(32, "Versión", "v10")
-makeInfoRow(52, "Estado", "Online")
-local infoScriptsValue = makeInfoRow(72, "Scripts", tostring(#scriptsList))
+makeInfoRow(36, "Versión", "v11")
+makeInfoRow(58, "Estado", "Online")
+local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
 -- Linea divisoria
 local infoDivider = Instance.new("Frame")
 infoDivider.Size = UDim2.new(1, -24, 0, 1)
-infoDivider.Position = UDim2.new(0, 12, 0, 96)
+infoDivider.Position = UDim2.new(0, 12, 0, 106)
 infoDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 infoDivider.BackgroundTransparency = 0.75
 infoDivider.BorderSizePixel = 0
@@ -836,7 +898,7 @@ infoDivider.Parent = infoPanel
 
 local infoPageLabel = Instance.new("TextLabel")
 infoPageLabel.Size = UDim2.new(1, -24, 0, 12)
-infoPageLabel.Position = UDim2.new(0, 12, 0, 104)
+infoPageLabel.Position = UDim2.new(0, 12, 0, 114)
 infoPageLabel.BackgroundTransparency = 1
 infoPageLabel.Font = Enum.Font.Gotham
 infoPageLabel.TextSize = 11
@@ -847,7 +909,7 @@ infoPageLabel.Parent = infoPanel
 
 local infoPageUrl = Instance.new("TextLabel")
 infoPageUrl.Size = UDim2.new(1, -24, 0, 14)
-infoPageUrl.Position = UDim2.new(0, 12, 0, 118)
+infoPageUrl.Position = UDim2.new(0, 12, 0, 130)
 infoPageUrl.BackgroundTransparency = 1
 infoPageUrl.Font = Enum.Font.Gotham
 infoPageUrl.TextSize = 11
@@ -889,7 +951,7 @@ copyPageBtn.MouseButton1Click:Connect(function()
     end)
 end)
 
--- Barra de estado (abajo): 4 etiquetas con anchos medidos, sin encimarse
+-- Barra de estado (abajo): 3 elementos distribuidos uniformemente
 local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
 statusBar.Position = UDim2.new(0, 14, 1, -40)
@@ -908,7 +970,7 @@ statusStroke.Transparency = 0.7
 statusStroke.Parent = statusBar
 
 local statusText = Instance.new("TextLabel")
-statusText.Size = UDim2.new(0, 95, 1, 0)
+statusText.Size = UDim2.new(0, 120, 1, 0)
 statusText.Position = UDim2.new(0, 10, 0, 0)
 statusText.BackgroundTransparency = 1
 statusText.Font = Enum.Font.GothamBold
@@ -920,40 +982,412 @@ statusText.Text = "Estado: Online"
 statusText.Parent = statusBar
 
 local statusCount = Instance.new("TextLabel")
-statusCount.Size = UDim2.new(0, 80, 1, 0)
-statusCount.Position = UDim2.new(0, 110, 0, 0)
+statusCount.Size = UDim2.new(0, 120, 1, 0)
+statusCount.Position = UDim2.new(0, 141, 0, 0)
 statusCount.BackgroundTransparency = 1
 statusCount.Font = Enum.Font.GothamBold
 statusCount.TextSize = 11
 statusCount.TextColor3 = Color3.fromRGB(255, 255, 255)
-statusCount.TextXAlignment = Enum.TextXAlignment.Left
+statusCount.TextXAlignment = Enum.TextXAlignment.Center
 statusCount.TextTruncate = Enum.TextTruncate.AtEnd
 statusCount.Text = "Scripts: 0"
 statusCount.Parent = statusBar
 
 local statusBrand = Instance.new("TextLabel")
-statusBrand.Size = UDim2.new(0, 95, 1, 0)
-statusBrand.Position = UDim2.new(0, 195, 0, 0)
+statusBrand.Size = UDim2.new(0, 120, 1, 0)
+statusBrand.Position = UDim2.new(0, 272, 0, 0)
 statusBrand.BackgroundTransparency = 1
 statusBrand.Font = Enum.Font.GothamBold
 statusBrand.TextSize = 11
 statusBrand.TextColor3 = Color3.fromRGB(255, 255, 255)
-statusBrand.TextXAlignment = Enum.TextXAlignment.Center
+statusBrand.TextXAlignment = Enum.TextXAlignment.Right
 statusBrand.TextTruncate = Enum.TextTruncate.AtEnd
 statusBrand.Text = "★ STAR BABY"
 statusBrand.Parent = statusBar
 
-local statusEnjoy = Instance.new("TextLabel")
-statusEnjoy.Size = UDim2.new(0, 97, 1, 0)
-statusEnjoy.Position = UDim2.new(0, 295, 0, 0)
-statusEnjoy.BackgroundTransparency = 1
-statusEnjoy.Font = Enum.Font.Gotham
-statusEnjoy.TextSize = 11
-statusEnjoy.TextColor3 = Color3.fromRGB(170, 170, 170)
-statusEnjoy.TextXAlignment = Enum.TextXAlignment.Right
-statusEnjoy.TextTruncate = Enum.TextTruncate.AtEnd
-statusEnjoy.Text = "¡Disfruta!"
-statusEnjoy.Parent = statusBar
+-- ============ PANEL DEL PROPIETARIO ============
+-- Solo se abre con TU cuenta (el boton solo existe si tu UserId es el
+-- del propietario) y con la contrasena correcta. La contrasena NUNCA
+-- se guarda en el codigo: solo su huella (hash) en TU archivo local.
+local ownerPanel = Instance.new("Frame")
+ownerPanel.Size = UDim2.new(1, -28, 0, 200)
+ownerPanel.Position = UDim2.new(0, 14, 0, 52)
+ownerPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ownerPanel.BorderSizePixel = 0
+ownerPanel.Visible = false
+ownerPanel.Parent = content
+
+local ownerCorner = Instance.new("UICorner")
+ownerCorner.CornerRadius = UDim.new(0, 10)
+ownerCorner.Parent = ownerPanel
+
+local ownerStroke = Instance.new("UIStroke")
+ownerStroke.Color = Color3.fromRGB(255, 255, 255)
+ownerStroke.Thickness = 1
+ownerStroke.Transparency = 0.7
+ownerStroke.Parent = ownerPanel
+
+local ownerTitle = Instance.new("TextLabel")
+ownerTitle.Size = UDim2.new(1, -24, 0, 16)
+ownerTitle.Position = UDim2.new(0, 12, 0, 12)
+ownerTitle.BackgroundTransparency = 1
+ownerTitle.Font = Enum.Font.GothamBold
+ownerTitle.TextSize = 13
+ownerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+ownerTitle.TextXAlignment = Enum.TextXAlignment.Left
+ownerTitle.Text = "PANEL DEL PROPIETARIO"
+ownerTitle.Parent = ownerPanel
+
+-- Fila de info del propietario: etiqueta a la izquierda, valor a la derecha
+local function makeOwnerRow(y, labelText, valueText)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(0, 90, 0, 18)
+    l.Position = UDim2.new(0, 12, 0, y)
+    l.BackgroundTransparency = 1
+    l.Font = Enum.Font.Gotham
+    l.TextSize = 12
+    l.TextColor3 = Color3.fromRGB(170, 170, 170)
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Text = labelText
+    l.Parent = ownerPanel
+    local v = Instance.new("TextLabel")
+    v.Size = UDim2.new(1, -110, 0, 18)
+    v.Position = UDim2.new(0, 102, 0, y)
+    v.BackgroundTransparency = 1
+    v.Font = Enum.Font.GothamBold
+    v.TextSize = 12
+    v.TextColor3 = Color3.fromRGB(255, 255, 255)
+    v.TextXAlignment = Enum.TextXAlignment.Right
+    v.Text = valueText
+    v.Parent = ownerPanel
+    return v
+end
+
+makeOwnerRow(36, "Propietario", "@" .. player.Name)
+makeOwnerRow(56, "ID", tostring(player.UserId))
+
+local ownerDivider = Instance.new("Frame")
+ownerDivider.Size = UDim2.new(1, -24, 0, 1)
+ownerDivider.Position = UDim2.new(0, 12, 0, 78)
+ownerDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+ownerDivider.BackgroundTransparency = 0.75
+ownerDivider.BorderSizePixel = 0
+ownerDivider.Parent = ownerPanel
+
+local changePassBtn = Instance.new("TextButton")
+changePassBtn.Size = UDim2.new(1, -16, 0, 28)
+changePassBtn.Position = UDim2.new(0, 8, 0, 86)
+changePassBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+changePassBtn.BorderSizePixel = 0
+changePassBtn.Font = Enum.Font.GothamBold
+changePassBtn.TextSize = 13
+changePassBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+changePassBtn.Text = "Cambiar contraseña"
+changePassBtn.Parent = ownerPanel
+
+local changePassCorner = Instance.new("UICorner")
+changePassCorner.CornerRadius = UDim.new(0, 8)
+changePassCorner.Parent = changePassBtn
+
+local ownerCopyBtn = Instance.new("TextButton")
+ownerCopyBtn.Size = UDim2.new(1, -16, 0, 28)
+ownerCopyBtn.Position = UDim2.new(0, 8, 0, 120)
+ownerCopyBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+ownerCopyBtn.BorderSizePixel = 0
+ownerCopyBtn.Font = Enum.Font.GothamBold
+ownerCopyBtn.TextSize = 13
+ownerCopyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ownerCopyBtn.Text = "Copiar link de la pagina"
+ownerCopyBtn.Parent = ownerPanel
+
+local ownerCopyCorner = Instance.new("UICorner")
+ownerCopyCorner.CornerRadius = UDim.new(0, 8)
+ownerCopyCorner.Parent = ownerCopyBtn
+
+local ownerCopyStroke = Instance.new("UIStroke")
+ownerCopyStroke.Color = Color3.fromRGB(255, 255, 255)
+ownerCopyStroke.Thickness = 1
+ownerCopyStroke.Transparency = 0.6
+ownerCopyStroke.Parent = ownerCopyBtn
+
+local ownerBackBtn = Instance.new("TextButton")
+ownerBackBtn.Size = UDim2.new(1, -16, 0, 28)
+ownerBackBtn.Position = UDim2.new(0, 8, 0, 154)
+ownerBackBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+ownerBackBtn.BorderSizePixel = 0
+ownerBackBtn.Font = Enum.Font.GothamBold
+ownerBackBtn.TextSize = 13
+ownerBackBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ownerBackBtn.Text = "Volver"
+ownerBackBtn.Parent = ownerPanel
+
+local ownerBackCorner = Instance.new("UICorner")
+ownerBackCorner.CornerRadius = UDim.new(0, 8)
+ownerBackCorner.Parent = ownerBackBtn
+
+local ownerBackStroke = Instance.new("UIStroke")
+ownerBackStroke.Color = Color3.fromRGB(255, 255, 255)
+ownerBackStroke.Thickness = 1
+ownerBackStroke.Transparency = 0.6
+ownerBackStroke.Parent = ownerBackBtn
+
+-- Ventana de la contrasena (se muestra encima del contenido)
+local ownerLockFrame = Instance.new("Frame")
+ownerLockFrame.Size = UDim2.new(1, -28, 0, 200)
+ownerLockFrame.Position = UDim2.new(0, 14, 0, 52)
+ownerLockFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ownerLockFrame.BorderSizePixel = 0
+ownerLockFrame.Visible = false
+ownerLockFrame.Parent = content
+
+local lockCorner = Instance.new("UICorner")
+lockCorner.CornerRadius = UDim.new(0, 10)
+lockCorner.Parent = ownerLockFrame
+
+local lockStroke = Instance.new("UIStroke")
+lockStroke.Color = Color3.fromRGB(255, 255, 255)
+lockStroke.Thickness = 1
+lockStroke.Transparency = 0.7
+lockStroke.Parent = ownerLockFrame
+
+local lockTitle = Instance.new("TextLabel")
+lockTitle.Size = UDim2.new(1, -24, 0, 16)
+lockTitle.Position = UDim2.new(0, 12, 0, 12)
+lockTitle.BackgroundTransparency = 1
+lockTitle.Font = Enum.Font.GothamBold
+lockTitle.TextSize = 13
+lockTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+lockTitle.TextXAlignment = Enum.TextXAlignment.Left
+lockTitle.Text = "Contraseña del propietario"
+lockTitle.Parent = ownerLockFrame
+
+local lockPassBox = Instance.new("TextBox")
+lockPassBox.Size = UDim2.new(1, -16, 0, 32)
+lockPassBox.Position = UDim2.new(0, 8, 0, 44)
+lockPassBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+lockPassBox.BorderSizePixel = 0
+lockPassBox.Font = Enum.Font.Gotham
+lockPassBox.TextSize = 12
+lockPassBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+lockPassBox.TextXAlignment = Enum.TextXAlignment.Left
+lockPassBox.TextStrokeTransparency = 1
+lockPassBox.PlaceholderText = "Escribe tu contraseña"
+lockPassBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+lockPassBox.Text = ""
+lockPassBox.ClearTextOnFocus = false
+lockPassBox.Parent = ownerLockFrame
+
+local lockPassCorner = Instance.new("UICorner")
+lockPassCorner.CornerRadius = UDim.new(0, 8)
+lockPassCorner.Parent = lockPassBox
+
+local lockPassStroke = Instance.new("UIStroke")
+lockPassStroke.Color = Color3.fromRGB(255, 255, 255)
+lockPassStroke.Thickness = 1
+lockPassStroke.Transparency = 0.4
+lockPassStroke.Parent = lockPassBox
+
+local lockPassBox2 = Instance.new("TextBox")
+lockPassBox2.Size = UDim2.new(1, -16, 0, 32)
+lockPassBox2.Position = UDim2.new(0, 8, 0, 84)
+lockPassBox2.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+lockPassBox2.BorderSizePixel = 0
+lockPassBox2.Font = Enum.Font.Gotham
+lockPassBox2.TextSize = 12
+lockPassBox2.TextColor3 = Color3.fromRGB(255, 255, 255)
+lockPassBox2.TextXAlignment = Enum.TextXAlignment.Left
+lockPassBox2.TextStrokeTransparency = 1
+lockPassBox2.PlaceholderText = "Repite la contraseña"
+lockPassBox2.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+lockPassBox2.Text = ""
+lockPassBox2.ClearTextOnFocus = false
+lockPassBox2.Visible = false
+lockPassBox2.Parent = ownerLockFrame
+
+local lockPass2Corner = Instance.new("UICorner")
+lockPass2Corner.CornerRadius = UDim.new(0, 8)
+lockPass2Corner.Parent = lockPassBox2
+
+local lockPass2Stroke = Instance.new("UIStroke")
+lockPass2Stroke.Color = Color3.fromRGB(255, 255, 255)
+lockPass2Stroke.Thickness = 1
+lockPass2Stroke.Transparency = 0.4
+lockPass2Stroke.Parent = lockPassBox2
+
+local lockStatus = Instance.new("TextLabel")
+lockStatus.Size = UDim2.new(1, -16, 0, 12)
+lockStatus.Position = UDim2.new(0, 8, 0, 120)
+lockStatus.BackgroundTransparency = 1
+lockStatus.Font = Enum.Font.Gotham
+lockStatus.TextSize = 11
+lockStatus.TextColor3 = Color3.fromRGB(200, 200, 200)
+lockStatus.TextXAlignment = Enum.TextXAlignment.Left
+lockStatus.Text = ""
+lockStatus.Parent = ownerLockFrame
+
+local lockActionBtn = Instance.new("TextButton")
+lockActionBtn.Size = UDim2.new(1, -16, 0, 30)
+lockActionBtn.Position = UDim2.new(0, 8, 0, 138)
+lockActionBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+lockActionBtn.BorderSizePixel = 0
+lockActionBtn.Font = Enum.Font.GothamBold
+lockActionBtn.TextSize = 13
+lockActionBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+lockActionBtn.Text = "Entrar"
+lockActionBtn.Parent = ownerLockFrame
+
+local lockActionCorner = Instance.new("UICorner")
+lockActionCorner.CornerRadius = UDim.new(0, 8)
+lockActionCorner.Parent = lockActionBtn
+
+local lockCancelBtn = Instance.new("TextButton")
+lockCancelBtn.Size = UDim2.new(1, -16, 0, 24)
+lockCancelBtn.Position = UDim2.new(0, 8, 0, 174)
+lockCancelBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+lockCancelBtn.BorderSizePixel = 0
+lockCancelBtn.Font = Enum.Font.GothamBold
+lockCancelBtn.TextSize = 12
+lockCancelBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+lockCancelBtn.Text = "Cancelar"
+lockCancelBtn.Parent = ownerLockFrame
+
+local lockCancelCorner = Instance.new("UICorner")
+lockCancelCorner.CornerRadius = UDim.new(0, 8)
+lockCancelCorner.Parent = lockCancelBtn
+
+local lockCancelStroke = Instance.new("UIStroke")
+lockCancelStroke.Color = Color3.fromRGB(255, 255, 255)
+lockCancelStroke.Thickness = 1
+lockCancelStroke.Transparency = 0.6
+lockCancelStroke.Parent = lockCancelBtn
+
+-- Logica del panel del propietario
+local lockMode = "enter" -- "enter" | "set" | "change"
+local lockReturn = "settings" -- a donde volver al cancelar ("settings" o "owner")
+
+local function hideOwnerLock()
+    ownerLockFrame.Visible = false
+    lockPassBox.Text = ""
+    lockPassBox2.Text = ""
+    lockStatus.Text = ""
+end
+
+local function openOwnerPanel()
+    ownerPanel.Visible = true
+    settingsPanel.Visible = false
+    ownerLockFrame.Visible = false
+    listScroll.Visible = false
+    searchFrame.Visible = false
+    homePanel.Visible = false
+    infoPanel.Visible = false
+end
+
+local function closeOwnerPanel()
+    ownerPanel.Visible = false
+    settingsPanel.Visible = true
+end
+
+local function showOwnerLock(mode, returnTo)
+    lockMode = mode
+    lockReturn = returnTo or "settings"
+    lockPassBox.Text = ""
+    lockPassBox2.Text = ""
+    lockStatus.Text = ""
+    if mode == "enter" then
+        lockTitle.Text = "Contraseña del propietario"
+        lockPassBox.PlaceholderText = "Escribe tu contraseña"
+        lockPassBox2.Visible = false
+        lockActionBtn.Text = "Entrar"
+    elseif mode == "set" then
+        lockTitle.Text = "Crea tu contraseña"
+        lockPassBox.PlaceholderText = "Nueva contraseña"
+        lockPassBox2.PlaceholderText = "Repite la contraseña"
+        lockPassBox2.Visible = true
+        lockActionBtn.Text = "Guardar"
+    elseif mode == "change" then
+        lockTitle.Text = "Cambiar contraseña"
+        lockPassBox.PlaceholderText = "Contraseña actual"
+        lockPassBox2.PlaceholderText = "Nueva contraseña"
+        lockPassBox2.Visible = true
+        lockActionBtn.Text = "Cambiar"
+    end
+    ownerLockFrame.Visible = true
+    settingsPanel.Visible = false
+    ownerPanel.Visible = false
+    listScroll.Visible = false
+    searchFrame.Visible = false
+    homePanel.Visible = false
+    infoPanel.Visible = false
+end
+
+lockActionBtn.MouseButton1Click:Connect(function()
+    if lockMode == "enter" then
+        if userData.ownerPassHash and hashPassword(lockPassBox.Text) == userData.ownerPassHash then
+            hideOwnerLock()
+            openOwnerPanel()
+        else
+            lockStatus.Text = "Contraseña incorrecta"
+        end
+    elseif lockMode == "set" then
+        if lockPassBox.Text == "" then
+            lockStatus.Text = "Escribe una contraseña"
+        elseif lockPassBox.Text ~= lockPassBox2.Text then
+            lockStatus.Text = "Las contraseñas no coinciden"
+        else
+            userData.ownerPassHash = hashPassword(lockPassBox.Text)
+            saveUserData()
+            hideOwnerLock()
+            openOwnerPanel()
+        end
+    elseif lockMode == "change" then
+        if not userData.ownerPassHash or hashPassword(lockPassBox.Text) ~= userData.ownerPassHash then
+            lockStatus.Text = "La contraseña actual no es correcta"
+        elseif lockPassBox2.Text == "" then
+            lockStatus.Text = "Escribe la nueva contraseña"
+        else
+            userData.ownerPassHash = hashPassword(lockPassBox2.Text)
+            saveUserData()
+            hideOwnerLock()
+            lockStatus.Text = ""
+            ownerPanel.Visible = true
+        end
+    end
+end)
+
+lockCancelBtn.MouseButton1Click:Connect(function()
+    hideOwnerLock()
+    if lockReturn == "owner" then
+        ownerPanel.Visible = true
+    else
+        settingsPanel.Visible = true
+    end
+end)
+
+changePassBtn.MouseButton1Click:Connect(function()
+    showOwnerLock("change", "owner")
+end)
+
+ownerCopyBtn.MouseButton1Click:Connect(function()
+    local ok = false
+    pcall(function()
+        if setclipboard then
+            setclipboard(PAGE_URL)
+            ok = true
+        end
+    end)
+    if ok then
+        ownerCopyBtn.Text = "¡Copiado!"
+    else
+        ownerCopyBtn.Text = "No se pudo copiar"
+    end
+    task.delay(1.5, function()
+        ownerCopyBtn.Text = "Copiar link de la pagina"
+    end)
+end)
+
+ownerBackBtn.MouseButton1Click:Connect(function()
+    closeOwnerPanel()
+end)
 
 -- Crear las filas de scripts
 local rowFrames = {}
@@ -979,7 +1413,7 @@ local function refreshList()
     if count == 0 then
         emptyLabel.Visible = true
         if currentView == "Favoritos" then
-            emptyLabel.Text = "Aún no tienes favoritos.\nToca la estrella ☆ de un script para guardarlo aquí."
+            emptyLabel.Text = "Todavía no tienes scripts favoritos"
         elseif #scriptsList == 0 then
             emptyLabel.Text = "Sin scripts todavia.\nPasame el script + nombre y lo agrego."
         else
@@ -1018,28 +1452,32 @@ local function setView(view)
         headerSub.Text = h[2]
     end
     -- Mostrar solo el panel de la vista actual
+    -- (el panel del propietario y la ventana de contrasena se cierran
+    -- siempre que se cambia de vista)
+    ownerPanel.Visible = false
+    ownerLockFrame.Visible = false
     if view == "Inicio" then
         listScroll.Visible = false
-        searchBox.Visible = false
+        searchFrame.Visible = false
         homePanel.Visible = true
         settingsPanel.Visible = false
         infoPanel.Visible = false
         updateHome()
     elseif view == "Scripts" or view == "Favoritos" then
         listScroll.Visible = true
-        searchBox.Visible = true
+        searchFrame.Visible = true
         homePanel.Visible = false
         settingsPanel.Visible = false
         infoPanel.Visible = false
     elseif view == "Ajustes" then
         listScroll.Visible = false
-        searchBox.Visible = false
+        searchFrame.Visible = false
         homePanel.Visible = false
         settingsPanel.Visible = true
         infoPanel.Visible = false
     elseif view == "Info" then
         listScroll.Visible = false
-        searchBox.Visible = false
+        searchFrame.Visible = false
         homePanel.Visible = false
         settingsPanel.Visible = false
         infoPanel.Visible = true
@@ -1217,10 +1655,12 @@ for _, info in ipairs(scriptsList) do
 end
 
 -- Restablecer mis datos (Ajustes): borra el archivo y reinicia todo
+-- (incluye la contrasena del propietario: habria que crearla de nuevo)
 resetBtn.MouseButton1Click:Connect(function()
     pcall(function() delfile(DATA_FILE) end)
     userData.firstUse = os.time()
     userData.executed = 0
+    userData.ownerPassHash = nil
     for name, _ in pairs(favorites) do
         favorites[name] = nil
     end
@@ -1236,6 +1676,17 @@ resetBtn.MouseButton1Click:Connect(function()
     end)
 end)
 
+-- Boton del panel del propietario (solo existe con tu cuenta)
+if ownerBtn then
+    ownerBtn.MouseButton1Click:Connect(function()
+        if userData.ownerPassHash == nil then
+            showOwnerLock("set", "settings")
+        else
+            showOwnerLock("enter", "settings")
+        end
+    end)
+end
+
 for n, b in pairs(navBtns) do
     b.MouseButton1Click:Connect(function()
         setView(n)
@@ -1249,4 +1700,4 @@ end)
 
 setView("Inicio")
 
-print("STAR BABY SCRIPTS Hub v10 cargado (SIN PROBAR).")
+print("STAR BABY SCRIPTS Hub v11 cargado (SIN PROBAR).")
