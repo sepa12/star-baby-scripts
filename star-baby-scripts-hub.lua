@@ -1,23 +1,16 @@
--- STAR BABY SCRIPTS | Hub v1
+-- STAR BABY SCRIPTS | Hub v2
 -- Para Delta Executor en iPhone.
--- Version 1 (la oficial). Tiene todo lo de las pruebas v2/v3/v4, pero
--- Brandon dijo que sigue siendo v1: el numero solo sube cuando CAMBIA
--- EL SCRIPT (se agrega/quita/cambia un script de verdad). Los cambios
--- de diseno o del aviso no suben la version.
--- Lo que trae esta v1:
---  * 6 scripts SIN KEY: Chilli, Zeroin (entro por Sena, que ya no jala),
---    Monarch, FoxName, BigFroot, CloutHub.
---  * Aviso de actualizacion (como Sena): al arrancar baja version.txt
---    del repo; si la del repo es mayor, sale "¡HAY UNA VERSIÓN NUEVA!"
---    y el hub viejo NO se abre. El aviso NO da el script: trae el link
---    de la pagina en grande y un boton "Copiar link de la página" que
---    copia PAGE_URL; el usuario lo pega en su navegador y ahi agarra el
---    loadstring nuevo. Roblox/Delta no puede abrir el navegador desde
---    el juego, por eso es copiar el link.
---  * Sugerencias a Discord (webhook activo), Inicio con info del usuario,
---    Favoritos, Info con el link de la pagina.
---  * version.txt vive en el repo y hay que subirlo con el numero nuevo
---    solo cuando CAMBIA EL SCRIPT (ahi si sube la version).
+-- Version 2: Brandon pidio mas scripts (2026-11-29). Se agregaron 3
+-- nuevos, todos SIN KEY y verificados HTTP 200 (sirven Lua real):
+--  * Axur Hub — Auto Steal, Auto Hatch (GitHub XE3Scripts).
+--  * Goha Hub — Auto Race, Auto Steal, Auto Hatch (api.goha.dev).
+--    OJO: el menu principal es SIN KEY, pero su pestana Event pide key.
+--  * ZWARE — Hub de Steal an Egg (loader Luarmor).
+-- El hub ahora tiene 9 scripts (los 6 de v1 + estos 3).
+-- La version sube a v2 porque CAMBIO EL SCRIPT (se agregaron scripts),
+-- como dijo Brandon: el numero solo sube cuando cambia el script.
+-- Todo lo demas igual que v1 (aviso de actualizacion con version.txt,
+-- aviso que copia el link de la pagina, Sugerencias a Discord).
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -58,7 +51,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 1
+local HUB_VERSION = 2
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -189,6 +182,9 @@ local scriptsList = {
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
+    {name = "Axur Hub", desc = "Auto Steal, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/XE3Scripts/Axur-sGamesHub/refs/heads/main/StealAnEgg"},
+    {name = "Goha Hub", desc = "Auto Race, Auto Steal, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://api.goha.dev/loader"},
+    {name = "ZWARE", desc = "Hub de Steal an Egg, SIN KEY.", icon = "★", key = "SIN KEY", url = "https://api.luarmor.net/files/v4/loaders/53f54e99aa490d4741858889f586475a.lua"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -1267,7 +1263,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v1")
+makeInfoRow(36, "Versión", "v2")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -2071,4 +2067,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v1 cargado.")
+print("STAR BABY SCRIPTS Hub v2 cargado.")
