@@ -1,18 +1,16 @@
--- STAR BABY SCRIPTS | Hub v3
+-- STAR BABY SCRIPTS | Hub v4
 -- Para Delta Executor en iPhone.
--- CAMBIO v3 (aviso de actualizacion, como Sena):
---  * Brandon pidio que cuando haya una actualizacion del hub, la
---    version vieja ya no se abra, y que salga un aviso como el de Sena.
---    Ahora el hub tiene su version (HUB_VERSION = 3) y al arrancar baja
---    version.txt del repo (que siempre tiene la version mas nueva). Si
---    la del repo es mayor, sale un aviso "¡HAY UNA VERSIÓN NUEVA!" con
---    el loadstring nuevo para copiar, y el hub viejo NO se abre. Si la
---    descarga falla o no hay version nueva, el hub corre normal (el
---    chequeo nunca bloquea el hub por un error).
---  * version.txt vive en el repo (sepa12/star-baby-scripts) y hay que
---    subirlo con el numero nuevo cada vez que se actualiza el hub.
---  * Todo lo demas igual que v2 (Zeroin Hub en lugar de Sena Hub, los
---    otros 5 scripts iguales, webhook de Discord activo).
+-- CAMBIO v4 (el aviso ya no da el script, manda a la pagina):
+--  * Brandon pidio que el aviso de actualizacion NO le de el script
+--    al usuario: tiene que irse a fuerzas a la pagina. Se quito el
+--    boton "Copiar loadstring nuevo" (y la constante LOADSTRING) y
+--    ahora el aviso trae el link de la pagina en grande y un boton
+--    "Copiar link de la página" que copia PAGE_URL. El usuario lo pega
+--    en su navegador (Safari/Chrome) y ahi agarra el loadstring nuevo.
+--    Roblox/Delta no puede abrir el navegador desde el juego, por eso
+--    es copiar el link, no un boton de abrir.
+--  * Todo lo demas igual que v3 (chequeo de version con version.txt,
+--    Zeroin Hub en lugar de Sena Hub, webhook de Discord activo).
 -- CAMBIO v9 (INICIO = INFORMACION DEL USUARIO): panel con avatar,
 -- nombre, Display Name, ID, fecha de primera vez, ejecutados y
 -- favoritos, guardados en StarBabyHub/userdata.json.
@@ -53,9 +51,8 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 3
+local HUB_VERSION = 4
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
-local LOADSTRING = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()'
 
 local function latestVersionFromWeb()
     local ok, latest = pcall(function()
@@ -103,7 +100,7 @@ do
         msg.Size = UDim2.new(1, -24, 0, 96)
         msg.Position = UDim2.new(0, 12, 0, 48)
         msg.BackgroundTransparency = 1
-        msg.Text = "Estás usando la versión v" .. tostring(HUB_VERSION) .. " y ya salió la v" .. tostring(latest) .. ". Esta versión ya no funciona. Actualiza el hub con el loadstring de la página."
+        msg.Text = "Estás usando la versión v" .. tostring(HUB_VERSION) .. " y ya salió la v" .. tostring(latest) .. ". Esta versión ya no funciona. Copia el link de la página y ábrelo en tu navegador para agarrar el hub nuevo."
         msg.TextColor3 = Color3.fromRGB(255, 255, 255)
         msg.TextSize = 14
         msg.Font = Enum.Font.Gotham
@@ -117,8 +114,8 @@ do
         pageLabel.Position = UDim2.new(0, 12, 0, 150)
         pageLabel.BackgroundTransparency = 1
         pageLabel.Text = PAGE_URL
-        pageLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
-        pageLabel.TextSize = 12
+        pageLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        pageLabel.TextSize = 14
         pageLabel.Font = Enum.Font.Gotham
         pageLabel.TextXAlignment = Enum.TextXAlignment.Center
         pageLabel.Parent = box
@@ -128,7 +125,7 @@ do
         copyBtn.Position = UDim2.new(0, 12, 0, 178)
         copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         copyBtn.BorderSizePixel = 0
-        copyBtn.Text = "Copiar loadstring nuevo"
+        copyBtn.Text = "Copiar link de la página"
         copyBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
         copyBtn.TextSize = 15
         copyBtn.Font = Enum.Font.GothamBold
@@ -137,11 +134,11 @@ do
         copyCorner.CornerRadius = UDim.new(0, 8)
         copyCorner.Parent = copyBtn
         copyBtn.MouseButton1Click:Connect(function()
-            pcall(function() setclipboard(LOADSTRING) end)
-            copyBtn.Text = "¡Copiado! Pégalo en Delta"
+            pcall(function() setclipboard(PAGE_URL) end)
+            copyBtn.Text = "¡Copiado! Ábrelo en tu navegador"
             task.delay(2, function()
                 if copyBtn and copyBtn.Parent then
-                    copyBtn.Text = "Copiar loadstring nuevo"
+                    copyBtn.Text = "Copiar link de la página"
                 end
             end)
         end)
@@ -1263,7 +1260,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v3")
+makeInfoRow(36, "Versión", "v4")
 makeInfoRow(58, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
 
@@ -2067,4 +2064,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v3 cargado.")
+print("STAR BABY SCRIPTS Hub v4 cargado.")
