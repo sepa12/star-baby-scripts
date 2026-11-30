@@ -8,6 +8,12 @@
 -- "USUARIOS: N" (contador gratis Abacus, cada persona se cuenta una
 -- sola vez, guardado en userdata.json como "counted"). Es un cambio
 -- de diseno, la version sigue en 4.
+-- Presencia EN LINEA (2026-11-29): el contador acumulado (Abacus) se
+-- cambio por presencia en vivo con Supabase (proyecto gratis
+-- star-baby-presence, tabla presence). El encabezado ahora dice
+-- "EN LÍNEA: N": cada hub avisa cada 30s y se cuentan los que
+-- avisaron en los ultimos 90s; al salir desaparecen en ~1 min.
+-- La version sigue en 4 (cambio de diseno, no de scripts).
 -- Version 3: Brandon pidio BORRAR Axur Hub, Goha Hub y ZWARE
 -- (2026-11-29, los probo en el juego y no los quiere). NUNCA volver
 -- a ponerlos. El hub queda con 6 scripts.
@@ -772,15 +778,17 @@ do
     end)
 end
 
--- Contador de gente que usa el hub (arriba, junto a la key).
--- Cada persona se cuenta UNA sola vez: la primera vez que abre el hub
--- con una key valida, se suma 1 en un contador gratis (Abacus) y se
--- guarda "counted" en userdata.json para no volver a contar a esa
--- persona. El numero se lee del contador y se muestra aqui.
+-- Gente EN LINEA (arriba, junto a la key). Cada hub abierto avisa
+-- "estoy aqui" cada 30s a Supabase (tabla presence) y el hub cuenta
+-- los que avisaron en los ultimos 90s. Al salir de Roblox dejan de
+-- avisar y desaparecen en ~1 min (no es instantaneo: no hay aviso de
+-- salida, el servidor solo deja de escucharlos). La anon key de
+-- Supabase es publica por diseno (va en el script, como las keys del
+-- hub) y la tabla solo permite select/insert/update a anon.
 -- Va en un bloque do para no gastar variables locales del archivo.
 do
     local lbl = Instance.new("TextLabel")
-    lbl.Name = "UsersLabel"
+    lbl.Name = "OnlineLabel"
     lbl.Size = UDim2.new(0, 115, 0, 24)
     lbl.Position = UDim2.new(1, -345, 0, 6)
     lbl.BackgroundTransparency = 1
@@ -788,37 +796,70 @@ do
     lbl.TextSize = 13
     lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
     lbl.TextXAlignment = Enum.TextXAlignment.Right
-    lbl.Text = "USUARIOS: --"
+    lbl.Text = "EN LÍNEA: --"
     lbl.Parent = content
 
-    local function fetchUsers()
-        local url
-        if userData.counted then
-            url = "https://abacus.jasoncameron.dev/get/star-baby-scripts/hub-users"
-        else
-            url = "https://abacus.jasoncameron.dev/hit/star-baby-scripts/hub-users"
+    local SB_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/presence"
+    local SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhrY2N1cXN6aHB5YWpybWNia213Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDEwMTQsImV4cCI6MjExMTU3NzAxNH0.q2wstWerngHYT5Esas0yZS1SAXUG_zaviB9y6uUOV2o"
+    local reqFunc = request or (http and http.request) or (syn and syn.request)
+
+    local function isoNow(offset)
+        return os.date("!%Y-%m-%dT%H:%M:%SZ", os.time() + (offset or 0))
+    end
+
+    -- Avisa "estoy aqui" (crea o actualiza mi fila por userId).
+    local function heartbeat()
+        if not reqFunc then
+            return false
         end
-        local ok, body = pcall(function() return game:HttpGet(url) end)
+        local body = HttpService:JSONEncode({user_id = tostring(player.UserId), last_seen = isoNow(0)})
+        local ok, res = pcall(function()
+            return reqFunc({
+                Url = SB_URL,
+                Method = "POST",
+                Headers = {
+                    ["Content-Type"] = "application/json",
+                    ["apikey"] = SB_KEY,
+                    ["Authorization"] = "Bearer " .. SB_KEY,
+                    ["Prefer"] = "resolution=merge-duplicates",
+                },
+                Body = body,
+            })
+        end)
+        if not ok or not res then
+            return false
+        end
+        local code = res.StatusCode or res.status or res.Status
+        return code == 200 or code == 201 or code == 204
+    end
+
+    -- Lee cuantos avisaron en los ultimos 90 segundos.
+    local function refreshOnline()
+        local since = isoNow(-90)
+        local ok, body = pcall(function()
+            return game:HttpGet(SB_URL .. "?select=user_id&last_seen=gt." .. since, true)
+        end)
         if ok and body then
-            local n = body:match('"value":(%d+)')
-            if n then
-                lbl.Text = "USUARIOS: " .. n
-                if not userData.counted then
-                    userData.counted = true
-                    saveUserData()
-                end
+            local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
+            if ok2 and type(rows) == "table" then
+                lbl.Text = "EN LÍNEA: " .. tostring(#rows)
             end
         end
     end
 
     -- Espera a que el usuario tenga una key valida (ya entro al hub)
-    -- y luego cuenta/lee el numero una sola vez por sesion.
+    -- y luego avisa + lee el numero cada 30 segundos.
     task.spawn(function()
         while not isKeyValid() and lbl.Parent do
             task.wait(1)
         end
-        if lbl.Parent then
-            fetchUsers()
+        if not lbl.Parent then
+            return
+        end
+        while lbl.Parent do
+            heartbeat()
+            refreshOnline()
+            task.wait(30)
         end
     end)
 end
