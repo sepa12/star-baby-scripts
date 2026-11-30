@@ -13,7 +13,10 @@
 -- star-baby-presence, tabla presence). El encabezado ahora dice
 -- "EN LÍNEA: N": cada hub avisa cada 30s y se cuentan los que
 -- avisaron en los ultimos 90s; al salir desaparecen en ~1 min.
--- La version sigue en 4 (cambio de diseno, no de scripts).
+-- Posicion (2026-11-29): "EN LÍNEA" va a la derecha, pegado a la key
+-- (antes chocaba con el titulo SUGERENCIAS); la key se angosto de
+-- 160 a 120 para hacerle lugar (su texto sigue alineado a la derecha,
+-- no se mueve). La version sigue en 4 (cambio de diseno).
 -- Version 3: Brandon pidio BORRAR Axur Hub, Goha Hub y ZWARE
 -- (2026-11-29, los probo en el juego y no los quiere). NUNCA volver
 -- a ponerlos. El hub queda con 6 scripts.
@@ -759,8 +762,8 @@ do
 
     local lbl = Instance.new("TextLabel")
     lbl.Name = "KeyTimeLabel"
-    lbl.Size = UDim2.new(0, 160, 0, 24)
-    lbl.Position = UDim2.new(1, -222, 0, 6)
+    lbl.Size = UDim2.new(0, 120, 0, 24)
+    lbl.Position = UDim2.new(1, -182, 0, 6)
     lbl.BackgroundTransparency = 1
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 13
@@ -789,8 +792,8 @@ end
 do
     local lbl = Instance.new("TextLabel")
     lbl.Name = "OnlineLabel"
-    lbl.Size = UDim2.new(0, 115, 0, 24)
-    lbl.Position = UDim2.new(1, -345, 0, 6)
+    lbl.Size = UDim2.new(0, 100, 0, 24)
+    lbl.Position = UDim2.new(1, -290, 0, 6)
     lbl.BackgroundTransparency = 1
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 13
