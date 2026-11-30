@@ -840,17 +840,35 @@ do
         return code == 200 or code == 201 or code == 204
     end
 
-    -- Lee cuantos avisaron en los ultimos 90 segundos.
+    -- Lee cuantos avisaron en los ultimos 90 segundos. Usa request (no
+    -- HttpGet) porque Supabase exige la llave en los headers y HttpGet
+    -- no puede mandarla: sin llave el servidor responde 401 y el numero
+    -- nunca llegaba (por eso el letrero se quedaba en "--").
     local function refreshOnline()
+        if not reqFunc then
+            return
+        end
         local since = isoNow(-90)
-        local ok, body = pcall(function()
-            return game:HttpGet(SB_URL .. "?select=user_id&last_seen=gt." .. since, true)
+        local ok, res = pcall(function()
+            return reqFunc({
+                Url = SB_URL .. "?select=user_id&last_seen=gt." .. since,
+                Method = "GET",
+                Headers = {
+                    ["apikey"] = SB_KEY,
+                    ["Authorization"] = "Bearer " .. SB_KEY,
+                },
+            })
         end)
-        if ok and body then
-            local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
-            if ok2 and type(rows) == "table" then
-                lbl.Text = "EN LÍNEA: " .. tostring(#rows)
-            end
+        if not ok or not res then
+            return
+        end
+        local body = res.Body or res.body
+        if not body then
+            return
+        end
+        local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
+        if ok2 and type(rows) == "table" then
+            lbl.Text = "EN LÍNEA: " .. tostring(#rows)
         end
     end
 
