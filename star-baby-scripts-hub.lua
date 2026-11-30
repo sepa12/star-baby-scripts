@@ -4,6 +4,10 @@
 -- (https://senahub.xyz/senaexclusive, verificado: da 200 con UA de Roblox,
 -- el servidor bloquea navegadores con 404). Va ABAJO DE CHILLI HUB, como
 -- pidio Brandon. El hub queda con 7 scripts.
+-- Contador de usuarios (2026-11-29): arriba junto a la key dice
+-- "USUARIOS: N" (contador gratis Abacus, cada persona se cuenta una
+-- sola vez, guardado en userdata.json como "counted"). Es un cambio
+-- de diseno, la version sigue en 4.
 -- Version 3: Brandon pidio BORRAR Axur Hub, Goha Hub y ZWARE
 -- (2026-11-29, los probo en el juego y no los quiere). NUNCA volver
 -- a ponerlos. El hub queda con 6 scripts.
@@ -216,7 +220,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, counted = false }
 
 local function favoritesArray()
     local t = {}
@@ -248,6 +252,7 @@ local function saveUserData()
             key = userData.key,
             keyFirstUse = userData.keyFirstUse,
             welcomeUsed = userData.welcomeUsed,
+            counted = userData.counted,
         }
         writefile(DATA_FILE, HttpService:JSONEncode(data))
     end)
@@ -264,6 +269,7 @@ local function loadUserData()
             userData.key = data.key
             userData.keyFirstUse = data.keyFirstUse
             userData.welcomeUsed = data.welcomeUsed or false
+            userData.counted = data.counted or false
             if type(data.favorites) == "table" then
                 for _, name in ipairs(data.favorites) do
                     favorites[name] = true
@@ -279,6 +285,7 @@ local function loadUserData()
     userData.key = nil
     userData.keyFirstUse = nil
     userData.welcomeUsed = false
+    userData.counted = false
     saveUserData()
 end
 
@@ -761,6 +768,57 @@ do
         while lbl.Parent do
             lbl.Text = fmtKeyLeft()
             task.wait(30)
+        end
+    end)
+end
+
+-- Contador de gente que usa el hub (arriba, junto a la key).
+-- Cada persona se cuenta UNA sola vez: la primera vez que abre el hub
+-- con una key valida, se suma 1 en un contador gratis (Abacus) y se
+-- guarda "counted" en userdata.json para no volver a contar a esa
+-- persona. El numero se lee del contador y se muestra aqui.
+-- Va en un bloque do para no gastar variables locales del archivo.
+do
+    local lbl = Instance.new("TextLabel")
+    lbl.Name = "UsersLabel"
+    lbl.Size = UDim2.new(0, 115, 0, 24)
+    lbl.Position = UDim2.new(1, -345, 0, 6)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 13
+    lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    lbl.TextXAlignment = Enum.TextXAlignment.Right
+    lbl.Text = "USUARIOS: --"
+    lbl.Parent = content
+
+    local function fetchUsers()
+        local url
+        if userData.counted then
+            url = "https://abacus.jasoncameron.dev/get/star-baby-scripts/hub-users"
+        else
+            url = "https://abacus.jasoncameron.dev/hit/star-baby-scripts/hub-users"
+        end
+        local ok, body = pcall(function() return game:HttpGet(url) end)
+        if ok and body then
+            local n = body:match('"value":(%d+)')
+            if n then
+                lbl.Text = "USUARIOS: " .. n
+                if not userData.counted then
+                    userData.counted = true
+                    saveUserData()
+                end
+            end
+        end
+    end
+
+    -- Espera a que el usuario tenga una key valida (ya entro al hub)
+    -- y luego cuenta/lee el numero una sola vez por sesion.
+    task.spawn(function()
+        while not isKeyValid() and lbl.Parent do
+            task.wait(1)
+        end
+        if lbl.Parent then
+            fetchUsers()
         end
     end)
 end
