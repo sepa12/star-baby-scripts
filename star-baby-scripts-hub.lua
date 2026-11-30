@@ -17,6 +17,10 @@
 -- (antes chocaba con el titulo SUGERENCIAS); la key se angosto de
 -- 160 a 120 para hacerle lugar (su texto sigue alineado a la derecha,
 -- no se mueve). La version sigue en 4 (cambio de diseno).
+-- Borrar sugerencia (2026-11-29): cada sugerencia en MIS SUGERENCIAS
+-- tiene una X a la derecha para borrarla de la lista (solo de ahi:
+-- lo que ya se mando al Discord se queda). El lapiz no se ve en
+-- Roblox, por eso es una X.
 -- Version 3: Brandon pidio BORRAR Axur Hub, Goha Hub y ZWARE
 -- (2026-11-29, los probo en el juego y no los quiere). NUNCA volver
 -- a ponerlos. El hub queda con 6 scripts.
@@ -1328,7 +1332,7 @@ suggEmptyLabel.Parent = suggPanel
 -- Lista de mis sugerencias (se actualiza con refreshMySuggestions)
 local function refreshMySuggestions()
     for _, child in ipairs(suggListFrame:GetChildren()) do
-        if child:IsA("TextLabel") then
+        if child:IsA("Frame") or child:IsA("TextLabel") then
             child:Destroy()
         end
     end
@@ -1342,23 +1346,54 @@ local function refreshMySuggestions()
         suggListFrame.Visible = true
         local y = 0
         for _, sug in ipairs(mySuggestions) do
-            local row = Instance.new("TextLabel")
+            local row = Instance.new("Frame")
             row.Size = UDim2.new(1, 0, 0, 28)
             row.Position = UDim2.new(0, 0, 0, y)
             row.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
             row.BorderSizePixel = 0
-            row.Font = Enum.Font.Gotham
-            row.TextSize = 11
-            row.TextColor3 = Color3.fromRGB(200, 200, 200)
-            row.TextXAlignment = Enum.TextXAlignment.Left
-            row.TextTruncate = Enum.TextTruncate.AtEnd
-            local short = sug.text
-            if #short > 40 then short = short:sub(1, 40) .. "..." end
-            row.Text = "  [" .. sug.category .. "] " .. short .. " — " .. sug.status
             row.Parent = suggListFrame
             local rc = Instance.new("UICorner")
             rc.CornerRadius = UDim.new(0, 6)
             rc.Parent = row
+            local txt = Instance.new("TextLabel")
+            txt.Size = UDim2.new(1, -36, 1, 0)
+            txt.Position = UDim2.new(0, 0, 0, 0)
+            txt.BackgroundTransparency = 1
+            txt.Font = Enum.Font.Gotham
+            txt.TextSize = 11
+            txt.TextColor3 = Color3.fromRGB(200, 200, 200)
+            txt.TextXAlignment = Enum.TextXAlignment.Left
+            txt.TextTruncate = Enum.TextTruncate.AtEnd
+            local short = sug.text
+            if #short > 40 then short = short:sub(1, 40) .. "..." end
+            txt.Text = "  [" .. sug.category .. "] " .. short .. " — " .. sug.status
+            txt.Parent = row
+            -- Boton para borrar mi sugerencia de la lista (solo de aqui:
+            -- lo que ya se mando al Discord de Brandon se queda ahi).
+            -- Es una X: el lapiz no se ve en Roblox (sale un cuadrito).
+            local delBtn = Instance.new("TextButton")
+            delBtn.Size = UDim2.new(0, 24, 0, 20)
+            delBtn.Position = UDim2.new(1, -28, 0, 4)
+            delBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+            delBtn.BorderSizePixel = 0
+            delBtn.Font = Enum.Font.GothamBold
+            delBtn.TextSize = 12
+            delBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            delBtn.Text = "X"
+            delBtn.Parent = row
+            local dc = Instance.new("UICorner")
+            dc.CornerRadius = UDim.new(0, 5)
+            dc.Parent = delBtn
+            delBtn.MouseButton1Click:Connect(function()
+                for i, s in ipairs(mySuggestions) do
+                    if s == sug then
+                        table.remove(mySuggestions, i)
+                        break
+                    end
+                end
+                saveSuggestions()
+                refreshMySuggestions()
+            end)
             y = y + 34
         end
         suggListFrame.Size = UDim2.new(1, 0, 0, y - 6)
