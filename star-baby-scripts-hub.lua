@@ -1531,13 +1531,57 @@ local function makeInfoRow(y, labelText, valueText)
 end
 
 makeInfoRow(36, "Versión", "v2")
-makeInfoRow(58, "Estado", "Online")
-local infoScriptsValue = makeInfoRow(80, "Scripts", tostring(#scriptsList))
+makeInfoRow(56, "Estado", "Online")
+local infoScriptsValue = makeInfoRow(76, "Scripts", tostring(#scriptsList))
+
+-- Fila Discord (2026-11-30): link del servidor nuevo STAR BABY SCRIPTS.
+-- El valor es un boton: al tocarlo copia la invitacion. Todo en do-block
+-- para no sumar locales al chunk principal (limite 200 de Lua).
+do
+    local DISCORD_URL = "https://discord.gg/UHyqnW2cE7"
+    local dl = Instance.new("TextLabel")
+    dl.Size = UDim2.new(0, 90, 0, 18)
+    dl.Position = UDim2.new(0, 12, 0, 96)
+    dl.BackgroundTransparency = 1
+    dl.Font = Enum.Font.Gotham
+    dl.TextSize = 12
+    dl.TextColor3 = Color3.fromRGB(170, 170, 170)
+    dl.TextXAlignment = Enum.TextXAlignment.Left
+    dl.Text = "Discord"
+    dl.Parent = infoPanel
+    local dv = Instance.new("TextButton")
+    dv.Size = UDim2.new(1, -110, 0, 18)
+    dv.Position = UDim2.new(0, 102, 0, 96)
+    dv.BackgroundTransparency = 1
+    dv.Font = Enum.Font.GothamBold
+    dv.TextSize = 12
+    dv.TextColor3 = Color3.fromRGB(255, 255, 255)
+    dv.TextXAlignment = Enum.TextXAlignment.Right
+    dv.Text = "discord.gg/UHyqnW2cE7"
+    dv.Parent = infoPanel
+    dv.MouseButton1Click:Connect(function()
+        local ok = false
+        pcall(function()
+            if setclipboard then
+                setclipboard(DISCORD_URL)
+                ok = true
+            end
+        end)
+        if ok then
+            dv.Text = "¡Copiado!"
+        else
+            dv.Text = "No se pudo copiar"
+        end
+        task.delay(1.5, function()
+            dv.Text = "discord.gg/UHyqnW2cE7"
+        end)
+    end)
+end
 
 -- Linea divisoria
 local infoDivider = Instance.new("Frame")
 infoDivider.Size = UDim2.new(1, -24, 0, 1)
-infoDivider.Position = UDim2.new(0, 12, 0, 106)
+infoDivider.Position = UDim2.new(0, 12, 0, 118)
 infoDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 infoDivider.BackgroundTransparency = 0.75
 infoDivider.BorderSizePixel = 0
@@ -1545,7 +1589,7 @@ infoDivider.Parent = infoPanel
 
 local infoPageLabel = Instance.new("TextLabel")
 infoPageLabel.Size = UDim2.new(1, -24, 0, 12)
-infoPageLabel.Position = UDim2.new(0, 12, 0, 114)
+infoPageLabel.Position = UDim2.new(0, 12, 0, 126)
 infoPageLabel.BackgroundTransparency = 1
 infoPageLabel.Font = Enum.Font.Gotham
 infoPageLabel.TextSize = 11
@@ -1556,7 +1600,7 @@ infoPageLabel.Parent = infoPanel
 
 local infoPageUrl = Instance.new("TextLabel")
 infoPageUrl.Size = UDim2.new(1, -24, 0, 14)
-infoPageUrl.Position = UDim2.new(0, 12, 0, 130)
+infoPageUrl.Position = UDim2.new(0, 12, 0, 140)
 infoPageUrl.BackgroundTransparency = 1
 infoPageUrl.Font = Enum.Font.Gotham
 infoPageUrl.TextSize = 11
