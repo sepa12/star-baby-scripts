@@ -2388,6 +2388,33 @@ if not isKeyValid() then
     -- Estrellas titilando dentro de la ventana (como en la foto)
     makeStars(keyBox, 8)
 
+    -- Corona y boton X (2026-11-30): como en la foto de referencia.
+    -- La X solo cierra esta ventana, el hub sigue bloqueado sin key.
+    do
+        local crown = Instance.new("TextLabel")
+        crown.Size = UDim2.new(0, 44, 0, 44)
+        crown.Position = UDim2.new(0, 14, 0, 8)
+        crown.BackgroundTransparency = 1
+        crown.Font = Enum.Font.GothamBold
+        crown.TextSize = 32
+        crown.TextColor3 = Color3.fromRGB(255, 255, 255)
+        crown.Text = "👑"
+        crown.Parent = keyBox
+
+        local xbtn = Instance.new("TextButton")
+        xbtn.Size = UDim2.new(0, 28, 0, 28)
+        xbtn.Position = UDim2.new(1, -38, 0, 10)
+        xbtn.BackgroundTransparency = 1
+        xbtn.Font = Enum.Font.GothamBold
+        xbtn.TextSize = 20
+        xbtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        xbtn.Text = "X"
+        xbtn.Parent = keyBox
+        xbtn.MouseButton1Click:Connect(function()
+            keyGui:Destroy()
+        end)
+    end
+
     local keyTitle = Instance.new("TextLabel")
     keyTitle.Size = UDim2.new(1, -20, 0, 32)
     keyTitle.Position = UDim2.new(0, 10, 0, 14)
@@ -2415,7 +2442,7 @@ if not isKeyValid() then
     keyInput.Font = Enum.Font.GothamBold
     keyInput.TextSize = 15
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
-    keyInput.PlaceholderText = "Ingresa tu key..."
+    keyInput.PlaceholderText = "🔑  Ingresa tu key..."
     keyInput.Text = ""
     keyInput.ClearTextOnFocus = false
     keyInput.Parent = keyBox
@@ -2432,16 +2459,24 @@ if not isKeyValid() then
     local keyEnterBtn = Instance.new("TextButton")
     keyEnterBtn.Size = UDim2.new(1, -40, 0, 48)
     keyEnterBtn.Position = UDim2.new(0, 20, 0, 220)
-    keyEnterBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    keyEnterBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
     keyEnterBtn.Font = Enum.Font.GothamBold
     keyEnterBtn.TextSize = 20
-    keyEnterBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-    keyEnterBtn.Text = "ENTRAR"
+    keyEnterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyEnterBtn.Text = "🚀  ENTRAR"
     keyEnterBtn.Parent = keyBox
 
     local keyEnterCorner = Instance.new("UICorner")
     keyEnterCorner.CornerRadius = UDim.new(0, 6)
     keyEnterCorner.Parent = keyEnterBtn
+
+    -- Borde blanco brillante del boton ENTRAR (como en la foto)
+    do
+        local es = Instance.new("UIStroke")
+        es.Color = Color3.fromRGB(255, 255, 255)
+        es.Thickness = 2
+        es.Parent = keyEnterBtn
+    end
 
     local keyStatus = Instance.new("TextLabel")
     keyStatus.Size = UDim2.new(1, -20, 0, 18)
@@ -2529,27 +2564,59 @@ if not isKeyValid() then
         end)
     end
 
-    -- Fila de confianza + link del Discord (abajo del boton ENTRAR)
+    -- Fila de confianza en pastilla con borde (como en la foto)
     do
+        local pill = Instance.new("Frame")
+        pill.Size = UDim2.new(1, -40, 0, 30)
+        pill.Position = UDim2.new(0, 20, 0, 272)
+        pill.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+        pill.BorderSizePixel = 0
+        pill.Parent = keyBox
+
+        local pillCorner = Instance.new("UICorner")
+        pillCorner.CornerRadius = UDim.new(0, 15)
+        pillCorner.Parent = pill
+
+        local pillStroke = Instance.new("UIStroke")
+        pillStroke.Color = Color3.fromRGB(255, 255, 255)
+        pillStroke.Thickness = 1
+        pillStroke.Transparency = 0.5
+        pillStroke.Parent = pill
+
         local trust = Instance.new("TextLabel")
-        trust.Size = UDim2.new(1, -20, 0, 18)
-        trust.Position = UDim2.new(0, 10, 0, 278)
+        trust.Size = UDim2.new(1, -16, 1, 0)
+        trust.Position = UDim2.new(0, 8, 0, 0)
         trust.BackgroundTransparency = 1
         trust.Font = Enum.Font.Gotham
         trust.TextSize = 11
-        trust.TextColor3 = Color3.fromRGB(170, 170, 170)
-        trust.Text = "100% Seguro  |  Scripts Actualizados  |  Compatible con Móvil"
-        trust.Parent = keyBox
+        trust.TextColor3 = Color3.fromRGB(200, 200, 200)
+        trust.Text = "🛡️ 100% Seguro  |  ⚡ Scripts Actualizados  |  📱 Compatible con Móvil"
+        trust.Parent = pill
+    end
 
-        local dline = Instance.new("TextLabel")
-        dline.Size = UDim2.new(1, -20, 0, 18)
-        dline.Position = UDim2.new(0, 10, 0, 300)
-        dline.BackgroundTransparency = 1
-        dline.Font = Enum.Font.Gotham
-        dline.TextSize = 12
-        dline.TextColor3 = Color3.fromRGB(255, 255, 255)
-        dline.Text = "Únete a nuestro Discord: discord.gg/UHyqnW2cE7"
-        dline.Parent = keyBox
+    -- Link del Discord con la invitacion en morado (como en la foto)
+    do
+        local dpre = Instance.new("TextLabel")
+        dpre.Size = UDim2.new(0, 170, 0, 18)
+        dpre.Position = UDim2.new(0.5, -170, 0, 308)
+        dpre.BackgroundTransparency = 1
+        dpre.Font = Enum.Font.Gotham
+        dpre.TextSize = 12
+        dpre.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dpre.TextXAlignment = Enum.TextXAlignment.Right
+        dpre.Text = "Únete a nuestro Discord: "
+        dpre.Parent = keyBox
+
+        local dinv = Instance.new("TextLabel")
+        dinv.Size = UDim2.new(0, 170, 0, 18)
+        dinv.Position = UDim2.new(0.5, 0, 0, 308)
+        dinv.BackgroundTransparency = 1
+        dinv.Font = Enum.Font.GothamBold
+        dinv.TextSize = 12
+        dinv.TextColor3 = Color3.fromRGB(168, 85, 247)
+        dinv.TextXAlignment = Enum.TextXAlignment.Left
+        dinv.Text = "discord.gg/UHyqnW2cE7"
+        dinv.Parent = keyBox
     end
 
     keyEnterBtn.MouseButton1Click:Connect(function()
