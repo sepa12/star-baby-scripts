@@ -2370,14 +2370,14 @@ if not isKeyValid() then
     keyGui.Parent = parent
 
     local keyBox = Instance.new("Frame")
-    keyBox.Size = UDim2.new(0, 380, 0, 280)
-    keyBox.Position = UDim2.new(0.5, -190, 0.5, -140)
+    keyBox.Size = UDim2.new(0, 480, 0, 340)
+    keyBox.Position = UDim2.new(0.5, -240, 0.5, -170)
     keyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
     keyBox.BorderSizePixel = 0
     keyBox.Parent = keyGui
 
     local keyBoxCorner = Instance.new("UICorner")
-    keyBoxCorner.CornerRadius = UDim.new(0, 10)
+    keyBoxCorner.CornerRadius = UDim.new(0, 12)
     keyBoxCorner.Parent = keyBox
 
     local keyBoxStroke = Instance.new("UIStroke")
@@ -2385,19 +2385,22 @@ if not isKeyValid() then
     keyBoxStroke.Thickness = 2
     keyBoxStroke.Parent = keyBox
 
+    -- Estrellas titilando dentro de la ventana (como en la foto)
+    makeStars(keyBox, 8)
+
     local keyTitle = Instance.new("TextLabel")
-    keyTitle.Size = UDim2.new(1, -20, 0, 30)
+    keyTitle.Size = UDim2.new(1, -20, 0, 32)
     keyTitle.Position = UDim2.new(0, 10, 0, 14)
     keyTitle.BackgroundTransparency = 1
     keyTitle.Font = Enum.Font.GothamBold
-    keyTitle.TextSize = 20
+    keyTitle.TextSize = 24
     keyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyTitle.Text = "★ STAR BABY SCRIPTS ★"
     keyTitle.Parent = keyBox
 
     local keySub = Instance.new("TextLabel")
     keySub.Size = UDim2.new(1, -20, 0, 20)
-    keySub.Position = UDim2.new(0, 10, 0, 48)
+    keySub.Position = UDim2.new(0, 10, 0, 50)
     keySub.BackgroundTransparency = 1
     keySub.Font = Enum.Font.Gotham
     keySub.TextSize = 13
@@ -2406,13 +2409,13 @@ if not isKeyValid() then
     keySub.Parent = keyBox
 
     local keyInput = Instance.new("TextBox")
-    keyInput.Size = UDim2.new(1, -40, 0, 36)
-    keyInput.Position = UDim2.new(0, 20, 0, 84)
+    keyInput.Size = UDim2.new(1, -40, 0, 42)
+    keyInput.Position = UDim2.new(0, 20, 0, 80)
     keyInput.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     keyInput.Font = Enum.Font.GothamBold
     keyInput.TextSize = 15
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
-    keyInput.PlaceholderText = "STARBABY-XXXXXX"
+    keyInput.PlaceholderText = "Ingresa tu key..."
     keyInput.Text = ""
     keyInput.ClearTextOnFocus = false
     keyInput.Parent = keyBox
@@ -2427,11 +2430,11 @@ if not isKeyValid() then
     keyInputStroke.Parent = keyInput
 
     local keyEnterBtn = Instance.new("TextButton")
-    keyEnterBtn.Size = UDim2.new(1, -40, 0, 36)
-    keyEnterBtn.Position = UDim2.new(0, 20, 0, 132)
+    keyEnterBtn.Size = UDim2.new(1, -40, 0, 48)
+    keyEnterBtn.Position = UDim2.new(0, 20, 0, 220)
     keyEnterBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     keyEnterBtn.Font = Enum.Font.GothamBold
-    keyEnterBtn.TextSize = 16
+    keyEnterBtn.TextSize = 20
     keyEnterBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
     keyEnterBtn.Text = "ENTRAR"
     keyEnterBtn.Parent = keyBox
@@ -2441,25 +2444,113 @@ if not isKeyValid() then
     keyEnterCorner.Parent = keyEnterBtn
 
     local keyStatus = Instance.new("TextLabel")
-    keyStatus.Size = UDim2.new(1, -20, 0, 20)
-    keyStatus.Position = UDim2.new(0, 10, 0, 178)
+    keyStatus.Size = UDim2.new(1, -20, 0, 18)
+    keyStatus.Position = UDim2.new(0, 10, 0, 128)
     keyStatus.BackgroundTransparency = 1
     keyStatus.Font = Enum.Font.Gotham
-    keyStatus.TextSize = 13
+    keyStatus.TextSize = 12
     keyStatus.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyStatus.Text = ""
     keyStatus.Parent = keyBox
 
-    local keyHelp = Instance.new("TextLabel")
-    keyHelp.Size = UDim2.new(1, -20, 0, 40)
-    keyHelp.Position = UDim2.new(0, 10, 0, 206)
-    keyHelp.BackgroundTransparency = 1
-    keyHelp.Font = Enum.Font.Gotham
-    keyHelp.TextSize = 12
-    keyHelp.TextColor3 = Color3.fromRGB(180, 180, 180)
-    keyHelp.TextWrapped = true
-    keyHelp.Text = "Consigue tu key en Discord, canal #consigue-tu-key, con /key. Te dura 24 horas."
-    keyHelp.Parent = keyBox
+    -- Boton Discord (2026-11-30): copia la invitacion del servidor nuevo.
+    -- Todo en do-block para no sumar locales al chunk principal.
+    do
+        local DISCORD_URL = "https://discord.gg/UHyqnW2cE7"
+        local dbtn = Instance.new("TextButton")
+        dbtn.Size = UDim2.new(1, -40, 0, 54)
+        dbtn.Position = UDim2.new(0, 20, 0, 154)
+        dbtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        dbtn.BorderSizePixel = 0
+        dbtn.Font = Enum.Font.GothamBold
+        dbtn.TextSize = 14
+        dbtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dbtn.Text = ""
+        dbtn.Parent = keyBox
+
+        local dbtnCorner = Instance.new("UICorner")
+        dbtnCorner.CornerRadius = UDim.new(0, 8)
+        dbtnCorner.Parent = dbtn
+
+        local dbtnStroke = Instance.new("UIStroke")
+        dbtnStroke.Color = Color3.fromRGB(255, 255, 255)
+        dbtnStroke.Thickness = 1
+        dbtnStroke.Transparency = 0.5
+        dbtnStroke.Parent = dbtn
+
+        local dbtnTitle = Instance.new("TextLabel")
+        dbtnTitle.Size = UDim2.new(1, -50, 0, 20)
+        dbtnTitle.Position = UDim2.new(0, 12, 0, 7)
+        dbtnTitle.BackgroundTransparency = 1
+        dbtnTitle.Font = Enum.Font.GothamBold
+        dbtnTitle.TextSize = 15
+        dbtnTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dbtnTitle.TextXAlignment = Enum.TextXAlignment.Left
+        dbtnTitle.Text = "ÚNETE A NUESTRO DISCORD"
+        dbtnTitle.Parent = dbtn
+
+        local dbtnSub = Instance.new("TextLabel")
+        dbtnSub.Size = UDim2.new(1, -50, 0, 16)
+        dbtnSub.Position = UDim2.new(0, 12, 0, 29)
+        dbtnSub.BackgroundTransparency = 1
+        dbtnSub.Font = Enum.Font.Gotham
+        dbtnSub.TextSize = 11
+        dbtnSub.TextColor3 = Color3.fromRGB(180, 180, 180)
+        dbtnSub.TextXAlignment = Enum.TextXAlignment.Left
+        dbtnSub.Text = "Obtén tu key con /key, te dura 24 horas"
+        dbtnSub.Parent = dbtn
+
+        local dbtnArrow = Instance.new("TextLabel")
+        dbtnArrow.Size = UDim2.new(0, 24, 0, 24)
+        dbtnArrow.Position = UDim2.new(1, -32, 0, 15)
+        dbtnArrow.BackgroundTransparency = 1
+        dbtnArrow.Font = Enum.Font.GothamBold
+        dbtnArrow.TextSize = 20
+        dbtnArrow.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dbtnArrow.Text = ">"
+        dbtnArrow.Parent = dbtn
+
+        dbtn.MouseButton1Click:Connect(function()
+            local ok = false
+            pcall(function()
+                if setclipboard then
+                    setclipboard(DISCORD_URL)
+                    ok = true
+                end
+            end)
+            if ok then
+                dbtnTitle.Text = "¡Copiado!"
+            else
+                dbtnTitle.Text = "No se pudo copiar"
+            end
+            task.delay(1.5, function()
+                dbtnTitle.Text = "ÚNETE A NUESTRO DISCORD"
+            end)
+        end)
+    end
+
+    -- Fila de confianza + link del Discord (abajo del boton ENTRAR)
+    do
+        local trust = Instance.new("TextLabel")
+        trust.Size = UDim2.new(1, -20, 0, 18)
+        trust.Position = UDim2.new(0, 10, 0, 278)
+        trust.BackgroundTransparency = 1
+        trust.Font = Enum.Font.Gotham
+        trust.TextSize = 11
+        trust.TextColor3 = Color3.fromRGB(170, 170, 170)
+        trust.Text = "100% Seguro  |  Scripts Actualizados  |  Compatible con Móvil"
+        trust.Parent = keyBox
+
+        local dline = Instance.new("TextLabel")
+        dline.Size = UDim2.new(1, -20, 0, 18)
+        dline.Position = UDim2.new(0, 10, 0, 300)
+        dline.BackgroundTransparency = 1
+        dline.Font = Enum.Font.Gotham
+        dline.TextSize = 12
+        dline.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dline.Text = "Únete a nuestro Discord: discord.gg/UHyqnW2cE7"
+        dline.Parent = keyBox
+    end
 
     keyEnterBtn.MouseButton1Click:Connect(function()
         local entered = normalizeKey(keyInput.Text)
