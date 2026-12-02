@@ -387,7 +387,7 @@ end
 -- Por eso se usa la funcion "request" del executor (Delta), que corre
 -- en el dispositivo del jugador. Eso tambien evita el bloqueo que
 -- Discord aplica a las IPs de los servidores de Roblox.
-local SUGGESTION_WEBHOOK_URL = "https://discord.com/api/webhooks/1576479039231631500/X-f96hozYpd_DvoHPDnkaI_2peEyCl6O0nMmchn0RKx5M1Qv4b_xe5vfTfrXTm02vpWP" -- Webhook del canal privado de Brandon (Discord). PROBADO con curl: HTTP 204.
+local SUGGESTION_WEBHOOK_URL = "https://discord.com/api/webhooks/1577482345760432259/EPdqZ9JKpBz8TaGTkT3NCn3p9LdhqsGGyF042wQw2Qp1j8lNgVo_nYRRVQ3skNYZTONs" -- Webhook del canal privado de Brandon (Discord). NUEVO webhook creado por Brandon 2026-12-01, reemplaza al anterior.
 local SUGGESTION_FILE = DATA_FOLDER .. "/suggestions.json"
 local mySuggestions = {} -- las sugerencias que TU enviaste desde este dispositivo
 
