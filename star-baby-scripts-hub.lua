@@ -41,9 +41,8 @@
 -- volver a ponerla se reinicia el timer). OJO: las keys viven en este
 -- archivo publico, asi que cualquiera que lo lea las puede ver. No es
 -- seguridad de verdad; sirve para que la gente vaya al Discord.
--- La version se queda en v2: la regla de Brandon es que el numero solo
--- sube cuando cambia un SCRIPT (se agrega/quita/cambia), y esto no
--- agrega ni quita scripts del hub.
+-- La version es v5: Syntaxis se agrego el 2026-12-01. La regla de Brandon es
+-- que el numero solo sube cuando cambia un SCRIPT (se agrega/quita/cambia).
 -- NO PROBADO en el juego todavia.
 -- ADVERTENCIA: usar scripts te puede banear la cuenta. Usalo bajo tu propio riesgo.
 
@@ -79,7 +78,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 4
+local HUB_VERSION = 5
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -211,6 +210,7 @@ local scriptsList = {
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
+    {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -1530,7 +1530,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v2")
+makeInfoRow(36, "Versión", "v5")
 makeInfoRow(56, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(76, "Scripts", tostring(#scriptsList))
 
@@ -2681,4 +2681,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v2 cargado.")
+print("STAR BABY SCRIPTS Hub v5 cargado.")
