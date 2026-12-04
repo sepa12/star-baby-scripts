@@ -338,7 +338,7 @@ scriptsList.LANGS = {
         empty_noresults = "No se encontró ningún script.\nPrueba con otro nombre.",
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
-        online = "EN LÍNEA", key_expired = "KEY EXPIRADA",
+        online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
@@ -389,7 +389,7 @@ scriptsList.LANGS = {
         empty_noresults = "No script found.\nTry another name.",
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
-        online = "ONLINE", key_expired = "KEY EXPIRED",
+        online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
         home_title = "★ USER INFORMATION", home_since = "Since: ",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
@@ -440,7 +440,7 @@ scriptsList.LANGS = {
         empty_noresults = "Nenhum script encontrado.\nTente outro nome.",
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
-        online = "ONLINE", key_expired = "CHAVE EXPIRADA",
+        online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
@@ -663,6 +663,8 @@ end
 -- ============ KEY DEL HUB (24h por usuario) ============
 -- El hub pide una key para abrirse. La key se consigue en Discord con /key.
 -- Hay 50 keys validas. Cada key le dura 24h a quien la usa: el hub guarda
+-- Ademas hay 20 keys PERMANENTES (STARBABY-PERM-...) para creadores de
+-- videos: no caducan y el contador muestra PERMANENTE.
 -- la key + la hora en que se uso por primera vez en userdata.json. Si pasan
 -- 24h, pide otra key (puede ser la misma: al volver a ponerla se reinicia
 -- el timer, porque el bot le da la misma key a cada usuario).
@@ -692,6 +694,20 @@ for _, k in ipairs(KEY_LIST) do KEY_SET[k] = KEY_DURATION end
 -- La key de bienvenida (ultima de KEY_LIST) dura 7 dias, las demas 24h.
 -- El valor guardado es la duracion, asi isKeyValid sabe cuanto le queda.
 KEY_SET[KEY_LIST[#KEY_LIST]] = 7 * 86400
+
+-- KEYS PERMANENTES para creadores de videos (Brandon 2026-11-29: una por
+-- persona, despues de revisar su video; nunca una key compartida). No
+-- caducan: duran 100 anos en KEY_SET (isKeyValid no cambia) y el
+-- contador del encabezado muestra PERMANENTE en vez de dias. Brandon
+-- las entrega a mano; el bot de /key solo reparte las 50 del pool.
+scriptsList.PERM_KEY_LIST = {
+    "STARBABY-PERM-0TT8AK", "STARBABY-PERM-1CMOZ5", "STARBABY-PERM-1EJHB5", "STARBABY-PERM-1JUBIF", "STARBABY-PERM-1SRO0D",
+    "STARBABY-PERM-5F8DD8", "STARBABY-PERM-7NBCKO", "STARBABY-PERM-8PRWKM", "STARBABY-PERM-9DOEFZ", "STARBABY-PERM-BJSOGC",
+    "STARBABY-PERM-NM823G", "STARBABY-PERM-NW3CQJ", "STARBABY-PERM-O09NEY", "STARBABY-PERM-OP7YYW", "STARBABY-PERM-PDRXAA",
+    "STARBABY-PERM-PTT0R6", "STARBABY-PERM-R1A3UP", "STARBABY-PERM-R8R9VL", "STARBABY-PERM-SD3171", "STARBABY-PERM-Z09T8X",
+}
+scriptsList.PERM_DURATION = 100 * 365 * 86400 -- 100 anos: en la practica nunca caduca
+for _, k in ipairs(scriptsList.PERM_KEY_LIST) do KEY_SET[k] = scriptsList.PERM_DURATION end
 
 local function normalizeKey(s)
     s = tostring(s or "")
@@ -1199,6 +1215,9 @@ do
         local t = userData.keyFirstUse
         if not t or type(t) ~= "number" then
             return "KEY: --"
+        end
+        if string.sub(normalizeKey(userData.key or ""), 1, 14) == "STARBABY-PERM-" then
+            return "KEY: " .. T("key_perm")
         end
         local dur = KEY_SET[normalizeKey(userData.key or "")] or KEY_DURATION
         local left = dur - (os.time() - t)
@@ -3381,7 +3400,9 @@ if not isKeyValid() then
                 if kl then
                     local dur = KEY_SET[entered] or KEY_DURATION
                     local left = dur - (os.time() - userData.keyFirstUse)
-                    if left > 0 then
+                    if string.sub(normalizeKey(entered), 1, 14) == "STARBABY-PERM-" then
+                        kl.Text = "KEY: " .. T("key_perm")
+                    elseif left > 0 then
                         if left > 86400 then
                             kl.Text = string.format("KEY: %dd %02dh", math.floor(left / 86400), math.floor((left % 86400) / 3600))
                         else
