@@ -41,6 +41,15 @@
 -- volver a ponerla se reinicia el timer). OJO: las keys viven en este
 -- archivo publico, asi que cualquiera que lo lea las puede ver. No es
 -- seguridad de verdad; sirve para que la gente vaya al Discord.
+-- La version es v8: se borro el script de STAR BABY para Throw An Egg
+-- de Juegos (2026-12-04, Brandon lo pidio) y la entrada de Sena ahora
+-- lleva el nombre del juego. Sena solo tiene 2 juegos oficiales (Steal
+-- an Egg y Break Steal An Egg, segun senahub.xyz revisado 2026-12-04),
+-- asi que en Juegos queda solo Sena Hub - Break Steal An Egg. El loader
+-- de Sena es el mismo link de siempre y detecta el juego solo por dentro;
+-- lo que cambio es que el hub muestra el nombre del juego en vez de un
+-- solo boton generico. El script de STAR BABY para Throw An Egg sigue
+-- existiendo en el repo y en el Universal loader, solo salio del hub.
 -- La version es v7: se agrego el loader universal de Sena Hub a Juegos
 -- (2026-12-03). Brandon ya no quiere hacer scripts el mismo: un solo
 -- loader de Sena cubre todos sus juegos porque detecta el juego solo.
@@ -88,7 +97,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 7
+local HUB_VERSION = 8
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -237,18 +246,20 @@ local scriptsList = {
 -- (name, desc, icon, key, url). Vive como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua, el hub ya
 -- esta al limite: este cambio suma 0 locales netos). El isNew la lleva
--- solo UN script a la vez y es el mas nuevo (ahora: Sena Hub - Juegos).
--- "STAR BABY - Throw An Egg" es el script ORIGINAL de STAR BABY para
--- Throw An Egg Into Space (vive en este mismo repo). El script tiene
--- su propio filtro de PlaceId: si se ejecuta en otro juego, solo avisa
--- y no hace nada. "Sena Hub - Juegos" es el loader UNIVERSAL de Sena
--- (el mismo de la entrada Sena Hub en Scripts): detecta el juego solo,
--- asi que cubre todos los juegos de Sena, los de ahora y los que saquen
--- despues, sin mas cambios en el hub. Brandon lo probo en Throw An Egg
--- Into Space y jala (2026-12-03); el ya no quiere hacer scripts el mismo.
+-- solo UN script a la vez y es el mas nuevo (ahora: Sena Hub - Break
+-- Steal An Egg). Cada juego de Sena lleva SU NOMBRE en su fila (Brandon
+-- 2026-12-04: no un solo boton generico que detecte el juego solo).
+-- Sena solo tiene 2 juegos oficiales (Steal an Egg, que ya esta en
+-- Scripts, y Break Steal An Egg), segun senahub.xyz revisado
+-- 2026-12-04, asi que aqui queda solo Break Steal An Egg. El loader es
+-- el mismo link universal de Sena (el mismo de la entrada Sena Hub en
+-- Scripts) y detecta el juego solo por dentro; el nombre en la fila es
+-- para que se elija el juego por su nombre. Si Sena saca mas juegos,
+-- se agrega una fila por juego. El script de STAR BABY para Throw An
+-- Egg Into Space salio de esta lista en v8 (Brandon lo pidio); sigue
+-- en el repo y en el Universal loader.
 scriptsList.games = {
-    {name = "STAR BABY - Throw An Egg", desc = "Throw An Egg Into Space — Auto Toss, Auto Curl, Auto Equip Best y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/throw-an-egg-into-space.lua"},
-    {name = "Sena Hub - Juegos", desc = "Sena Hub para otros juegos — detecta el juego automáticamente.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"},
+    {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -3008,4 +3019,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v7 cargado.")
+print("STAR BABY SCRIPTS Hub v8 cargado.")
