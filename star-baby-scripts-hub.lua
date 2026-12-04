@@ -1478,7 +1478,7 @@ searchFrame.Size = UDim2.new(0, 140, 0, 26)
 searchFrame.Position = UDim2.new(1, -154, 0, 52)
 searchFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 searchFrame.BorderSizePixel = 0
-searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts)
+searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts y Juegos)
 searchFrame.Parent = content
 
 local searchCorner = Instance.new("UICorner")
@@ -2742,11 +2742,11 @@ scriptsList.rowLabels = {}
 
 local function refreshList()
     local count = 0
+    local q = searchText ~= "" and string.lower(searchText) or nil -- texto de busqueda, en minusculas
     -- Se recorren las dos listas (1 = scripts de Steal an Egg, 2 = juegos).
     -- Scripts solo se ve en Scripts/Favoritos, Juegos solo en Juegos/
     -- Favoritos; en Favoritos salen los favoritos de las dos listas. La
-    -- busqueda no se aplica en Juegos (ahi no hay buscador) aunque quede
-    -- texto viejo escrito en Scripts.
+    -- busqueda filtra por nombre (ingles o traducido) en las tres vistas.
     for listIndex, list in ipairs({scriptsList, scriptsList.games}) do
         for _, info in ipairs(list) do
             local row = rowFrames[info.name]
@@ -2759,7 +2759,7 @@ local function refreshList()
                 elseif currentView == "Favoritos" and not favorites[info.name] then
                     show = false
                 end
-                if show and currentView ~= "Juegos" and searchText ~= "" and not string.find(string.lower(info.name), string.lower(searchText), 1, true) then
+                if show and q and not string.find(string.lower(info.name), q, 1, true) and not string.find(string.lower(scriptsList.translateName(info.name)), q, 1, true) then
                     show = false
                 end
                 row.Visible = show
@@ -2826,7 +2826,7 @@ local function setView(view)
         infoPanel.Visible = false
     elseif view == "Juegos" then
         listScroll.Visible = true
-        searchFrame.Visible = false -- en Juegos no hay buscador (8 juegos)
+        searchFrame.Visible = true -- buscador en Juegos (Brandon 2026-12-04, 24 juegos)
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = false
