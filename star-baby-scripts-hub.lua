@@ -339,7 +339,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • ", event_admin = "Posible Admin Abuse",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -390,7 +390,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • ", event_admin = "Possible Admin Abuse",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -441,7 +441,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • ", event_admin = "Possível Admin Abuse",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -1250,6 +1250,7 @@ do
     task.spawn(function()
         while lbl.Parent do
             lbl.Text = fmtKeyLeft()
+            if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.eventCountdownText() end
             task.wait(30)
         end
     end)
@@ -1258,6 +1259,7 @@ do
     -- loop de arriba solo lo actualiza cada 30s).
     scriptsList.refreshKey = function()
         lbl.Text = fmtKeyLeft()
+        if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.eventCountdownText() end
     end
 end
 
@@ -1640,6 +1642,25 @@ homeSince.Parent = homePanel
 scriptsList.EVENT_TS = 1796482800
 scriptsList.EVENT_TIME = (os.date("%I:%M %p", scriptsList.EVENT_TS)):gsub("^0", "")
 
+-- Cuenta regresiva al evento: "Faltan 17h 53m" (o "Faltan 1d 5h" si
+-- falta mas de un dia, "Faltan 23m" si falta menos de una hora).
+scriptsList.eventCountdownText = function()
+    local left = scriptsList.EVENT_TS - os.time()
+    if left <= 0 then
+        return T("count_live")
+    end
+    local d = math.floor(left / 86400)
+    local h = math.floor((left % 86400) / 3600)
+    local m = math.floor((left % 3600) / 60)
+    if d > 0 then
+        return T("count_left") .. d .. "d " .. h .. "h"
+    elseif h > 0 then
+        return T("count_left") .. h .. "h " .. m .. "m"
+    else
+        return T("count_left") .. m .. "m"
+    end
+end
+
 -- Aviso del evento A Strange Chill (5 dic, 8:00 AM): va en el hueco a la
 -- derecha de los datos del usuario, que Brandon marco en su captura.
 -- TEMPORAL: quitar despues del 10 dic (cuando termina el evento).
@@ -1696,21 +1717,21 @@ do
     eventDate.Text = T("event_date") .. scriptsList.EVENT_TIME
     eventDate.Parent = eventBox
 
-    local eventAdmin = Instance.new("TextLabel")
-    eventAdmin.Size = UDim2.new(1, -16, 0, 12)
-    eventAdmin.Position = UDim2.new(0, 8, 0, 58)
-    eventAdmin.BackgroundTransparency = 1
-    eventAdmin.Font = Enum.Font.Gotham
-    eventAdmin.TextSize = 10
-    eventAdmin.TextColor3 = Color3.fromRGB(170, 170, 170)
-    eventAdmin.TextXAlignment = Enum.TextXAlignment.Left
-    eventAdmin.Text = T("event_admin")
-    eventAdmin.Parent = eventBox
+    local eventCount = Instance.new("TextLabel")
+    eventCount.Size = UDim2.new(1, -16, 0, 12)
+    eventCount.Position = UDim2.new(0, 8, 0, 58)
+    eventCount.BackgroundTransparency = 1
+    eventCount.Font = Enum.Font.GothamBold
+    eventCount.TextSize = 10
+    eventCount.TextColor3 = Color3.fromRGB(255, 255, 255)
+    eventCount.TextXAlignment = Enum.TextXAlignment.Left
+    eventCount.Text = scriptsList.eventCountdownText()
+    eventCount.Parent = eventBox
 
     -- Referencias para que applyLang las actualice al cambiar de idioma.
     scriptsList.eventTag = eventTag
     scriptsList.eventDate = eventDate
-    scriptsList.eventAdmin = eventAdmin
+    scriptsList.eventCount = eventCount
 end
 
 -- Linea divisoria
@@ -3610,7 +3631,7 @@ scriptsList.applyLang = function()
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
     if scriptsList.eventTag then scriptsList.eventTag.Text = T("event_tag") end
     if scriptsList.eventDate then scriptsList.eventDate.Text = T("event_date") .. scriptsList.EVENT_TIME end
-    if scriptsList.eventAdmin then scriptsList.eventAdmin.Text = T("event_admin") end
+    if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.eventCountdownText() end
     local execCap = homeExecuted.Parent:FindFirstChild("Caption")
     if execCap then execCap.Text = T("home_exec") end
     local favCap = homeFavs.Parent:FindFirstChild("Caption")
