@@ -345,6 +345,7 @@ scriptsList.LANGS = {
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
         sugg_none = "Aún no has enviado sugerencias.",
         sugg_help = "¿Un script no jala? Cierra el hub y vuelve a ejecutarlo. Ayuda: Discord discord.gg/GyNWxNBJCV",
+        sugg_privacy = "Al enviar, se comparte tu nombre de usuario de Roblox en nuestro Discord. Tu ID de Roblox solo se usa para contar usuarios en línea.",
         sugg_write_first = "Escribe tu sugerencia antes de enviarla.",
         sugg_too_long = "Tu sugerencia es muy larga (máx. 500 caracteres).",
         sugg_sent = "¡Sugerencia enviada! Gracias por tu idea.",
@@ -396,6 +397,7 @@ scriptsList.LANGS = {
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
         sugg_none = "You haven't sent any suggestions yet.",
         sugg_help = "A script not working? Close the hub and run it again. Help: Discord discord.gg/GyNWxNBJCV",
+        sugg_privacy = "When you send, your Roblox username is shared in our Discord. Your Roblox ID is only used to count users online.",
         sugg_write_first = "Write your suggestion before sending it.",
         sugg_too_long = "Your suggestion is too long (max 500 characters).",
         sugg_sent = "Suggestion sent! Thanks for your idea.",
@@ -447,6 +449,7 @@ scriptsList.LANGS = {
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
         sugg_none = "Você ainda não enviou sugestões.",
         sugg_help = "Um script não funciona? Feche o hub e execute novamente. Ajuda: Discord discord.gg/GyNWxNBJCV",
+        sugg_privacy = "Ao enviar, seu nome de usuário do Roblox é compartilhado em nosso Discord. Seu ID do Roblox só é usado para contar usuários online.",
         sugg_write_first = "Escreva sua sugestão antes de enviar.",
         sugg_too_long = "Sua sugestão é muito longa (máx. 500 caracteres).",
         sugg_sent = "Sugestão enviada! Obrigado pela sua ideia.",
@@ -796,7 +799,7 @@ local function sendSuggestionToDiscord(sug)
         title = "Nueva sugerencia — STAR BABY SCRIPTS",
         color = 16777215,
         fields = {
-            {name = "Usuario", value = "@" .. player.Name .. " (" .. player.DisplayName .. ") — ID: " .. tostring(player.UserId), inline = false},
+            {name = "Usuario", value = "@" .. player.Name .. " (" .. player.DisplayName .. ")", inline = false},
             {name = "Categoría", value = sug.category, inline = true},
             {name = "ID", value = sug.id, inline = true},
             {name = "Fecha", value = sug.date, inline = true},
@@ -1860,6 +1863,21 @@ local SUGGESTION_CATEGORIES = {"Nueva idea", "Nuevo script", "Nueva función", "
 -- que se ve en el hub se traduce). Campos de scriptsList, 0 locales.
 scriptsList.CAT_KEYS = {["Nueva idea"] = "cat_new_idea", ["Nuevo script"] = "cat_new_script", ["Nueva función"] = "cat_new_feature", ["Reportar error"] = "cat_report"}
 scriptsList.STATUS_KEYS = {["PENDIENTE"] = "status_pending", ["ENVIADA"] = "status_sent"}
+-- Hosts autorizados para ejecutar scripts (auditoria 2026-12-04): el
+-- boton Ejecutar solo descarga codigo de estos hosts. Si un enlace
+-- apunta a otro host, no se ejecuta nada. Lista sacada de los 32
+-- enlaces reales del hub (8 scripts + 24 juegos).
+scriptsList.ALLOWED_SCRIPT_HOSTS = {
+    ["raw.githubusercontent.com"] = true, ["moondiety.com"] = true,
+    ["senahub.xyz"] = true, ["zeroinhub.com"] = true, ["zaphub.xyz"] = true,
+    ["scriptblox.com"] = true, ["rifton.top"] = true, ["pastebin.com"] = true,
+    ["naikoscripts.pages.dev"] = true, ["mythios.online"] = true,
+    ["iridiumon.top"] = true, ["files.vapevoidware.xyz"] = true,
+}
+scriptsList.isAllowedScriptUrl = function(u)
+    local host = tostring(u or ""):match("^https://([^/]+)")
+    return host ~= nil and scriptsList.ALLOWED_SCRIPT_HOSTS[host] == true
+end
 local selectedCategory = "Nueva idea"
 
 -- Etiqueta de categoria
@@ -1978,6 +1996,24 @@ suggCounter.Parent = suggPanel
 suggTextBox:GetPropertyChangedSignal("Text"):Connect(function()
     suggCounter.Text = tostring(#suggTextBox.Text) .. "/" .. tostring(SUGGESTION_MAX_CHARS)
 end)
+
+-- Aviso de privacidad (auditoria 2026-12-04): al enviar una sugerencia
+-- se comparte el nombre de usuario de Roblox en el Discord de STAR BABY.
+-- Se muestra antes del boton ENVIAR para que el usuario lo vea.
+do
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, 0, 0, 28)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextSize = 11
+    lbl.TextColor3 = Color3.fromRGB(170, 170, 170)
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextYAlignment = Enum.TextYAlignment.Top
+    lbl.TextWrapped = true
+    lbl.Text = T("sugg_privacy")
+    lbl.Parent = suggPanel
+    scriptsList.suggPrivacyLabel = lbl
+end
 
 -- Boton enviar
 local suggSendBtn = Instance.new("TextButton")
@@ -3064,9 +3100,19 @@ scriptsList.makeRow = function(info)
             -- loadstring y abre su propio menu. No se apaga con Detener
             -- porque ya abrio su hub. El boton muestra "Abierto" para
             -- que se vea que ya se ejecuto.
-            local ok = pcall(function()
-                loadstring(game:HttpGet(info.url))()
-            end)
+            -- Seguridad (auditoria 2026-12-04): solo se ejecuta si la URL
+            -- es de un host autorizado Y el codigo descargado compila
+            -- como Lua. Si no, no se ejecuta nada y el boton no cambia.
+            local ok = false
+            if scriptsList.isAllowedScriptUrl(info.url) then
+                local bodyOk, body = pcall(function() return game:HttpGet(info.url) end)
+                if bodyOk and type(body) == "string" and body ~= "" then
+                    local fn = loadstring(body)
+                    if fn then
+                        ok = pcall(fn)
+                    end
+                end
+            end
             if ok then
                 onScriptExecuted(info.name)
                 runBtn.Text = T("btn_open")
@@ -3643,6 +3689,7 @@ scriptsList.applyLang = function()
     suggMineLabel.Text = T("sugg_mine")
     suggEmptyLabel.Text = T("sugg_none")
     suggHelpLabel.Text = T("sugg_help")
+    if scriptsList.suggPrivacyLabel then scriptsList.suggPrivacyLabel.Text = T("sugg_privacy") end
     updateCatBtns()
     refreshMySuggestions()
     infoPageLabel.Text = T("info_page")
