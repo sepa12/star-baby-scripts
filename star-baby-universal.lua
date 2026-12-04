@@ -1,5 +1,5 @@
 -- ============================================================================
---  STAR BABY UNIVERSAL  (v5)
+--  STAR BABY UNIVERSAL  (v6)
 --  Detecta en que juego estas (PlaceId) y busca sus scripts EN VIVO.
 --  SIN KEY: solo se muestran scripts sin key.
 --
@@ -101,8 +101,24 @@ elseif SPEEDHUBX_GAMES[placeId] then
 	}
 end
 
+--    * Cada descarga se REINTENTA hasta 3 veces (v6): si el internet
+--      de Delta falla un momento, la ventana no queda vacia por eso.
 local alive = true
 local MAX_LIVE = 5
+
+-- Descarga con reintentos: devuelve el texto o nil si no se pudo
+local function fetchBody(url)
+	for _ = 1, 3 do
+		local ok, body = pcall(function()
+			return game:HttpGet(url, true)
+		end)
+		if ok and type(body) == "string" and #body > 0 then
+			return body
+		end
+		task.wait(0.5)
+	end
+	return nil
+end
 
 -- ============================================================================
 --  Ventana STAR BABY
@@ -391,10 +407,8 @@ end)
 for i, entry in ipairs(verifiedEntries) do
 	local slot = i - 1
 	task.spawn(function()
-		local ok, body = pcall(function()
-			return game:HttpGet(entry.url, true)
-		end)
-		if alive and ok and type(body) == "string" and #body > 100 and loadstring(body) then
+		local body = fetchBody(entry.url)
+		if alive and body and #body > 100 and loadstring(body) then
 			entry.body = body
 			found = found + 1
 			makeRow(entry, slot)
@@ -408,10 +422,8 @@ task.spawn(function()
 	local function finishLive()
 		doneOne()
 	end
-	local ok, body = pcall(function()
-		return game:HttpGet(URL_SCRIPTBLOX .. tostring(placeId), true)
-	end)
-	if not (alive and ok and type(body) == "string" and #body > 0) then
+	local body = fetchBody(URL_SCRIPTBLOX .. tostring(placeId))
+	if not (alive and body and #body > 0) then
 		finishLive()
 		return
 	end
@@ -456,10 +468,8 @@ task.spawn(function()
 	for i, s in ipairs(live) do
 		local slot = baseSlot + i - 1
 		task.spawn(function()
-			local okRaw, code = pcall(function()
-				return game:HttpGet(URL_SCRIPTBLOX_RAW .. s.slug, true)
-			end)
-			if alive and okRaw and type(code) == "string" and #code > 100 and loadstring(code) then
+			local code = fetchBody(URL_SCRIPTBLOX_RAW .. s.slug)
+			if alive and code and #code > 100 and loadstring(code) then
 				local entry = {
 					name = shortTitle(s.title),
 					desc = "En vivo · " .. compactNum(s.views) .. " vistas",
@@ -507,4 +517,4 @@ do
 	end)
 end
 
-print("[STAR BABY UNIVERSAL] Buscando scripts en vivo para el juego " .. tostring(placeId) .. "...")
+print("[STAR BABY UNIVERSAL] Buscando scripts en vivo para el juego " .. tostring(placeId) .. "... (v6)")
