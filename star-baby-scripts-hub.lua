@@ -64,6 +64,7 @@
 -- Hyper Realistic Ragdoll, Fish It!, Catalog Avatar Creator, Sol's RNG,
 -- Volleyball Legends y Murderers VS Sheriffs. El isNew se movio a RIVALS.
 -- Idiomas (2026-12-04, SIN subir version: es solo diseno): boton ES/EN/PT en el encabezado traduce la interfaz del hub (espanol, ingles, portugues). El idioma se guarda en userdata.json (userData.lang) y se aplica con T().
+-- Arreglo idiomas (2026-12-04, SIN subir version): el boton se movio a la fila del subtitulo (la fila del titulo estaba llena y tapaba "SUGERENCIAS"); la navegacion usaba T("nav_Inicio") con mayuscula y LANGS tiene "nav_inicio" en minuscula, por eso salian las claves en crudo; se tradujeron tambien las categorias, el placeholder de sugerencias, las filas de MIS SUGERENCIAS y las filas de Info (la version decia "v7", ahora es "v" .. HUB_VERSION); EN LINEA y la key se refrescan al instante al cambiar de idioma (antes tardaban hasta 30s).
 -- La version es v9: se agregaron a Juegos los 7 juegos mas jugados y
 -- famosos de Roblox (2026-12-04, Brandon lo pidio: "los juegos mas
 -- jugados y mas famosos... que no se repitan el de steal an egg"). Cada
@@ -365,6 +366,11 @@ scriptsList.LANGS = {
         key_wrong = "Key incorrecta, revisa y prueba otra vez.",
         reset_data = "Restablecer mis datos", reset_done = "¡Datos restablecidos!",
         comm_sub = "Unete a nuestro servidor",
+        cat_new_idea = "Nueva idea", cat_new_script = "Nuevo script",
+        cat_new_feature = "Nueva función", cat_report = "Reportar error",
+        sugg_ph = "Escribe tu idea, el script que quieres o el error que encontraste...",
+        status_pending = "PENDIENTE", status_sent = "ENVIADA",
+        info_version = "Versión", info_state = "Estado", info_scripts_row = "Scripts",
     },
     en = {
         nav_inicio = "Home", nav_scripts = "Scripts", nav_juegos = "Games",
@@ -411,6 +417,11 @@ scriptsList.LANGS = {
         key_wrong = "Wrong key, check and try again.",
         reset_data = "Reset my data", reset_done = "Data reset!",
         comm_sub = "Join our server",
+        cat_new_idea = "New idea", cat_new_script = "New script",
+        cat_new_feature = "New feature", cat_report = "Report bug",
+        sugg_ph = "Write your idea, the script you want, or the error you found...",
+        status_pending = "PENDING", status_sent = "SENT",
+        info_version = "Version", info_state = "Status", info_scripts_row = "Scripts",
     },
     pt = {
         nav_inicio = "Início", nav_scripts = "Scripts", nav_juegos = "Jogos",
@@ -457,6 +468,11 @@ scriptsList.LANGS = {
         key_wrong = "Chave incorreta, confira e tente novamente.",
         reset_data = "Redefinir meus dados", reset_done = "Dados redefinidos!",
         comm_sub = "Entre no nosso servidor",
+        cat_new_idea = "Nova ideia", cat_new_script = "Novo script",
+        cat_new_feature = "Nova função", cat_report = "Reportar erro",
+        sugg_ph = "Escreva sua ideia, o script que você quer ou o erro que encontrou...",
+        status_pending = "PENDENTE", status_sent = "ENVIADA",
+        info_version = "Versão", info_state = "Estado", info_scripts_row = "Scripts",
     },
 }
 
@@ -880,7 +896,7 @@ for _, n in ipairs(navNames) do
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Text = T("nav_" .. n)
+    b.Text = T("nav_" .. string.lower(n))
     b.Parent = sidebar
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
@@ -1046,15 +1062,20 @@ headerSub.Text = T("view_Inicio_s")
 headerSub.Parent = content
 
 -- Boton de idioma (ES/EN/PT) en el encabezado: traduce la interfaz
--- del hub. Va entre el titulo y EN LINEA (x -360..-300, sin tapar nada).
--- Se crea DESPUES de headerTitle para que se vea por encima.
+-- del hub. Va en la fila del SUBTITULO, a la derecha (x 230..290):
+-- la fila del titulo esta llena (titulo + EN LINEA + KEY + min + X)
+-- y ahi el boton tapaba el titulo "SUGERENCIAS" (el area de contenido
+-- solo tiene 430px de ancho). El subtitulo es corto y termina antes de
+-- x=230, y los paneles empiezan en y=52 (el boton termina en y=50),
+-- asi que aqui no tapa nada. Se crea DESPUES de headerTitle para que
+-- se vea por encima.
 scriptsList.langBtn = Instance.new("TextButton")
-scriptsList.langBtn.Size = UDim2.new(0, 60, 0, 24)
-scriptsList.langBtn.Position = UDim2.new(1, -360, 0, 6)
+scriptsList.langBtn.Size = UDim2.new(0, 60, 0, 22)
+scriptsList.langBtn.Position = UDim2.new(1, -200, 0, 28)
 scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 scriptsList.langBtn.BorderSizePixel = 0
 scriptsList.langBtn.Font = Enum.Font.GothamBold
-scriptsList.langBtn.TextSize = 13
+scriptsList.langBtn.TextSize = 12
 scriptsList.langBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
 scriptsList.langBtn.Text = string.upper(userData.lang or "es")
 scriptsList.langBtn.Parent = content
@@ -1068,7 +1089,7 @@ end
 -- Menu desplegable con los 3 idiomas (nombres en su propio idioma).
 scriptsList.langDrop = Instance.new("Frame")
 scriptsList.langDrop.Size = UDim2.new(0, 110, 0, 78)
-scriptsList.langDrop.Position = UDim2.new(1, -360, 0, 32)
+scriptsList.langDrop.Position = UDim2.new(1, -200, 0, 52)
 scriptsList.langDrop.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 scriptsList.langDrop.BorderSizePixel = 0
 scriptsList.langDrop.ZIndex = 10
@@ -1148,6 +1169,12 @@ do
             task.wait(30)
         end
     end)
+
+    -- Refresco inmediato al cambiar de idioma (applyLang lo llama; el
+    -- loop de arriba solo lo actualiza cada 30s).
+    scriptsList.refreshKey = function()
+        lbl.Text = fmtKeyLeft()
+    end
 end
 
 -- Gente EN LINEA (arriba, junto a la key). Cada hub abierto avisa
@@ -1170,6 +1197,9 @@ do
     lbl.TextXAlignment = Enum.TextXAlignment.Right
     lbl.Text = T("online") .. ": --"
     lbl.Parent = content
+    -- Ultimo numero de gente en linea (para refrescar el texto al
+    -- instante al cambiar de idioma, sin esperar al heartbeat de 30s).
+    local lastOnline
 
     local SB_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/presence"
     local SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhrY2N1cXN6aHB5YWpybWNia213Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDEwMTQsImV4cCI6MjExMTU3NzAxNH0.q2wstWerngHYT5Esas0yZS1SAXUG_zaviB9y6uUOV2o"
@@ -1233,7 +1263,18 @@ do
         end
         local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
         if ok2 and type(rows) == "table" then
+            lastOnline = #rows
             lbl.Text = T("online") .. ": " .. tostring(#rows)
+        end
+    end
+
+    -- Refresco inmediato al cambiar de idioma (applyLang lo llama; el
+    -- loop de 30s solo lo actualiza en cada heartbeat).
+    scriptsList.refreshOnline = function()
+        if lastOnline then
+            lbl.Text = T("online") .. ": " .. tostring(lastOnline)
+        else
+            lbl.Text = T("online") .. ": --"
         end
     end
 
@@ -1630,6 +1671,11 @@ suggPad.Parent = suggPanel
 
 local SUGGESTION_MAX_CHARS = 500
 local SUGGESTION_CATEGORIES = {"Nueva idea", "Nuevo script", "Nueva función", "Reportar error"}
+-- Claves de traduccion de categorias y estados (el valor guardado y lo
+-- que se manda a Discord sigue siendo el texto en espanol; solo el texto
+-- que se ve en el hub se traduce). Campos de scriptsList, 0 locales.
+scriptsList.CAT_KEYS = {["Nueva idea"] = "cat_new_idea", ["Nuevo script"] = "cat_new_script", ["Nueva función"] = "cat_new_feature", ["Reportar error"] = "cat_report"}
+scriptsList.STATUS_KEYS = {["PENDIENTE"] = "status_pending", ["ENVIADA"] = "status_sent"}
 local selectedCategory = "Nueva idea"
 
 -- Etiqueta de categoria
@@ -1652,6 +1698,7 @@ suggCatFrame.Parent = suggPanel
 local catBtns = {}
 local function updateCatBtns()
     for name, b in pairs(catBtns) do
+        b.Text = T(scriptsList.CAT_KEYS[name] or name)
         if name == selectedCategory then
             b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
             b.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -1673,7 +1720,7 @@ for i, cat in ipairs(SUGGESTION_CATEGORIES) do
     b.Font = Enum.Font.GothamBold
     b.TextSize = 12
     b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Text = cat
+    b.Text = T(scriptsList.CAT_KEYS[cat] or cat)
     b.Parent = suggCatFrame
     local bc = Instance.new("UICorner")
     bc.CornerRadius = UDim.new(0, 8)
@@ -1715,7 +1762,7 @@ suggTextBox.TextYAlignment = Enum.TextYAlignment.Top
 suggTextBox.TextWrapped = true
 suggTextBox.MultiLine = true
 suggTextBox.TextStrokeTransparency = 1
-suggTextBox.PlaceholderText = "Escribe tu idea, el script que quieres o el error que encontraste..."
+suggTextBox.PlaceholderText = T("sugg_ph")
 suggTextBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
 suggTextBox.Text = ""
 suggTextBox.ClearTextOnFocus = false
@@ -1846,7 +1893,7 @@ local function refreshMySuggestions()
             txt.TextTruncate = Enum.TextTruncate.AtEnd
             local short = sug.text
             if #short > 40 then short = short:sub(1, 40) .. "..." end
-            txt.Text = "  [" .. sug.category .. "] " .. short .. " — " .. sug.status
+            txt.Text = "  [" .. T(scriptsList.CAT_KEYS[sug.category] or sug.category) .. "] " .. short .. " — " .. T(scriptsList.STATUS_KEYS[sug.status] or sug.status)
             txt.Parent = row
             -- Boton para borrar mi sugerencia de la lista (solo de aqui:
             -- lo que ya se mando al Discord de Brandon se queda ahi).
@@ -1968,7 +2015,7 @@ infoTitle.Text = "★  STAR BABY SCRIPTS"
 infoTitle.Parent = infoPanel
 
 -- Fila de info: etiqueta a la izquierda, valor a la derecha
-local function makeInfoRow(y, labelText, valueText)
+local function makeInfoRow(y, labelText, valueText, storeKey)
     local l = Instance.new("TextLabel")
     l.Size = UDim2.new(0, 90, 0, 18)
     l.Position = UDim2.new(0, 12, 0, y)
@@ -1979,6 +2026,7 @@ local function makeInfoRow(y, labelText, valueText)
     l.TextXAlignment = Enum.TextXAlignment.Left
     l.Text = labelText
     l.Parent = infoPanel
+    if storeKey then scriptsList[storeKey] = l end
     local v = Instance.new("TextLabel")
     v.Size = UDim2.new(1, -110, 0, 18)
     v.Position = UDim2.new(0, 102, 0, y)
@@ -1992,9 +2040,9 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v7")
-makeInfoRow(56, "Estado", "Online")
-local infoScriptsValue = makeInfoRow(76, "Scripts", tostring(#scriptsList))
+makeInfoRow(36, T("info_version"), "v" .. tostring(HUB_VERSION), "infoVersionLabel")
+makeInfoRow(56, T("info_state"), "Online", "infoStateLabel")
+local infoScriptsValue = makeInfoRow(76, T("info_scripts_row"), tostring(#scriptsList), "infoScriptsLabel")
 
 -- Fila Discord (2026-11-30): link del servidor nuevo STAR BABY SCRIPTS.
 -- El valor es un boton: al tocarlo copia la invitacion. Todo en do-block
@@ -3278,11 +3326,12 @@ end
 -- gastar un local del chunk principal. La pantalla de la key NO se
 -- actualiza aqui: sus textos se ponen con T() al crearla (el hub esta
 -- bloqueado mientras se ve, asi que ahi no se puede cambiar el idioma);
--- EN LINEA y el tiempo de la key se actualizan solos cada 30s porque
--- sus loops leen T() en cada vuelta.
+-- EN LINEA y el tiempo de la key se refrescan al instante con
+-- scriptsList.refreshOnline / refreshKey (sus loops tambien leen T()
+-- cada 30s, pero eso tardaba hasta 30s en verse).
 scriptsList.applyLang = function()
     for n, b in pairs(navBtns) do
-        b.Text = T("nav_" .. n)
+        b.Text = T("nav_" .. string.lower(n))
     end
     commSub.Text = T("comm_sub")
     scriptsList.langBtn.Text = string.upper(userData.lang or "es")
@@ -3295,15 +3344,23 @@ scriptsList.applyLang = function()
     if favCap then favCap.Text = T("home_fav") end
     suggCatLabel.Text = T("sugg_cat")
     suggTextLabel.Text = T("sugg_yours")
+    suggTextBox.PlaceholderText = T("sugg_ph")
     suggSendBtn.Text = T("sugg_send")
     suggMineLabel.Text = T("sugg_mine")
     suggEmptyLabel.Text = T("sugg_none")
     suggHelpLabel.Text = T("sugg_help")
+    updateCatBtns()
+    refreshMySuggestions()
     infoPageLabel.Text = T("info_page")
     copyPageBtn.Text = T("info_copy_page")
     statusText.Text = T("info_status")
     statusCount.Text = T("info_scripts") .. tostring(#scriptsList)
+    if scriptsList.infoVersionLabel then scriptsList.infoVersionLabel.Text = T("info_version") end
+    if scriptsList.infoStateLabel then scriptsList.infoStateLabel.Text = T("info_state") end
+    if scriptsList.infoScriptsLabel then scriptsList.infoScriptsLabel.Text = T("info_scripts_row") end
     resetBtn.Text = T("reset_data")
+    if scriptsList.refreshOnline then scriptsList.refreshOnline() end
+    if scriptsList.refreshKey then scriptsList.refreshKey() end
     setView(currentView)
     refreshList()
 end
