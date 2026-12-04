@@ -45,6 +45,11 @@
 -- para Throw An Egg Into Space (2026-12-03). La regla de Brandon es que
 -- el numero solo sube cuando cambia un SCRIPT (se agrega/quita/cambia).
 -- (v5 agrego Syntaxis el 2026-12-01.)
+-- Arreglo visual 2026-12-03 (SIN subir version, es solo diseno): botones
+-- del menu con hueco entre ellos, filas de 78px en 3 zonas (nombre /
+-- descripcion + Ejecutar / etiquetas) para que nada se tape ni se corte,
+-- y las ventanas se colocan con pixeles enteros para que el texto no se
+-- vea borroso en el celular.
 -- NO PROBADO en el juego todavia.
 -- ADVERTENCIA: usar scripts te puede banear la cuenta. Usalo bajo tu propio riesgo.
 
@@ -111,6 +116,12 @@ do
         box.BorderColor3 = Color3.fromRGB(255, 255, 255)
         box.BorderSizePixel = 2
         box.Parent = gui
+        -- Pixeles enteros: con escala 0.5 y viewport impar el centro cae en
+        -- medio pixel y el texto se ve borroso (igual que la ventana main).
+        local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+        if vp then
+            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 290) / 2 + 0.5))
+        end
         local boxCorner = Instance.new("UICorner")
         boxCorner.CornerRadius = UDim.new(0, 10)
         boxCorner.Parent = box
@@ -527,6 +538,35 @@ mainStroke.Thickness = 3
 mainStroke.Transparency = 0.15
 mainStroke.Parent = main
 
+-- La ventana se centra con escala 0.5: en celulares con viewport de alto
+-- impar (p. ej. 375) el centro cae en medio pixel y TODO el texto se ve
+-- borroso. Se coloca con pixeles enteros segun el tamano real de la
+-- pantalla y se vuelve a ajustar al girar el celular o al soltar un
+-- arrastre (sin re-centrar: conserva donde la dejo el usuario).
+do
+    local function snapMain()
+        if not workspace then return end
+        local cam = workspace.CurrentCamera
+        if not cam then return end
+        local vp = cam.ViewportSize
+        local p = main.Position
+        local x = math.floor(p.X.Scale * vp.X + p.X.Offset + 0.5)
+        local y = math.floor(p.Y.Scale * vp.Y + p.Y.Offset + 0.5)
+        main.Position = UDim2.new(0, x, 0, y)
+    end
+    snapMain()
+    local cam = workspace and workspace.CurrentCamera
+    if cam then
+        cam:GetPropertyChangedSignal("ViewportSize"):Connect(snapMain)
+    end
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            snapMain()
+        end
+    end)
+end
+
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
 sidebar.Size = UDim2.new(0, 130, 1, 0)
@@ -577,32 +617,29 @@ logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
--- 6 botones de 28px con paso 28 (sin hueco): 76, 104, 132, 160, 188, 216.
--- El ultimo termina en 244 y el bloque de abajo (★ STAR BABY) empieza en
--- 248: quedan 4px libres. Con el paso viejo de 34 el ultimo bajaba a 274
--- y tapaba el bloque, por eso se apreto el paso al agregar Juegos.
+-- 6 botones de 24px con paso 28 (hueco de 4px entre botones, para que no
+-- se vean como un solo bloque pegado): 76, 104, 132, 160, 188, 216.
+-- El ultimo termina en 240 y el bloque de abajo (★ STAR BABY) empieza en
+-- 248: quedan 8px libres. Sin borde blanco: la separacion la dan el hueco
+-- y el contraste con la barra lateral (el borde fino se veia borroso en
+-- el celular). Texto 13 para que se lea bien en el telefono.
 local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Info"}
 local navBtns = {}
 local navY = 76
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -16, 0, 28)
+    b.Size = UDim2.new(1, -16, 0, 24)
     b.Position = UDim2.new(0, 8, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     b.BorderSizePixel = 0
     b.Font = Enum.Font.GothamBold
-    b.TextSize = 12
+    b.TextSize = 13
     b.TextColor3 = Color3.fromRGB(255, 255, 255)
     b.Text = n
     b.Parent = sidebar
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
     c.Parent = b
-    local bs = Instance.new("UIStroke")
-    bs.Color = Color3.fromRGB(255, 255, 255)
-    bs.Thickness = 1
-    bs.Transparency = 0.6
-    bs.Parent = b
     navBtns[n] = b
     navY = navY + 28
 end
@@ -2281,9 +2318,17 @@ end
 -- gastar un local del chunk principal (limite 200 de Lua). El boton
 -- Ejecutar corre el loadstring de info.url igual en los dos casos y
 -- suma la ejecucion al contador (local y global, para RECOMENDADO).
+-- Fila de 78px en 3 ZONAS separadas (nada comparte zona, nada se tapa):
+--   zona 1 (y 8..26): nombre (x 52..349) + nada mas ahi;
+--   zona 2 (y 26..56): descripcion (x 52..277) + Ejecutar y favorito
+--     centrados (y 26..52), con 8px de hueco entre descripcion y Ejecutar;
+--   zona 3 (y 58..74): etiquetas SIN KEY (x 52..114), NUEVO (x 118..152)
+--     y RECOMENDADO (x 118 o 156, segun lleve NUEVO o no).
+-- La lista tiene 170px de alto: caben 2 filas de 78 + hueco de 8 (164) y
+-- el resto se ve con scroll, como antes.
 scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 52)
+    row.Size = UDim2.new(1, 0, 0, 78)
     row.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
     row.BorderSizePixel = 0
     row.Parent = listScroll
@@ -2314,8 +2359,8 @@ scriptsList.makeRow = function(info)
     iconCorner.Parent = icon
 
     local nameLabel = Instance.new("TextLabel")
-    nameLabel.Size = UDim2.new(1, -220, 0, 18)
-    nameLabel.Position = UDim2.new(0, 52, 0, 7)
+    nameLabel.Size = UDim2.new(1, -100, 0, 18)
+    nameLabel.Position = UDim2.new(0, 52, 0, 8)
     nameLabel.BackgroundTransparency = 1
     nameLabel.Font = Enum.Font.GothamBold
     nameLabel.TextSize = 13
@@ -2324,10 +2369,12 @@ scriptsList.makeRow = function(info)
     nameLabel.Text = info.name
     nameLabel.Parent = row
 
-    -- Etiqueta de KEY (SIN KEY = no pide key, KEY = si pide key)
+    -- Etiqueta de KEY (SIN KEY = no pide key, KEY = si pide key).
+    -- Va en la zona 3 (fila de etiquetas, abajo), no junto al nombre:
+    -- antes estaba en (1,-212, 0, 8) y el nombre pasaba por debajo de ella.
     local keyBadge = Instance.new("TextLabel")
     keyBadge.Size = UDim2.new(0, 62, 0, 16)
-    keyBadge.Position = UDim2.new(1, -212, 0, 8)
+    keyBadge.Position = UDim2.new(0, 52, 0, 58)
     keyBadge.BorderSizePixel = 0
     keyBadge.Font = Enum.Font.GothamBold
     keyBadge.TextSize = 10
@@ -2353,12 +2400,12 @@ scriptsList.makeRow = function(info)
     keyStroke.Parent = keyBadge
 
     local descLabel = Instance.new("TextLabel")
-    descLabel.Size = UDim2.new(1, -150, 0, 26)
-    descLabel.Position = UDim2.new(0, 52, 0, 25)
+    descLabel.Size = UDim2.new(1, -172, 0, 26)
+    descLabel.Position = UDim2.new(0, 52, 0, 30)
     descLabel.BackgroundTransparency = 1
     descLabel.Font = Enum.Font.Gotham
     descLabel.TextSize = 10
-    descLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+    descLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
     descLabel.TextXAlignment = Enum.TextXAlignment.Left
     descLabel.TextYAlignment = Enum.TextYAlignment.Top
     descLabel.TextWrapped = true
@@ -2367,7 +2414,7 @@ scriptsList.makeRow = function(info)
 
     local runBtn = Instance.new("TextButton")
     runBtn.Size = UDim2.new(0, 72, 0, 26)
-    runBtn.Position = UDim2.new(1, -112, 0, 13)
+    runBtn.Position = UDim2.new(1, -112, 0, 26)
     runBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     runBtn.BorderSizePixel = 0
     runBtn.Font = Enum.Font.GothamBold
@@ -2382,7 +2429,7 @@ scriptsList.makeRow = function(info)
 
     local favBtn = Instance.new("TextButton")
     favBtn.Size = UDim2.new(0, 26, 0, 26)
-    favBtn.Position = UDim2.new(1, -34, 0, 13)
+    favBtn.Position = UDim2.new(1, -34, 0, 26)
     favBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     favBtn.BorderSizePixel = 0
     favBtn.Font = Enum.Font.GothamBold
@@ -2461,9 +2508,9 @@ end
 -- de 200 locales de Lua y dos locales mas lo rompen. Solo el script
 -- mas nuevo la lleva (isNew en scriptsList o scriptsList.games, arriba). El
 -- recorrido cubre las dos listas para que el juego nuevo tambien la
--- lleve. Va en el hueco entre la etiqueta SIN KEY y Ejecutar:
--- pastilla blanca, texto negro en negrita, sin tocar el nombre, la
--- descripcion ni el favorito.
+-- lleve. Va en la zona 3 (fila de etiquetas, abajo), a la derecha de
+-- SIN KEY: pastilla blanca, texto negro en negrita, sin tocar el nombre,
+-- la descripcion ni el favorito.
 for _, list in ipairs({scriptsList, scriptsList.games}) do
     for _, info in ipairs(list) do
         if info.isNew then
@@ -2471,7 +2518,7 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
             if row then
                 local newBadge = Instance.new("TextLabel")
                 newBadge.Size = UDim2.new(0, 34, 0, 16)
-                newBadge.Position = UDim2.new(1, -148, 0, 8)
+                newBadge.Position = UDim2.new(0, 118, 0, 58)
                 newBadge.BorderSizePixel = 0
                 newBadge.Font = Enum.Font.GothamBold
                 newBadge.TextSize = 9
@@ -2493,7 +2540,8 @@ end
 -- 30s junto a EN LINEA). REGLA: solo se muestra si el lider tiene
 -- executions > 0; si la tabla esta vacia o la lectura falla, no hay
 -- etiqueta (nunca se inventa una). Puede ir junto con NUEVO en el
--- mismo script. Va debajo de la etiqueta SIN KEY: pastilla negra,
+-- mismo script. Va en la zona 3 (fila de etiquetas, abajo), a la derecha
+-- de SIN KEY (y de NUEVO si el script tambien la lleva): pastilla negra,
 -- texto blanco en negrita, con borde blanco (distinta a la pastilla
 -- blanca de NUEVO). Se dibuja con una funcion guardada en
 -- scriptsList para que el bloque de presencia la pueda actualizar
@@ -2517,7 +2565,18 @@ scriptsList.applyRecommended = function()
     end
     local recBadge = Instance.new("TextLabel")
     recBadge.Size = UDim2.new(0, 78, 0, 16)
-    recBadge.Position = UDim2.new(1, -228, 0, 28)
+    -- A la derecha de SIN KEY (x=118); si el script tambien lleva NUEVO
+    -- (x=118..152), se corre a x=156 para no taparla. Antes estaba en
+    -- (1,-228, 0, 28), encima del texto de la descripcion.
+    local recIsNew = false
+    for _, list in ipairs({scriptsList, scriptsList.games}) do
+        for _, info in ipairs(list) do
+            if info.name == name then
+                recIsNew = info.isNew == true
+            end
+        end
+    end
+    recBadge.Position = UDim2.new(0, recIsNew and 156 or 118, 0, 58)
     recBadge.BorderSizePixel = 0
     recBadge.Font = Enum.Font.GothamBold
     recBadge.TextSize = 9
@@ -2595,6 +2654,12 @@ if not isKeyValid() then
     keyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
     keyBox.BorderSizePixel = 0
     keyBox.Parent = keyGui
+    -- Pixeles enteros (ver ventana main): con escala 0.5 y viewport impar
+    -- el centro cae en medio pixel y el texto se ve borroso.
+    local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+    if vp then
+        keyBox.Position = UDim2.new(0, math.floor((vp.X - 480) / 2 + 0.5), 0, math.floor((vp.Y - 340) / 2 + 0.5))
+    end
 
     local keyBoxCorner = Instance.new("UICorner")
     keyBoxCorner.CornerRadius = UDim.new(0, 12)
