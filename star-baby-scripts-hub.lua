@@ -41,6 +41,9 @@
 -- volver a ponerla se reinicia el timer). OJO: las keys viven en este
 -- archivo publico, asi que cualquiera que lo lea las puede ver. No es
 -- seguridad de verdad; sirve para que la gente vaya al Discord.
+-- La version es v7: se agrego el loader universal de Sena Hub a Juegos
+-- (2026-12-03). Brandon ya no quiere hacer scripts el mismo: un solo
+-- loader de Sena cubre todos sus juegos porque detecta el juego solo.
 -- La version es v6: se agrego la vista Juegos con el script de STAR BABY
 -- para Throw An Egg Into Space (2026-12-03). La regla de Brandon es que
 -- el numero solo sube cuando cambia un SCRIPT (se agrega/quita/cambia).
@@ -85,7 +88,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 6
+local HUB_VERSION = 7
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -233,14 +236,19 @@ local scriptsList = {
 -- JUEGOS (otros juegos, no Steal an Egg): misma forma que scriptsList
 -- (name, desc, icon, key, url). Vive como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua, el hub ya
--- esta al limite: este cambio suma 0 locales netos). El isNew se movio
--- de Syntaxis a este juego: REGLA, solo UN script la lleva a la vez y
--- es el mas nuevo. Su url es el script ORIGINAL de STAR BABY para
+-- esta al limite: este cambio suma 0 locales netos). El isNew la lleva
+-- solo UN script a la vez y es el mas nuevo (ahora: Sena Hub - Juegos).
+-- "STAR BABY - Throw An Egg" es el script ORIGINAL de STAR BABY para
 -- Throw An Egg Into Space (vive en este mismo repo). El script tiene
 -- su propio filtro de PlaceId: si se ejecuta en otro juego, solo avisa
--- y no hace nada.
+-- y no hace nada. "Sena Hub - Juegos" es el loader UNIVERSAL de Sena
+-- (el mismo de la entrada Sena Hub en Scripts): detecta el juego solo,
+-- asi que cubre todos los juegos de Sena, los de ahora y los que saquen
+-- despues, sin mas cambios en el hub. Brandon lo probo en Throw An Egg
+-- Into Space y jala (2026-12-03); el ya no quiere hacer scripts el mismo.
 scriptsList.games = {
-    {name = "STAR BABY - Throw An Egg", desc = "Throw An Egg Into Space — Auto Toss, Auto Curl, Auto Equip Best y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/throw-an-egg-into-space.lua"},
+    {name = "STAR BABY - Throw An Egg", desc = "Throw An Egg Into Space — Auto Toss, Auto Curl, Auto Equip Best y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/throw-an-egg-into-space.lua"},
+    {name = "Sena Hub - Juegos", desc = "Sena Hub para otros juegos — detecta el juego automáticamente.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -1686,7 +1694,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v6")
+makeInfoRow(36, "Versión", "v7")
 makeInfoRow(56, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(76, "Scripts", tostring(#scriptsList))
 
@@ -3000,4 +3008,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v6 cargado.")
+print("STAR BABY SCRIPTS Hub v7 cargado.")
