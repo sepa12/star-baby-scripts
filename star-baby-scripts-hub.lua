@@ -2635,6 +2635,13 @@ end)
 local rowFrames = {}
 local favBtns = {}
 
+-- Referencias a las etiquetas de cada fila (nombre, descripcion, boton,
+-- etiqueta de key) para re-escribirlas cuando cambia el idioma: las
+-- filas se crean una sola vez al cargar y refreshList() solo las
+-- muestra/oculta, asi que sin esto las filas se quedaban en el idioma
+-- viejo. Va en scriptsList para no gastar un local del chunk (limite 200).
+scriptsList.rowLabels = {}
+
 local function refreshList()
     local count = 0
     -- Se recorren las dos listas (1 = scripts de Steal an Egg, 2 = juegos).
@@ -2919,6 +2926,7 @@ scriptsList.makeRow = function(info)
         refreshList()
     end)
 
+    scriptsList.rowLabels[info.name] = {name = nameLabel, desc = descLabel, run = runBtn, key = keyBadge, info = info}
     rowFrames[info.name] = row
     favBtns[info.name] = favBtn
 end
@@ -2953,6 +2961,8 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
                 newBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 newBadge.TextColor3 = Color3.fromRGB(0, 0, 0)
                 newBadge.Parent = row
+                local labels = scriptsList.rowLabels[info.name]
+                if labels then labels.new = newBadge end
 
                 local newCorner = Instance.new("UICorner")
                 newCorner.CornerRadius = UDim.new(0, 8)
@@ -3394,6 +3404,41 @@ end
 -- EN LINEA y el tiempo de la key se refrescan al instante con
 -- scriptsList.refreshOnline / refreshKey (sus loops tambien leen T()
 -- cada 30s, pero eso tardaba hasta 30s en verse).
+-- Re-escribe el texto de TODAS las filas en el idioma actual (nombre,
+-- descripcion, boton Ejecutar/Detener, etiqueta SIN KEY, NUEVO y
+-- RECOMENDADO). Las filas se crean una sola vez al cargar y refreshList()
+-- solo las muestra/oculta, asi que sin esto las filas se quedaban en el
+-- idioma viejo al cambiar de idioma (el resto del hub si se actualizaba).
+-- No destruye las filas: conserva el estado (si un script esta corriendo,
+-- el boton sigue diciendo Detener). Se llama desde applyLang.
+scriptsList.retextRows = function()
+    for _, labels in pairs(scriptsList.rowLabels) do
+        local info = labels.info
+        if info then
+            labels.name.Text = scriptsList.translateName(info.name)
+            labels.desc.Text = scriptsList.translateDesc(info.desc)
+            if running[info.name] then
+                labels.run.Text = T("btn_stop")
+                labels.run.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
+            else
+                labels.run.Text = T("btn_run")
+                labels.run.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            end
+            if info.key == "SIN KEY" then
+                labels.key.Text = T("badge_nokey")
+            else
+                labels.key.Text = info.key or ""
+            end
+            if labels.new then
+                labels.new.Text = T("badge_new")
+            end
+        end
+    end
+    if scriptsList._recBadge then
+        scriptsList._recBadge.Text = T("badge_rec")
+    end
+end
+
 scriptsList.applyLang = function()
     for n, b in pairs(navBtns) do
         b.Text = T("nav_" .. string.lower(n))
@@ -3426,6 +3471,7 @@ scriptsList.applyLang = function()
     resetBtn.Text = T("reset_data")
     if scriptsList.refreshOnline then scriptsList.refreshOnline() end
     if scriptsList.refreshKey then scriptsList.refreshKey() end
+    if scriptsList.retextRows then scriptsList.retextRows() end
     setView(currentView)
     refreshList()
 end
