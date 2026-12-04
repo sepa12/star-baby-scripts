@@ -368,9 +368,9 @@ scriptsList.LANGS = {
         info_copied = "¡Copiado!", info_nocopy = "No se pudo copiar",
         info_status = "Estado: Online", info_scripts = "Scripts: ",
         upd_title = "★ ¡HAY UNA VERSIÓN NUEVA! ★",
-        upd_msg = "Estás usando la versión v%d y ya salió la v%d. Esta versión ya no funciona. Copia el link de la página y ábrelo en tu navegador para agarrar el hub nuevo.",
-        upd_copy = "Copiar link de la página",
-        upd_copied = "¡Copiado! Ábrelo en tu navegador", upd_close = "Cerrar",
+        upd_msg = "Estás usando la versión v%d y ya salió la v%d. Esta versión ya no funciona. Ve a nuestro Discord para agarrar el hub nuevo.",
+        upd_copy = "Copiar link de Discord",
+        upd_copied = "¡Copiado! Únete a nuestro Discord", upd_close = "Cerrar",
         key_sub = "Pon tu key para entrar al hub",
         key_ph = "🔑  Ingresa tu key...", key_enter = "🚀  ENTRAR",
         key_discord = "ÚNETE A NUESTRO DISCORD",
@@ -420,9 +420,9 @@ scriptsList.LANGS = {
         info_copied = "Copied!", info_nocopy = "Couldn't copy",
         info_status = "Status: Online", info_scripts = "Scripts: ",
         upd_title = "★ THERE'S A NEW VERSION! ★",
-        upd_msg = "You're using version v%d and v%d is already out. This version no longer works. Copy the page link and open it in your browser to get the new hub.",
-        upd_copy = "Copy page link",
-        upd_copied = "Copied! Open it in your browser", upd_close = "Close",
+        upd_msg = "You're using version v%d and v%d is already out. This version no longer works. Go to our Discord to get the new hub.",
+        upd_copy = "Copy Discord link",
+        upd_copied = "Copied! Join our Discord", upd_close = "Close",
         key_sub = "Enter your key to access the hub",
         key_ph = "🔑 Enter your key...", key_enter = "🚀  ENTER",
         key_discord = "JOIN OUR DISCORD",
@@ -472,9 +472,9 @@ scriptsList.LANGS = {
         info_copied = "Copiado!", info_nocopy = "Não foi possível copiar",
         info_status = "Estado: Online", info_scripts = "Scripts: ",
         upd_title = "★ HÁ UMA NOVA VERSÃO! ★",
-        upd_msg = "Você está usando a versão v%d e a v%d já saiu. Esta versão não funciona mais. Copie o link da página e abra no seu navegador para pegar o hub novo.",
-        upd_copy = "Copiar link da página",
-        upd_copied = "Copiado! Abra no seu navegador", upd_close = "Fechar",
+        upd_msg = "Você está usando a versão v%d e a v%d já saiu. Esta versão não funciona mais. Vá ao nosso Discord para pegar o hub novo.",
+        upd_copy = "Copiar link do Discord",
+        upd_copied = "Copiado! Entre no nosso Discord", upd_close = "Fechar",
         key_sub = "Digite sua chave para entrar no hub",
         key_ph = "🔑 Digite sua chave...", key_enter = "🚀  ENTRAR",
         key_discord = "ENTRE NO NOSSO DISCORD",
@@ -625,7 +625,7 @@ do
         pageLabel.Size = UDim2.new(1, -24, 0, 18)
         pageLabel.Position = UDim2.new(0, 12, 0, 150)
         pageLabel.BackgroundTransparency = 1
-        pageLabel.Text = PAGE_URL
+        pageLabel.Text = "discord.gg/UHyqnW2cE7"
         pageLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
         pageLabel.TextSize = 14
         pageLabel.Font = Enum.Font.Gotham
@@ -646,7 +646,7 @@ do
         copyCorner.CornerRadius = UDim.new(0, 8)
         copyCorner.Parent = copyBtn
         copyBtn.MouseButton1Click:Connect(function()
-            pcall(function() setclipboard(PAGE_URL) end)
+            pcall(function() setclipboard("https://discord.gg/UHyqnW2cE7") end)
             copyBtn.Text = T("upd_copied")
             task.delay(2, function()
                 if copyBtn and copyBtn.Parent then
