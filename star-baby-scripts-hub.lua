@@ -489,6 +489,30 @@ local function T(k)
     return k
 end
 
+-- Traduce la descripcion de una fila (info.desc): las descripciones
+-- mezclan terminos de juego en ingles (Auto Steal, ESP, Fly, God Mode:
+-- asi los conocen los jugadores en todos los idiomas, no se traducen)
+-- con palabras en espanol ("y mas.", "para", "Invisibilidad",
+-- "Steal por valor"). En espanol se deja tal cual; en ingles y
+-- portugues se traducen solo esas palabras. Las filas se reconstruyen
+-- con refreshList(), asi que al cambiar de idioma se actualizan solas.
+scriptsList.translateDesc = function(desc)
+    local lang = userData.lang or "es"
+    if lang == "es" then
+        return desc
+    end
+    if lang == "en" then
+        desc = string.gsub(desc, "y mas%.", "and more.")
+        desc = string.gsub(desc, "Invisibilidad", "Invisibility")
+        desc = string.gsub(desc, "Steal por valor", "Steal by value")
+        desc = string.gsub(desc, " para ", " for ")
+        return desc
+    end
+    desc = string.gsub(desc, "y mas%.", "e mais.")
+    desc = string.gsub(desc, "Invisibilidad", "Invisibilidade")
+    return desc
+end
+
 do
     local latest = latestVersionFromWeb()
     if latest then
@@ -2771,7 +2795,7 @@ scriptsList.makeRow = function(info)
     descLabel.TextXAlignment = Enum.TextXAlignment.Left
     descLabel.TextYAlignment = Enum.TextYAlignment.Top
     descLabel.TextWrapped = true
-    descLabel.Text = info.desc
+    descLabel.Text = scriptsList.translateDesc(info.desc)
     descLabel.Parent = row
 
     local runBtn = Instance.new("TextButton")
