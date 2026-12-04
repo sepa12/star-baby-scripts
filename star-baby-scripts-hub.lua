@@ -201,6 +201,10 @@ end
 --    ["Nombre"] = function(on) ... end (on = true prende, on = false apaga)
 --  * "key" es la etiqueta que se ve en la fila: "SIN KEY" (no pide key)
 --    o "KEY" (si pide key). Si no la pones, no sale etiqueta.
+--  * "isNew = true" marca el script mas nuevo: su fila muestra una
+--    etiqueta "NUEVO". REGLA: solo UN script la lleva a la vez; cuando
+--    se agregue un script nuevo, el isNew se mueve al nuevo y se quita
+--    del anterior. Es cambio de diseno: NO sube la version.
 -- ============================================================
 local scriptsList = {
     {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
@@ -210,7 +214,7 @@ local scriptsList = {
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
-    {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
+    {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -2319,6 +2323,34 @@ for _, info in ipairs(scriptsList) do
 
     rowFrames[info.name] = row
     favBtns[info.name] = favBtn
+end
+
+-- Etiqueta NUEVO: se agrega en un segundo recorrido y NO dentro del
+-- bloque que crea las filas, porque el chunk principal esta al limite
+-- de 200 locales de Lua y dos locales mas lo rompen. Solo el script
+-- mas nuevo la lleva (isNew en scriptsList, arriba). Va en el hueco
+-- entre la etiqueta SIN KEY y Ejecutar: pastilla blanca, texto negro
+-- en negrita, sin tocar el nombre, la descripcion ni el favorito.
+for _, info in ipairs(scriptsList) do
+    if info.isNew then
+        local row = rowFrames[info.name]
+        if row then
+            local newBadge = Instance.new("TextLabel")
+            newBadge.Size = UDim2.new(0, 34, 0, 16)
+            newBadge.Position = UDim2.new(1, -148, 0, 8)
+            newBadge.BorderSizePixel = 0
+            newBadge.Font = Enum.Font.GothamBold
+            newBadge.TextSize = 9
+            newBadge.Text = "NUEVO"
+            newBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            newBadge.TextColor3 = Color3.fromRGB(0, 0, 0)
+            newBadge.Parent = row
+
+            local newCorner = Instance.new("UICorner")
+            newCorner.CornerRadius = UDim.new(0, 8)
+            newCorner.Parent = newBadge
+        end
+    end
 end
 
 -- Restablecer mis datos (panel del propietario): borra el archivo y reinicia todo
