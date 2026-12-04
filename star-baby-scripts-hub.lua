@@ -339,7 +339,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • 8:00 AM", event_admin = "Posible Admin Abuse",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • ", event_admin = "Posible Admin Abuse",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -390,7 +390,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • 8:00 AM", event_admin = "Possible Admin Abuse",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • ", event_admin = "Possible Admin Abuse",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -441,7 +441,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • 8:00 AM", event_admin = "Possível Admin Abuse",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • ", event_admin = "Possível Admin Abuse",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -1478,7 +1478,7 @@ searchFrame.Size = UDim2.new(0, 140, 0, 26)
 searchFrame.Position = UDim2.new(1, -154, 0, 52)
 searchFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 searchFrame.BorderSizePixel = 0
-searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts/Favoritos)
+searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts)
 searchFrame.Parent = content
 
 local searchCorner = Instance.new("UICorner")
@@ -1634,6 +1634,12 @@ homeSince.TextXAlignment = Enum.TextXAlignment.Left
 homeSince.Text = T("home_since") .. "—"
 homeSince.Parent = homePanel
 
+-- Hora del evento A Strange Chill: 5 dic 2026, 15:00 UTC (10 AM Eastern /
+-- 8 AM Phoenix). os.date usa la zona horaria del dispositivo, asi cada
+-- usuario ve la hora en SU pais. (0 locales: campos de scriptsList.)
+scriptsList.EVENT_TS = 1796482800
+scriptsList.EVENT_TIME = (os.date("%I:%M %p", scriptsList.EVENT_TS)):gsub("^0", "")
+
 -- Aviso del evento A Strange Chill (5 dic, 8:00 AM): va en el hueco a la
 -- derecha de los datos del usuario, que Brandon marco en su captura.
 -- TEMPORAL: quitar despues del 10 dic (cuando termina el evento).
@@ -1687,7 +1693,7 @@ do
     eventDate.TextSize = 11
     eventDate.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventDate.TextXAlignment = Enum.TextXAlignment.Left
-    eventDate.Text = T("event_date")
+    eventDate.Text = T("event_date") .. scriptsList.EVENT_TIME
     eventDate.Parent = eventBox
 
     local eventAdmin = Instance.new("TextLabel")
@@ -2811,7 +2817,10 @@ local function setView(view)
         updateHome()
     elseif view == "Scripts" or view == "Favoritos" then
         listScroll.Visible = true
-        searchFrame.Visible = true
+        searchFrame.Visible = (view == "Scripts") -- en Favoritos no hay buscador (Brandon 2026-12-04)
+        if view == "Favoritos" then
+            searchBox.Text = "" -- limpiar para que un texto viejo no filtre los favoritos
+        end
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = false
@@ -3545,7 +3554,7 @@ scriptsList.applyLang = function()
     homeTitle.Text = T("home_title")
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
     if scriptsList.eventTag then scriptsList.eventTag.Text = T("event_tag") end
-    if scriptsList.eventDate then scriptsList.eventDate.Text = T("event_date") end
+    if scriptsList.eventDate then scriptsList.eventDate.Text = T("event_date") .. scriptsList.EVENT_TIME end
     if scriptsList.eventAdmin then scriptsList.eventAdmin.Text = T("event_admin") end
     local execCap = homeExecuted.Parent:FindFirstChild("Caption")
     if execCap then execCap.Text = T("home_exec") end
