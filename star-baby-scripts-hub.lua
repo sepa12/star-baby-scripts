@@ -336,7 +336,7 @@ scriptsList.LANGS = {
         empty_nogames = "Sin juegos todavia.",
         empty_noscripts_add = "Sin scripts todavia.\nPasame el script + nombre y lo agrego.",
         empty_noresults = "No se encontró ningún script.\nPrueba con otro nombre.",
-        btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener",
+        btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • ", event_admin = "Posible Admin Abuse",
@@ -387,7 +387,7 @@ scriptsList.LANGS = {
         empty_nogames = "No games yet.",
         empty_noscripts_add = "No scripts yet.\nSend me the script + name and I'll add it.",
         empty_noresults = "No script found.\nTry another name.",
-        btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop",
+        btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
         home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • ", event_admin = "Possible Admin Abuse",
@@ -438,7 +438,7 @@ scriptsList.LANGS = {
         empty_nogames = "Sem jogos ainda.",
         empty_noscripts_add = "Sem scripts ainda.\nMe mande o script + nome e eu adiciono.",
         empty_noresults = "Nenhum script encontrado.\nTente outro nome.",
-        btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar",
+        btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • ", event_admin = "Possível Admin Abuse",
@@ -2739,6 +2739,7 @@ local favBtns = {}
 -- muestra/oculta, asi que sin esto las filas se quedaban en el idioma
 -- viejo. Va en scriptsList para no gastar un local del chunk (limite 200).
 scriptsList.rowLabels = {}
+scriptsList.reported = {} -- scripts ya reportados en esta sesion (por nombre)
 
 local function refreshList()
     local count = 0
@@ -2985,6 +2986,57 @@ scriptsList.makeRow = function(info)
     favStroke.Transparency = 0.6
     favStroke.Parent = favBtn
 
+    -- Boton Reportar: va en la zona 3, debajo de Ejecutar.
+    local reportBtn = Instance.new("TextButton")
+    reportBtn.Size = UDim2.new(0, 72, 0, 16)
+    reportBtn.Position = UDim2.new(1, -112, 0, 64)
+    reportBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    reportBtn.BorderSizePixel = 0
+    reportBtn.Font = Enum.Font.GothamBold
+    reportBtn.TextSize = 10
+    reportBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    reportBtn.Text = T("btn_report")
+    reportBtn.Parent = row
+
+    local reportCorner = Instance.new("UICorner")
+    reportCorner.CornerRadius = UDim.new(0, 8)
+    reportCorner.Parent = reportBtn
+
+    local reportStroke = Instance.new("UIStroke")
+    reportStroke.Color = Color3.fromRGB(255, 255, 255)
+    reportStroke.Thickness = 1
+    reportStroke.Transparency = 0.6
+    reportStroke.Parent = reportBtn
+
+    reportBtn.MouseButton1Click:Connect(function()
+        if scriptsList.reported[info.name] then
+            return
+        end
+        local sug = {
+            id = "SB-" .. tostring(os.time()) .. "-" .. tostring(math.random(100, 999)),
+            category = "Reportar error",
+            text = T("report_text") .. info.name,
+            date = os.date("%d/%m/%Y %H:%M"),
+            status = "PENDIENTE",
+        }
+        local sent = false
+        if SUGGESTION_WEBHOOK_URL ~= "" then
+            sent = sendSuggestionToDiscord(sug)
+        end
+        if sent then
+            sug.status = "ENVIADA"
+        else
+            sug.status = "PENDIENTE"
+        end
+        table.insert(mySuggestions, 1, sug)
+        saveSuggestions()
+        refreshMySuggestions()
+        scriptsList.reported[info.name] = true
+        reportBtn.Text = T("report_done")
+        reportBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+        reportBtn.Active = false
+    end)
+
     runBtn.MouseButton1Click:Connect(function()
         if info.url then
             -- Script externo (Chilli Hub, Zeroin Hub, etc.): corre su
@@ -3029,7 +3081,7 @@ scriptsList.makeRow = function(info)
         refreshList()
     end)
 
-    scriptsList.rowLabels[info.name] = {name = nameLabel, desc = descLabel, run = runBtn, key = keyBadge, info = info}
+    scriptsList.rowLabels[info.name] = {name = nameLabel, desc = descLabel, run = runBtn, key = keyBadge, report = reportBtn, info = info}
     rowFrames[info.name] = row
     favBtns[info.name] = favBtn
 end
@@ -3536,6 +3588,9 @@ scriptsList.retextRows = function()
             end
             if labels.new then
                 labels.new.Text = T("badge_new")
+            end
+            if labels.report then
+                labels.report.Text = scriptsList.reported[info.name] and T("report_done") or T("btn_report")
             end
         end
     end
