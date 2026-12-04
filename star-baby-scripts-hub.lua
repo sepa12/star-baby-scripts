@@ -964,17 +964,23 @@ do
     end
 
     -- Lee el script con mas ejecuciones entre todos los usuarios.
-    -- Solo hay recomendado si el lider tiene executions > 0: si la
-    -- tabla esta vacia o la lectura falla, no hay etiqueta (nunca se
-    -- inventa una). Actualiza la etiqueta visible si ya existe la
-    -- funcion que la dibuja (se define junto al segundo recorrido).
+    -- REGLA (Brandon 2026-12-03): RECOMENDADO es solo para Scripts
+    -- (Steal an Egg): el lider se busca SOLO entre scriptsList, nunca
+    -- entre scriptsList.games, por muchas ejecuciones que tenga un
+    -- juego. Por eso se piden los primeros N (scripts + juegos) y se
+    -- toma el primer renglon cuyo nombre este en scriptsList con
+    -- executions > 0. Solo hay recomendado si ese lider tiene
+    -- executions > 0: si la tabla esta vacia o la lectura falla, no
+    -- hay etiqueta (nunca se inventa una). Actualiza la etiqueta
+    -- visible si ya existe la funcion que la dibuja (se define junto
+    -- al segundo recorrido).
     local function refreshRecommended()
         if not reqFunc then
             return
         end
         local ok, res = pcall(function()
             return reqFunc({
-                Url = SB_STATS_URL .. "?select=script_name,executions&order=executions.desc&limit=1",
+                Url = SB_STATS_URL .. "?select=script_name,executions&order=executions.desc&limit=" .. tostring(#scriptsList + #scriptsList.games),
                 Method = "GET",
                 Headers = {
                     ["apikey"] = SB_KEY,
@@ -990,16 +996,27 @@ do
             return
         end
         local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
-        if ok2 and type(rows) == "table" and rows[1] and type(rows[1]) == "table" then
-            local top = rows[1]
-            if type(top.executions) == "number" and top.executions > 0 and type(top.script_name) == "string" then
-                scriptsList.recommendedName = top.script_name
-            else
-                scriptsList.recommendedName = nil
+        -- Primer renglon con executions > 0 cuyo nombre este en
+        -- scriptsList (Steal an Egg). Los juegos se saltan aunque
+        -- tengan mas ejecuciones: RECOMENDADO es solo para Scripts.
+        local leader = nil
+        if ok2 and type(rows) == "table" then
+            for _, row in ipairs(rows) do
+                if type(row) == "table" and type(row.script_name) == "string"
+                    and type(row.executions) == "number" and row.executions > 0 then
+                    for _, info in ipairs(scriptsList) do
+                        if info.name == row.script_name then
+                            leader = row.script_name
+                            break
+                        end
+                    end
+                end
+                if leader then
+                    break
+                end
             end
-        else
-            scriptsList.recommendedName = nil
         end
+        scriptsList.recommendedName = leader
         if scriptsList.applyRecommended then
             pcall(scriptsList.applyRecommended)
         end
@@ -2537,7 +2554,10 @@ end
 
 -- Etiqueta RECOMENDADO: la lleva el script con mas ejecuciones entre
 -- TODOS los usuarios (tabla script_stats en Supabase, se lee cada
--- 30s junto a EN LINEA). REGLA: solo se muestra si el lider tiene
+-- 30s junto a EN LINEA). REGLA (Brandon 2026-12-03): SOLO para
+-- Scripts (Steal an Egg): el lider se busca solo entre scriptsList y
+-- la etiqueta nunca se dibuja en un juego de scriptsList.games, por
+-- muchas ejecuciones que tenga. Solo se muestra si el lider tiene
 -- executions > 0; si la tabla esta vacia o la lectura falla, no hay
 -- etiqueta (nunca se inventa una). Puede ir junto con NUEVO en el
 -- mismo script. Va en la zona 3 (fila de etiquetas, abajo), a la derecha
@@ -2557,6 +2577,20 @@ scriptsList.applyRecommended = function()
         scriptsList._recName = nil
     end
     if not name then
+        return
+    end
+    -- Segunda barrera: aunque recommendedName trajera un juego (dato
+    -- viejo o un cambio futuro), la etiqueta NUNCA se dibuja en una
+    -- fila que no sea de scriptsList (Steal an Egg). RECOMENDADO es
+    -- solo para Scripts (Brandon 2026-12-03).
+    local isScript = false
+    for _, info in ipairs(scriptsList) do
+        if info.name == name then
+            isScript = true
+            break
+        end
+    end
+    if not isScript then
         return
     end
     local row = rowFrames[name]
