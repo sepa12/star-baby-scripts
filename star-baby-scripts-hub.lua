@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v4 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v6 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- Version 4: Sena Hub VUELVE (2026-11-29). Brandon paso el loader nuevo
 -- (https://senahub.xyz/senaexclusive, verificado: da 200 con UA de Roblox,
@@ -41,8 +41,10 @@
 -- volver a ponerla se reinicia el timer). OJO: las keys viven en este
 -- archivo publico, asi que cualquiera que lo lea las puede ver. No es
 -- seguridad de verdad; sirve para que la gente vaya al Discord.
--- La version es v5: Syntaxis se agrego el 2026-12-01. La regla de Brandon es
--- que el numero solo sube cuando cambia un SCRIPT (se agrega/quita/cambia).
+-- La version es v6: se agrego la vista Juegos con el script de STAR BABY
+-- para Throw An Egg Into Space (2026-12-03). La regla de Brandon es que
+-- el numero solo sube cuando cambia un SCRIPT (se agrega/quita/cambia).
+-- (v5 agrego Syntaxis el 2026-12-01.)
 -- NO PROBADO en el juego todavia.
 -- ADVERTENCIA: usar scripts te puede banear la cuenta. Usalo bajo tu propio riesgo.
 
@@ -78,7 +80,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 5
+local HUB_VERSION = 6
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -214,7 +216,20 @@ local scriptsList = {
     {name = "FoxName Hub", desc = "Auto Steal, God Mode, Auto Upgrade Base, Fuse.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/Fn-stealanegg.lua"},
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
-    {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
+    {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
+}
+
+-- JUEGOS (otros juegos, no Steal an Egg): misma forma que scriptsList
+-- (name, desc, icon, key, url). Vive como campo de scriptsList para no
+-- gastar un local del chunk principal (limite 200 de Lua, el hub ya
+-- esta al limite: este cambio suma 0 locales netos). El isNew se movio
+-- de Syntaxis a este juego: REGLA, solo UN script la lleva a la vez y
+-- es el mas nuevo. Su url es el script ORIGINAL de STAR BABY para
+-- Throw An Egg Into Space (vive en este mismo repo). El script tiene
+-- su propio filtro de PlaceId: si se ejecuta en otro juego, solo avisa
+-- y no hace nada.
+scriptsList.games = {
+    {name = "STAR BABY - Throw An Egg", desc = "Throw An Egg Into Space — Auto Toss, Auto Curl, Auto Equip Best y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/throw-an-egg-into-space.lua"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -225,7 +240,7 @@ local scriptFuncs = {}
 local running = {}
 -- Favoritos (por nombre)
 local favorites = {}
--- Vista actual: "Inicio", "Scripts", "Favoritos", "Sugerencias", "Info"
+-- Vista actual: "Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Info"
 local currentView = "Inicio"
 -- Texto de busqueda
 local searchText = ""
@@ -562,7 +577,11 @@ logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
-local navNames = {"Inicio", "Scripts", "Favoritos", "Sugerencias", "Info"}
+-- 6 botones de 28px con paso 28 (sin hueco): 76, 104, 132, 160, 188, 216.
+-- El ultimo termina en 244 y el bloque de abajo (★ STAR BABY) empieza en
+-- 248: quedan 4px libres. Con el paso viejo de 34 el ultimo bajaba a 274
+-- y tapaba el bloque, por eso se apreto el paso al agregar Juegos.
+local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Info"}
 local navBtns = {}
 local navY = 76
 for _, n in ipairs(navNames) do
@@ -585,7 +604,7 @@ for _, n in ipairs(navNames) do
     bs.Transparency = 0.6
     bs.Parent = b
     navBtns[n] = b
-    navY = navY + 34
+    navY = navY + 28
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -1613,7 +1632,7 @@ local function makeInfoRow(y, labelText, valueText)
     return v
 end
 
-makeInfoRow(36, "Versión", "v5")
+makeInfoRow(36, "Versión", "v6")
 makeInfoRow(56, "Estado", "Online")
 local infoScriptsValue = makeInfoRow(76, "Scripts", tostring(#scriptsList))
 
@@ -2145,18 +2164,29 @@ local favBtns = {}
 
 local function refreshList()
     local count = 0
-    for _, info in ipairs(scriptsList) do
-        local row = rowFrames[info.name]
-        if row then
-            local show = true
-            if currentView == "Favoritos" and not favorites[info.name] then
-                show = false
+    -- Se recorren las dos listas (1 = scripts de Steal an Egg, 2 = juegos).
+    -- Scripts solo se ve en Scripts/Favoritos, Juegos solo en Juegos/
+    -- Favoritos; en Favoritos salen los favoritos de las dos listas. La
+    -- busqueda no se aplica en Juegos (ahi no hay buscador) aunque quede
+    -- texto viejo escrito en Scripts.
+    for listIndex, list in ipairs({scriptsList, scriptsList.games}) do
+        for _, info in ipairs(list) do
+            local row = rowFrames[info.name]
+            if row then
+                local show = true
+                if currentView == "Scripts" and listIndex == 2 then
+                    show = false
+                elseif currentView == "Juegos" and listIndex == 1 then
+                    show = false
+                elseif currentView == "Favoritos" and not favorites[info.name] then
+                    show = false
+                end
+                if show and currentView ~= "Juegos" and searchText ~= "" and not string.find(string.lower(info.name), string.lower(searchText), 1, true) then
+                    show = false
+                end
+                row.Visible = show
+                if show then count = count + 1 end
             end
-            if searchText ~= "" and not string.find(string.lower(info.name), string.lower(searchText), 1, true) then
-                show = false
-            end
-            row.Visible = show
-            if show then count = count + 1 end
         end
     end
     -- Mensaje elegante segun la vista, solo cuando no hay nada que mostrar
@@ -2164,6 +2194,8 @@ local function refreshList()
         emptyLabel.Visible = true
         if currentView == "Favoritos" then
             emptyLabel.Text = "Todavía no tienes scripts favoritos"
+        elseif currentView == "Juegos" then
+            emptyLabel.Text = "Sin juegos todavia."
         elseif #scriptsList == 0 then
             emptyLabel.Text = "Sin scripts todavia.\nPasame el script + nombre y lo agrego."
         else
@@ -2179,6 +2211,7 @@ end
 local viewHeaders = {
     Inicio = {"INICIO", "Información del usuario"},
     Scripts = {"SCRIPTS", "Scripts disponibles"},
+    Juegos = {"JUEGOS", "Scripts para otros juegos"},
     Favoritos = {"FAVORITOS", "Mis favoritos"},
     Sugerencias = {"SUGERENCIAS", "Envía tus ideas y reportes"},
     Info = {"INFO", "Acerca de STAR BABY"},
@@ -2219,6 +2252,12 @@ local function setView(view)
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = false
+    elseif view == "Juegos" then
+        listScroll.Visible = true
+        searchFrame.Visible = false -- en Juegos no hay buscador (1 juego por ahora)
+        homePanel.Visible = false
+        suggPanel.Visible = false
+        infoPanel.Visible = false
     elseif view == "Sugerencias" then
         listScroll.Visible = false
         searchFrame.Visible = false
@@ -2236,7 +2275,13 @@ local function setView(view)
     refreshList()
 end
 
-for _, info in ipairs(scriptsList) do
+-- Crea la fila de UN script o juego (misma fila para las dos listas:
+-- estrella, nombre, descripcion, etiqueta SIN KEY, boton Ejecutar y
+-- estrella de favorito). Se guarda como campo de scriptsList para no
+-- gastar un local del chunk principal (limite 200 de Lua). El boton
+-- Ejecutar corre el loadstring de info.url igual en los dos casos y
+-- suma la ejecucion al contador (local y global, para RECOMENDADO).
+scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 52)
     row.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
@@ -2404,30 +2449,41 @@ for _, info in ipairs(scriptsList) do
     favBtns[info.name] = favBtn
 end
 
+for _, info in ipairs(scriptsList) do
+    scriptsList.makeRow(info)
+end
+for _, info in ipairs(scriptsList.games) do
+    scriptsList.makeRow(info)
+end
+
 -- Etiqueta NUEVO: se agrega en un segundo recorrido y NO dentro del
 -- bloque que crea las filas, porque el chunk principal esta al limite
 -- de 200 locales de Lua y dos locales mas lo rompen. Solo el script
--- mas nuevo la lleva (isNew en scriptsList, arriba). Va en el hueco
--- entre la etiqueta SIN KEY y Ejecutar: pastilla blanca, texto negro
--- en negrita, sin tocar el nombre, la descripcion ni el favorito.
-for _, info in ipairs(scriptsList) do
-    if info.isNew then
-        local row = rowFrames[info.name]
-        if row then
-            local newBadge = Instance.new("TextLabel")
-            newBadge.Size = UDim2.new(0, 34, 0, 16)
-            newBadge.Position = UDim2.new(1, -148, 0, 8)
-            newBadge.BorderSizePixel = 0
-            newBadge.Font = Enum.Font.GothamBold
-            newBadge.TextSize = 9
-            newBadge.Text = "NUEVO"
-            newBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            newBadge.TextColor3 = Color3.fromRGB(0, 0, 0)
-            newBadge.Parent = row
+-- mas nuevo la lleva (isNew en scriptsList o scriptsList.games, arriba). El
+-- recorrido cubre las dos listas para que el juego nuevo tambien la
+-- lleve. Va en el hueco entre la etiqueta SIN KEY y Ejecutar:
+-- pastilla blanca, texto negro en negrita, sin tocar el nombre, la
+-- descripcion ni el favorito.
+for _, list in ipairs({scriptsList, scriptsList.games}) do
+    for _, info in ipairs(list) do
+        if info.isNew then
+            local row = rowFrames[info.name]
+            if row then
+                local newBadge = Instance.new("TextLabel")
+                newBadge.Size = UDim2.new(0, 34, 0, 16)
+                newBadge.Position = UDim2.new(1, -148, 0, 8)
+                newBadge.BorderSizePixel = 0
+                newBadge.Font = Enum.Font.GothamBold
+                newBadge.TextSize = 9
+                newBadge.Text = "NUEVO"
+                newBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                newBadge.TextColor3 = Color3.fromRGB(0, 0, 0)
+                newBadge.Parent = row
 
-            local newCorner = Instance.new("UICorner")
-            newCorner.CornerRadius = UDim.new(0, 8)
-            newCorner.Parent = newBadge
+                local newCorner = Instance.new("UICorner")
+                newCorner.CornerRadius = UDim.new(0, 8)
+                newCorner.Parent = newBadge
+            end
         end
     end
 end
@@ -2845,4 +2901,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v5 cargado.")
+print("STAR BABY SCRIPTS Hub v6 cargado.")
