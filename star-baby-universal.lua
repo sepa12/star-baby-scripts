@@ -1,5 +1,5 @@
 -- ============================================================================
---  STAR BABY UNIVERSAL  (v2)
+--  STAR BABY UNIVERSAL  (v3)
 --  Un solo script para TODOS los juegos: detecta en que juego estas
 --  (cada juego tiene su PlaceId) y te muestra sus scripts. SIN KEY.
 --
@@ -10,16 +10,31 @@
 --       luego aparecen los scripts de ese juego. Toca Ejecutar en el
 --       que quieras y se abre solo, sin pedir key.
 --
+--  LA BUSQUEDA ES REAL (no es un temporizador):
+--    * El nombre del juego es real: se lee con MarketplaceService
+--      (el nombre oficial del juego en Roblox), no inventado.
+--    * Cada script se DESCARGA de verdad y se revisa que sea Lua
+--      valido (se compila sin correrlo). Solo aparecen las filas de
+--      los scripts que SI respondieron. Si un script esta caido, su
+--      fila no sale. La pantalla de "Buscando scripts..." dura lo
+--      que tardan las revisiones de verdad, ni mas ni menos.
+--    * Cuando tocas Ejecutar, corre la copia que ya se descargo
+--      (no se descarga dos veces).
+--
 --  QUE MUESTRA EN CADA JUEGO:
 --    * Steal an Egg -> Chilli Hub (directo, sin key).
 --      El hub completo con sus 8 scripts sigue existiendo aparte
 --      (ese si pide key); aqui se muestra el Chilli directo para
---      que no pida nada. Si Brandon quiere que en Steal an Egg se
---      muestren los 8 del hub, se agregan en una linea cada uno.
+--      que no pida nada.
 --    * Throw An Egg Into Space -> script STAR BABY v10 (sin key).
---    * Cualquier otro juego -> Sena Hub (detecta el juego solo).
---      Si Sena no tiene script para ese juego, no se abre nada
---      (nadie puede inventar un script para un juego sin script).
+--    * Cualquier otro juego -> Sena Hub y Speed Hub X (hubs
+--      universales, detectan el juego solos; Speed Hub X cubre
+--      20+ juegos populares: Blox Fruits, Grow a Garden, 99 Nights,
+--      Steal a Brainrot y mas. Los dos sin key en la mayoria de los
+--      juegos — en algunos Speed Hub X puede pedir key dentro del hub).
+--      Si ningun script responde para ese juego, la ventana dice
+--      "No se encontraron scripts para este juego." (nadie puede
+--      inventar un script para un juego sin script).
 --
 --  PLANTILLA STAR BABY: fondo negro, estrellas titilando, letras
 --  blancas planas en negrita, solo blanco y negro, sin colores.
@@ -30,6 +45,7 @@ if _G.StarBabyUniversal and _G.StarBabyUniversal.Unload then
 end
 
 local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
 local UserInputService = game:GetService("UserInputService")
 local lp = Players.LocalPlayer
 
@@ -41,6 +57,7 @@ local PLACE_THROW_AN_EGG = 128516664027669
 local URL_CHILLI = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"
 local URL_THROW_AN_EGG = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/throw-an-egg-into-space.lua"
 local URL_SENA = "https://senahub.xyz/senaexclusive"
+local URL_SPEEDHUBX = "https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua"
 
 -- Que juego es y que scripts hay para el
 local placeId = game.PlaceId
@@ -59,6 +76,7 @@ elseif placeId == PLACE_THROW_AN_EGG then
 else
 	entries = {
 		{ name = "Sena Hub", desc = "Sena Hub para este juego, detecta el juego solo.", url = URL_SENA },
+		{ name = "Speed Hub X", desc = "Hub universal: Blox Fruits, Grow a Garden y mas.", url = URL_SPEEDHUBX },
 	}
 end
 
@@ -186,15 +204,23 @@ local statusLabel = label(main, "Buscando scripts.", 13, WHITE, Enum.Font.Gotham
 local footer = label(main, "★ STAR BABY - Sin key", 11, DIM, Enum.Font.Gotham, 12, 292, 476, 16)
 footer.TextXAlignment = Enum.TextXAlignment.Center
 
--- Filas de scripts (empiezan ocultas, aparecen cuando termina la busqueda)
-local rows = {}
+-- Cerrar y descargar
+local function unload()
+	alive = false
+	if gui then gui:Destroy() end
+	_G.StarBabyUniversal = nil
+end
+_G.StarBabyUniversal = { Unload = unload }
+
+closeBtn.MouseButton1Click:Connect(unload)
+
+-- Filas de scripts: se crean SOLO cuando el script se verifico de verdad
 local function makeRow(entry, y)
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(0, 476, 0, 72)
 	row.Position = UDim2.new(0, 12, 0, y)
 	row.BackgroundColor3 = CARD_BG
 	row.BorderSizePixel = 0
-	row.Visible = false
 	row.Parent = main
 	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 10)
 
@@ -225,10 +251,11 @@ local function makeRow(entry, y)
 	btn.Parent = row
 	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
 
+	-- Ejecutar corre la copia que ya se descargo en la busqueda
 	btn.MouseButton1Click:Connect(function()
 		btn.Text = "Cargando..."
 		local ok, err = pcall(function()
-			loadstring(game:HttpGet(entry.url))()
+			loadstring(entry.body)()
 		end)
 		if ok then
 			unload()
@@ -239,44 +266,69 @@ local function makeRow(entry, y)
 		end
 	end)
 
-	rows[#rows + 1] = row
 	return row
 end
 
-for i, entry in ipairs(entries) do
-	makeRow(entry, 92 + (i - 1) * 80)
+-- ============================================================================
+--  BUSQUEDA REAL
+--  1) Nombre real del juego (MarketplaceService).
+--  2) Cada script se descarga y se compila (sin correrlo): solo salen
+--     las filas de los que SI respondieron con Lua valido.
+--  La pantalla de "Buscando scripts..." dura lo que tardan las
+--  revisiones de verdad, ni mas ni menos.
+-- ============================================================================
+local searching = true
+local finished = false
+local pending = #entries
+local found = 0
+
+local function finishSearch()
+	if finished then return end
+	finished = true
+	searching = false
+	if found > 0 then
+		statusLabel.Text = "Scripts para " .. gameName .. ":"
+	else
+		statusLabel.Text = "No se encontraron scripts para este juego."
+	end
 end
 
--- Animacion de "Buscando scripts..." (puntos) y luego muestra la lista
-local searching = true
+-- Nombre real del juego
+task.spawn(function()
+	local ok, info = pcall(function()
+		return MarketplaceService:GetProductInfo(placeId)
+	end)
+	if alive and ok and info and info.Name and info.Name ~= "" then
+		gameName = info.Name
+	end
+end)
+
+-- Puntos animados mientras dura la busqueda de verdad
 local dots = 1
 every(0.4, function()
 	if not searching then return end
 	dots = dots % 3 + 1
-	statusLabel.Text = "Buscando scripts" .. string.rep(".", dots)
-end)
-task.delay(1.5, function()
-	if not alive then return end
-	searching = false
-	if placeId == PLACE_STEAL_AN_EGG or placeId == PLACE_THROW_AN_EGG then
-		statusLabel.Text = "Scripts para " .. gameName .. ":"
-	else
-		statusLabel.Text = "Scripts para este juego:"
-	end
-	for _, row in ipairs(rows) do
-		row.Visible = true
-	end
+	statusLabel.Text = "Buscando scripts para " .. gameName .. string.rep(".", dots)
 end)
 
--- Cerrar y descargar
-local function unload()
-	alive = false
-	if gui then gui:Destroy() end
-	_G.StarBabyUniversal = nil
+-- Revisar cada script en paralelo: descarga + compilacion real
+for i, entry in ipairs(entries) do
+	local y = 92 + (i - 1) * 80
+	task.spawn(function()
+		local ok, body = pcall(function()
+			return game:HttpGet(entry.url, true)
+		end)
+		if alive and ok and type(body) == "string" and #body > 100 and loadstring(body) then
+			entry.body = body
+			found = found + 1
+			makeRow(entry, y)
+		end
+		pending = pending - 1
+		if pending <= 0 then
+			finishSearch()
+		end
+	end)
 end
-_G.StarBabyUniversal = { Unload = unload }
-
-closeBtn.MouseButton1Click:Connect(unload)
 
 -- Arrastrar la ventana desde el titulo (sirve con el dedo y con el mouse)
 do
@@ -309,4 +361,4 @@ do
 	end)
 end
 
-print("[STAR BABY UNIVERSAL] Buscando scripts para el juego " .. tostring(placeId) .. "...")
+print("[STAR BABY UNIVERSAL] Buscando scripts de verdad para el juego " .. tostring(placeId) .. "...")
