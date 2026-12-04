@@ -63,6 +63,7 @@
 -- script keyless VERIFICADO en ScriptBlox: Steal a Brainrot (otra vez),
 -- Hyper Realistic Ragdoll, Fish It!, Catalog Avatar Creator, Sol's RNG,
 -- Volleyball Legends y Murderers VS Sheriffs. El isNew se movio a RIVALS.
+-- Idiomas (2026-12-04, SIN subir version: es solo diseno): boton ES/EN/PT en el encabezado traduce la interfaz del hub (espanol, ingles, portugues). El idioma se guarda en userdata.json (userData.lang) y se aplica con T().
 -- La version es v9: se agregaron a Juegos los 7 juegos mas jugados y
 -- famosos de Roblox (2026-12-04, Brandon lo pidio: "los juegos mas
 -- jugados y mas famosos... que no se repitan el de steal an egg"). Cada
@@ -153,112 +154,6 @@ local function latestVersionFromWeb()
     return nil
 end
 
-do
-    local latest = latestVersionFromWeb()
-    if latest then
-        -- Hay version nueva: aviso estilo Sena y NO se abre el hub viejo.
-        local gui = Instance.new("ScreenGui")
-        gui.Name = "StarBabyUpdate"
-        gui.ResetOnSpawn = false
-        gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-        gui.Parent = parent
-
-        local box = Instance.new("Frame")
-        box.Size = UDim2.new(0, 380, 0, 290)
-        box.Position = UDim2.new(0.5, -190, 0.5, -145)
-        box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        box.BorderColor3 = Color3.fromRGB(255, 255, 255)
-        box.BorderSizePixel = 2
-        box.Parent = gui
-        -- Pixeles enteros: con escala 0.5 y viewport impar el centro cae en
-        -- medio pixel y el texto se ve borroso (igual que la ventana main).
-        local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
-        if vp then
-            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 290) / 2 + 0.5))
-        end
-        local boxCorner = Instance.new("UICorner")
-        boxCorner.CornerRadius = UDim.new(0, 10)
-        boxCorner.Parent = box
-
-        local title = Instance.new("TextLabel")
-        title.Size = UDim2.new(1, -20, 0, 30)
-        title.Position = UDim2.new(0, 10, 0, 12)
-        title.BackgroundTransparency = 1
-        title.Text = "★ ¡HAY UNA VERSIÓN NUEVA! ★"
-        title.TextColor3 = Color3.fromRGB(255, 255, 255)
-        title.TextSize = 18
-        title.Font = Enum.Font.GothamBold
-        title.Parent = box
-
-        local msg = Instance.new("TextLabel")
-        msg.Size = UDim2.new(1, -24, 0, 96)
-        msg.Position = UDim2.new(0, 12, 0, 48)
-        msg.BackgroundTransparency = 1
-        msg.Text = "Estás usando la versión v" .. tostring(HUB_VERSION) .. " y ya salió la v" .. tostring(latest) .. ". Esta versión ya no funciona. Copia el link de la página y ábrelo en tu navegador para agarrar el hub nuevo."
-        msg.TextColor3 = Color3.fromRGB(255, 255, 255)
-        msg.TextSize = 14
-        msg.Font = Enum.Font.Gotham
-        msg.TextWrapped = true
-        msg.TextXAlignment = Enum.TextXAlignment.Left
-        msg.TextYAlignment = Enum.TextYAlignment.Top
-        msg.Parent = box
-
-        local pageLabel = Instance.new("TextLabel")
-        pageLabel.Size = UDim2.new(1, -24, 0, 18)
-        pageLabel.Position = UDim2.new(0, 12, 0, 150)
-        pageLabel.BackgroundTransparency = 1
-        pageLabel.Text = PAGE_URL
-        pageLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-        pageLabel.TextSize = 14
-        pageLabel.Font = Enum.Font.Gotham
-        pageLabel.TextXAlignment = Enum.TextXAlignment.Center
-        pageLabel.Parent = box
-
-        local copyBtn = Instance.new("TextButton")
-        copyBtn.Size = UDim2.new(1, -24, 0, 38)
-        copyBtn.Position = UDim2.new(0, 12, 0, 178)
-        copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        copyBtn.BorderSizePixel = 0
-        copyBtn.Text = "Copiar link de la página"
-        copyBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-        copyBtn.TextSize = 15
-        copyBtn.Font = Enum.Font.GothamBold
-        copyBtn.Parent = box
-        local copyCorner = Instance.new("UICorner")
-        copyCorner.CornerRadius = UDim.new(0, 8)
-        copyCorner.Parent = copyBtn
-        copyBtn.MouseButton1Click:Connect(function()
-            pcall(function() setclipboard(PAGE_URL) end)
-            copyBtn.Text = "¡Copiado! Ábrelo en tu navegador"
-            task.delay(2, function()
-                if copyBtn and copyBtn.Parent then
-                    copyBtn.Text = "Copiar link de la página"
-                end
-            end)
-        end)
-
-        local closeBtn = Instance.new("TextButton")
-        closeBtn.Size = UDim2.new(1, -24, 0, 32)
-        closeBtn.Position = UDim2.new(0, 12, 0, 226)
-        closeBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        closeBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
-        closeBtn.BorderSizePixel = 1
-        closeBtn.Text = "Cerrar"
-        closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        closeBtn.TextSize = 14
-        closeBtn.Font = Enum.Font.GothamBold
-        closeBtn.Parent = box
-        local closeCorner = Instance.new("UICorner")
-        closeCorner.CornerRadius = UDim.new(0, 8)
-        closeCorner.Parent = closeBtn
-        closeBtn.MouseButton1Click:Connect(function()
-            gui:Destroy()
-        end)
-
-        return
-    end
-end
-
 -- ============================================================
 -- SCRIPTS (todos de Steal an Egg, todos SIN KEY)
 -- Formato: {name = "Nombre", desc = "Descripcion corta.", icon = "★",
@@ -342,7 +237,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, counted = false }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, counted = false, lang = "es" }
 
 local function favoritesArray()
     local t = {}
@@ -375,6 +270,7 @@ local function saveUserData()
             keyFirstUse = userData.keyFirstUse,
             welcomeUsed = userData.welcomeUsed,
             counted = userData.counted,
+            lang = userData.lang,
         }
         writefile(DATA_FILE, HttpService:JSONEncode(data))
     end)
@@ -392,6 +288,11 @@ local function loadUserData()
             userData.keyFirstUse = data.keyFirstUse
             userData.welcomeUsed = data.welcomeUsed or false
             userData.counted = data.counted or false
+            if data.lang == "es" or data.lang == "en" or data.lang == "pt" then
+                userData.lang = data.lang
+            else
+                userData.lang = "es"
+            end
             if type(data.favorites) == "table" then
                 for _, name in ipairs(data.favorites) do
                     favorites[name] = true
@@ -408,10 +309,275 @@ local function loadUserData()
     userData.keyFirstUse = nil
     userData.welcomeUsed = false
     userData.counted = false
+    userData.lang = "es"
     saveUserData()
 end
 
 loadUserData()
+
+-- ============================================================
+-- IDIOMAS (ES/EN/PT): todos los textos de la interfaz viven en LANGS
+-- y T(k) devuelve el texto en el idioma guardado (userData.lang).
+-- El idioma se guarda en userdata.json; si falta o es invalido, es "es".
+scriptsList.LANGS = {
+    es = {
+        nav_inicio = "Inicio", nav_scripts = "Scripts", nav_juegos = "Juegos",
+        nav_favoritos = "Favoritos", nav_sugerencias = "Sugerencias", nav_info = "Info",
+        view_Inicio_t = "INICIO", view_Inicio_s = "Información del usuario",
+        view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponibles",
+        view_Juegos_t = "JUEGOS", view_Juegos_s = "Scripts para otros juegos",
+        view_Favoritos_t = "FAVORITOS", view_Favoritos_s = "Mis favoritos",
+        view_Sugerencias_t = "SUGERENCIAS", view_Sugerencias_s = "Envía tus ideas y reportes",
+        view_Info_t = "INFO", view_Info_s = "Acerca de STAR BABY",
+        search_ph = "Buscar",
+        empty_noscripts = "Sin scripts todavia.",
+        empty_nofav = "Todavía no tienes scripts favoritos",
+        empty_nogames = "Sin juegos todavia.",
+        empty_noscripts_add = "Sin scripts todavia.\nPasame el script + nombre y lo agrego.",
+        empty_noresults = "No se encontró ningún script.\nPrueba con otro nombre.",
+        btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener",
+        badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
+        online = "EN LÍNEA", key_expired = "KEY EXPIRADA",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ",
+        home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
+        sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
+        sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
+        sugg_none = "Aún no has enviado sugerencias.",
+        sugg_help = "¿Un script no jala? Cierra el hub y vuelve a ejecutarlo. Ayuda: Discord discord.gg/GyNWxNBJCV",
+        sugg_write_first = "Escribe tu sugerencia antes de enviarla.",
+        sugg_too_long = "Tu sugerencia es muy larga (máx. 500 caracteres).",
+        sugg_sent = "¡Sugerencia enviada! Gracias por tu idea.",
+        sugg_saved = "Guardada. Se enviará cuando haya conexión con Discord.",
+        info_page = "Página", info_copy_page = "Copiar link de la pagina",
+        info_copied = "¡Copiado!", info_nocopy = "No se pudo copiar",
+        info_status = "Estado: Online", info_scripts = "Scripts: ",
+        upd_title = "★ ¡HAY UNA VERSIÓN NUEVA! ★",
+        upd_msg = "Estás usando la versión v%d y ya salió la v%d. Esta versión ya no funciona. Copia el link de la página y ábrelo en tu navegador para agarrar el hub nuevo.",
+        upd_copy = "Copiar link de la página",
+        upd_copied = "¡Copiado! Ábrelo en tu navegador", upd_close = "Cerrar",
+        key_sub = "Pon tu key para entrar al hub",
+        key_ph = "🔑  Ingresa tu key...", key_enter = "🚀  ENTRAR",
+        key_discord = "ÚNETE A NUESTRO DISCORD",
+        key_discord_sub = "Obtén tu key con /key, te dura 24 horas",
+        key_trust = "🛡️ 100% Seguro  |  ⚡ Scripts Actualizados  |  📱 Compatible con Móvil",
+        key_join = "Únete a nuestro Discord: ",
+        key_welcome_used = "Esta key de bienvenida ya la usaste, consigue una en Discord con /key.",
+        key_wrong = "Key incorrecta, revisa y prueba otra vez.",
+        reset_data = "Restablecer mis datos", reset_done = "¡Datos restablecidos!",
+        comm_sub = "Unete a nuestro servidor",
+    },
+    en = {
+        nav_inicio = "Home", nav_scripts = "Scripts", nav_juegos = "Games",
+        nav_favoritos = "Favorites", nav_sugerencias = "Suggestions", nav_info = "Info",
+        view_Inicio_t = "HOME", view_Inicio_s = "User information",
+        view_Scripts_t = "SCRIPTS", view_Scripts_s = "Available scripts",
+        view_Juegos_t = "GAMES", view_Juegos_s = "Scripts for other games",
+        view_Favoritos_t = "FAVORITES", view_Favoritos_s = "My favorites",
+        view_Sugerencias_t = "SUGGESTIONS", view_Sugerencias_s = "Send your ideas and reports",
+        view_Info_t = "INFO", view_Info_s = "About STAR BABY",
+        search_ph = "Search",
+        empty_noscripts = "No scripts yet.",
+        empty_nofav = "You don't have favorite scripts yet",
+        empty_nogames = "No games yet.",
+        empty_noscripts_add = "No scripts yet.\nSend me the script + name and I'll add it.",
+        empty_noresults = "No script found.\nTry another name.",
+        btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop",
+        badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
+        online = "ONLINE", key_expired = "KEY EXPIRED",
+        home_title = "★ USER INFORMATION", home_since = "Since: ",
+        home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
+        sugg_cat = "Category", sugg_yours = "Your suggestion",
+        sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
+        sugg_none = "You haven't sent any suggestions yet.",
+        sugg_help = "A script not working? Close the hub and run it again. Help: Discord discord.gg/GyNWxNBJCV",
+        sugg_write_first = "Write your suggestion before sending it.",
+        sugg_too_long = "Your suggestion is too long (max 500 characters).",
+        sugg_sent = "Suggestion sent! Thanks for your idea.",
+        sugg_saved = "Saved. It will be sent when there's a connection to Discord.",
+        info_page = "Page", info_copy_page = "Copy page link",
+        info_copied = "Copied!", info_nocopy = "Couldn't copy",
+        info_status = "Status: Online", info_scripts = "Scripts: ",
+        upd_title = "★ THERE'S A NEW VERSION! ★",
+        upd_msg = "You're using version v%d and v%d is already out. This version no longer works. Copy the page link and open it in your browser to get the new hub.",
+        upd_copy = "Copy page link",
+        upd_copied = "Copied! Open it in your browser", upd_close = "Close",
+        key_sub = "Enter your key to access the hub",
+        key_ph = "🔑 Enter your key...", key_enter = "🚀  ENTER",
+        key_discord = "JOIN OUR DISCORD",
+        key_discord_sub = "Get your key with /key, it lasts 24 hours",
+        key_trust = "🛡️ 100% Safe  |  ⚡ Updated Scripts  |  📱 Mobile Compatible",
+        key_join = "Join our Discord: ",
+        key_welcome_used = "You already used this welcome key, get one on Discord with /key.",
+        key_wrong = "Wrong key, check and try again.",
+        reset_data = "Reset my data", reset_done = "Data reset!",
+        comm_sub = "Join our server",
+    },
+    pt = {
+        nav_inicio = "Início", nav_scripts = "Scripts", nav_juegos = "Jogos",
+        nav_favoritos = "Favoritos", nav_sugerencias = "Sugestões", nav_info = "Info",
+        view_Inicio_t = "INÍCIO", view_Inicio_s = "Informações do usuário",
+        view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponíveis",
+        view_Juegos_t = "JOGOS", view_Juegos_s = "Scripts para outros jogos",
+        view_Favoritos_t = "FAVORITOS", view_Favoritos_s = "Meus favoritos",
+        view_Sugerencias_t = "SUGESTÕES", view_Sugerencias_s = "Envie suas ideias e denúncias",
+        view_Info_t = "INFO", view_Info_s = "Sobre STAR BABY",
+        search_ph = "Buscar",
+        empty_noscripts = "Sem scripts ainda.",
+        empty_nofav = "Você ainda não tem scripts favoritos",
+        empty_nogames = "Sem jogos ainda.",
+        empty_noscripts_add = "Sem scripts ainda.\nMe mande o script + nome e eu adiciono.",
+        empty_noresults = "Nenhum script encontrado.\nTente outro nome.",
+        btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar",
+        badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
+        online = "ONLINE", key_expired = "CHAVE EXPIRADA",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ",
+        home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
+        sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
+        sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
+        sugg_none = "Você ainda não enviou sugestões.",
+        sugg_help = "Um script não funciona? Feche o hub e execute novamente. Ajuda: Discord discord.gg/GyNWxNBJCV",
+        sugg_write_first = "Escreva sua sugestão antes de enviar.",
+        sugg_too_long = "Sua sugestão é muito longa (máx. 500 caracteres).",
+        sugg_sent = "Sugestão enviada! Obrigado pela sua ideia.",
+        sugg_saved = "Salva. Será enviada quando houver conexão com o Discord.",
+        info_page = "Página", info_copy_page = "Copiar link da página",
+        info_copied = "Copiado!", info_nocopy = "Não foi possível copiar",
+        info_status = "Estado: Online", info_scripts = "Scripts: ",
+        upd_title = "★ HÁ UMA NOVA VERSÃO! ★",
+        upd_msg = "Você está usando a versão v%d e a v%d já saiu. Esta versão não funciona mais. Copie o link da página e abra no seu navegador para pegar o hub novo.",
+        upd_copy = "Copiar link da página",
+        upd_copied = "Copiado! Abra no seu navegador", upd_close = "Fechar",
+        key_sub = "Digite sua chave para entrar no hub",
+        key_ph = "🔑 Digite sua chave...", key_enter = "🚀  ENTRAR",
+        key_discord = "ENTRE NO NOSSO DISCORD",
+        key_discord_sub = "Pegue sua chave com /key, dura 24 horas",
+        key_trust = "🛡️ 100% Seguro  |  ⚡ Scripts Atualizados  |  📱 Compatível com Celular",
+        key_join = "Entre no nosso Discord: ",
+        key_welcome_used = "Você já usou esta chave de boas-vindas, pegue uma no Discord com /key.",
+        key_wrong = "Chave incorreta, confira e tente novamente.",
+        reset_data = "Redefinir meus dados", reset_done = "Dados redefinidos!",
+        comm_sub = "Entre no nosso servidor",
+    },
+}
+
+local function T(k)
+    local lang = userData.lang or "es"
+    local t = scriptsList.LANGS[lang]
+    if t and t[k] then
+        return t[k]
+    end
+    local es = scriptsList.LANGS.es
+    if es and es[k] then
+        return es[k]
+    end
+    return k
+end
+
+do
+    local latest = latestVersionFromWeb()
+    if latest then
+        -- Hay version nueva: aviso estilo Sena y NO se abre el hub viejo.
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "StarBabyUpdate"
+        gui.ResetOnSpawn = false
+        gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        gui.Parent = parent
+
+        local box = Instance.new("Frame")
+        box.Size = UDim2.new(0, 380, 0, 290)
+        box.Position = UDim2.new(0.5, -190, 0.5, -145)
+        box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        box.BorderColor3 = Color3.fromRGB(255, 255, 255)
+        box.BorderSizePixel = 2
+        box.Parent = gui
+        -- Pixeles enteros: con escala 0.5 y viewport impar el centro cae en
+        -- medio pixel y el texto se ve borroso (igual que la ventana main).
+        local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+        if vp then
+            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 290) / 2 + 0.5))
+        end
+        local boxCorner = Instance.new("UICorner")
+        boxCorner.CornerRadius = UDim.new(0, 10)
+        boxCorner.Parent = box
+
+        local title = Instance.new("TextLabel")
+        title.Size = UDim2.new(1, -20, 0, 30)
+        title.Position = UDim2.new(0, 10, 0, 12)
+        title.BackgroundTransparency = 1
+        title.Text = T("upd_title")
+        title.TextColor3 = Color3.fromRGB(255, 255, 255)
+        title.TextSize = 18
+        title.Font = Enum.Font.GothamBold
+        title.Parent = box
+
+        local msg = Instance.new("TextLabel")
+        msg.Size = UDim2.new(1, -24, 0, 96)
+        msg.Position = UDim2.new(0, 12, 0, 48)
+        msg.BackgroundTransparency = 1
+        msg.Text = string.format(T("upd_msg"), HUB_VERSION, latest)
+        msg.TextColor3 = Color3.fromRGB(255, 255, 255)
+        msg.TextSize = 14
+        msg.Font = Enum.Font.Gotham
+        msg.TextWrapped = true
+        msg.TextXAlignment = Enum.TextXAlignment.Left
+        msg.TextYAlignment = Enum.TextYAlignment.Top
+        msg.Parent = box
+
+        local pageLabel = Instance.new("TextLabel")
+        pageLabel.Size = UDim2.new(1, -24, 0, 18)
+        pageLabel.Position = UDim2.new(0, 12, 0, 150)
+        pageLabel.BackgroundTransparency = 1
+        pageLabel.Text = PAGE_URL
+        pageLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        pageLabel.TextSize = 14
+        pageLabel.Font = Enum.Font.Gotham
+        pageLabel.TextXAlignment = Enum.TextXAlignment.Center
+        pageLabel.Parent = box
+
+        local copyBtn = Instance.new("TextButton")
+        copyBtn.Size = UDim2.new(1, -24, 0, 38)
+        copyBtn.Position = UDim2.new(0, 12, 0, 178)
+        copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        copyBtn.BorderSizePixel = 0
+        copyBtn.Text = T("upd_copy")
+        copyBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+        copyBtn.TextSize = 15
+        copyBtn.Font = Enum.Font.GothamBold
+        copyBtn.Parent = box
+        local copyCorner = Instance.new("UICorner")
+        copyCorner.CornerRadius = UDim.new(0, 8)
+        copyCorner.Parent = copyBtn
+        copyBtn.MouseButton1Click:Connect(function()
+            pcall(function() setclipboard(PAGE_URL) end)
+            copyBtn.Text = T("upd_copied")
+            task.delay(2, function()
+                if copyBtn and copyBtn.Parent then
+                    copyBtn.Text = T("upd_copy")
+                end
+            end)
+        end)
+
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.new(1, -24, 0, 32)
+        closeBtn.Position = UDim2.new(0, 12, 0, 226)
+        closeBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        closeBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+        closeBtn.BorderSizePixel = 1
+        closeBtn.Text = T("upd_close")
+        closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        closeBtn.TextSize = 14
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.Parent = box
+        local closeCorner = Instance.new("UICorner")
+        closeCorner.CornerRadius = UDim.new(0, 8)
+        closeCorner.Parent = closeBtn
+        closeBtn.MouseButton1Click:Connect(function()
+            gui:Destroy()
+        end)
+
+        return
+    end
+end
 
 -- ============ KEY DEL HUB (24h por usuario) ============
 -- El hub pide una key para abrirse. La key se consigue en Discord con /key.
@@ -714,7 +880,7 @@ for _, n in ipairs(navNames) do
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Text = n
+    b.Text = T("nav_" .. n)
     b.Parent = sidebar
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
@@ -751,7 +917,7 @@ commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
 commSub.TextSize = 9
 commSub.TextColor3 = Color3.fromRGB(190, 190, 190)
-commSub.Text = "Unete a nuestro servidor"
+commSub.Text = T("comm_sub")
 commSub.Parent = sidebar
 
 -- ---------- Area de contenido (derecha) ----------
@@ -852,7 +1018,7 @@ headerTitle.Font = Enum.Font.GothamBold
 headerTitle.TextSize = 20
 headerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 headerTitle.TextXAlignment = Enum.TextXAlignment.Left
-headerTitle.Text = "INICIO"
+headerTitle.Text = T("view_Inicio_t")
 headerTitle.Parent = content
 
 -- Brillo que se mueve en el encabezado
@@ -876,8 +1042,68 @@ headerSub.Font = Enum.Font.Gotham
 headerSub.TextSize = 12
 headerSub.TextColor3 = Color3.fromRGB(195, 195, 195)
 headerSub.TextXAlignment = Enum.TextXAlignment.Left
-headerSub.Text = "Información del usuario"
+headerSub.Text = T("view_Inicio_s")
 headerSub.Parent = content
+
+-- Boton de idioma (ES/EN/PT) en el encabezado: traduce la interfaz
+-- del hub. Va entre el titulo y EN LINEA (x -360..-300, sin tapar nada).
+-- Se crea DESPUES de headerTitle para que se vea por encima.
+scriptsList.langBtn = Instance.new("TextButton")
+scriptsList.langBtn.Size = UDim2.new(0, 60, 0, 24)
+scriptsList.langBtn.Position = UDim2.new(1, -360, 0, 6)
+scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+scriptsList.langBtn.BorderSizePixel = 0
+scriptsList.langBtn.Font = Enum.Font.GothamBold
+scriptsList.langBtn.TextSize = 13
+scriptsList.langBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+scriptsList.langBtn.Text = string.upper(userData.lang or "es")
+scriptsList.langBtn.Parent = content
+
+do
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = scriptsList.langBtn
+end
+
+-- Menu desplegable con los 3 idiomas (nombres en su propio idioma).
+scriptsList.langDrop = Instance.new("Frame")
+scriptsList.langDrop.Size = UDim2.new(0, 110, 0, 78)
+scriptsList.langDrop.Position = UDim2.new(1, -360, 0, 32)
+scriptsList.langDrop.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+scriptsList.langDrop.BorderSizePixel = 0
+scriptsList.langDrop.ZIndex = 10
+scriptsList.langDrop.Visible = false
+scriptsList.langDrop.Parent = content
+
+do
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = scriptsList.langDrop
+    local langs = {{"es", "Español"}, {"en", "English"}, {"pt", "Português"}}
+    for i, pair in ipairs(langs) do
+        local opt = Instance.new("TextButton")
+        opt.Size = UDim2.new(0, 110, 0, 26)
+        opt.Position = UDim2.new(0, 0, 0, (i - 1) * 26)
+        opt.BackgroundTransparency = 1
+        opt.BorderSizePixel = 0
+        opt.Font = Enum.Font.Gotham
+        opt.TextSize = 13
+        opt.TextColor3 = Color3.fromRGB(255, 255, 255)
+        opt.Text = pair[2]
+        opt.Parent = scriptsList.langDrop
+        opt.MouseButton1Click:Connect(function()
+            userData.lang = pair[1]
+            saveUserData()
+            scriptsList.langBtn.Text = string.upper(pair[1])
+            scriptsList.langDrop.Visible = false
+            scriptsList.applyLang()
+        end)
+    end
+end
+
+scriptsList.langBtn.MouseButton1Click:Connect(function()
+    scriptsList.langDrop.Visible = not scriptsList.langDrop.Visible
+end)
 
 -- Tiempo que le queda a la key (arriba a la derecha, junto a minimizar/cerrar).
 -- Va en un bloque do para no gastar variables locales del archivo (Lua
@@ -891,7 +1117,7 @@ do
         local dur = KEY_SET[normalizeKey(userData.key or "")] or KEY_DURATION
         local left = dur - (os.time() - t)
         if left <= 0 then
-            return "KEY EXPIRADA"
+            return T("key_expired")
         end
         if left > 86400 then
             local d = math.floor(left / 86400)
@@ -942,7 +1168,7 @@ do
     lbl.TextSize = 13
     lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
     lbl.TextXAlignment = Enum.TextXAlignment.Right
-    lbl.Text = "EN LÍNEA: --"
+    lbl.Text = T("online") .. ": --"
     lbl.Parent = content
 
     local SB_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/presence"
@@ -1007,7 +1233,7 @@ do
         end
         local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
         if ok2 and type(rows) == "table" then
-            lbl.Text = "EN LÍNEA: " .. tostring(#rows)
+            lbl.Text = T("online") .. ": " .. tostring(#rows)
         end
     end
 
@@ -1150,7 +1376,7 @@ searchBox.TextSize = 12
 searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 searchBox.TextXAlignment = Enum.TextXAlignment.Left
 searchBox.TextStrokeTransparency = 1
-searchBox.PlaceholderText = "Buscar scripts..."
+searchBox.PlaceholderText = T("search_ph")
 searchBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
 searchBox.Text = ""
 searchBox.ClearTextOnFocus = false
@@ -1185,7 +1411,7 @@ emptyLabel.TextSize = 12
 emptyLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
 emptyLabel.TextXAlignment = Enum.TextXAlignment.Center
 emptyLabel.TextYAlignment = Enum.TextYAlignment.Center
-emptyLabel.Text = "Sin scripts todavia."
+emptyLabel.Text = T("empty_noscripts")
 emptyLabel.Visible = false
 emptyLabel.Parent = listScroll
 
@@ -1216,7 +1442,7 @@ homeTitle.Font = Enum.Font.GothamBold
 homeTitle.TextSize = 13
 homeTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 homeTitle.TextXAlignment = Enum.TextXAlignment.Left
-homeTitle.Text = "★  INFORMACIÓN DEL USUARIO"
+homeTitle.Text = T("home_title")
 homeTitle.Parent = homePanel
 
 -- Avatar de Roblox (se carga solo, no bloquea la UI)
@@ -1280,7 +1506,7 @@ homeSince.Font = Enum.Font.Gotham
 homeSince.TextSize = 12
 homeSince.TextColor3 = Color3.fromRGB(170, 170, 170)
 homeSince.TextXAlignment = Enum.TextXAlignment.Left
-homeSince.Text = "Desde: —"
+homeSince.Text = T("home_since") .. "—"
 homeSince.Parent = homePanel
 
 -- Linea divisoria
@@ -1327,12 +1553,13 @@ local function makeStatBox(x, captionText)
     c.TextColor3 = Color3.fromRGB(170, 170, 170)
     c.TextXAlignment = Enum.TextXAlignment.Center
     c.Text = captionText
+    c.Name = "Caption"
     c.Parent = box
     return v
 end
 
-local homeExecuted = makeStatBox(12, "EJECUTADOS")
-local homeFavs = makeStatBox(208, "FAVORITOS")
+local homeExecuted = makeStatBox(12, T("home_exec"))
+local homeFavs = makeStatBox(208, T("home_fav"))
 
 -- Cargar el avatar del usuario (no bloquea la UI)
 task.spawn(function()
@@ -1346,7 +1573,7 @@ end)
 
 -- Actualiza los datos del usuario en Inicio
 local function updateHome()
-    homeSince.Text = "Desde: " .. os.date("%d/%m/%Y", userData.firstUse)
+    homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
     homeExecuted.Text = tostring(userData.executed)
     homeFavs.Text = tostring(favoritesCount())
 end
@@ -1413,7 +1640,7 @@ suggCatLabel.Font = Enum.Font.GothamBold
 suggCatLabel.TextSize = 12
 suggCatLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 suggCatLabel.TextXAlignment = Enum.TextXAlignment.Left
-suggCatLabel.Text = "Categoría"
+suggCatLabel.Text = T("sugg_cat")
 suggCatLabel.Parent = suggPanel
 
 -- Cuadro de categorias (2x2)
@@ -1472,7 +1699,7 @@ suggTextLabel.Font = Enum.Font.GothamBold
 suggTextLabel.TextSize = 12
 suggTextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 suggTextLabel.TextXAlignment = Enum.TextXAlignment.Left
-suggTextLabel.Text = "Tu sugerencia"
+suggTextLabel.Text = T("sugg_yours")
 suggTextLabel.Parent = suggPanel
 
 -- Caja de texto (varias lineas, max 500 caracteres)
@@ -1529,7 +1756,7 @@ suggSendBtn.BorderSizePixel = 0
 suggSendBtn.Font = Enum.Font.GothamBold
 suggSendBtn.TextSize = 13
 suggSendBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-suggSendBtn.Text = "ENVIAR SUGERENCIA"
+suggSendBtn.Text = T("sugg_send")
 suggSendBtn.Parent = suggPanel
 
 local suggSendCorner = Instance.new("UICorner")
@@ -1563,7 +1790,7 @@ suggMineLabel.Font = Enum.Font.GothamBold
 suggMineLabel.TextSize = 12
 suggMineLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 suggMineLabel.TextXAlignment = Enum.TextXAlignment.Left
-suggMineLabel.Text = "MIS SUGERENCIAS"
+suggMineLabel.Text = T("sugg_mine")
 suggMineLabel.Parent = suggPanel
 
 local suggListFrame = Instance.new("Frame")
@@ -1579,7 +1806,7 @@ suggEmptyLabel.Font = Enum.Font.Gotham
 suggEmptyLabel.TextSize = 11
 suggEmptyLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
 suggEmptyLabel.TextXAlignment = Enum.TextXAlignment.Left
-suggEmptyLabel.Text = "Aún no has enviado sugerencias."
+suggEmptyLabel.Text = T("sugg_none")
 suggEmptyLabel.Parent = suggPanel
 
 -- Lista de mis sugerencias (se actualiza con refreshMySuggestions)
@@ -1663,7 +1890,7 @@ suggHelpLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
 suggHelpLabel.TextXAlignment = Enum.TextXAlignment.Left
 suggHelpLabel.TextYAlignment = Enum.TextYAlignment.Top
 suggHelpLabel.TextWrapped = true
-suggHelpLabel.Text = "¿Un script no jala? Cierra el hub y vuelve a ejecutarlo. Ayuda: Discord discord.gg/GyNWxNBJCV"
+suggHelpLabel.Text = T("sugg_help")
 suggHelpLabel.Parent = suggPanel
 
 -- (La seccion del propietario y el boton "Copiar link de Discord" se
@@ -1675,11 +1902,11 @@ suggSendBtn.MouseButton1Click:Connect(function()
     local text = suggTextBox.Text or ""
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
     if text == "" then
-        suggStatus.Text = "Escribe tu sugerencia antes de enviarla."
+        suggStatus.Text = T("sugg_write_first")
         return
     end
     if #text > SUGGESTION_MAX_CHARS then
-        suggStatus.Text = "Tu sugerencia es muy larga (máx. 500 caracteres)."
+        suggStatus.Text = T("sugg_too_long")
         return
     end
     local sug = {
@@ -1695,10 +1922,10 @@ suggSendBtn.MouseButton1Click:Connect(function()
     end
     if sent then
         sug.status = "ENVIADA"
-        suggStatus.Text = "¡Sugerencia enviada! Gracias por tu idea."
+        suggStatus.Text = T("sugg_sent")
     else
         sug.status = "PENDIENTE"
-        suggStatus.Text = "Guardada. Se enviará cuando haya conexión con Discord."
+        suggStatus.Text = T("sugg_saved")
     end
     table.insert(mySuggestions, 1, sug)
     saveSuggestions()
@@ -1803,9 +2030,9 @@ do
             end
         end)
         if ok then
-            dv.Text = "¡Copiado!"
+            dv.Text = T("info_copied")
         else
-            dv.Text = "No se pudo copiar"
+            dv.Text = T("info_nocopy")
         end
         task.delay(1.5, function()
             dv.Text = "discord.gg/UHyqnW2cE7"
@@ -1830,7 +2057,7 @@ infoPageLabel.Font = Enum.Font.Gotham
 infoPageLabel.TextSize = 11
 infoPageLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
 infoPageLabel.TextXAlignment = Enum.TextXAlignment.Left
-infoPageLabel.Text = "Página"
+infoPageLabel.Text = T("info_page")
 infoPageLabel.Parent = infoPanel
 
 local infoPageUrl = Instance.new("TextLabel")
@@ -1852,7 +2079,7 @@ copyPageBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 copyPageBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
 copyPageBtn.Font = Enum.Font.GothamBold
 copyPageBtn.TextSize = 13
-copyPageBtn.Text = "Copiar link de la pagina"
+copyPageBtn.Text = T("info_copy_page")
 copyPageBtn.Parent = infoPanel
 
 local copyPageCorner = Instance.new("UICorner")
@@ -1868,12 +2095,12 @@ copyPageBtn.MouseButton1Click:Connect(function()
         end
     end)
     if ok then
-        copyPageBtn.Text = "¡Copiado!"
+        copyPageBtn.Text = T("info_copied")
     else
-        copyPageBtn.Text = "No se pudo copiar"
+        copyPageBtn.Text = T("info_nocopy")
     end
     task.delay(1.5, function()
-        copyPageBtn.Text = "Copiar link de la pagina"
+        copyPageBtn.Text = T("info_copy_page")
     end)
 end)
 
@@ -1904,7 +2131,7 @@ statusText.TextSize = 11
 statusText.TextColor3 = Color3.fromRGB(255, 255, 255)
 statusText.TextXAlignment = Enum.TextXAlignment.Left
 statusText.TextTruncate = Enum.TextTruncate.AtEnd
-statusText.Text = "Estado: Online"
+statusText.Text = T("info_status")
 statusText.Parent = statusBar
 
 local statusCount = Instance.new("TextLabel")
@@ -1916,7 +2143,7 @@ statusCount.TextSize = 11
 statusCount.TextColor3 = Color3.fromRGB(255, 255, 255)
 statusCount.TextXAlignment = Enum.TextXAlignment.Center
 statusCount.TextTruncate = Enum.TextTruncate.AtEnd
-statusCount.Text = "Scripts: 0"
+statusCount.Text = T("info_scripts") .. "0"
 statusCount.Parent = statusBar
 
 local statusBrand = Instance.new("TextLabel")
@@ -2023,7 +2250,7 @@ resetBtn.BorderSizePixel = 0
 resetBtn.Font = Enum.Font.GothamBold
 resetBtn.TextSize = 13
 resetBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-resetBtn.Text = "Restablecer mis datos"
+resetBtn.Text = T("reset_data")
 resetBtn.Parent = ownerPanel
 
 local resetCorner = Instance.new("UICorner")
@@ -2326,29 +2553,21 @@ local function refreshList()
     if count == 0 then
         emptyLabel.Visible = true
         if currentView == "Favoritos" then
-            emptyLabel.Text = "Todavía no tienes scripts favoritos"
+            emptyLabel.Text = T("empty_nofav")
         elseif currentView == "Juegos" then
-            emptyLabel.Text = "Sin juegos todavia."
+            emptyLabel.Text = T("empty_nogames")
         elseif #scriptsList == 0 then
-            emptyLabel.Text = "Sin scripts todavia.\nPasame el script + nombre y lo agrego."
+            emptyLabel.Text = T("empty_noscripts_add")
         else
-            emptyLabel.Text = "No se encontró ningún script.\nPrueba con otro nombre."
+            emptyLabel.Text = T("empty_noresults")
         end
     else
         emptyLabel.Visible = false
     end
-    statusCount.Text = "Scripts: " .. tostring(#scriptsList)
+    statusCount.Text = T("info_scripts") .. tostring(#scriptsList)
 end
 
--- Encabezados de cada vista (titulo + subtitulo)
-local viewHeaders = {
-    Inicio = {"INICIO", "Información del usuario"},
-    Scripts = {"SCRIPTS", "Scripts disponibles"},
-    Juegos = {"JUEGOS", "Scripts para otros juegos"},
-    Favoritos = {"FAVORITOS", "Mis favoritos"},
-    Sugerencias = {"SUGERENCIAS", "Envía tus ideas y reportes"},
-    Info = {"INFO", "Acerca de STAR BABY"},
-}
+-- Encabezados de cada vista: ahora salen de LANGS (T("view_" .. view .. "_t") / T("view_" .. view .. "_s")).
 
 local function setView(view)
     currentView = view
@@ -2362,11 +2581,10 @@ local function setView(view)
         end
     end
     -- Encabezado propio de cada vista
-    local h = viewHeaders[view]
-    if h then
-        headerTitle.Text = h[1]
-        headerSub.Text = h[2]
-    end
+    headerTitle.Text = T("view_" .. view .. "_t")
+    headerSub.Text = T("view_" .. view .. "_s")
+    -- Cierra el menu de idioma al cambiar de vista
+    scriptsList.langDrop.Visible = false
     -- Mostrar solo el panel de la vista actual
     -- (el panel del propietario y la ventana de contrasena se cierran
     -- siempre que se cambia de vista)
@@ -2474,7 +2692,7 @@ scriptsList.makeRow = function(info)
     keyBadge.BorderSizePixel = 0
     keyBadge.Font = Enum.Font.GothamBold
     keyBadge.TextSize = 10
-    keyBadge.Text = info.key or ""
+    keyBadge.Text = (info.key == "SIN KEY") and T("badge_nokey") or (info.key or "")
     keyBadge.Visible = info.key ~= nil
     if info.key == "SIN KEY" then
         keyBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2516,7 +2734,7 @@ scriptsList.makeRow = function(info)
     runBtn.Font = Enum.Font.GothamBold
     runBtn.TextSize = 11
     runBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-    runBtn.Text = "▶ Ejecutar"
+    runBtn.Text = T("btn_run")
     runBtn.Parent = row
 
     local runCorner = Instance.new("UICorner")
@@ -2555,7 +2773,7 @@ scriptsList.makeRow = function(info)
             end)
             if ok then
                 onScriptExecuted(info.name)
-                runBtn.Text = "Abierto"
+                runBtn.Text = T("btn_open")
                 runBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
             end
         else
@@ -2567,10 +2785,10 @@ scriptsList.makeRow = function(info)
             end
             if on then
                 onScriptExecuted(info.name)
-                runBtn.Text = "■ Detener"
+                runBtn.Text = T("btn_stop")
                 runBtn.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
             else
-                runBtn.Text = "▶ Ejecutar"
+                runBtn.Text = T("btn_run")
                 runBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
             end
         end
@@ -2618,7 +2836,7 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
                 newBadge.BorderSizePixel = 0
                 newBadge.Font = Enum.Font.GothamBold
                 newBadge.TextSize = 9
-                newBadge.Text = "NUEVO"
+                newBadge.Text = T("badge_new")
                 newBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                 newBadge.TextColor3 = Color3.fromRGB(0, 0, 0)
                 newBadge.Parent = row
@@ -2693,7 +2911,7 @@ scriptsList.applyRecommended = function()
     recBadge.BorderSizePixel = 0
     recBadge.Font = Enum.Font.GothamBold
     recBadge.TextSize = 9
-    recBadge.Text = "RECOMENDADO"
+    recBadge.Text = T("badge_rec")
     recBadge.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     recBadge.TextColor3 = Color3.fromRGB(255, 255, 255)
     recBadge.Parent = row
@@ -2731,9 +2949,9 @@ resetBtn.MouseButton1Click:Connect(function()
     saveUserData()
     updateHome()
     refreshList()
-    resetBtn.Text = "¡Datos restablecidos!"
+    resetBtn.Text = T("reset_done")
     task.delay(1.5, function()
-        resetBtn.Text = "Restablecer mis datos"
+        resetBtn.Text = T("reset_data")
     end)
 end)
 
@@ -2830,7 +3048,7 @@ if not isKeyValid() then
     keySub.Font = Enum.Font.Gotham
     keySub.TextSize = 13
     keySub.TextColor3 = Color3.fromRGB(200, 200, 200)
-    keySub.Text = "Pon tu key para entrar al hub"
+    keySub.Text = T("key_sub")
     keySub.Parent = keyBox
 
     local keyInput = Instance.new("TextBox")
@@ -2840,7 +3058,7 @@ if not isKeyValid() then
     keyInput.Font = Enum.Font.GothamBold
     keyInput.TextSize = 15
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
-    keyInput.PlaceholderText = "🔑  Ingresa tu key..."
+    keyInput.PlaceholderText = T("key_ph")
     keyInput.Text = ""
     keyInput.ClearTextOnFocus = false
     keyInput.Parent = keyBox
@@ -2861,7 +3079,7 @@ if not isKeyValid() then
     keyEnterBtn.Font = Enum.Font.GothamBold
     keyEnterBtn.TextSize = 20
     keyEnterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    keyEnterBtn.Text = "🚀  ENTRAR"
+    keyEnterBtn.Text = T("key_enter")
     keyEnterBtn.Parent = keyBox
 
     local keyEnterCorner = Instance.new("UICorner")
@@ -2919,7 +3137,7 @@ if not isKeyValid() then
         dbtnTitle.TextSize = 15
         dbtnTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
         dbtnTitle.TextXAlignment = Enum.TextXAlignment.Left
-        dbtnTitle.Text = "ÚNETE A NUESTRO DISCORD"
+        dbtnTitle.Text = T("key_discord")
         dbtnTitle.Parent = dbtn
 
         local dbtnSub = Instance.new("TextLabel")
@@ -2930,7 +3148,7 @@ if not isKeyValid() then
         dbtnSub.TextSize = 11
         dbtnSub.TextColor3 = Color3.fromRGB(180, 180, 180)
         dbtnSub.TextXAlignment = Enum.TextXAlignment.Left
-        dbtnSub.Text = "Obtén tu key con /key, te dura 24 horas"
+        dbtnSub.Text = T("key_discord_sub")
         dbtnSub.Parent = dbtn
 
         local dbtnArrow = Instance.new("TextLabel")
@@ -2952,12 +3170,12 @@ if not isKeyValid() then
                 end
             end)
             if ok then
-                dbtnTitle.Text = "¡Copiado!"
+                dbtnTitle.Text = T("info_copied")
             else
-                dbtnTitle.Text = "No se pudo copiar"
+                dbtnTitle.Text = T("info_nocopy")
             end
             task.delay(1.5, function()
-                dbtnTitle.Text = "ÚNETE A NUESTRO DISCORD"
+                dbtnTitle.Text = T("key_discord")
             end)
         end)
     end
@@ -2988,7 +3206,7 @@ if not isKeyValid() then
         trust.Font = Enum.Font.Gotham
         trust.TextSize = 11
         trust.TextColor3 = Color3.fromRGB(200, 200, 200)
-        trust.Text = "🛡️ 100% Seguro  |  ⚡ Scripts Actualizados  |  📱 Compatible con Móvil"
+        trust.Text = T("key_trust")
         trust.Parent = pill
     end
 
@@ -3002,7 +3220,7 @@ if not isKeyValid() then
         dpre.TextSize = 12
         dpre.TextColor3 = Color3.fromRGB(255, 255, 255)
         dpre.TextXAlignment = Enum.TextXAlignment.Right
-        dpre.Text = "Únete a nuestro Discord: "
+        dpre.Text = T("key_join")
         dpre.Parent = keyBox
 
         local dinv = Instance.new("TextLabel")
@@ -3022,7 +3240,7 @@ if not isKeyValid() then
         if entered ~= "" and KEY_SET[entered] then
             -- Key de bienvenida: solo se puede usar una vez por persona
             if entered == KEY_LIST[#KEY_LIST] and userData.welcomeUsed then
-                keyStatus.Text = "Esta key de bienvenida ya la usaste, consigue una en Discord con /key."
+                keyStatus.Text = T("key_welcome_used")
             else
                 userData.key = entered
                 userData.keyFirstUse = os.time()
@@ -3045,14 +3263,49 @@ if not isKeyValid() then
                             kl.Text = string.format("KEY: %dh %02dm", math.floor(left / 3600), math.floor((left % 3600) / 60))
                         end
                     else
-                        kl.Text = "KEY EXPIRADA"
+                        kl.Text = T("key_expired")
                     end
                 end
             end
         else
-            keyStatus.Text = "Key incorrecta, revisa y prueba otra vez."
+            keyStatus.Text = T("key_wrong")
         end
     end)
+end
+
+-- Aplica el idioma actual a toda la interfaz (se llama al cambiar de
+-- idioma desde el boton ES/EN/PT). Es campo de scriptsList para no
+-- gastar un local del chunk principal. La pantalla de la key NO se
+-- actualiza aqui: sus textos se ponen con T() al crearla (el hub esta
+-- bloqueado mientras se ve, asi que ahi no se puede cambiar el idioma);
+-- EN LINEA y el tiempo de la key se actualizan solos cada 30s porque
+-- sus loops leen T() en cada vuelta.
+scriptsList.applyLang = function()
+    for n, b in pairs(navBtns) do
+        b.Text = T("nav_" .. n)
+    end
+    commSub.Text = T("comm_sub")
+    scriptsList.langBtn.Text = string.upper(userData.lang or "es")
+    searchBox.PlaceholderText = T("search_ph")
+    homeTitle.Text = T("home_title")
+    homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
+    local execCap = homeExecuted.Parent:FindFirstChild("Caption")
+    if execCap then execCap.Text = T("home_exec") end
+    local favCap = homeFavs.Parent:FindFirstChild("Caption")
+    if favCap then favCap.Text = T("home_fav") end
+    suggCatLabel.Text = T("sugg_cat")
+    suggTextLabel.Text = T("sugg_yours")
+    suggSendBtn.Text = T("sugg_send")
+    suggMineLabel.Text = T("sugg_mine")
+    suggEmptyLabel.Text = T("sugg_none")
+    suggHelpLabel.Text = T("sugg_help")
+    infoPageLabel.Text = T("info_page")
+    copyPageBtn.Text = T("info_copy_page")
+    statusText.Text = T("info_status")
+    statusCount.Text = T("info_scripts") .. tostring(#scriptsList)
+    resetBtn.Text = T("reset_data")
+    setView(currentView)
+    refreshList()
 end
 
 setView("Inicio")
