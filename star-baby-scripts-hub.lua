@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v9 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v10 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- Version 4: Sena Hub VUELVE (2026-11-29). Brandon paso el loader nuevo
 -- (https://senahub.xyz/senaexclusive, verificado: da 200 con UA de Roblox,
@@ -41,6 +41,28 @@
 -- volver a ponerla se reinicia el timer). OJO: las keys viven en este
 -- archivo publico, asi que cualquiera que lo lea las puede ver. No es
 -- seguridad de verdad; sirve para que la gente vaya al Discord.
+-- La version es v10: se agregaron a Juegos 16 juegos mas de la lista
+-- de Brandon (2026-12-04: los juegos mas famosos). Cada fila lleva EL
+-- NOMBRE DEL JUEGO y un script SIN KEY verificado en ScriptBlox
+-- (keyless + verificado + no parchado, el de mas ejecuciones de cada
+-- juego): Snipe For Animals (mystrix), RIVALS (Korax, 2.5M), Throw Food
+-- For Animals (imshrak, Perfect Auto Throw), Jujutsu Shenanigans
+-- (Moondiety), Anime Crusaders X (Rift), Fisch (VIXIE), Dandy's World
+-- (Axonic), Anime Adventures (Mythios), The Strongest Battlegrounds
+-- (Moondiety), Bee Swarm Simulator (Kron Hub), Evade (Moondiety),
+-- Forsaken (Forsaken Plus, 702K), King Legacy (IRIDIUM HUB), Tower of
+-- Hell (mystrix), Driving Empire (mystrix), Dress To Impress (Advanced
+-- Money ESP, por Pastebin — el script principal de DTI daba 404).
+-- OJO: varios juegos comparten el mismo loader (Moondiety sirve
+-- Adopt Me, Jujutsu, TSB y Evade; mystrix sirve Snipe, Tower of Hell
+-- y Driving Empire) — la fila lleva el nombre del juego y el loader
+-- carga el script de ese juego por dentro, igual que Sena y Adopt Me.
+-- Ninguno de estos 16 esta probado dentro del juego (igual que los 7
+-- de v9): Brandon tiene que probarlos y avisar si alguno no funciona
+-- para cambiarlo. NO se agregaron 7 juegos porque no tienen ningun
+-- script keyless VERIFICADO en ScriptBlox: Steal a Brainrot (otra vez),
+-- Hyper Realistic Ragdoll, Fish It!, Catalog Avatar Creator, Sol's RNG,
+-- Volleyball Legends y Murderers VS Sheriffs. El isNew se movio a RIVALS.
 -- La version es v9: se agregaron a Juegos los 7 juegos mas jugados y
 -- famosos de Roblox (2026-12-04, Brandon lo pidio: "los juegos mas
 -- jugados y mas famosos... que no se repitan el de steal an egg"). Cada
@@ -117,7 +139,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 9
+local HUB_VERSION = 10
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -266,7 +288,7 @@ local scriptsList = {
 -- (name, desc, icon, key, url). Vive como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua, el hub ya
 -- esta al limite: este cambio suma 0 locales netos). El isNew la lleva
--- solo UN script a la vez y es el mas nuevo (ahora: Blox Fruits). Cada
+-- solo UN script a la vez y es el mas nuevo (ahora: RIVALS). Cada
 -- fila lleva EL NOMBRE DEL JUEGO (Brandon 2026-12-04: no un solo boton
 -- generico que detecte el juego solo) y un script sin key verificado
 -- en ScriptBlox para ese juego. Steal an Egg NO esta aqui: ya esta en
@@ -274,7 +296,23 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Blox Fruits", desc = "Axonic | Level Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/Kenniel123/BloxFruits/refs/heads/main/BloxFruits"},
+    {name = "Snipe For Animals", desc = "Mystrix Hub | Instant Snipe, Auto Farm, Auto Train y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
+    {name = "RIVALS", desc = "Korax.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/imshrak/rivals/refs/heads/main/main"},
+    {name = "Throw Food For Animals", desc = "Perfect Auto Throw.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/small/refs/heads/main/tffa"},
+    {name = "Jujutsu Shenanigans", desc = "Moondiety | Auto Farm, Combat y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
+    {name = "Anime Crusaders X", desc = "Rift | Auto Farm, Match Bot, ESP y mas.", icon = "★", key = "SIN KEY", url = "https://rifton.top/loader.lua"},
+    {name = "Fisch", desc = "VIXIE | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/FischEVENT-VIXIE-FREE-OP-FISH-AUTOFARM-KEYLESS-32193"},
+    {name = "Dandy's World", desc = "Axonic.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/Kenniel123/Dandy-World/refs/heads/main/Dandy%20World"},
+    {name = "Anime Adventures", desc = "Mythios | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://mythios.online/api/freemium"},
+    {name = "The Strongest Battlegrounds", desc = "Moondiety | Auto Farm, Invisibilidad y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
+    {name = "Bee Swarm Simulator", desc = "Kron Hub.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/DevKron/Kron_Hub/refs/heads/main/version_1.0"},
+    {name = "Evade", desc = "Moondiety | Auto Farm, Fly, Troll y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
+    {name = "Forsaken", desc = "Forsaken Plus | Autogen, Anim Changer y mas.", icon = "★", key = "SIN KEY", url = "https://naikoscripts.pages.dev/ForsakenPlus"},
+    {name = "King Legacy", desc = "IRIDIUM HUB.", icon = "★", key = "SIN KEY", url = "https://iridiumon.top/loader"},
+    {name = "Tower of Hell", desc = "Mystrix Hub | God Mode, Auto Win y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
+    {name = "Driving Empire", desc = "Mystrix Hub | Auto Farm, Auto Races y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
+    {name = "Dress To Impress", desc = "Advanced Money ESP.", icon = "★", key = "SIN KEY", url = "https://pastebin.com/raw/fvnaQ0a8"},
+    {name = "Blox Fruits", desc = "Axonic | Level Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/Kenniel123/BloxFruits/refs/heads/main/BloxFruits"},
     {name = "Adopt Me", desc = "Moondiety | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Brookhaven RP", desc = "Sander XY.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/kigredns/testUIDK/refs/heads/main/panel.lua"},
     {name = "99 Nights in the Forest", desc = "VOIDWARE.", icon = "★", key = "SIN KEY", url = "https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/loader.lua"},
@@ -3041,4 +3079,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v9 cargado.")
+print("STAR BABY SCRIPTS Hub v10 cargado.")
