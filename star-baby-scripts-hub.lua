@@ -876,6 +876,79 @@ do
         end
     end
 
+    -- Contador global de ejecuciones por script (tabla script_stats en
+    -- el mismo proyecto Supabase). Cada ejecucion suma 1 al contador
+    -- de ese script y el hub lee el lider para la etiqueta
+    -- "RECOMENDADO". Va en este mismo bloque para reutilizar SB_KEY
+    -- y reqFunc (HttpGet no puede mandar headers).
+    local SB_STATS_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/script_stats"
+    local SB_RPC_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/rpc/increment_script_executions"
+
+    -- Suma 1 al contador global del script. Se dispara en un hilo
+    -- aparte y con pcall: si la red falla, el script se ejecuta igual
+    -- (el contador es solo un extra, nunca bloquea nada).
+    scriptsList.recordExecution = function(scriptName)
+        if not reqFunc or not scriptName then
+            return
+        end
+        task.spawn(function()
+            pcall(function()
+                reqFunc({
+                    Url = SB_RPC_URL,
+                    Method = "POST",
+                    Headers = {
+                        ["Content-Type"] = "application/json",
+                        ["apikey"] = SB_KEY,
+                        ["Authorization"] = "Bearer " .. SB_KEY,
+                    },
+                    Body = HttpService:JSONEncode({p_name = scriptName}),
+                })
+            end)
+        end)
+    end
+
+    -- Lee el script con mas ejecuciones entre todos los usuarios.
+    -- Solo hay recomendado si el lider tiene executions > 0: si la
+    -- tabla esta vacia o la lectura falla, no hay etiqueta (nunca se
+    -- inventa una). Actualiza la etiqueta visible si ya existe la
+    -- funcion que la dibuja (se define junto al segundo recorrido).
+    local function refreshRecommended()
+        if not reqFunc then
+            return
+        end
+        local ok, res = pcall(function()
+            return reqFunc({
+                Url = SB_STATS_URL .. "?select=script_name,executions&order=executions.desc&limit=1",
+                Method = "GET",
+                Headers = {
+                    ["apikey"] = SB_KEY,
+                    ["Authorization"] = "Bearer " .. SB_KEY,
+                },
+            })
+        end)
+        if not ok or not res then
+            return
+        end
+        local body = res.Body or res.body
+        if not body then
+            return
+        end
+        local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
+        if ok2 and type(rows) == "table" and rows[1] and type(rows[1]) == "table" then
+            local top = rows[1]
+            if type(top.executions) == "number" and top.executions > 0 and type(top.script_name) == "string" then
+                scriptsList.recommendedName = top.script_name
+            else
+                scriptsList.recommendedName = nil
+            end
+        else
+            scriptsList.recommendedName = nil
+        end
+        if scriptsList.applyRecommended then
+            pcall(scriptsList.applyRecommended)
+        end
+    end
+
     -- Espera a que el usuario tenga una key valida (ya entro al hub)
     -- y luego avisa + lee el numero cada 30 segundos.
     task.spawn(function()
@@ -888,6 +961,7 @@ do
         while lbl.Parent do
             heartbeat()
             refreshOnline()
+            refreshRecommended()
             task.wait(30)
         end
     end)
@@ -1126,10 +1200,15 @@ local function updateHome()
 end
 
 -- Se llama cada vez que se ejecuta un script
-local function onScriptExecuted()
+local function onScriptExecuted(scriptName)
     userData.executed = userData.executed + 1
     saveUserData()
     updateHome()
+    -- Suma 1 al contador global de ese script (para RECOMENDADO).
+    -- Con pcall: si algo falla, el contador local ya quedo bien.
+    if scriptName and scriptsList.recordExecution then
+        pcall(scriptsList.recordExecution, scriptName)
+    end
 end
 
 -- Panel de SUGERENCIAS: formulario + mis sugerencias + ayuda corta.
@@ -2287,7 +2366,7 @@ for _, info in ipairs(scriptsList) do
                 loadstring(game:HttpGet(info.url))()
             end)
             if ok then
-                onScriptExecuted()
+                onScriptExecuted(info.name)
                 runBtn.Text = "Abierto"
                 runBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
             end
@@ -2299,7 +2378,7 @@ for _, info in ipairs(scriptsList) do
                 pcall(fn, on)
             end
             if on then
-                onScriptExecuted()
+                onScriptExecuted(info.name)
                 runBtn.Text = "■ Detener"
                 runBtn.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
             else
@@ -2352,6 +2431,59 @@ for _, info in ipairs(scriptsList) do
         end
     end
 end
+
+-- Etiqueta RECOMENDADO: la lleva el script con mas ejecuciones entre
+-- TODOS los usuarios (tabla script_stats en Supabase, se lee cada
+-- 30s junto a EN LINEA). REGLA: solo se muestra si el lider tiene
+-- executions > 0; si la tabla esta vacia o la lectura falla, no hay
+-- etiqueta (nunca se inventa una). Puede ir junto con NUEVO en el
+-- mismo script. Va debajo de la etiqueta SIN KEY: pastilla negra,
+-- texto blanco en negrita, con borde blanco (distinta a la pastilla
+-- blanca de NUEVO). Se dibuja con una funcion guardada en
+-- scriptsList para que el bloque de presencia la pueda actualizar
+-- cuando llegue el lider (las filas se crean una sola vez al cargar).
+scriptsList.applyRecommended = function()
+    local name = scriptsList.recommendedName
+    if scriptsList._recBadge and scriptsList._recName == name then
+        return
+    end
+    if scriptsList._recBadge then
+        pcall(function() scriptsList._recBadge:Destroy() end)
+        scriptsList._recBadge = nil
+        scriptsList._recName = nil
+    end
+    if not name then
+        return
+    end
+    local row = rowFrames[name]
+    if not row then
+        return
+    end
+    local recBadge = Instance.new("TextLabel")
+    recBadge.Size = UDim2.new(0, 78, 0, 16)
+    recBadge.Position = UDim2.new(1, -228, 0, 28)
+    recBadge.BorderSizePixel = 0
+    recBadge.Font = Enum.Font.GothamBold
+    recBadge.TextSize = 9
+    recBadge.Text = "RECOMENDADO"
+    recBadge.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    recBadge.TextColor3 = Color3.fromRGB(255, 255, 255)
+    recBadge.Parent = row
+
+    local recCorner = Instance.new("UICorner")
+    recCorner.CornerRadius = UDim.new(0, 8)
+    recCorner.Parent = recBadge
+
+    local recStroke = Instance.new("UIStroke")
+    recStroke.Color = Color3.fromRGB(255, 255, 255)
+    recStroke.Thickness = 1
+    recStroke.Transparency = 0.3
+    recStroke.Parent = recBadge
+
+    scriptsList._recBadge = recBadge
+    scriptsList._recName = name
+end
+scriptsList.applyRecommended()
 
 -- Restablecer mis datos (panel del propietario): borra el archivo y reinicia todo
 -- (incluye la contrasena del propietario: habria que crearla de nuevo)
