@@ -238,7 +238,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, counted = false, lang = "es" }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, keyRemaining = nil, keyValidatedAt = nil, keyPermanent = false, counted = false, lang = "es" }
 
 local function favoritesArray()
     local t = {}
@@ -270,6 +270,9 @@ local function saveUserData()
             key = userData.key,
             keyFirstUse = userData.keyFirstUse,
             welcomeUsed = userData.welcomeUsed,
+            keyRemaining = userData.keyRemaining,
+            keyValidatedAt = userData.keyValidatedAt,
+            keyPermanent = userData.keyPermanent,
             counted = userData.counted,
             lang = userData.lang,
         }
@@ -288,6 +291,9 @@ local function loadUserData()
             userData.key = data.key
             userData.keyFirstUse = data.keyFirstUse
             userData.welcomeUsed = data.welcomeUsed or false
+            userData.keyRemaining = data.keyRemaining
+            userData.keyValidatedAt = data.keyValidatedAt
+            userData.keyPermanent = data.keyPermanent == true
             userData.counted = data.counted or false
             if data.lang == "es" or data.lang == "en" or data.lang == "pt" then
                 userData.lang = data.lang
@@ -309,6 +315,9 @@ local function loadUserData()
     userData.key = nil
     userData.keyFirstUse = nil
     userData.welcomeUsed = false
+    userData.keyRemaining = nil
+    userData.keyValidatedAt = nil
+    userData.keyPermanent = false
     userData.counted = false
     userData.lang = "es"
     saveUserData()
@@ -665,67 +674,59 @@ end
 
 -- ============ KEY DEL HUB (24h por usuario) ============
 -- El hub pide una key para abrirse. La key se consigue en Discord con /key.
--- Hay 50 keys validas. Cada key le dura 24h a quien la usa: el hub guarda
--- Ademas hay 20 keys PERMANENTES (STARBABY-PERM-...) para creadores de
--- videos: no caducan y el contador muestra PERMANENTE.
--- la key + la hora en que se uso por primera vez en userdata.json. Si pasan
--- 24h, pide otra key (puede ser la misma: al volver a ponerla se reinicia
--- el timer, porque el bot le da la misma key a cada usuario).
--- OJO: las keys viven en este archivo publico, asi que cualquiera que lo
--- lea las puede ver. No es seguridad de verdad; sirve para que la gente
--- vaya al Discord.
-local KEY_LIST = {
-    "STARBABY-0PQB47", "STARBABY-16ZA1Q", "STARBABY-1H5G1T", "STARBABY-2TMKWX", "STARBABY-3B2MAL",
-    "STARBABY-3GKRW7", "STARBABY-3RZAE3", "STARBABY-5W9RZP", "STARBABY-61WQ02", "STARBABY-694D70",
-    "STARBABY-AGUP1W", "STARBABY-ARG5D1", "STARBABY-BCVS5H", "STARBABY-D4O6TI", "STARBABY-E7BFWK",
-    "STARBABY-EIW74X", "STARBABY-ENTK4L", "STARBABY-EQJ1OF", "STARBABY-G2SB61", "STARBABY-G6YR5I",
-    "STARBABY-GA7GIL", "STARBABY-GO4GRM", "STARBABY-I9KOSD", "STARBABY-ICR821", "STARBABY-IDMVFE",
-    "STARBABY-JAT8ZI", "STARBABY-JESVV3", "STARBABY-JN3CPU", "STARBABY-JO645Y", "STARBABY-JPA1FZ",
-    "STARBABY-L7B0C3", "STARBABY-LGSW27", "STARBABY-LQUOHX", "STARBABY-M1L09X", "STARBABY-MY6C21",
-    "STARBABY-NZ3DM1", "STARBABY-O3OQOA", "STARBABY-QCYXG4", "STARBABY-QE9M8B", "STARBABY-R1J310",
-    "STARBABY-R6T18M", "STARBABY-RTA1GI", "STARBABY-SVCGXJ", "STARBABY-TRW03F", "STARBABY-U42EMR",
-    "STARBABY-VJGIRX", "STARBABY-VL64IH", "STARBABY-WLXH73", "STARBABY-X1CE4C", "STARBABY-XDVSNJ",
-    -- KEY DE BIENVENIDA (la ultima de la lista): dura 7 dias, solo se puede
-    -- usar una vez por persona, y se muestra en la pagina. NO es una de las
-    -- 50 keys del bot de Discord.
-    "STARBABY-6FMUUP",
-}
-
-local KEY_DURATION = 86400 -- 24 horas en segundos
-local KEY_SET = {}
-for _, k in ipairs(KEY_LIST) do KEY_SET[k] = KEY_DURATION end
--- La key de bienvenida (ultima de KEY_LIST) dura 7 dias, las demas 24h.
--- El valor guardado es la duracion, asi isKeyValid sabe cuanto le queda.
-KEY_SET[KEY_LIST[#KEY_LIST]] = 7 * 86400
-
--- KEYS PERMANENTES para creadores de videos (Brandon 2026-11-29: una por
--- persona, despues de revisar su video; nunca una key compartida). No
--- caducan: duran 100 anos en KEY_SET (isKeyValid no cambia) y el
--- contador del encabezado muestra PERMANENTE en vez de dias. Brandon
--- las entrega a mano; el bot de /key solo reparte las 50 del pool.
-scriptsList.PERM_KEY_LIST = {
-    "STARBABY-PERM-0TT8AK", "STARBABY-PERM-1CMOZ5", "STARBABY-PERM-1EJHB5", "STARBABY-PERM-1JUBIF", "STARBABY-PERM-1SRO0D",
-    "STARBABY-PERM-5F8DD8", "STARBABY-PERM-7NBCKO", "STARBABY-PERM-8PRWKM", "STARBABY-PERM-9DOEFZ", "STARBABY-PERM-BJSOGC",
-    "STARBABY-PERM-NM823G", "STARBABY-PERM-NW3CQJ", "STARBABY-PERM-O09NEY", "STARBABY-PERM-OP7YYW", "STARBABY-PERM-PDRXAA",
-    "STARBABY-PERM-PTT0R6", "STARBABY-PERM-R1A3UP", "STARBABY-PERM-R8R9VL", "STARBABY-PERM-SD3171", "STARBABY-PERM-Z09T8X",
-}
-scriptsList.PERM_DURATION = 100 * 365 * 86400 -- 100 anos: en la practica nunca caduca
-for _, k in ipairs(scriptsList.PERM_KEY_LIST) do KEY_SET[k] = scriptsList.PERM_DURATION end
-
+-- Hay 50 keys validas. Cada key le dura 24h a quien la usa. Ademas hay
+-- 20 keys PERMANENTES para creadores de videos: no caducan y el contador
+-- muestra PERMANENTE. Las keys se validan en el servidor (ver abajo):
+-- el bot de Discord reparte las 50 del pool y Brandon entrega las
+-- permanentes a mano despues de revisar el video.
+-- KEYS (desde fase 2, 2026-12-04): las keys ya NO viven en este archivo.
+-- Se validan en el servidor (Supabase Edge Function hub-api): el servidor
+-- guarda la lista de keys, su duracion y quien la esta usando. El hub solo
+-- guarda la key escrita + lo que el servidor respondio (tiempo restante y
+-- si es permanente) en userdata.json. Asi nadie puede leer las keys del
+-- archivo publico ni inventarse una.
+-- userData.key = la key escrita por el usuario
+-- userData.keyRemaining = segundos que le quedan segun el servidor
+-- userData.keyValidatedAt = os.time() cuando el servidor la valido
+-- userData.keyPermanent = true si el servidor dijo que es permanente
 local function normalizeKey(s)
     s = tostring(s or "")
     s = s:gsub("^%s+", ""):gsub("%s+$", "")
     return s:upper()
 end
 
+-- Valida con el tiempo que dio el servidor (se actualiza cada vez que
+-- el servidor valida la key). Si el servidor no responde, se usa el
+-- ultimo tiempo guardado: el hub sigue abriendo sin internet.
 local function isKeyValid()
-    local k = userData.key
-    local t = userData.keyFirstUse
-    if not k or k == "" then return false end
-    local dur = KEY_SET[normalizeKey(k)]
-    if not dur then return false end
-    if not t or type(t) ~= "number" then return false end
-    return (os.time() - t) < dur
+    if not userData.key or userData.key == "" then return false end
+    if userData.keyPermanent then return true end
+    local rem = userData.keyRemaining
+    local at = userData.keyValidatedAt
+    if not rem or type(rem) ~= "number" or not at or type(at) ~= "number" then return false end
+    return (os.time() - at) < rem
+end
+
+-- Pregunta al servidor si una key es valida. Devuelve true + tiempo
+-- restante + si es permanente, o false + el motivo (invalid/claimed/
+-- expired/rate_limited/network/no_api). Guarda el resultado en userData.
+local function validateKeyWithServer(key)
+    if not scriptsList.hubApi then
+        return false, "no_api"
+    end
+    local data = scriptsList.hubApi("validate-key", {key = key, userId = player.UserId})
+    if not data then
+        return false, "network"
+    end
+    if data.valid then
+        userData.key = key
+        userData.keyRemaining = data.remaining_seconds
+        userData.keyValidatedAt = os.time()
+        userData.keyPermanent = data.permanent == true
+        saveUserData()
+        return true, data.remaining_seconds, data.permanent == true
+    end
+    return false, data.error or "invalid"
 end
 
 -- ============ PANEL DEL PROPIETARIO (seguridad) ============
@@ -751,18 +752,15 @@ local function hashPassword(s)
 end
 
 -- ============ SUGERENCIAS (envio a Discord) ============
--- Las sugerencias se envian al canal privado de Discord de Brandon con
--- un webhook. La URL del webhook la pone Brandon (su canal privado).
--- IMPORTANTE: la URL del webhook queda escrita en este script publico.
--- Quien la lea podria mandar mensajes a ese canal. Si eso pasa, Brandon
--- borra el webhook en Discord y crea uno nuevo, y se actualiza aqui.
--- Si el envio a Discord falla (o no hay URL), la sugerencia se guarda
--- en el archivo local y se reintenta al abrir el hub.
+-- Las sugerencias se envian al canal privado de Discord de Brandon a
+-- traves del servidor (Edge Function hub-api, fase 2): el servidor
+-- guarda la sugerencia y la manda a Discord con el webhook, que vive
+-- SOLO en el servidor como secreto (ya no esta en este archivo publico).
+-- Si el envio falla, la sugerencia se guarda en el archivo local y se
+-- reintenta al abrir el hub.
 -- NOTA: HttpService NO funciona desde un script de cliente (LocalScript).
 -- Por eso se usa la funcion "request" del executor (Delta), que corre
--- en el dispositivo del jugador. Eso tambien evita el bloqueo que
--- Discord aplica a las IPs de los servidores de Roblox.
-local SUGGESTION_WEBHOOK_URL = "https://discord.com/api/webhooks/1577482345760432259/EPdqZ9JKpBz8TaGTkT3NCn3p9LdhqsGGyF042wQw2Qp1j8lNgVo_nYRRVQ3skNYZTONs" -- Webhook del canal privado de Brandon (Discord). NUEVO webhook creado por Brandon 2026-12-01, reemplaza al anterior.
+-- en el dispositivo del jugador.
 local SUGGESTION_FILE = DATA_FOLDER .. "/suggestions.json"
 local mySuggestions = {} -- las sugerencias que TU enviaste desde este dispositivo
 
@@ -785,41 +783,26 @@ local function loadSuggestions()
     end
 end
 
--- Envia UNA sugerencia al webhook de Discord. Devuelve true si Discord
--- respondio OK (200 o 204), false si fallo o no hay URL.
+-- Envia UNA sugerencia al servidor (Edge Function hub-api): el servidor
+-- la guarda y la manda al Discord de Brandon. Devuelve true si el
+-- servidor la acepto (ok == true, incluye duplicate == true: ya estaba
+-- guardada, no se duplica), false si fallo o no hay conexion.
 local function sendSuggestionToDiscord(sug)
-    if SUGGESTION_WEBHOOK_URL == "" then
+    if not scriptsList.hubApi then
         return false
     end
-    local reqFunc = request or (http and http.request) or (syn and syn.request)
-    if not reqFunc then
+    local data = scriptsList.hubApi("suggest", {
+        username = player.Name,
+        displayName = player.DisplayName,
+        category = sug.category,
+        id = sug.id,
+        date = sug.date,
+        text = sug.text,
+    })
+    if not data then
         return false
     end
-    local embed = {
-        title = "Nueva sugerencia — STAR BABY SCRIPTS",
-        color = 16777215,
-        fields = {
-            {name = "Usuario", value = "@" .. player.Name .. " (" .. player.DisplayName .. ")", inline = false},
-            {name = "Categoría", value = sug.category, inline = true},
-            {name = "ID", value = sug.id, inline = true},
-            {name = "Fecha", value = sug.date, inline = true},
-            {name = "Sugerencia", value = sug.text, inline = false},
-        },
-    }
-    local body = HttpService:JSONEncode({embeds = {embed}})
-    local ok, res = pcall(function()
-        return reqFunc({
-            Url = SUGGESTION_WEBHOOK_URL,
-            Method = "POST",
-            Headers = {["Content-Type"] = "application/json"},
-            Body = body,
-        })
-    end)
-    if not ok or not res then
-        return false
-    end
-    local code = res.StatusCode or res.status or res.Status
-    return code == 200 or code == 204
+    return data.ok == true
 end
 
 loadSuggestions()
@@ -1215,15 +1198,15 @@ end)
 -- solo permite 200 por funcion y el hub ya esta al limite).
 do
     local function fmtKeyLeft()
-        local t = userData.keyFirstUse
-        if not t or type(t) ~= "number" then
-            return "KEY: --"
-        end
-        if string.sub(normalizeKey(userData.key or ""), 1, 14) == "STARBABY-PERM-" then
+        if userData.keyPermanent then
             return "KEY: " .. T("key_perm")
         end
-        local dur = KEY_SET[normalizeKey(userData.key or "")] or KEY_DURATION
-        local left = dur - (os.time() - t)
+        local rem = userData.keyRemaining
+        local at = userData.keyValidatedAt
+        if not rem or type(rem) ~= "number" or not at or type(at) ~= "number" then
+            return "KEY: --"
+        end
+        local left = rem - (os.time() - at)
         if left <= 0 then
             return T("key_expired")
         end
@@ -1290,70 +1273,47 @@ do
     -- instante al cambiar de idioma, sin esperar al heartbeat de 30s).
     local lastOnline
 
-    local SB_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/presence"
+    -- (La URL REST de presence ya no se usa: todo va por hubApi.)
     local SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhrY2N1cXN6aHB5YWpybWNia213Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDEwMTQsImV4cCI6MjExMTU3NzAxNH0.q2wstWerngHYT5Esas0yZS1SAXUG_zaviB9y6uUOV2o"
     local reqFunc = request or (http and http.request) or (syn and syn.request)
 
-    local function isoNow(offset)
-        return os.date("!%Y-%m-%dT%H:%M:%SZ", os.time() + (offset or 0))
-    end
-
-    -- Avisa "estoy aqui" (crea o actualiza mi fila por userId).
-    local function heartbeat()
-        if not reqFunc then
-            return false
-        end
-        local body = HttpService:JSONEncode({user_id = tostring(player.UserId), last_seen = isoNow(0)})
+    -- API del servidor (Edge Function hub-api). Todas las llamadas al
+    -- servidor pasan por aqui. Devuelve la tabla decodificada o nil si
+    -- fallo. La anon key va en los headers porque la funcion exige JWT.
+    local HUB_API_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/functions/v1/hub-api"
+    local function hubApi(action, payload)
+        if not reqFunc then return nil end
+        payload = payload or {}
+        payload.action = action
         local ok, res = pcall(function()
             return reqFunc({
-                Url = SB_URL,
+                Url = HUB_API_URL,
                 Method = "POST",
                 Headers = {
                     ["Content-Type"] = "application/json",
                     ["apikey"] = SB_KEY,
                     ["Authorization"] = "Bearer " .. SB_KEY,
-                    ["Prefer"] = "resolution=merge-duplicates",
                 },
-                Body = body,
+                Body = HttpService:JSONEncode(payload),
             })
         end)
-        if not ok or not res then
-            return false
-        end
-        local code = res.StatusCode or res.status or res.Status
-        return code == 200 or code == 201 or code == 204
-    end
-
-    -- Lee cuantos avisaron en los ultimos 90 segundos. Usa request (no
-    -- HttpGet) porque Supabase exige la llave en los headers y HttpGet
-    -- no puede mandarla: sin llave el servidor responde 401 y el numero
-    -- nunca llegaba (por eso el letrero se quedaba en "--").
-    local function refreshOnline()
-        if not reqFunc then
-            return
-        end
-        local since = isoNow(-90)
-        local ok, res = pcall(function()
-            return reqFunc({
-                Url = SB_URL .. "?select=user_id&last_seen=gt." .. since,
-                Method = "GET",
-                Headers = {
-                    ["apikey"] = SB_KEY,
-                    ["Authorization"] = "Bearer " .. SB_KEY,
-                },
-            })
-        end)
-        if not ok or not res then
-            return
-        end
+        if not ok or not res then return nil end
         local body = res.Body or res.body
-        if not body then
-            return
-        end
-        local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
-        if ok2 and type(rows) == "table" then
-            lastOnline = #rows
-            lbl.Text = T("online") .. ": " .. tostring(#rows)
+        if not body then return nil end
+        local ok2, data = pcall(function() return HttpService:JSONDecode(body) end)
+        if ok2 and type(data) == "table" then return data end
+        return nil
+    end
+    scriptsList.hubApi = hubApi
+
+    -- Avisa "estoy aqui" y lee cuantos hay en linea, en una sola llamada
+    -- al servidor (hub-api heartbeat): el servidor actualiza mi fila y
+    -- devuelve cuantos avisaron en los ultimos 90s.
+    local function refreshOnline()
+        local data = hubApi("heartbeat", {userId = player.UserId})
+        if data and data.ok and type(data.online) == "number" then
+            lastOnline = data.online
+            lbl.Text = T("online") .. ": " .. tostring(data.online)
         end
     end
 
@@ -1372,28 +1332,16 @@ do
     -- de ese script y el hub lee el lider para la etiqueta
     -- "RECOMENDADO". Va en este mismo bloque para reutilizar SB_KEY
     -- y reqFunc (HttpGet no puede mandar headers).
-    local SB_STATS_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/script_stats"
-    local SB_RPC_URL = "https://xkccuqszhpyajrmcbkmw.supabase.co/rest/v1/rpc/increment_script_executions"
-
     -- Suma 1 al contador global del script. Se dispara en un hilo
     -- aparte y con pcall: si la red falla, el script se ejecuta igual
     -- (el contador es solo un extra, nunca bloquea nada).
     scriptsList.recordExecution = function(scriptName)
-        if not reqFunc or not scriptName then
+        if not scriptName then
             return
         end
         task.spawn(function()
             pcall(function()
-                reqFunc({
-                    Url = SB_RPC_URL,
-                    Method = "POST",
-                    Headers = {
-                        ["Content-Type"] = "application/json",
-                        ["apikey"] = SB_KEY,
-                        ["Authorization"] = "Bearer " .. SB_KEY,
-                    },
-                    Body = HttpService:JSONEncode({p_name = scriptName}),
-                })
+                hubApi("exec", {scriptName = scriptName, userId = player.UserId})
             end)
         end)
     end
@@ -1410,44 +1358,23 @@ do
     -- visible si ya existe la funcion que la dibuja (se define junto
     -- al segundo recorrido).
     local function refreshRecommended()
-        if not reqFunc then
+        local data = hubApi("stats")
+        if not data or not data.ok or type(data.counts) ~= "table" then
             return
         end
-        local ok, res = pcall(function()
-            return reqFunc({
-                Url = SB_STATS_URL .. "?select=script_name,executions&order=executions.desc&limit=" .. tostring(#scriptsList + #scriptsList.games),
-                Method = "GET",
-                Headers = {
-                    ["apikey"] = SB_KEY,
-                    ["Authorization"] = "Bearer " .. SB_KEY,
-                },
-            })
-        end)
-        if not ok or not res then
-            return
-        end
-        local body = res.Body or res.body
-        if not body then
-            return
-        end
-        local ok2, rows = pcall(function() return HttpService:JSONDecode(body) end)
-        -- Primer renglon con executions > 0 cuyo nombre este en
-        -- scriptsList (Steal an Egg). Los juegos se saltan aunque
-        -- tengan mas ejecuciones: RECOMENDADO es solo para Scripts.
+        -- El lider es el script de Steal an Egg con mas ejecuciones (> 0).
+        -- Los juegos se saltan aunque tengan mas: RECOMENDADO es solo
+        -- para Scripts (regla de Brandon 2026-12-03).
         local leader = nil
-        if ok2 and type(rows) == "table" then
-            for _, row in ipairs(rows) do
-                if type(row) == "table" and type(row.script_name) == "string"
-                    and type(row.executions) == "number" and row.executions > 0 then
-                    for _, info in ipairs(scriptsList) do
-                        if info.name == row.script_name then
-                            leader = row.script_name
-                            break
-                        end
+        local best = 0
+        for name, n in pairs(data.counts) do
+            if type(n) == "number" and n > best then
+                for _, info in ipairs(scriptsList) do
+                    if info.name == name then
+                        leader = name
+                        best = n
+                        break
                     end
-                end
-                if leader then
-                    break
                 end
             end
         end
@@ -1467,7 +1394,6 @@ do
             return
         end
         while lbl.Parent do
-            heartbeat()
             refreshOnline()
             refreshRecommended()
             task.wait(30)
@@ -2184,9 +2110,7 @@ suggSendBtn.MouseButton1Click:Connect(function()
         status = "PENDIENTE",
     }
     local sent = false
-    if SUGGESTION_WEBHOOK_URL ~= "" then
-        sent = sendSuggestionToDiscord(sug)
-    end
+    sent = sendSuggestionToDiscord(sug)
     if sent then
         sug.status = "ENVIADA"
         suggStatus.Text = T("sugg_sent")
@@ -3076,10 +3000,7 @@ scriptsList.makeRow = function(info)
             date = os.date("%d/%m/%Y %H:%M"),
             status = "PENDIENTE",
         }
-        local sent = false
-        if SUGGESTION_WEBHOOK_URL ~= "" then
-            sent = sendSuggestionToDiscord(sug)
-        end
+        local sent = sendSuggestionToDiscord(sug)
         if sent then
             sug.status = "ENVIADA"
         else
@@ -3285,6 +3206,9 @@ resetBtn.MouseButton1Click:Connect(function()
     userData.ownerPassHash = nil
     userData.key = nil
     userData.keyFirstUse = nil
+    userData.keyRemaining = nil
+    userData.keyValidatedAt = nil
+    userData.keyPermanent = false
     for name, _ in pairs(favorites) do
         favorites[name] = nil
     end
@@ -3314,6 +3238,27 @@ end)
 -- ============ KEY DEL HUB (pantalla de entrada) ============
 -- Si no hay una key valida guardada (o ya pasaron 24h), el hub no se
 -- muestra: sale esta pantalla y solo se abre al poner una key valida.
+-- Migracion (fase 2): si hay una key guardada del sistema viejo (sin
+-- tiempo del servidor), se valida una vez con el servidor al abrir.
+-- Si el servidor dice que sigue valida, se guarda su tiempo y el hub
+-- abre normal. Si el servidor no responde, se usa el tiempo local viejo
+-- para no dejar fuera a nadie sin internet (el servidor corrige el
+-- tiempo en cuanto vuelve la conexion).
+if userData.key and userData.key ~= "" and not userData.keyRemaining and not userData.keyPermanent then
+    local ok, err = validateKeyWithServer(userData.key)
+    if not ok and (err == "network" or err == "no_api") and userData.keyFirstUse and type(userData.keyFirstUse) == "number" then
+        local dur = 86400
+        if string.find(normalizeKey(userData.key), "PERM", 1, true) then
+            dur = 100 * 365 * 86400
+        end
+        if (os.time() - userData.keyFirstUse) < dur then
+            userData.keyRemaining = dur - (os.time() - userData.keyFirstUse)
+            userData.keyValidatedAt = os.time()
+            userData.keyPermanent = dur > 365 * 86400
+            saveUserData()
+        end
+    end
+end
 if not isKeyValid() then
     main.Visible = false
     floatBtn.Visible = false
@@ -3582,36 +3527,29 @@ if not isKeyValid() then
 
     keyEnterBtn.MouseButton1Click:Connect(function()
         local entered = normalizeKey(keyInput.Text)
-        if entered ~= "" and KEY_SET[entered] then
-            -- Key de bienvenida: solo se puede usar una vez por persona
-            if entered == KEY_LIST[#KEY_LIST] and userData.welcomeUsed then
-                keyStatus.Text = T("key_welcome_used")
-            else
-                userData.key = entered
-                userData.keyFirstUse = os.time()
-                if entered == KEY_LIST[#KEY_LIST] then
-                    userData.welcomeUsed = true
-                end
-                saveUserData()
-                keyGui:Destroy()
-                main.Visible = true
-                -- Refresca el tiempo de la key al entrar (el loop lo actualiza
-                -- cada 30s, esto es para que se vea bien desde el primer segundo)
-                local kl = content:FindFirstChild("KeyTimeLabel")
-                if kl then
-                    local dur = KEY_SET[entered] or KEY_DURATION
-                    local left = dur - (os.time() - userData.keyFirstUse)
-                    if string.sub(normalizeKey(entered), 1, 14) == "STARBABY-PERM-" then
-                        kl.Text = "KEY: " .. T("key_perm")
-                    elseif left > 0 then
-                        if left > 86400 then
-                            kl.Text = string.format("KEY: %dd %02dh", math.floor(left / 86400), math.floor((left % 86400) / 3600))
-                        else
-                            kl.Text = string.format("KEY: %dh %02dm", math.floor(left / 3600), math.floor((left % 3600) / 60))
-                        end
+        if entered == "" then
+            keyStatus.Text = T("key_wrong")
+            return
+        end
+        local ok, remaining, permanent = validateKeyWithServer(entered)
+        if ok then
+            keyGui:Destroy()
+            main.Visible = true
+            -- Refresca el tiempo de la key al entrar (el loop lo actualiza
+            -- cada 30s, esto es para que se vea bien desde el primer segundo)
+            local kl = content:FindFirstChild("KeyTimeLabel")
+            if kl then
+                if permanent then
+                    kl.Text = "KEY: " .. T("key_perm")
+                elseif remaining and remaining > 0 then
+                    local left = remaining
+                    if left > 86400 then
+                        kl.Text = string.format("KEY: %dd %02dh", math.floor(left / 86400), math.floor((left % 86400) / 3600))
                     else
-                        kl.Text = T("key_expired")
+                        kl.Text = string.format("KEY: %dh %02dm", math.floor(left / 3600), math.floor((left % 3600) / 60))
                     end
+                else
+                    kl.Text = T("key_expired")
                 end
             end
         else
@@ -3714,20 +3652,18 @@ setView("Inicio")
 refreshMySuggestions()
 task.spawn(function()
     task.wait(2)
-    if SUGGESTION_WEBHOOK_URL ~= "" then
-        local changed = false
-        for _, sug in ipairs(mySuggestions) do
-            if sug.status == "PENDIENTE" then
-                if sendSuggestionToDiscord(sug) then
-                    sug.status = "ENVIADA"
-                    changed = true
-                end
+    local changed = false
+    for _, sug in ipairs(mySuggestions) do
+        if sug.status == "PENDIENTE" then
+            if sendSuggestionToDiscord(sug) then
+                sug.status = "ENVIADA"
+                changed = true
             end
         end
-        if changed then
-            saveSuggestions()
-            refreshMySuggestions()
-        end
+    end
+    if changed then
+        saveSuggestions()
+        refreshMySuggestions()
     end
 end)
 
