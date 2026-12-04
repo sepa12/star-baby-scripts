@@ -368,7 +368,7 @@ scriptsList.LANGS = {
         info_copied = "¡Copiado!", info_nocopy = "No se pudo copiar",
         info_status = "Estado: Online", info_scripts = "Scripts: ",
         upd_title = "★ ¡HAY UNA VERSIÓN NUEVA! ★",
-        upd_msg = "Estás usando la versión v%d y ya salió la v%d. Esta versión ya no funciona. Ve a nuestro Discord para agarrar el hub nuevo.",
+        upd_msg = "Estás usando la versión v%d y ya salió la v%d. Esta versión ya no funciona, así que la desactivamos para que nadie tenga problemas.\n\nLa versión más nueva ya está en nuestro Discord. Entra, agarra el hub nuevo y en un minuto ya estás de vuelta.\n\nCopia el link de abajo, ábrelo en tu navegador y vuelve a entrar al juego. Si lo pegas en el chat de Roblox te lo van a filtrar, así que usa el navegador.",
         upd_copy = "Copiar link de Discord",
         upd_copied = "¡Copiado! Únete a nuestro Discord", upd_close = "Cerrar",
         key_sub = "Pon tu key para entrar al hub",
@@ -420,7 +420,7 @@ scriptsList.LANGS = {
         info_copied = "Copied!", info_nocopy = "Couldn't copy",
         info_status = "Status: Online", info_scripts = "Scripts: ",
         upd_title = "★ THERE'S A NEW VERSION! ★",
-        upd_msg = "You're using version v%d and v%d is already out. This version no longer works. Go to our Discord to get the new hub.",
+        upd_msg = "You're using version v%d and v%d is already out. This version no longer works, so we disabled it to keep everyone safe.\n\nThe latest version is already in our Discord. Join, grab the new hub and you're back in within a minute.\n\nCopy the link below, open it in your browser, and rejoin the game. If you paste it into Roblox chat it will be filtered, so use a browser.",
         upd_copy = "Copy Discord link",
         upd_copied = "Copied! Join our Discord", upd_close = "Close",
         key_sub = "Enter your key to access the hub",
@@ -472,7 +472,7 @@ scriptsList.LANGS = {
         info_copied = "Copiado!", info_nocopy = "Não foi possível copiar",
         info_status = "Estado: Online", info_scripts = "Scripts: ",
         upd_title = "★ HÁ UMA NOVA VERSÃO! ★",
-        upd_msg = "Você está usando a versão v%d e a v%d já saiu. Esta versão não funciona mais. Vá ao nosso Discord para pegar o hub novo.",
+        upd_msg = "Você está usando a versão v%d e a v%d já saiu. Esta versão não funciona mais, então a desativamos para ninguém ter problemas.\n\nA versão mais nova já está no nosso Discord. Entre, pegue o hub novo e em um minuto você já está de volta.\n\nCopie o link abaixo, abra no seu navegador e volte a entrar no jogo. Se colar no chat do Roblox ele será filtrado, então use o navegador.",
         upd_copy = "Copiar link do Discord",
         upd_copied = "Copiado! Entre no nosso Discord", upd_close = "Fechar",
         key_sub = "Digite sua chave para entrar no hub",
@@ -582,8 +582,8 @@ do
         gui.Parent = parent
 
         local box = Instance.new("Frame")
-        box.Size = UDim2.new(0, 380, 0, 290)
-        box.Position = UDim2.new(0.5, -190, 0.5, -145)
+        box.Size = UDim2.new(0, 380, 0, 340)
+        box.Position = UDim2.new(0.5, -190, 0.5, -170)
         box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
         box.BorderColor3 = Color3.fromRGB(255, 255, 255)
         box.BorderSizePixel = 2
@@ -592,7 +592,7 @@ do
         -- medio pixel y el texto se ve borroso (igual que la ventana main).
         local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
         if vp then
-            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 290) / 2 + 0.5))
+            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 340) / 2 + 0.5))
         end
         local boxCorner = Instance.new("UICorner")
         boxCorner.CornerRadius = UDim.new(0, 10)
@@ -609,32 +609,55 @@ do
         title.Parent = box
 
         local msg = Instance.new("TextLabel")
-        msg.Size = UDim2.new(1, -24, 0, 96)
-        msg.Position = UDim2.new(0, 12, 0, 48)
+        msg.Size = UDim2.new(1, -24, 0, 180)
+        msg.Position = UDim2.new(0, 12, 0, 46)
         msg.BackgroundTransparency = 1
         msg.Text = string.format(T("upd_msg"), HUB_VERSION, latest)
         msg.TextColor3 = Color3.fromRGB(255, 255, 255)
-        msg.TextSize = 14
+        msg.TextSize = 13
         msg.Font = Enum.Font.Gotham
         msg.TextWrapped = true
         msg.TextXAlignment = Enum.TextXAlignment.Left
         msg.TextYAlignment = Enum.TextYAlignment.Top
         msg.Parent = box
 
-        local pageLabel = Instance.new("TextLabel")
-        pageLabel.Size = UDim2.new(1, -24, 0, 18)
-        pageLabel.Position = UDim2.new(0, 12, 0, 150)
-        pageLabel.BackgroundTransparency = 1
-        pageLabel.Text = "discord.gg/UHyqnW2cE7"
-        pageLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-        pageLabel.TextSize = 14
-        pageLabel.Font = Enum.Font.Gotham
-        pageLabel.TextXAlignment = Enum.TextXAlignment.Center
-        pageLabel.Parent = box
+        -- Caja del link de Discord, estilo Sena: fondo oscuro, "DISCORD"
+        -- a la izquierda y el invite a la derecha.
+        local discBox = Instance.new("Frame")
+        discBox.Size = UDim2.new(1, -24, 0, 44)
+        discBox.Position = UDim2.new(0, 12, 0, 234)
+        discBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        discBox.BorderSizePixel = 0
+        discBox.Parent = box
+        local discBoxCorner = Instance.new("UICorner")
+        discBoxCorner.CornerRadius = UDim.new(0, 8)
+        discBoxCorner.Parent = discBox
+
+        local discTag = Instance.new("TextLabel")
+        discTag.Size = UDim2.new(0, 80, 1, 0)
+        discTag.Position = UDim2.new(0, 14, 0, 0)
+        discTag.BackgroundTransparency = 1
+        discTag.Text = "DISCORD"
+        discTag.TextColor3 = Color3.fromRGB(150, 150, 150)
+        discTag.TextSize = 13
+        discTag.Font = Enum.Font.GothamBold
+        discTag.TextXAlignment = Enum.TextXAlignment.Left
+        discTag.Parent = discBox
+
+        local discLink = Instance.new("TextLabel")
+        discLink.Size = UDim2.new(1, -112, 1, 0)
+        discLink.Position = UDim2.new(0, 100, 0, 0)
+        discLink.BackgroundTransparency = 1
+        discLink.Text = "discord.gg/UHyqnW2cE7"
+        discLink.TextColor3 = Color3.fromRGB(255, 255, 255)
+        discLink.TextSize = 15
+        discLink.Font = Enum.Font.GothamBold
+        discLink.TextXAlignment = Enum.TextXAlignment.Left
+        discLink.Parent = discBox
 
         local copyBtn = Instance.new("TextButton")
-        copyBtn.Size = UDim2.new(1, -24, 0, 38)
-        copyBtn.Position = UDim2.new(0, 12, 0, 178)
+        copyBtn.Size = UDim2.new(0, 230, 0, 38)
+        copyBtn.Position = UDim2.new(0, 12, 0, 290)
         copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         copyBtn.BorderSizePixel = 0
         copyBtn.Text = T("upd_copy")
@@ -656,8 +679,8 @@ do
         end)
 
         local closeBtn = Instance.new("TextButton")
-        closeBtn.Size = UDim2.new(1, -24, 0, 32)
-        closeBtn.Position = UDim2.new(0, 12, 0, 226)
+        closeBtn.Size = UDim2.new(0, 106, 0, 38)
+        closeBtn.Position = UDim2.new(0, 250, 0, 290)
         closeBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
         closeBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
         closeBtn.BorderSizePixel = 1
