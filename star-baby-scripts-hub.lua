@@ -579,20 +579,23 @@ do
         gui.Name = "StarBabyUpdate"
         gui.ResetOnSpawn = false
         gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        gui.IgnoreGuiInset = true
         gui.Parent = parent
 
         local box = Instance.new("Frame")
-        box.Size = UDim2.new(0, 380, 0, 340)
-        box.Position = UDim2.new(0.5, -190, 0.5, -170)
+        box.Size = UDim2.new(0, 380, 0, 300)
+        box.Position = UDim2.new(0.5, -190, 0.5, -150)
         box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
         box.BorderColor3 = Color3.fromRGB(255, 255, 255)
         box.BorderSizePixel = 2
+        box.Active = true
+        box.Draggable = true
         box.Parent = gui
         -- Pixeles enteros: con escala 0.5 y viewport impar el centro cae en
         -- medio pixel y el texto se ve borroso (igual que la ventana main).
         local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
         if vp then
-            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 340) / 2 + 0.5))
+            box.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 300) / 2 + 0.5))
         end
         local boxCorner = Instance.new("UICorner")
         boxCorner.CornerRadius = UDim.new(0, 10)
@@ -609,12 +612,12 @@ do
         title.Parent = box
 
         local msg = Instance.new("TextLabel")
-        msg.Size = UDim2.new(1, -24, 0, 180)
+        msg.Size = UDim2.new(1, -24, 0, 150)
         msg.Position = UDim2.new(0, 12, 0, 46)
         msg.BackgroundTransparency = 1
         msg.Text = string.format(T("upd_msg"), HUB_VERSION, latest)
         msg.TextColor3 = Color3.fromRGB(255, 255, 255)
-        msg.TextSize = 13
+        msg.TextSize = 12
         msg.Font = Enum.Font.Gotham
         msg.TextWrapped = true
         msg.TextXAlignment = Enum.TextXAlignment.Left
@@ -624,8 +627,8 @@ do
         -- Caja del link de Discord, estilo Sena: fondo oscuro, "DISCORD"
         -- a la izquierda y el invite a la derecha.
         local discBox = Instance.new("Frame")
-        discBox.Size = UDim2.new(1, -24, 0, 44)
-        discBox.Position = UDim2.new(0, 12, 0, 234)
+        discBox.Size = UDim2.new(1, -24, 0, 40)
+        discBox.Position = UDim2.new(0, 12, 0, 204)
         discBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
         discBox.BorderSizePixel = 0
         discBox.Parent = box
@@ -656,8 +659,8 @@ do
         discLink.Parent = discBox
 
         local copyBtn = Instance.new("TextButton")
-        copyBtn.Size = UDim2.new(0, 230, 0, 38)
-        copyBtn.Position = UDim2.new(0, 12, 0, 290)
+        copyBtn.Size = UDim2.new(0, 230, 0, 36)
+        copyBtn.Position = UDim2.new(0, 12, 0, 252)
         copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         copyBtn.BorderSizePixel = 0
         copyBtn.Text = T("upd_copy")
@@ -679,8 +682,8 @@ do
         end)
 
         local closeBtn = Instance.new("TextButton")
-        closeBtn.Size = UDim2.new(0, 106, 0, 38)
-        closeBtn.Position = UDim2.new(0, 250, 0, 290)
+        closeBtn.Size = UDim2.new(0, 106, 0, 36)
+        closeBtn.Position = UDim2.new(0, 250, 0, 252)
         closeBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
         closeBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
         closeBtn.BorderSizePixel = 1
