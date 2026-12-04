@@ -1,5 +1,5 @@
 -- ============================================================================
---  STAR BABY  |  Throw An Egg Into Space  (v9)
+--  STAR BABY  |  Throw An Egg Into Space  (v10)
 --  Script ORIGINAL de STAR BABY para el juego Throw An Egg Into Space.
 --  NO es Sena Hub ni Cookies Hub: codigo nuevo, hecho para Brandon.
 --
@@ -10,7 +10,7 @@
 --       barra de arriba.
 --
 --  ESTADO: LA GRANJA FUNCIONA EN JUEGO (Brandon la probo 2026-12-03).
---  La v9 es la v8 con el SPY integrado como una seccion mas (Spy):
+--  La v10 es la v9 con toda la interfaz en español (la granja y el espía no se tocaron). La v9 fue la v8 con el ESPÍA integrado como una seccion mas:
 --  escucha las llamadas que el juego manda al servidor (Remotes.Act)
 --  con un gancho __namecall y las anota en una lista en pantalla y
 --  en el archivo StarBabySpy.txt. Con esa lista Muse pone los nombres
@@ -18,29 +18,30 @@
 --  a servir de verdad. Todo en blanco y negro, sin fotos, sin marca
 --  Sena, sin morado, sin verde. La granja NO se toco. El HUB no se toco.
 --
---  COMO SE USA EL SPY:
---    1. Abre la seccion Spy (abajo de Economy).
+--  COMO SE USA EL ESPÍA:
+--    1. Abre la seccion Espía (abajo de Economía).
 --    2. Toca en el menu del juego: Vender una mascota, Mejorar la
 --       barra, Comprar un espacio del corral, Comprar un trail,
 --       Reclamar el diario y el cofre gratis.
---    3. Mandame una captura de la lista del Spy.
+--    3. Mandame una captura de la lista del Espía.
 --  Las llamadas normales del juego (bench, hatch, equipBest,
 --  collectAll) tambien van a aparecer - eso es normal, no las borres.
 --
 --  LO QUE HACE (funciona de verdad):
---    * Auto Toss: tira el huevo con el medidor en PERFECTO siempre.
---    * Auto Curl: se sube a la barra de curl y la fuerza sube sola.
---    * Auto Boost: revienta la burbuja x2 de fuerza cuando sale.
---    * Auto Equip Best: equipa tus mejores mascotas.
---    * Auto Hatch: abre los huevos del nido cuando ya estan listos.
---    * Auto Collect: recoge el dinero del corral.
+--    * Tiro Automático: tira el huevo con el medidor en PERFECTO siempre.
+--    * Curl Automático: se sube a la barra de curl y la fuerza sube sola.
+--    * Boost Automático: revienta la burbuja x2 de fuerza cuando sale.
+--    * Equipar Mejores: equipa tus mejores mascotas.
+--    * Eclosión Automática: abre los huevos del nido cuando ya estan listos.
+--    * Recoger Dinero Auto: recoge el dinero del corral.
 --    * Anti AFK: no te saca por estar quieto.
 --
 --  "PRONTO" (no hacen nada todavia, a proposito):
---    Target Zone, Skip Reveal, Auto Collect Presents, todo Auto Sell
---    Pet (filtros, Sell Below, Matches), Keep Money, Auto Upgrade
---    Curl Bar, Auto Buy Pen Slot, Trail, Buy / Wear, Auto Buy Best
---    Trail, Auto Claim. No se inventaron: los nombres de las acciones
+--    Zona Objetivo, Saltar Revelación, Recoger Regalos Auto,
+--    todo Venta Automática (filtros, Vender Menos De, Coincidencias),
+--    Reservar Dinero, Mejorar Barra de Curl Auto, Comprar Espacio de
+--    Corral Auto, Trail, Comprar / Usar, Comprar Mejor Trail Auto,
+--    Reclamo Automático. No se inventaron: los nombres de las acciones
 --    del servidor para vender, mejorar la barra, comprar espacio en
 --    el corral, comprar trails y reclamar recompensas NO aparecen en
 --    ninguna fuente publica (el Cookies Hub de referencia no menciona
@@ -100,7 +101,7 @@ local S = {
 	AutoHatch = false,  -- abrir huevos listos del nido
 	AutoCollect = false,-- recoger dinero del corral
 	AntiAFK = true,
-	Spy = true,         -- anotar las llamadas del juego (seccion Spy)
+	Spy = true,         -- anotar las llamadas del juego (sección Espía)
 	CurlSeconds = 30,   -- segundos en la barra entre tiros (ajuste)
 }
 local THROW_COUNT = 3  -- huevos que tira antes de volver a la barra
@@ -160,7 +161,7 @@ end
 --  Granja: curl y tiros (se alternan cuando ambos estan prendidos)
 -- ============================================================================
 local farm = { phase = "curl", phaseStart = os.clock(), phaseTosses = tosses(), note = "-" }
-local perfectTosses = 0  -- tiros en PERFECTO en esta sesion (se ven en Home)
+local perfectTosses = 0  -- tiros en PERFECTO en esta sesion (se ven en Inicio)
 local lastBench = 0
 
 local function goToBench()
@@ -364,18 +365,18 @@ end
 -- Funciones de interfaz que se asignan mas abajo (las usan los
 -- constructores de tarjetas antes de existir como codigo)
 local refreshAll, applyFilter, showSection
-local currentSection = "Home"
+local currentSection = "Inicio"
 local groups = {}
 local navBtns, navBadges = {}, {}
 local sections = {}
 local sectionKeys = {
-	Home = {},
-	Toss = { "AutoToss", "AutoCurl", "AutoBoost" },
-	Pets = { "AutoEquip", "AutoHatch" },
-	Economy = { "AutoCollect" },
-	Spy = {},
+	Inicio = {},
+	Tiros = { "AutoToss", "AutoCurl", "AutoBoost" },
+	Mascotas = { "AutoEquip", "AutoHatch" },
+	["Economía"] = { "AutoCollect" },
+	["Espía"] = {},
 }
-local orderCount = { Toss = 0, Pets = 0, Economy = 0 }
+local orderCount = { Tiros = 0, Mascotas = 0, ["Economía"] = 0 }
 
 -- Barra lateral
 local side = Instance.new("Frame")
@@ -404,7 +405,7 @@ sideSub.TextXAlignment = Enum.TextXAlignment.Center
 sideSub.TextWrapped = true
 sideSub.TextYAlignment = Enum.TextYAlignment.Top
 
-label(side, "MAIN", 10, GRAY, Enum.Font.GothamBold, 12, 92, 100, 16)
+label(side, "PRINCIPAL", 10, GRAY, Enum.Font.GothamBold, 12, 92, 100, 16)
 
 -- Divisor + chip de usuario al fondo de la barra lateral
 local div = Instance.new("Frame")
@@ -451,31 +452,31 @@ every(0.25, function()
 	end
 end)
 
--- Barra superior: titulo + pastilla ON + buscador + X
-local sectionTitle = label(content, "Home", 16, WHITE, Enum.Font.GothamBold, 10, 8, 150, 24)
+-- Barra superior: titulo + pastilla de activos + buscador + X
+local sectionTitle = label(content, "Inicio", 16, WHITE, Enum.Font.GothamBold, 10, 8, 150, 24)
 
 local onPill = Instance.new("TextLabel")
 onPill.Name = "OnPill"
-onPill.Size = UDim2.new(0, 64, 0, 24)
-onPill.Position = UDim2.new(0, 170, 0, 8)
+onPill.Size = UDim2.new(0, 80, 0, 24)
+onPill.Position = UDim2.new(0, 166, 0, 8)
 onPill.BackgroundColor3 = WHITE
 onPill.Font = Enum.Font.GothamBold
 onPill.TextSize = 12
 onPill.TextColor3 = Color3.new(0, 0, 0)
-onPill.Text = "● 0 ON"
+onPill.Text = "● 0 ACTIVOS"
 onPill.Parent = content
 Instance.new("UICorner", onPill).CornerRadius = UDim.new(0, 8)
 
 local searchBox = Instance.new("TextBox")
 searchBox.Name = "Search"
-searchBox.Size = UDim2.new(0, 100, 0, 24)
-searchBox.Position = UDim2.new(0, 240, 0, 8)
+searchBox.Size = UDim2.new(0, 84, 0, 24)
+searchBox.Position = UDim2.new(0, 252, 0, 8)
 searchBox.BackgroundColor3 = ROW_BG
 searchBox.BorderSizePixel = 0
 searchBox.Font = Enum.Font.Gotham
 searchBox.TextSize = 12
 searchBox.TextColor3 = WHITE
-searchBox.PlaceholderText = "  Search"
+searchBox.PlaceholderText = "  Buscar"
 searchBox.PlaceholderColor3 = DIM
 searchBox.Text = ""
 searchBox.ClearTextOnFocus = false
@@ -521,11 +522,11 @@ local function countOn()
 	return n
 end
 local function refreshOnPill()
-	onPill.Text = "● " .. tostring(countOn()) .. " ON"
+	onPill.Text = "● " .. tostring(countOn()) .. " ACTIVOS"
 end
 
--- Secciones: Home es un Frame normal (igual que en la v6); Toss, Pets
--- y Economy son ScrollingFrames con grupos y tarjetas
+-- Secciones: Inicio es un Frame normal (igual que en la v6); Tiros, Mascotas
+-- y Economía son ScrollingFrames con grupos y tarjetas
 local function newSection(name)
 	local f = Instance.new("Frame")
 	f.Name = name
@@ -564,13 +565,13 @@ local function newScrollSection(name)
 	sections[name] = f
 	return f
 end
-local homeSec = newSection("Home")
-local tossSec = newScrollSection("Toss")
-local petsSec = newScrollSection("Pets")
-local econSec = newScrollSection("Economy")
-local spySec = newSection("Spy")
+local homeSec = newSection("Inicio")
+local tossSec = newScrollSection("Tiros")
+local petsSec = newScrollSection("Mascotas")
+local econSec = newScrollSection("Economía")
+local spySec = newSection("Espía")
 
--- Spy: escucha las llamadas que el juego manda al servidor y las anota
+-- Espía: escucha las llamadas que el juego manda al servidor y las anota
 -- (para descubrir los nombres reales de las acciones PRONTO). Solo anota,
 -- nunca bloquea ni cambia las llamadas.
 local spyHooked = false
@@ -590,13 +591,13 @@ pcall(function()
 end)
 
 local statusCard = card(spySec, 12, 0, 356, 30, 8)
-local statusLabel = label(statusCard, "● SPY ACTIVO - toca los botones del juego", 12, WHITE, Enum.Font.GothamBold, 12, 0, 332, 30)
+local statusLabel = label(statusCard, "● ESPÍA ACTIVO - toca los botones del juego", 12, WHITE, Enum.Font.GothamBold, 12, 0, 332, 30)
 local modsLabel = label(spySec, modsText, 11, GRAY, Enum.Font.Gotham, 12, 36, 356, 16)
 modsLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
--- Tarjeta del interruptor del Spy
+-- Tarjeta del interruptor del Espía
 local spyCard = card(spySec, 12, 56, 356, 44)
-label(spyCard, "Spy", 13, WHITE, Enum.Font.GothamBold, 12, 8, 280, 18)
+label(spyCard, "Espía", 13, WHITE, Enum.Font.GothamBold, 12, 8, 280, 18)
 label(spyCard, "Anota las llamadas del juego para descubrir las PRONTO.", 11, GRAY, Enum.Font.Gotham, 12, 28, 280, 14)
 local spyBtn = Instance.new("TextButton")
 spyBtn.Size = UDim2.new(0, 26, 0, 26)
@@ -623,7 +624,7 @@ spyBtn.MouseButton1Click:Connect(function()
 	S.Spy = not S.Spy
 	paintSpy()
 	if spyHooked then
-		statusLabel.Text = S.Spy and "● SPY ACTIVO - toca los botones del juego" or "Spy apagado"
+		statusLabel.Text = S.Spy and "● ESPÍA ACTIVO - toca los botones del juego" or "Espía apagado"
 	end
 end)
 paintSpy()
@@ -710,9 +711,9 @@ end
 -- Archivo nuevo en cada ejecucion, con los modulos primero
 if writefile then pcall(writefile, "StarBabySpy.txt", modsText .. "\n") end
 
--- Home: como el Inicio del hub — tarjeta de usuario con avatar,
+-- Inicio: como el Inicio del hub — tarjeta de usuario con avatar,
 -- dos cajas de estadisticas y barra inferior (20-116 tarjeta, 124-178
--- stats, 184-214 barra, 220-260 Now; seccion 280 de alto, 20 arriba y 20 abajo)
+-- stats, 184-214 barra, 220-260 Ahora; seccion 280 de alto, 20 arriba y 20 abajo)
 local function statBox(x, caption)
 	local f = card(homeSec, x, 124, 171, 54)
 	local stroke = Instance.new("UIStroke", f)
@@ -780,15 +781,15 @@ local perfectNum = statBox(197, "PERFECTOS")
 
 -- Barra inferior
 local bottomBar = card(homeSec, 12, 184, 356, 30, 8)
-label(bottomBar, "Estado: Online", 11, WHITE, Enum.Font.GothamBold, 12, 0, 110, 30)
+label(bottomBar, "Estado: En línea", 11, WHITE, Enum.Font.GothamBold, 12, 0, 110, 30)
 local moneyLabel = label(bottomBar, "Dinero: $0", 11, WHITE, Enum.Font.Gotham, 118, 0, 120, 30)
 moneyLabel.TextXAlignment = Enum.TextXAlignment.Center
 local starLabel = label(bottomBar, "★ STAR BABY", 11, WHITE, Enum.Font.GothamBold, 248, 0, 96, 30)
 starLabel.TextXAlignment = Enum.TextXAlignment.Right
 
--- Linea Now
+-- Linea Ahora
 local nowCard = card(homeSec, 12, 220, 356, 40)
-label(nowCard, "Now", 12, WHITE, Enum.Font.GothamBold, 12, 6, 44, 28)
+label(nowCard, "Ahora", 12, WHITE, Enum.Font.GothamBold, 12, 6, 44, 28)
 local nowNote = label(nowCard, "-", 12, Color3.new(0.8, 0.8, 0.8), Enum.Font.Gotham, 56, 6, 288, 28)
 nowNote.TextWrapped = true
 nowNote.TextYAlignment = Enum.TextYAlignment.Top
@@ -837,7 +838,7 @@ local function makeCard(g, spec, secName)
 		local stroke = Instance.new("UIStroke", btn)
 		stroke.Color = Color3.new(0.4, 0.4, 0.4)
 		stroke.Thickness = 1
-		-- Sin check de texto (no se sabe si se ve en el juego): prendido = blanco, apagado = oscuro
+		-- Sin marca de texto (no se sabe si se ve en el juego): prendido = blanco, apagado = oscuro
 		local function paint()
 			if S[spec.key] then
 				btn.BackgroundColor3 = WHITE
@@ -940,53 +941,53 @@ local function makeGroup(secName, groupName, cards)
 	return g
 end
 
--- Toss — grupo Auto Toss
-makeGroup("Toss", "Auto Toss", {
-	{ title = "Target Zone", desc = "El más alto tira lo más lejos. Las zonas bajas son tiros más rápidos.", kind = "dropdown", pronto = true, options = { "Highest" } },
-	{ title = "Skip Reveal", desc = "Salta la revelación cuando el juego lo permite (no en mascotas nuevas o mutadas).", kind = "toggle", pronto = true },
-	{ title = "Auto Collect Presents", desc = "Agarra todos los regalos del cielo durante tus tiros y reclama sus recompensas.", kind = "toggle", pronto = true },
-	{ title = "Auto Toss", desc = "Tira solo con el medidor en PERFECTO siempre, sin la animación del tiro.", kind = "toggle", key = "AutoToss" },
+-- Tiros — grupo Tiro Automático
+makeGroup("Tiros", "Tiro Automático", {
+	{ title = "Zona Objetivo", desc = "El más alto tira lo más lejos. Las zonas bajas son tiros más rápidos.", kind = "dropdown", pronto = true, options = { "La más alta" } },
+	{ title = "Saltar Revelación", desc = "Salta la revelación cuando el juego lo permite (no en mascotas nuevas o mutadas).", kind = "toggle", pronto = true },
+	{ title = "Recoger Regalos Auto", desc = "Agarra todos los regalos del cielo durante tus tiros y reclama sus recompensas.", kind = "toggle", pronto = true },
+	{ title = "Tiro Automático", desc = "Tira solo con el medidor en PERFECTO siempre, sin la animación del tiro.", kind = "toggle", key = "AutoToss" },
 })
--- Toss — grupo Auto Curl
-makeGroup("Toss", "Auto Curl", {
-	{ title = "Curl Between Tosses", desc = "Con Auto Toss y Auto Curl prendidos, cuánto tiempo en la barra entre tiros.", kind = "dropdown", key = "CurlSeconds", options = { "15 seconds", "30 seconds", "45 seconds", "60 seconds" }, values = { 15, 30, 45, 60 }, default = 2 },
-	{ title = "Auto Tap Boost", desc = "Revienta la burbuja x2 mientras estás en la barra.", kind = "toggle", key = "AutoBoost" },
-	{ title = "Auto Curl", desc = "Se sube a tu barra de curl para ganar fuerza.", kind = "toggle", key = "AutoCurl" },
+-- Tiros — grupo Curl Automático
+makeGroup("Tiros", "Curl Automático", {
+	{ title = "Curl Entre Tiros", desc = "Con Tiro Automático y Curl Automático prendidos, cuánto tiempo en la barra entre tiros.", kind = "dropdown", key = "CurlSeconds", options = { "15 segundos", "30 segundos", "45 segundos", "60 segundos" }, values = { 15, 30, 45, 60 }, default = 2 },
+	{ title = "Boost Automático", desc = "Revienta la burbuja x2 mientras estás en la barra.", kind = "toggle", key = "AutoBoost" },
+	{ title = "Curl Automático", desc = "Se sube a tu barra de curl para ganar fuerza.", kind = "toggle", key = "AutoCurl" },
 })
--- Pets — grupo Pets
-makeGroup("Pets", "Pets", {
-	{ title = "Auto Equip Best", desc = "Mantiene tus mascotas de mayor ganancia en tu corral.", kind = "toggle", key = "AutoEquip" },
-	{ title = "Auto Hatch", desc = "Abre los huevos del nido cuando ya están listos.", kind = "toggle", key = "AutoHatch" },
+-- Mascotas — grupo Mascotas
+makeGroup("Mascotas", "Mascotas", {
+	{ title = "Equipar Mejores", desc = "Mantiene tus mascotas de mayor ganancia en tu corral.", kind = "toggle", key = "AutoEquip" },
+	{ title = "Eclosión Automática", desc = "Abre los huevos del nido cuando ya están listos.", kind = "toggle", key = "AutoHatch" },
 })
--- Pets — grupo Auto Sell Pet (todo PRONTO)
-makeGroup("Pets", "Auto Sell Pet", {
-	{ title = "Sell Rarity", desc = "Vende mascotas de estas rarezas (vacío = cualquiera).", kind = "dropdown", pronto = true, options = { "None" } },
-	{ title = "Sell Pet", desc = "Vende estas mascotas (vacío = cualquiera).", kind = "dropdown", pronto = true, options = { "None" } },
-	{ title = "Keep Mutation", desc = "Nunca vendas mascotas con estas mutaciones.", kind = "dropdown", pronto = true, options = { "None" } },
-	{ title = "Keep Size", desc = "Nunca vendas mascotas de estos tamaños.", kind = "dropdown", pronto = true, options = { "None" } },
-	{ title = "Sell Below $/s", desc = "Solo vende mascotas que ganen menos de esto por segundo (0 = apagado).", kind = "input", pronto = true },
-	{ title = "Matches", desc = "Elige una rareza, una mascota o un valor de Sell Below primero.", kind = "info", pronto = true },
-	{ title = "Auto Sell Pet", desc = "Vende las mascotas que coincidan desde tu bolsa. Las del corral y las favoritas nunca se venden.", kind = "toggle", pronto = true },
+-- Mascotas — grupo Venta Automática (todo PRONTO)
+makeGroup("Mascotas", "Venta Automática", {
+	{ title = "Vender Rareza", desc = "Vende mascotas de estas rarezas (vacío = cualquiera).", kind = "dropdown", pronto = true, options = { "Ninguno" } },
+	{ title = "Vender Mascota", desc = "Vende estas mascotas (vacío = cualquiera).", kind = "dropdown", pronto = true, options = { "Ninguno" } },
+	{ title = "Conservar Mutación", desc = "Nunca vendas mascotas con estas mutaciones.", kind = "dropdown", pronto = true, options = { "Ninguno" } },
+	{ title = "Conservar Tamaño", desc = "Nunca vendas mascotas de estos tamaños.", kind = "dropdown", pronto = true, options = { "Ninguno" } },
+	{ title = "Vender Menos De $/s", desc = "Solo vende mascotas que ganen menos de esto por segundo (0 = apagado).", kind = "input", pronto = true },
+	{ title = "Coincidencias", desc = "Elige una rareza, una mascota o un valor de Vender Menos De primero.", kind = "info", pronto = true },
+	{ title = "Venta Automática", desc = "Vende las mascotas que coincidan desde tu bolsa. Las del corral y las favoritas nunca se venden.", kind = "toggle", pronto = true },
 })
--- Economy — grupo Upgrades (todo PRONTO)
-makeGroup("Economy", "Upgrades", {
-	{ title = "Keep Money", desc = "Nunca gastes por debajo de esta cantidad (0 = gastar libre).", kind = "input", pronto = true },
-	{ title = "Auto Upgrade Curl Bar", desc = "Compra la siguiente barra de curl en cuanto puedas pagarla.", kind = "toggle", pronto = true },
-	{ title = "Auto Buy Pen Slot", desc = "Compra +1 espacio en el corral en cuanto puedas pagarla.", kind = "toggle", pronto = true },
+-- Economía — grupo Mejoras (todo PRONTO)
+makeGroup("Economía", "Mejoras", {
+	{ title = "Reservar Dinero", desc = "Nunca gastes por debajo de esta cantidad (0 = gastar libre).", kind = "input", pronto = true },
+	{ title = "Mejorar Barra de Curl Auto", desc = "Compra la siguiente barra de curl en cuanto puedas pagarla.", kind = "toggle", pronto = true },
+	{ title = "Comprar Espacio de Corral Auto", desc = "Compra +1 espacio en el corral en cuanto puedas pagarla.", kind = "toggle", pronto = true },
 })
--- Economy — grupo Trail Shop (todo PRONTO)
-makeGroup("Economy", "Trail Shop", {
-	{ title = "Trail", desc = "Los trails multiplican la fuerza que ganas con cada curl.", kind = "dropdown", pronto = true, options = { "None" } },
-	{ title = "Buy / Wear", desc = "Compra el trail elegido si puedes pagarlo, o lo usa si ya lo tienes.", kind = "button", pronto = true },
-	{ title = "Auto Buy Best Trail", desc = "Compra el siguiente trail más fuerte en cuanto puedas pagarlo y usa tu mejor trail.", kind = "toggle", pronto = true },
+-- Economía — grupo Tienda de Trails (todo PRONTO)
+makeGroup("Economía", "Tienda de Trails", {
+	{ title = "Trail", desc = "Los trails multiplican la fuerza que ganas con cada curl.", kind = "dropdown", pronto = true, options = { "Ninguno" } },
+	{ title = "Comprar / Usar", desc = "Compra el trail elegido si puedes pagarlo, o lo usa si ya lo tienes.", kind = "button", pronto = true },
+	{ title = "Comprar Mejor Trail Auto", desc = "Compra el siguiente trail más fuerte en cuanto puedas pagarlo y usa tu mejor trail.", kind = "toggle", pronto = true },
 })
--- Economy — grupo Rewards (todo PRONTO)
-makeGroup("Economy", "Rewards", {
-	{ title = "Auto Claim", desc = "Reclama el diario, el índice, el adviento, el dinero offline y el cofre gratis cuando estén listos.", kind = "toggle", pronto = true },
+-- Economía — grupo Recompensas (todo PRONTO)
+makeGroup("Economía", "Recompensas", {
+	{ title = "Reclamo Automático", desc = "Reclama el diario, el índice, el adviento, el dinero sin conexión y el cofre gratis cuando estén listos.", kind = "toggle", pronto = true },
 })
--- Economy — grupo Collect
-makeGroup("Economy", "Collect", {
-	{ title = "Auto Collect", desc = "Recoge el dinero del corral.", kind = "toggle", key = "AutoCollect" },
+-- Economía — grupo Recolección
+makeGroup("Economía", "Recolección", {
+	{ title = "Recoger Dinero Auto", desc = "Recoge el dinero del corral.", kind = "toggle", key = "AutoCollect" },
 })
 
 -- ============================================================================
@@ -1010,13 +1011,13 @@ function refreshAll()
 		for _, k in ipairs(g.keys) do
 			if S[k] then n = n + 1 end
 		end
-		g.count.Text = "● " .. tostring(n) .. " on"
+		g.count.Text = "● " .. tostring(n) .. " activos"
 		g.count.Visible = n > 0
 	end
 end
 
 function applyFilter()
-	if currentSection == "Home" then return end
+	if currentSection == "Inicio" then return end
 	local f = searchBox.Text:lower()
 	for _, g in ipairs(groups) do
 		if g.section == currentSection then
@@ -1081,12 +1082,12 @@ local function addNav(text, y)
 	end)
 	return b
 end
-addNav("Home", 108)
-addNav("Toss", 142)
-addNav("Pets", 176)
-addNav("Economy", 210)
-addNav("Spy", 244)
-showSection("Home")
+addNav("Inicio", 108)
+addNav("Tiros", 142)
+addNav("Mascotas", 176)
+addNav("Economía", 210)
+addNav("Espía", 244)
+showSection("Inicio")
 refreshAll()
 applyFilter()
 
@@ -1128,7 +1129,7 @@ miniBtn.MouseButton1Click:Connect(function()
 	miniBtn.Visible = false
 end)
 
--- SPY: engancha las llamadas al servidor y las anota. Solo anota,
+-- ESPÍA: engancha las llamadas al servidor y las anota. Solo anota,
 -- nunca bloquea ni cambia las llamadas. Si se vuelve a ejecutar el
 -- script, el gancho viejo deja de anotar (alive = false) y el nuevo
 -- pasa sus llamadas por la cadena vieja sin problema.
@@ -1150,7 +1151,7 @@ if hookmetamethod and getnamecallmethod then
 end
 
 if spyHooked then
-	statusLabel.Text = "● SPY ACTIVO - toca los botones del juego"
+	statusLabel.Text = "● ESPÍA ACTIVO - toca los botones del juego"
 else
 	statusLabel.Text = "NO SE PUDO ENGANCHAR - avísame"
 	warn("[STAR BABY SPY] No se pudo enganchar __namecall.")
@@ -1162,7 +1163,7 @@ local fpsConn = RunService.RenderStepped:Connect(function()
 	if alive then frameCount = frameCount + 1 end
 end)
 
--- Estado en vivo (Home + FPS del chip)
+-- Estado en vivo (Inicio + FPS del chip)
 every(1, function()
 	tossesNum.Text = tostring(tosses())
 	perfectNum.Text = tostring(perfectTosses)
