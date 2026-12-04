@@ -513,6 +513,47 @@ scriptsList.translateDesc = function(desc)
     return desc
 end
 
+-- Nombres de juegos en espanol/portugues (solo Juegos: los nombres de
+-- Scripts son marcas de hubs y no se traducen). La clave interna sigue
+-- siendo info.name (en ingles) para favoritos, busqueda y ejecucion;
+-- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
+-- estan aqui: son el nombre propio del juego y se quedan igual.
+scriptsList.GAME_NAMES = {
+    ["Snipe For Animals"] = {es = "Francotirador de Animales", pt = "Atirador de Animais"},
+    ["RIVALS"] = {es = "RIVALES", pt = "RIVAIS"},
+    ["Throw Food For Animals"] = {es = "Lanza Comida a los Animales", pt = "Jogue Comida para Animais"},
+    ["Jujutsu Shenanigans"] = {es = "Travesuras de Jujutsu", pt = "Travessuras de Jujutsu"},
+    ["Anime Crusaders X"] = {es = "Cruzados de Anime X", pt = "Cruzados de Anime X"},
+    ["Dandy's World"] = {es = "El Mundo de Dandy", pt = "O Mundo de Dandy"},
+    ["Anime Adventures"] = {es = "Aventuras de Anime", pt = "Aventuras de Anime"},
+    ["The Strongest Battlegrounds"] = {es = "Los Campos de Batalla Más Fuertes", pt = "Os Campos de Batalha Mais Fortes"},
+    ["Bee Swarm Simulator"] = {es = "Simulador de Enjambre de Abejas", pt = "Simulador de Enxame de Abelhas"},
+    ["Forsaken"] = {es = "Abandonados", pt = "Abandonados"},
+    ["King Legacy"] = {es = "Legado del Rey", pt = "Legado do Rei"},
+    ["Tower of Hell"] = {es = "Torre del Infierno", pt = "Torre do Inferno"},
+    ["Driving Empire"] = {es = "Imperio de Conducción", pt = "Império de Direção"},
+    ["Dress To Impress"] = {es = "Vístete para Impresionar", pt = "Vista-se para Impressionar"},
+    ["Blox Fruits"] = {es = "Frutas Blox", pt = "Frutas Blox"},
+    ["Adopt Me"] = {es = "Adóptame", pt = "Adote-me"},
+    ["99 Nights in the Forest"] = {es = "99 Noches en el Bosque", pt = "99 Noites na Floresta"},
+    ["Murder Mystery 2"] = {es = "Misterio de Asesinato 2", pt = "Mistério de Assassinato 2"},
+    ["Pet Simulator 99"] = {es = "Simulador de Mascotas 99", pt = "Simulador de Pets 99"},
+    ["Grow a Garden"] = {es = "Cultiva un Jardín", pt = "Cultive um Jardim"},
+    ["Sena Hub - Break Steal An Egg"] = {es = "Sena Hub - Break Roba un Huevo", pt = "Sena Hub - Break Roube um Ovo"},
+}
+
+scriptsList.translateName = function(name)
+    local lang = userData.lang or "es"
+    if lang == "en" then
+        return name
+    end
+    local entry = scriptsList.GAME_NAMES[name]
+    if entry and entry[lang] then
+        return entry[lang]
+    end
+    return name
+end
+
 do
     local latest = latestVersionFromWeb()
     if latest then
@@ -2752,7 +2793,7 @@ scriptsList.makeRow = function(info)
     nameLabel.TextSize = 13
     nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-    nameLabel.Text = info.name
+    nameLabel.Text = scriptsList.translateName(info.name)
     nameLabel.Parent = row
 
     -- Etiqueta de KEY (SIN KEY = no pide key, KEY = si pide key).
