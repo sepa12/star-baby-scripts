@@ -2758,11 +2758,13 @@ end
 --     centrados (y 26..52), con 8px de hueco entre descripcion y Ejecutar;
 --   zona 3 (y 58..74): etiquetas SIN KEY (x 52..114), NUEVO (x 118..152)
 --     y RECOMENDADO (x 118 o 156, segun lleve NUEVO o no).
--- La lista tiene 170px de alto: caben 2 filas de 78 + hueco de 8 (164) y
--- el resto se ve con scroll, como antes.
+-- La lista tiene 170px de alto: caben 2 filas de 84 + hueco de 8 (176)
+-- y el resto se ve con scroll, como antes. La descripcion es TextSize 12
+-- (antes 10: se veia muy chica en el telefono), por eso la fila es mas
+-- alta y las etiquetas bajaron a y=64.
 scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 78)
+    row.Size = UDim2.new(1, 0, 0, 84)
     row.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
     row.BorderSizePixel = 0
     row.Parent = listScroll
@@ -2808,7 +2810,7 @@ scriptsList.makeRow = function(info)
     -- antes estaba en (1,-212, 0, 8) y el nombre pasaba por debajo de ella.
     local keyBadge = Instance.new("TextLabel")
     keyBadge.Size = UDim2.new(0, 62, 0, 16)
-    keyBadge.Position = UDim2.new(0, 52, 0, 58)
+    keyBadge.Position = UDim2.new(0, 52, 0, 64)
     keyBadge.BorderSizePixel = 0
     keyBadge.Font = Enum.Font.GothamBold
     keyBadge.TextSize = 10
@@ -2834,11 +2836,11 @@ scriptsList.makeRow = function(info)
     keyStroke.Parent = keyBadge
 
     local descLabel = Instance.new("TextLabel")
-    descLabel.Size = UDim2.new(1, -172, 0, 26)
+    descLabel.Size = UDim2.new(1, -172, 0, 30)
     descLabel.Position = UDim2.new(0, 52, 0, 30)
     descLabel.BackgroundTransparency = 1
     descLabel.Font = Enum.Font.Gotham
-    descLabel.TextSize = 10
+    descLabel.TextSize = 12
     descLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
     descLabel.TextXAlignment = Enum.TextXAlignment.Left
     descLabel.TextYAlignment = Enum.TextYAlignment.Top
@@ -2953,7 +2955,7 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
             if row then
                 local newBadge = Instance.new("TextLabel")
                 newBadge.Size = UDim2.new(0, 34, 0, 16)
-                newBadge.Position = UDim2.new(0, 118, 0, 58)
+                newBadge.Position = UDim2.new(0, 118, 0, 64)
                 newBadge.BorderSizePixel = 0
                 newBadge.Font = Enum.Font.GothamBold
                 newBadge.TextSize = 9
@@ -3030,7 +3032,7 @@ scriptsList.applyRecommended = function()
             end
         end
     end
-    recBadge.Position = UDim2.new(0, recIsNew and 156 or 118, 0, 58)
+    recBadge.Position = UDim2.new(0, recIsNew and 156 or 118, 0, 64)
     recBadge.BorderSizePixel = 0
     recBadge.Font = Enum.Font.GothamBold
     recBadge.TextSize = 9
