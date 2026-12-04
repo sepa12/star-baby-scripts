@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v10 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v11 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- Version 4: Sena Hub VUELVE (2026-11-29). Brandon paso el loader nuevo
 -- (https://senahub.xyz/senaexclusive, verificado: da 200 con UA de Roblox,
@@ -38,9 +38,14 @@
 -- consigue en Discord con /key. Hay 50 keys validas; cada key le dura 24h
 -- a quien la usa (el hub guarda la key + la hora de primer uso en
 -- userdata.json). Si pasan 24h, pide otra key (puede ser la misma: al
--- volver a ponerla se reinicia el timer). OJO: las keys viven en este
--- archivo publico, asi que cualquiera que lo lea las puede ver. No es
--- seguridad de verdad; sirve para que la gente vaya al Discord.
+-- volver a ponerla se reinicia el timer).
+-- (Desde v11, fase 2: las keys ya NO viven en este archivo, se validan
+-- en el servidor; el webhook de Discord tampoco esta aqui.)
+-- CAMBIO v11 (fase 2, servidor, 2026-12-04): las keys y el webhook ya
+-- NO estan en este archivo publico. El hub valida la key, manda las
+-- sugerencias, cuenta EN LINEA y ejecuciones a traves del servidor
+-- (Supabase Edge Function hub-api). Version sube a v11 para que el
+-- hub v10 viejo deje de servir (aviso de actualizacion).
 -- La version es v10: se agregaron a Juegos 16 juegos mas de la lista
 -- de Brandon (2026-12-04: los juegos mas famosos). Cada fila lleva EL
 -- NOMBRE DEL JUEGO y un script SIN KEY verificado en ScriptBlox
@@ -141,7 +146,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 10
+local HUB_VERSION = 11
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -3667,4 +3672,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v10 cargado.")
+print("STAR BABY SCRIPTS Hub v11 cargado.")
