@@ -41,6 +41,26 @@
 -- volver a ponerla se reinicia el timer). OJO: las keys viven en este
 -- archivo publico, asi que cualquiera que lo lea las puede ver. No es
 -- seguridad de verdad; sirve para que la gente vaya al Discord.
+-- La version es v9: se agregaron a Juegos los 7 juegos mas jugados y
+-- famosos de Roblox (2026-12-04, Brandon lo pidio: "los juegos mas
+-- jugados y mas famosos... que no se repitan el de steal an egg"). Cada
+-- fila lleva EL NOMBRE DEL JUEGO y un script SIN KEY verificado en
+-- ScriptBlox (keyless + verificado + no parchado, el de mas ejecuciones
+-- de cada juego): Blox Fruits (Axonic, 384K), Adopt Me (Moondiety,
+-- el de Auto Farms), Brookhaven RP (Sander XY, 676K), 99 Nights in the
+-- Forest (VOIDWARE, 3M), Murder Mystery 2 (rattex, 978K), Pet Simulator
+-- 99 (6FootScripts, 51K), Grow a Garden (ZapHub). Steal an Egg NO se
+-- repite en Juegos: ya esta en Scripts. Steal a Brainrot NO se agrego:
+-- en ScriptBlox (paginas 1-4) no hay ningun script keyless VERIFICADO
+-- para ese juego, asi que no se puso uno sin verificar. ZWARE tampoco:
+-- esta prohibido para siempre (v3). OJO: ZeroPoint para Adopt Me se
+-- DESCARTO aunque ScriptBlox lo marca keyless: su codigo tiene un
+-- sistema de key (FlowAuth + Linkvertise) y Adopt Me no esta en su
+-- lista de juegos gratis, asi que pediria key en el juego. Los scripts
+-- de Juegos son reales y sin key segun ScriptBlox, pero NO estan
+-- probados dentro del juego (igual que Syntaxis y CloutHub): Brandon
+-- tiene que probarlos y avisar si alguno no funciona para cambiarlo.
+-- El isNew se movio a Blox Fruits (el mas nuevo de la lista).
 -- La version es v8: se borro el script de STAR BABY para Throw An Egg
 -- de Juegos (2026-12-04, Brandon lo pidio) y la entrada de Sena ahora
 -- lleva el nombre del juego. Sena solo tiene 2 juegos oficiales (Steal
@@ -97,7 +117,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 8
+local HUB_VERSION = 9
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -246,20 +266,22 @@ local scriptsList = {
 -- (name, desc, icon, key, url). Vive como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua, el hub ya
 -- esta al limite: este cambio suma 0 locales netos). El isNew la lleva
--- solo UN script a la vez y es el mas nuevo (ahora: Sena Hub - Break
--- Steal An Egg). Cada juego de Sena lleva SU NOMBRE en su fila (Brandon
--- 2026-12-04: no un solo boton generico que detecte el juego solo).
--- Sena solo tiene 2 juegos oficiales (Steal an Egg, que ya esta en
--- Scripts, y Break Steal An Egg), segun senahub.xyz revisado
--- 2026-12-04, asi que aqui queda solo Break Steal An Egg. El loader es
--- el mismo link universal de Sena (el mismo de la entrada Sena Hub en
--- Scripts) y detecta el juego solo por dentro; el nombre en la fila es
--- para que se elija el juego por su nombre. Si Sena saca mas juegos,
--- se agrega una fila por juego. El script de STAR BABY para Throw An
--- Egg Into Space salio de esta lista en v8 (Brandon lo pidio); sigue
--- en el repo y en el Universal loader.
+-- solo UN script a la vez y es el mas nuevo (ahora: Blox Fruits). Cada
+-- fila lleva EL NOMBRE DEL JUEGO (Brandon 2026-12-04: no un solo boton
+-- generico que detecte el juego solo) y un script sin key verificado
+-- en ScriptBlox para ese juego. Steal an Egg NO esta aqui: ya esta en
+-- Scripts. El script de STAR BABY para Throw An Egg Into Space salio
+-- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
+-- Universal loader.
 scriptsList.games = {
-    {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"},
+    {name = "Blox Fruits", desc = "Axonic | Level Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/Kenniel123/BloxFruits/refs/heads/main/BloxFruits"},
+    {name = "Adopt Me", desc = "Moondiety | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
+    {name = "Brookhaven RP", desc = "Sander XY.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/kigredns/testUIDK/refs/heads/main/panel.lua"},
+    {name = "99 Nights in the Forest", desc = "VOIDWARE.", icon = "★", key = "SIN KEY", url = "https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/loader.lua"},
+    {name = "Murder Mystery 2", desc = "rattex.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/mm2/refs/heads/main/rattex"},
+    {name = "Pet Simulator 99", desc = "6FootScripts | Auto Rank y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/SlamminPig/6FootScripts/main/Scripts/PetSimulator99.lua"},
+    {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
+    {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -2327,7 +2349,7 @@ local function setView(view)
         infoPanel.Visible = false
     elseif view == "Juegos" then
         listScroll.Visible = true
-        searchFrame.Visible = false -- en Juegos no hay buscador (1 juego por ahora)
+        searchFrame.Visible = false -- en Juegos no hay buscador (8 juegos)
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = false
@@ -3019,4 +3041,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v8 cargado.")
+print("STAR BABY SCRIPTS Hub v9 cargado.")
