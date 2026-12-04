@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v6 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v7 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- Version 4: Sena Hub VUELVE (2026-11-29). Brandon paso el loader nuevo
 -- (https://senahub.xyz/senaexclusive, verificado: da 200 con UA de Roblox,
