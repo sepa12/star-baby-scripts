@@ -1,14 +1,30 @@
 -- ============================================================================
---  STAR BABY UNIVERSAL  (v3)
---  Un solo script para TODOS los juegos: detecta en que juego estas
---  (cada juego tiene su PlaceId) y te muestra sus scripts. SIN KEY.
+--  STAR BABY UNIVERSAL  (v4)
+--  Un solo script para los juegos con script verificado: detecta en
+--  que juego estas (cada juego tiene su PlaceId) y te muestra sus
+--  scripts. SIN KEY.
 --
 --  COMO SE USA (Delta):
---    1. Entra a CUALQUIER juego de Roblox.
+--    1. Entra a un juego de Roblox.
 --    2. Pega este script en Delta y dale a Execute.
 --    3. Se abre la ventana STAR BABY: dice "Buscando scripts..." y
 --       luego aparecen los scripts de ese juego. Toca Ejecutar en el
 --       que quieras y se abre solo, sin pedir key.
+--    4. Si el juego NO tiene script verificado, la ventana dice
+--       "No se encontraron scripts para este juego." — no inventa nada.
+--
+--  POR QUE YA NO SALEN SENA Y SPEED HUB X EN TODOS LOS JUEGOS (v4):
+--    En la v3 salian en cualquier juego, hasta en uno de 0 jugadores,
+--    y eso estaba mal: el loader solo revisaba que los hubs existieran,
+--    no que tuvieran script para ESE juego. Los hubs son ofuscados y
+--    no se puede leer desde afuera que juegos tienen (se intento: los
+--    IDs no aparecen en su codigo). Por eso ahora los hubs solo salen
+--    en los juegos VERIFICADOS de la lista de abajo. Sena salio del
+--    loader por ahora: solo esta verificado en Steal an Egg y en
+--    Throw An Egg (Brandon lo probo en juego), y esos dos ya tienen
+--    su propio script aqui. Sena sigue en el hub (Scripts y Juegos).
+--    Para agregar un juego: dime el juego y lo agrego con su PlaceId
+--    verificado, no inventado.
 --
 --  LA BUSQUEDA ES REAL (no es un temporizador):
 --    * El nombre del juego es real: se lee con MarketplaceService
@@ -21,20 +37,21 @@
 --    * Cuando tocas Ejecutar, corre la copia que ya se descargo
 --      (no se descarga dos veces).
 --
---  QUE MUESTRA EN CADA JUEGO:
---    * Steal an Egg -> Chilli Hub (directo, sin key).
+--  QUE MUESTRA EN CADA JUEGO (todo verificado):
+--    * Steal an Egg (107778070777162) -> Chilli Hub (directo, sin key).
 --      El hub completo con sus 8 scripts sigue existiendo aparte
 --      (ese si pide key); aqui se muestra el Chilli directo para
 --      que no pida nada.
---    * Throw An Egg Into Space -> script STAR BABY v10 (sin key).
---    * Cualquier otro juego -> Sena Hub y Speed Hub X (hubs
---      universales, detectan el juego solos; Speed Hub X cubre
---      20+ juegos populares: Blox Fruits, Grow a Garden, 99 Nights,
---      Steal a Brainrot y mas. Los dos sin key en la mayoria de los
---      juegos — en algunos Speed Hub X puede pedir key dentro del hub).
---      Si ningun script responde para ese juego, la ventana dice
---      "No se encontraron scripts para este juego." (nadie puede
---      inventar un script para un juego sin script).
+--    * Throw An Egg Into Space (128516664027669) -> script STAR BABY
+--      v10 (sin key).
+--    * Blox Fruits (2753915549), Grow a Garden (126884695634066),
+--      Steal a Brainrot (109983668079237), 99 Nights in the Forest
+--      (lobby 79546208627805 y partida 126509999114328) -> Speed Hub X
+--      (hub universal, sin key en la mayoria de los juegos — en
+--      algunos puede pedir key dentro del hub).
+--    * Cualquier otro juego -> "No se encontraron scripts para
+--      este juego." (nadie puede inventar un script para un juego
+--      sin script).
 --
 --  PLANTILLA STAR BABY: fondo negro, estrellas titilando, letras
 --  blancas planas en negrita, solo blanco y negro, sin colores.
@@ -56,8 +73,17 @@ local PLACE_THROW_AN_EGG = 128516664027669
 
 local URL_CHILLI = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"
 local URL_THROW_AN_EGG = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/throw-an-egg-into-space.lua"
-local URL_SENA = "https://senahub.xyz/senaexclusive"
 local URL_SPEEDHUBX = "https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua"
+
+-- Juegos con Speed Hub X verificado (PlaceId verificado, uno por uno).
+-- Solo en estos juegos sale la fila de Speed Hub X.
+local SPEEDHUBX_GAMES = {
+	[2753915549] = true,      -- Blox Fruits
+	[126884695634066] = true, -- Grow a Garden
+	[109983668079237] = true, -- Steal a Brainrot
+	[79546208627805] = true,  -- 99 Nights in the Forest (lobby)
+	[126509999114328] = true, -- 99 Nights in the Forest (partida)
+}
 
 -- Que juego es y que scripts hay para el
 local placeId = game.PlaceId
@@ -73,10 +99,9 @@ elseif placeId == PLACE_THROW_AN_EGG then
 	entries = {
 		{ name = "STAR BABY - Throw An Egg", desc = "Auto Toss, Auto Curl, Auto Equip Best y mas.", url = URL_THROW_AN_EGG },
 	}
-else
+elseif SPEEDHUBX_GAMES[placeId] then
 	entries = {
-		{ name = "Sena Hub", desc = "Sena Hub para este juego, detecta el juego solo.", url = URL_SENA },
-		{ name = "Speed Hub X", desc = "Hub universal: Blox Fruits, Grow a Garden y mas.", url = URL_SPEEDHUBX },
+		{ name = "Speed Hub X", desc = "Hub universal para este juego.", url = URL_SPEEDHUBX },
 	}
 end
 
@@ -274,6 +299,8 @@ end
 --  1) Nombre real del juego (MarketplaceService).
 --  2) Cada script se descarga y se compila (sin correrlo): solo salen
 --     las filas de los que SI respondieron con Lua valido.
+--  3) Si el juego no esta en la lista verificada, no hay nada que
+--     revisar: la ventana dice que no se encontraron scripts.
 --  La pantalla de "Buscando scripts..." dura lo que tardan las
 --  revisiones de verdad, ni mas ni menos.
 -- ============================================================================
@@ -300,6 +327,10 @@ task.spawn(function()
 	end)
 	if alive and ok and info and info.Name and info.Name ~= "" then
 		gameName = info.Name
+		-- Si la busqueda ya termino antes que el nombre, corrige el titulo
+		if finished and found > 0 then
+			statusLabel.Text = "Scripts para " .. gameName .. ":"
+		end
 	end
 end)
 
@@ -310,6 +341,11 @@ every(0.4, function()
 	dots = dots % 3 + 1
 	statusLabel.Text = "Buscando scripts para " .. gameName .. string.rep(".", dots)
 end)
+
+-- Si el juego no tiene nada verificado, no hay nada que revisar
+if #entries == 0 then
+	finishSearch()
+end
 
 -- Revisar cada script en paralelo: descarga + compilacion real
 for i, entry in ipairs(entries) do
