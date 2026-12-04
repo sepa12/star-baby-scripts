@@ -339,7 +339,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • 8:00 AM", event_admin = "Posible Admin Abuse",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -390,7 +390,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • 8:00 AM", event_admin = "Possible Admin Abuse",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -441,7 +441,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • 8:00 AM", event_admin = "Possível Admin Abuse",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -1591,7 +1591,7 @@ homeAvatarStroke.Parent = homeAvatar
 
 -- Bloque de identidad: usuario, Display Name, ID y fecha
 local homeUserName = Instance.new("TextLabel")
-homeUserName.Size = UDim2.new(1, -100, 0, 18)
+homeUserName.Size = UDim2.new(0, 150, 0, 18)
 homeUserName.Position = UDim2.new(0, 88, 0, 40)
 homeUserName.BackgroundTransparency = 1
 homeUserName.Font = Enum.Font.GothamBold
@@ -1602,7 +1602,7 @@ homeUserName.Text = "@" .. player.Name
 homeUserName.Parent = homePanel
 
 local homeDisplayName = Instance.new("TextLabel")
-homeDisplayName.Size = UDim2.new(1, -100, 0, 16)
+homeDisplayName.Size = UDim2.new(0, 150, 0, 16)
 homeDisplayName.Position = UDim2.new(0, 88, 0, 58)
 homeDisplayName.BackgroundTransparency = 1
 homeDisplayName.Font = Enum.Font.Gotham
@@ -1613,7 +1613,7 @@ homeDisplayName.Text = player.DisplayName
 homeDisplayName.Parent = homePanel
 
 local homeUserId = Instance.new("TextLabel")
-homeUserId.Size = UDim2.new(1, -100, 0, 16)
+homeUserId.Size = UDim2.new(0, 150, 0, 16)
 homeUserId.Position = UDim2.new(0, 88, 0, 74)
 homeUserId.BackgroundTransparency = 1
 homeUserId.Font = Enum.Font.Gotham
@@ -1624,7 +1624,7 @@ homeUserId.Text = "ID: " .. tostring(player.UserId)
 homeUserId.Parent = homePanel
 
 local homeSince = Instance.new("TextLabel")
-homeSince.Size = UDim2.new(1, -100, 0, 16)
+homeSince.Size = UDim2.new(0, 150, 0, 16)
 homeSince.Position = UDim2.new(0, 88, 0, 90)
 homeSince.BackgroundTransparency = 1
 homeSince.Font = Enum.Font.Gotham
@@ -1633,6 +1633,79 @@ homeSince.TextColor3 = Color3.fromRGB(170, 170, 170)
 homeSince.TextXAlignment = Enum.TextXAlignment.Left
 homeSince.Text = T("home_since") .. "—"
 homeSince.Parent = homePanel
+
+-- Aviso del evento A Strange Chill (5 dic, 8:00 AM): va en el hueco a la
+-- derecha de los datos del usuario, que Brandon marco en su captura.
+-- TEMPORAL: quitar despues del 10 dic (cuando termina el evento).
+-- Sin "❄": ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
+-- Va en un bloque do para no gastar locales del chunk (limite 200).
+do
+    local eventBox = Instance.new("Frame")
+    eventBox.Size = UDim2.new(0, 140, 0, 76)
+    eventBox.Position = UDim2.new(0, 250, 0, 40)
+    eventBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    eventBox.BorderSizePixel = 0
+    eventBox.Parent = homePanel
+
+    local eventBoxCorner = Instance.new("UICorner")
+    eventBoxCorner.CornerRadius = UDim.new(0, 10)
+    eventBoxCorner.Parent = eventBox
+
+    local eventBoxStroke = Instance.new("UIStroke")
+    eventBoxStroke.Color = Color3.fromRGB(255, 255, 255)
+    eventBoxStroke.Thickness = 1
+    eventBoxStroke.Transparency = 0.6
+    eventBoxStroke.Parent = eventBox
+
+    local eventTag = Instance.new("TextLabel")
+    eventTag.Size = UDim2.new(1, -16, 0, 12)
+    eventTag.Position = UDim2.new(0, 8, 0, 8)
+    eventTag.BackgroundTransparency = 1
+    eventTag.Font = Enum.Font.GothamBold
+    eventTag.TextSize = 10
+    eventTag.TextColor3 = Color3.fromRGB(255, 255, 255)
+    eventTag.TextXAlignment = Enum.TextXAlignment.Left
+    eventTag.Text = T("event_tag")
+    eventTag.Parent = eventBox
+
+    local eventTitle = Instance.new("TextLabel")
+    eventTitle.Size = UDim2.new(1, -16, 0, 16)
+    eventTitle.Position = UDim2.new(0, 8, 0, 24)
+    eventTitle.BackgroundTransparency = 1
+    eventTitle.Font = Enum.Font.GothamBold
+    eventTitle.TextSize = 13
+    eventTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    eventTitle.TextXAlignment = Enum.TextXAlignment.Left
+    eventTitle.Text = "A Strange Chill"
+    eventTitle.Parent = eventBox
+
+    local eventDate = Instance.new("TextLabel")
+    eventDate.Size = UDim2.new(1, -16, 0, 14)
+    eventDate.Position = UDim2.new(0, 8, 0, 42)
+    eventDate.BackgroundTransparency = 1
+    eventDate.Font = Enum.Font.Gotham
+    eventDate.TextSize = 11
+    eventDate.TextColor3 = Color3.fromRGB(255, 255, 255)
+    eventDate.TextXAlignment = Enum.TextXAlignment.Left
+    eventDate.Text = T("event_date")
+    eventDate.Parent = eventBox
+
+    local eventAdmin = Instance.new("TextLabel")
+    eventAdmin.Size = UDim2.new(1, -16, 0, 12)
+    eventAdmin.Position = UDim2.new(0, 8, 0, 58)
+    eventAdmin.BackgroundTransparency = 1
+    eventAdmin.Font = Enum.Font.Gotham
+    eventAdmin.TextSize = 10
+    eventAdmin.TextColor3 = Color3.fromRGB(170, 170, 170)
+    eventAdmin.TextXAlignment = Enum.TextXAlignment.Left
+    eventAdmin.Text = T("event_admin")
+    eventAdmin.Parent = eventBox
+
+    -- Referencias para que applyLang las actualice al cambiar de idioma.
+    scriptsList.eventTag = eventTag
+    scriptsList.eventDate = eventDate
+    scriptsList.eventAdmin = eventAdmin
+end
 
 -- Linea divisoria
 local homeDivider = Instance.new("Frame")
@@ -3471,6 +3544,9 @@ scriptsList.applyLang = function()
     searchBox.PlaceholderText = T("search_ph")
     homeTitle.Text = T("home_title")
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
+    if scriptsList.eventTag then scriptsList.eventTag.Text = T("event_tag") end
+    if scriptsList.eventDate then scriptsList.eventDate.Text = T("event_date") end
+    if scriptsList.eventAdmin then scriptsList.eventAdmin.Text = T("event_admin") end
     local execCap = homeExecuted.Parent:FindFirstChild("Caption")
     if execCap then execCap.Text = T("home_exec") end
     local favCap = homeFavs.Parent:FindFirstChild("Caption")
