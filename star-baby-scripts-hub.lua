@@ -899,8 +899,8 @@ mainCorner.Parent = main
 
 local mainStroke = Instance.new("UIStroke")
 mainStroke.Color = Color3.fromRGB(255, 255, 255)
-mainStroke.Thickness = 3
-mainStroke.Transparency = 0.15
+mainStroke.Thickness = 1
+mainStroke.Transparency = 0.6
 mainStroke.Parent = main
 
 -- La ventana se centra con escala 0.5: en celulares con viewport de alto
@@ -2869,6 +2869,7 @@ do
     empty.Font = Enum.Font.Gotham
     empty.TextSize = 12
     empty.TextColor3 = Color3.fromRGB(170, 170, 170)
+    empty.TextStrokeTransparency = 1
     empty.Text = T("chat_empty")
     empty.Parent = list
     scriptsList.chatEmptyLabel = empty
@@ -2895,7 +2896,7 @@ do
     local boxStroke = Instance.new("UIStroke")
     boxStroke.Color = Color3.fromRGB(255, 255, 255)
     boxStroke.Thickness = 1
-    boxStroke.Transparency = 0.4
+    boxStroke.Transparency = 0.6
     boxStroke.Parent = box
     scriptsList.chatBox = box
 
@@ -2923,6 +2924,7 @@ do
     status.Font = Enum.Font.Gotham
     status.TextSize = 11
     status.TextColor3 = Color3.fromRGB(170, 170, 170)
+    status.TextStrokeTransparency = 1
     status.TextXAlignment = Enum.TextXAlignment.Left
     status.Text = ""
     status.Parent = panel
@@ -2952,6 +2954,7 @@ do
         row.Font = Enum.Font.Gotham
         row.TextSize = 12
         row.TextColor3 = Color3.fromRGB(190, 190, 190)
+        row.TextStrokeTransparency = 1
         row.TextXAlignment = Enum.TextXAlignment.Left
         row.TextYAlignment = Enum.TextYAlignment.Top
         row.TextWrapped = true
