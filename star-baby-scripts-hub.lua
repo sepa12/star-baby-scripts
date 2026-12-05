@@ -915,8 +915,9 @@ mainStroke.Parent = main
 -- cayendo suave. Un solo loop liviano (0.1s) mueve la nieve y cada 5
 -- ticks titilan las luces. Las luces son "●" (glifo seguro) blancas y
 -- doradas, grandes y brillantes. La nieve son "●" blancos, visibles,
--- Active=false para no tapar botones. Borde BLANCO grueso (piel de
--- Santa) en la ventana principal (mainStroke blanco, grueso). Todo en
+-- Active=false para no tapar botones. Borde de PELUCHE blanco (piel de
+-- Santa): circulos blancos densos en el borde de la ventana, sobre el
+-- mainStroke blanco grueso. Todo en
 -- do-block para no sumar locales al chunk (limite 200).
 do
     local LIGHT_COLORS = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 209, 102) }
@@ -938,9 +939,35 @@ do
         l.Parent = main
         table.insert(lights, l)
     end
-    -- Borde blanco grueso (piel de Santa): lo da el UIStroke blanco de
-    -- la ventana principal (mainStroke, grueso), sin cuadros extra que
-    -- tapen contenido.
+    -- Borde de PELUCHE (piel de Santa, Brandon 2026-12-05): el UIStroke
+    -- blanco solo es una linea plana. El peluche son circulos blancos
+    -- (Frame + UICorner redondo) densos, con jitter, centrados en el
+    -- borde de la ventana (mitad fuera, mitad dentro): se ve bultoso y
+    -- suave como la foto. Active=false, ZIndex 1, creados antes que los
+    -- botones: nunca tapan clics. ~190 frames estaticos, sin animacion.
+    local furD = 12
+    local furStep = 9
+    local function furCircle(cx, cy)
+        local c = Instance.new("Frame")
+        c.Size = UDim2.new(0, furD, 0, furD)
+        c.Position = UDim2.new(0, cx - furD / 2 + math.random(-2, 2), 0, cy - furD / 2 + math.random(-2, 2))
+        c.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        c.BorderSizePixel = 0
+        c.Active = false
+        c.ZIndex = 1
+        c.Parent = main
+        local cc = Instance.new("UICorner")
+        cc.CornerRadius = UDim.new(1, 0)
+        cc.Parent = c
+    end
+    for x = 0, 560, furStep do
+        furCircle(x, -2)
+        furCircle(x, 302)
+    end
+    for y = furStep, 300 - furStep, furStep do
+        furCircle(-2, y)
+        furCircle(562, y)
+    end
     local flakes = {}
     for i = 1, 18 do
         local f = Instance.new("TextLabel")
@@ -1071,39 +1098,43 @@ logoSub.Text = "CHRISTMAS"
 logoSub.Parent = sidebar
 -- Gorro de Santa sobre el logo (navidad): gorro rojo inclinado con
 -- borde blanco y pompon. Todo en do-block (0 locales del chunk).
--- Pequeno y arriba del logo: no tapa botones (Active=false).
+-- ARREGLO (Brandon 2026-12-05): el gorro viejo (28x16 en 84,24) era un
+-- blob rojo que tapaba la "B" de "BABY". El nuevo es mas grande y esta
+-- ARRIBA del texto: gorro en y=8-26, borde en y=24-32, pompon en la
+-- punta (114,2). El texto "STAR BABY" empieza en y=36, asi que nada lo
+-- toca. El gorro roza apenas el borde derecho de la estrella (decorativa).
 do
     local hat = Instance.new("Frame")
-    hat.Size = UDim2.new(0, 28, 0, 16)
-    hat.Position = UDim2.new(0, 84, 0, 24)
+    hat.Size = UDim2.new(0, 46, 0, 18)
+    hat.Position = UDim2.new(0, 74, 0, 8)
     hat.BackgroundColor3 = Color3.fromRGB(229, 37, 37)
     hat.BorderSizePixel = 0
-    hat.Rotation = -18
+    hat.Rotation = -12
     hat.Active = false
     hat.ZIndex = 6
     hat.Parent = sidebar
     local hc = Instance.new("UICorner")
-    hc.CornerRadius = UDim.new(0, 6)
+    hc.CornerRadius = UDim.new(0, 7)
     hc.Parent = hat
     local brim = Instance.new("Frame")
-    brim.Size = UDim2.new(0, 32, 0, 7)
-    brim.Position = UDim2.new(0, 82, 0, 37)
+    brim.Size = UDim2.new(0, 50, 0, 8)
+    brim.Position = UDim2.new(0, 72, 0, 24)
     brim.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     brim.BorderSizePixel = 0
-    brim.Rotation = -18
+    brim.Rotation = 0
     brim.Active = false
     brim.ZIndex = 6
     brim.Parent = sidebar
     local bc = Instance.new("UICorner")
-    bc.CornerRadius = UDim.new(0, 3)
+    bc.CornerRadius = UDim.new(0, 4)
     bc.Parent = brim
     local pom = Instance.new("TextLabel")
     pom.TextStrokeTransparency = 1
-    pom.Size = UDim2.new(0, 10, 0, 10)
-    pom.Position = UDim2.new(0, 106, 0, 18)
+    pom.Size = UDim2.new(0, 12, 0, 12)
+    pom.Position = UDim2.new(0, 114, 0, 2)
     pom.BackgroundTransparency = 1
     pom.Font = Enum.Font.GothamBold
-    pom.TextSize = 10
+    pom.TextSize = 12
     pom.TextColor3 = Color3.fromRGB(255, 255, 255)
     pom.Text = "●"
     pom.Active = false
