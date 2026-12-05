@@ -296,9 +296,9 @@
         stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.3, p: Math.random() * Math.PI * 2, s: 0.008 + Math.random() * 0.02 });
       }
       snow = [];
-      var m = Math.floor(W * H / 16000);
+      var m = Math.floor(W * H / 8000);
       for (var j = 0; j < m; j++) {
-        snow.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + 0.8, v: 0.3 + Math.random() * 0.9, p: Math.random() * Math.PI * 2, s: 0.004 + Math.random() * 0.01 });
+        snow.push({ x: Math.random() * W, y: Math.random() * H, r: 3 + Math.random() * 6, v: 0.3 + Math.random() * 0.9, p: Math.random() * Math.PI * 2, s: 0.004 + Math.random() * 0.01, rot: Math.random() * Math.PI, rs: (Math.random() - 0.5) * 0.012 });
       }
     }
     function draw() {
@@ -310,11 +310,17 @@
         ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
       }
       for (var k = 0; k < snow.length; k++) {
-        var f = snow[k]; f.p += f.s; f.y += f.v; f.x += Math.sin(f.p) * 0.4;
-        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
-        if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
-        ctx.globalAlpha = 0.85; ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        var f = snow[k]; f.p += f.s; f.y += f.v; f.x += Math.sin(f.p) * 0.4; f.rot += f.rs;
+        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+        if (f.x > W + 10) f.x = -10; if (f.x < -10) f.x = W + 10;
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (var a = 0; a < 3; a++) {
+          var ang = f.rot + a * Math.PI / 3;
+          var dx = Math.cos(ang) * f.r, dy = Math.sin(ang) * f.r;
+          ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy);
+        }
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
