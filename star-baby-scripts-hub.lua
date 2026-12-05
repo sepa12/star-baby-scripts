@@ -365,7 +365,7 @@ scriptsList.LANGS = {
         sugg_too_long = "Tu sugerencia es muy larga (máx. 500 caracteres).",
         sugg_sent = "¡Sugerencia enviada! Gracias por tu idea.",
         sugg_saved = "Guardada. Se enviará cuando haya conexión con Discord.",
-        info_page = "Página", info_copy_page = "Copiar link de la pagina",
+        info_page = "Página", info_copy_page = "Copiar link de la pagina", info_copy_discord = "Copiar Discord",
         info_copied = "¡Copiado!", info_nocopy = "No se pudo copiar",
         info_status = "Estado: Online", info_scripts = "Scripts: ",
         upd_title = "★ ¡HAY UNA VERSIÓN NUEVA! ★",
@@ -419,7 +419,7 @@ scriptsList.LANGS = {
         sugg_too_long = "Your suggestion is too long (max 500 characters).",
         sugg_sent = "Suggestion sent! Thanks for your idea.",
         sugg_saved = "Saved. It will be sent when there's a connection to Discord.",
-        info_page = "Page", info_copy_page = "Copy page link",
+        info_page = "Page", info_copy_page = "Copy page link", info_copy_discord = "Copy Discord",
         info_copied = "Copied!", info_nocopy = "Couldn't copy",
         info_status = "Status: Online", info_scripts = "Scripts: ",
         upd_title = "★ THERE'S A NEW VERSION! ★",
@@ -473,7 +473,7 @@ scriptsList.LANGS = {
         sugg_too_long = "Sua sugestão é muito longa (máx. 500 caracteres).",
         sugg_sent = "Sugestão enviada! Obrigado pela sua ideia.",
         sugg_saved = "Salva. Será enviada quando houver conexão com o Discord.",
-        info_page = "Página", info_copy_page = "Copiar link da página",
+        info_page = "Página", info_copy_page = "Copiar link da página", info_copy_discord = "Copiar Discord",
         info_copied = "Copiado!", info_nocopy = "Não foi possível copiar",
         info_status = "Estado: Online", info_scripts = "Scripts: ",
         upd_title = "★ HÁ UMA NOVA VERSÃO! ★",
@@ -894,7 +894,7 @@ local main = Instance.new("Frame")
 main.Name = "Main"
 main.Size = UDim2.new(0, 560, 0, 300)
 main.Position = UDim2.new(0.5, -280, 0.5, -150)
-main.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+main.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
 main.BorderSizePixel = 0
 main.Active = true
 main.Draggable = true
@@ -905,10 +905,85 @@ mainCorner.CornerRadius = UDim.new(0, 14)
 mainCorner.Parent = main
 
 local mainStroke = Instance.new("UIStroke")
-mainStroke.Color = Color3.fromRGB(255, 255, 255)
+mainStroke.Color = Color3.fromRGB(255, 209, 102)
 mainStroke.Thickness = 1
-mainStroke.Transparency = 0.6
+mainStroke.Transparency = 0.55
 mainStroke.Parent = main
+
+-- ============ NAVIDAD: luces + nieve (TEMPORAL, diciembre) ============
+-- Luces navidenas en el borde superior y nieve cayendo suave. Un solo
+-- loop liviano (0.1s) mueve la nieve y cada 5 ticks titilan las luces.
+-- Las luces son "●" (glifo seguro) en rojo/verde/dorado/blanco. La nieve
+-- son "●" pequenos y tenues, Active=false para no tapar botones.
+-- Todo en do-block para no sumar locales al chunk (limite 200).
+do
+    local LIGHT_COLORS = {
+        Color3.fromRGB(229, 37, 37), Color3.fromRGB(22, 199, 90),
+        Color3.fromRGB(255, 209, 102), Color3.fromRGB(255, 255, 255),
+    }
+    local lights = {}
+    for x = 8, 490, 14 do
+        local l = Instance.new("TextLabel")
+        l.TextStrokeTransparency = 1
+        l.Size = UDim2.new(0, 7, 0, 7)
+        l.Position = UDim2.new(0, x, 0, 1)
+        l.BackgroundTransparency = 1
+        l.Font = Enum.Font.GothamBold
+        l.TextSize = 7
+        l.TextColor3 = LIGHT_COLORS[(#lights % 4) + 1]
+        l.Text = "●"
+        l.TextTransparency = 0.25
+        l.ZIndex = 5
+        l.Parent = main
+        table.insert(lights, l)
+    end
+    local flakes = {}
+    for i = 1, 10 do
+        local f = Instance.new("TextLabel")
+        f.TextStrokeTransparency = 1
+        local sz = math.random(5, 8)
+        f.Size = UDim2.new(0, sz, 0, sz)
+        f.Position = UDim2.new(0, math.random(0, 550), 0, math.random(0, 300))
+        f.BackgroundTransparency = 1
+        f.Font = Enum.Font.GothamBold
+        f.TextSize = sz
+        f.TextColor3 = Color3.fromRGB(255, 255, 255)
+        f.Text = "●"
+        f.TextTransparency = 0.7
+        f.ZIndex = 5
+        f.Active = false
+        f.Parent = main
+        table.insert(flakes, f)
+    end
+    scriptsList.christmasLights = lights
+    scriptsList.christmasSnow = flakes
+    task.spawn(function()
+        local tick = 0
+        while main.Parent do
+            tick = tick + 1
+            for _, f in ipairs(flakes) do
+                if f.Parent then
+                    local p = f.Position
+                    local ny = p.Y.Offset + 1
+                    local nx = p.X.Offset + math.random(-1, 1)
+                    if ny > 300 then
+                        ny = -8
+                        nx = math.random(0, 550)
+                    end
+                    f.Position = UDim2.new(0, nx, 0, ny)
+                end
+            end
+            if tick % 5 == 0 then
+                for _, l in ipairs(lights) do
+                    if l.Parent then
+                        l.TextTransparency = 0.2 + math.random() * 0.6
+                    end
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+end
 
 -- La ventana se centra con escala 0.5: en celulares con viewport de alto
 -- impar (p. ej. 375) el centro cae en medio pixel y TODO el texto se ve
@@ -987,8 +1062,8 @@ logoSub.Position = UDim2.new(0, 0, 0, 54)
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
 logoSub.TextSize = 12
-logoSub.TextColor3 = Color3.fromRGB(200, 200, 200)
-logoSub.Text = "SCRIPTS"
+logoSub.TextColor3 = Color3.fromRGB(255, 209, 102)
+logoSub.Text = "CHRISTMAS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
@@ -1183,6 +1258,20 @@ headerSub.TextColor3 = Color3.fromRGB(195, 195, 195)
 headerSub.TextXAlignment = Enum.TextXAlignment.Left
 headerSub.Text = T("view_Inicio_s")
 headerSub.Parent = content
+
+-- Barra de acento por seccion (navidad): fina, bajo el subtitulo.
+do
+    local bar = Instance.new("Frame")
+    bar.Size = UDim2.new(1, -28, 0, 3)
+    bar.Position = UDim2.new(0, 14, 0, 48)
+    bar.BackgroundColor3 = Color3.fromRGB(255, 209, 102)
+    bar.BorderSizePixel = 0
+    bar.Parent = content
+    local barCorner = Instance.new("UICorner")
+    barCorner.CornerRadius = UDim.new(0, 2)
+    barCorner.Parent = bar
+    scriptsList.accentBar = bar
+end
 
 -- Boton de idioma (ES/EN/PT) en el encabezado: traduce la interfaz
 -- del hub. Va en la fila del SUBTITULO, a la derecha (x 230..290):
@@ -1523,9 +1612,9 @@ local emptyLabel = Instance.new("TextLabel")
 emptyLabel.TextStrokeTransparency = 1
 emptyLabel.Size = UDim2.new(1, 0, 0, 170)
 emptyLabel.BackgroundTransparency = 1
-emptyLabel.Font = Enum.Font.Gotham
-emptyLabel.TextSize = 12
-emptyLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
+emptyLabel.Font = Enum.Font.GothamBold
+emptyLabel.TextSize = 14
+emptyLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
 emptyLabel.TextXAlignment = Enum.TextXAlignment.Center
 emptyLabel.TextYAlignment = Enum.TextYAlignment.Center
 emptyLabel.Text = T("empty_noscripts")
@@ -1546,9 +1635,9 @@ homeCorner.CornerRadius = UDim.new(0, 10)
 homeCorner.Parent = homePanel
 
 local homeStroke = Instance.new("UIStroke")
-homeStroke.Color = Color3.fromRGB(255, 255, 255)
+homeStroke.Color = Color3.fromRGB(255, 209, 102)
 homeStroke.Thickness = 1
-homeStroke.Transparency = 0.7
+homeStroke.Transparency = 0.6
 homeStroke.Parent = homePanel
 
 local homeTitle = Instance.new("TextLabel")
@@ -1681,7 +1770,7 @@ end
 
 -- Cuenta al proximo Admin Abuse: va en el hueco a la derecha de los
 -- datos del usuario. TEMPORAL: actualizar o quitar despues del 12 dic.
--- Sin "❄": ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
+-- Sin copo de nieve: ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
 -- Diseno navidad: azul noche de invierno con acento azul hielo (el look
 -- de nieve que Brandon aprobo para el evento). Sin rojo/verde.
 -- Va en un bloque do para no gastar locales del chunk (limite 200).
@@ -1778,9 +1867,9 @@ local function makeStatBox(x, captionText)
     bc.CornerRadius = UDim.new(0, 10)
     bc.Parent = box
     local bs = Instance.new("UIStroke")
-    bs.Color = Color3.fromRGB(255, 255, 255)
+    bs.Color = Color3.fromRGB(255, 209, 102)
     bs.Thickness = 1
-    bs.Transparency = 0.6
+    bs.Transparency = 0.5
     bs.Parent = box
     local v = Instance.new("TextLabel")
     v.TextStrokeTransparency = 1
@@ -1788,8 +1877,8 @@ local function makeStatBox(x, captionText)
     v.Position = UDim2.new(0, 0, 0, 6)
     v.BackgroundTransparency = 1
     v.Font = Enum.Font.GothamBold
-    v.TextSize = 18
-    v.TextColor3 = Color3.fromRGB(255, 255, 255)
+    v.TextSize = 20
+    v.TextColor3 = Color3.fromRGB(255, 209, 102)
     v.TextXAlignment = Enum.TextXAlignment.Center
     v.Text = "0"
     v.Parent = box
@@ -1857,9 +1946,9 @@ suggCorner.CornerRadius = UDim.new(0, 10)
 suggCorner.Parent = suggPanel
 
 local suggStroke = Instance.new("UIStroke")
-suggStroke.Color = Color3.fromRGB(255, 255, 255)
+suggStroke.Color = Color3.fromRGB(255, 209, 102)
 suggStroke.Thickness = 1
-suggStroke.Transparency = 0.7
+suggStroke.Transparency = 0.6
 suggStroke.Parent = suggPanel
 
 local suggLayout = Instance.new("UIListLayout")
@@ -2250,9 +2339,9 @@ infoCorner.CornerRadius = UDim.new(0, 10)
 infoCorner.Parent = infoPanel
 
 local infoStroke = Instance.new("UIStroke")
-infoStroke.Color = Color3.fromRGB(255, 255, 255)
+infoStroke.Color = Color3.fromRGB(255, 209, 102)
 infoStroke.Thickness = 1
-infoStroke.Transparency = 0.7
+infoStroke.Transparency = 0.6
 infoStroke.Parent = infoPanel
 
 local infoTitle = Instance.new("TextLabel")
@@ -2381,7 +2470,7 @@ infoPageUrl.Parent = infoPanel
 -- Boton para copiar el link de la pagina
 local copyPageBtn = Instance.new("TextButton")
 copyPageBtn.TextStrokeTransparency = 1
-copyPageBtn.Size = UDim2.new(1, -16, 0, 32)
+copyPageBtn.Size = UDim2.new(0.5, -12, 0, 32)
 copyPageBtn.Position = UDim2.new(0, 8, 1, -40)
 copyPageBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 copyPageBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -2412,6 +2501,43 @@ copyPageBtn.MouseButton1Click:Connect(function()
     end)
 end)
 
+-- Boton para copiar el link de Discord (navidad: junto al de la pagina).
+-- En do-block para no sumar locales al chunk (limite 200); se guarda en
+-- scriptsList para que applyLang lo pueda re-textualizar.
+do
+    local copyDiscordBtn = Instance.new("TextButton")
+    copyDiscordBtn.TextStrokeTransparency = 1
+    copyDiscordBtn.Size = UDim2.new(0.5, -12, 0, 32)
+    copyDiscordBtn.Position = UDim2.new(0.5, 4, 1, -40)
+    copyDiscordBtn.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
+    copyDiscordBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    copyDiscordBtn.Font = Enum.Font.GothamBold
+    copyDiscordBtn.TextSize = 13
+    copyDiscordBtn.Text = T("info_copy_discord")
+    copyDiscordBtn.Parent = infoPanel
+    local copyDiscordCorner = Instance.new("UICorner")
+    copyDiscordCorner.CornerRadius = UDim.new(0, 8)
+    copyDiscordCorner.Parent = copyDiscordBtn
+    scriptsList.copyDiscordBtn = copyDiscordBtn
+    copyDiscordBtn.MouseButton1Click:Connect(function()
+        local ok = false
+        pcall(function()
+            if setclipboard then
+                setclipboard("https://discord.gg/UHyqnW2cE7")
+                ok = true
+            end
+        end)
+        if ok then
+            copyDiscordBtn.Text = T("info_copied")
+        else
+            copyDiscordBtn.Text = T("info_nocopy")
+        end
+        task.delay(1.5, function()
+            copyDiscordBtn.Text = T("info_copy_discord")
+        end)
+    end)
+end
+
 -- Barra de estado (abajo): 3 elementos distribuidos uniformemente
 local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
@@ -2425,9 +2551,9 @@ statusCorner.CornerRadius = UDim.new(0, 8)
 statusCorner.Parent = statusBar
 
 local statusStroke = Instance.new("UIStroke")
-statusStroke.Color = Color3.fromRGB(255, 255, 255)
+statusStroke.Color = Color3.fromRGB(255, 209, 102)
 statusStroke.Thickness = 1
-statusStroke.Transparency = 0.7
+statusStroke.Transparency = 0.6
 statusStroke.Parent = statusBar
 
 local statusText = Instance.new("TextLabel")
@@ -2924,9 +3050,9 @@ do
     panelCorner.CornerRadius = UDim.new(0, 10)
     panelCorner.Parent = panel
     local panelStroke = Instance.new("UIStroke")
-    panelStroke.Color = Color3.fromRGB(255, 255, 255)
+    panelStroke.Color = Color3.fromRGB(255, 209, 102)
     panelStroke.Thickness = 1
-    panelStroke.Transparency = 0.7
+    panelStroke.Transparency = 0.6
     panelStroke.Parent = panel
     scriptsList.chatPanel = panel
 
@@ -3052,7 +3178,7 @@ do
         row.TextYAlignment = Enum.TextYAlignment.Top
         row.TextWrapped = true
         row.RichText = true
-        row.Text = "<b><font color=\"#FFFFFF\">@" .. esc(m.username) .. " (" .. esc(m.displayName) .. ")</font></b>: " .. esc(m.message)
+        row.Text = "<b><font color=\"#FFFFFF\">@" .. esc(m.username) .. " (" .. esc(m.displayName) .. ")</font></b> <font color=\"#999999\">" .. os.date("%H:%M") .. "</font>: " .. esc(m.message)
         row.Parent = listEl
         table.insert(scriptsList.chatRows, row)
         if #scriptsList.chatRows > scriptsList.chatMaxRows then
@@ -3136,17 +3262,30 @@ do
 end
 
 -- Encabezados de cada vista: ahora salen de LANGS (T("view_" .. view .. "_t") / T("view_" .. view .. "_s")).
+-- Color de acento navideno por seccion (barra bajo el encabezado).
+scriptsList.SECTION_COLORS = {
+    Inicio = Color3.fromRGB(255, 209, 102), Scripts = Color3.fromRGB(22, 199, 90),
+    Juegos = Color3.fromRGB(229, 37, 37), Favoritos = Color3.fromRGB(255, 209, 102),
+    Sugerencias = Color3.fromRGB(22, 199, 90), Chat = Color3.fromRGB(229, 37, 37),
+    Info = Color3.fromRGB(255, 209, 102),
+}
 
 local function setView(view)
     currentView = view
     for n, b in pairs(navBtns) do
         if n == view then
-            b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            b.TextColor3 = Color3.fromRGB(0, 0, 0)
+            b.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
+            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.Text = "★ " .. T("nav_" .. string.lower(n))
         else
             b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.Text = T("nav_" .. string.lower(n))
         end
+    end
+    -- Barra de acento navidena por seccion (debajo del encabezado).
+    if scriptsList.accentBar then
+        scriptsList.accentBar.BackgroundColor3 = scriptsList.SECTION_COLORS[view] or Color3.fromRGB(255, 209, 102)
     end
     -- Encabezado propio de cada vista
     headerTitle.Text = T("view_" .. view .. "_t")
@@ -3269,7 +3408,7 @@ scriptsList.makeRow = function(info)
     nameLabel.Position = UDim2.new(0, 52, 0, 8)
     nameLabel.BackgroundTransparency = 1
     nameLabel.Font = Enum.Font.GothamBold
-    nameLabel.TextSize = 13
+    nameLabel.TextSize = 14
     nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
     nameLabel.TextXAlignment = Enum.TextXAlignment.Left
     nameLabel.Text = scriptsList.translateName(info.name)
@@ -3312,8 +3451,8 @@ scriptsList.makeRow = function(info)
     descLabel.Position = UDim2.new(0, 52, 0, 30)
     descLabel.BackgroundTransparency = 1
     descLabel.Font = Enum.Font.Gotham
-    descLabel.TextSize = 12
-    descLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
+    descLabel.TextSize = 13
+    descLabel.TextColor3 = Color3.fromRGB(215, 215, 215)
     descLabel.TextXAlignment = Enum.TextXAlignment.Left
     descLabel.TextYAlignment = Enum.TextYAlignment.Top
     descLabel.TextWrapped = true
@@ -3324,11 +3463,11 @@ scriptsList.makeRow = function(info)
     runBtn.TextStrokeTransparency = 1
     runBtn.Size = UDim2.new(0, 72, 0, 26)
     runBtn.Position = UDim2.new(1, -112, 0, 26)
-    runBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    runBtn.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
     runBtn.BorderSizePixel = 0
     runBtn.Font = Enum.Font.GothamBold
     runBtn.TextSize = 11
-    runBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    runBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     runBtn.Text = T("btn_run")
     runBtn.Parent = row
 
@@ -3363,10 +3502,10 @@ scriptsList.makeRow = function(info)
     reportBtn.TextStrokeTransparency = 1
     reportBtn.Size = UDim2.new(0, 72, 0, 16)
     reportBtn.Position = UDim2.new(1, -112, 0, 64)
-    reportBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    reportBtn.BackgroundColor3 = Color3.fromRGB(75, 75, 75)
     reportBtn.BorderSizePixel = 0
     reportBtn.Font = Enum.Font.GothamBold
-    reportBtn.TextSize = 10
+    reportBtn.TextSize = 11
     reportBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     reportBtn.Text = T("btn_report")
     reportBtn.Parent = row
@@ -4044,6 +4183,7 @@ scriptsList.applyLang = function()
     refreshMySuggestions()
     infoPageLabel.Text = T("info_page")
     copyPageBtn.Text = T("info_copy_page")
+    if scriptsList.copyDiscordBtn then scriptsList.copyDiscordBtn.Text = T("info_copy_discord") end
     statusText.Text = T("info_status")
     statusCount.Text = T("info_scripts") .. tostring(#scriptsList)
     if scriptsList.infoVersionLabel then scriptsList.infoVersionLabel.Text = T("info_version") end
