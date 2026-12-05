@@ -913,8 +913,9 @@ mainStroke.Parent = main
 -- ============ NAVIDAD: luces + nieve (TEMPORAL, diciembre) ============
 -- Luces navidenas en el borde superior y nieve cayendo suave. Un solo
 -- loop liviano (0.1s) mueve la nieve y cada 5 ticks titilan las luces.
--- Las luces son "●" (glifo seguro) en rojo/verde/dorado/blanco. La nieve
--- son "●" pequenos y tenues, Active=false para no tapar botones.
+-- Las luces son "●" (glifo seguro) en rojo/verde/dorado/blanco, grandes
+-- y brillantes. La nieve son "●" blancos y visibles, Active=false para
+-- no tapar botones. Borde baston de caramelo rojo/blanco por fuera.
 -- Todo en do-block para no sumar locales al chunk (limite 200).
 do
     local LIGHT_COLORS = {
@@ -925,23 +926,46 @@ do
     for x = 8, 490, 14 do
         local l = Instance.new("TextLabel")
         l.TextStrokeTransparency = 1
-        l.Size = UDim2.new(0, 7, 0, 7)
+        l.Size = UDim2.new(0, 11, 0, 11)
         l.Position = UDim2.new(0, x, 0, 1)
         l.BackgroundTransparency = 1
         l.Font = Enum.Font.GothamBold
-        l.TextSize = 7
+        l.TextSize = 11
         l.TextColor3 = LIGHT_COLORS[(#lights % 4) + 1]
         l.Text = "●"
-        l.TextTransparency = 0.25
+        l.TextTransparency = 0.1
         l.ZIndex = 5
         l.Parent = main
         table.insert(lights, l)
     end
+    -- Borde baston de caramelo (TEMPORAL, diciembre): cuadros rojos y
+    -- blancos alternados alrededor de la ventana principal. Fuera del
+    -- area de contenido (offsets negativos, main no recorta) para no
+    -- tapar ningun boton; Active=false, ZIndex 1 (detras del contenido).
+    local caneColors = {
+        Color3.fromRGB(229, 37, 37), Color3.fromRGB(255, 255, 255),
+    }
+    local caneIndex = 0
+    local function caneSquare(x, y)
+        caneIndex = caneIndex + 1
+        local s = Instance.new("Frame")
+        s.Size = UDim2.new(0, 10, 0, 10)
+        s.Position = UDim2.new(0, x, 0, y)
+        s.BackgroundColor3 = caneColors[(caneIndex % 2) + 1]
+        s.BorderSizePixel = 0
+        s.Active = false
+        s.ZIndex = 1
+        s.Parent = main
+    end
+    for cx = 14, 544, 10 do caneSquare(cx, -10) end
+    for cx = 14, 544, 10 do caneSquare(cx, 300) end
+    for cy = 14, 284, 10 do caneSquare(-10, cy) end
+    for cy = 14, 284, 10 do caneSquare(560, cy) end
     local flakes = {}
-    for i = 1, 10 do
+    for i = 1, 18 do
         local f = Instance.new("TextLabel")
         f.TextStrokeTransparency = 1
-        local sz = math.random(5, 8)
+        local sz = math.random(8, 12)
         f.Size = UDim2.new(0, sz, 0, sz)
         f.Position = UDim2.new(0, math.random(0, 550), 0, math.random(0, 300))
         f.BackgroundTransparency = 1
@@ -949,7 +973,7 @@ do
         f.TextSize = sz
         f.TextColor3 = Color3.fromRGB(255, 255, 255)
         f.Text = "●"
-        f.TextTransparency = 0.7
+        f.TextTransparency = 0.4
         f.ZIndex = 5
         f.Active = false
         f.Parent = main
@@ -976,7 +1000,7 @@ do
             if tick % 5 == 0 then
                 for _, l in ipairs(lights) do
                     if l.Parent then
-                        l.TextTransparency = 0.2 + math.random() * 0.6
+                        l.TextTransparency = 0.1 + math.random() * 0.5
                     end
                 end
             end
@@ -1061,7 +1085,7 @@ logoSub.Size = UDim2.new(1, 0, 0, 14)
 logoSub.Position = UDim2.new(0, 0, 0, 54)
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
-logoSub.TextSize = 12
+logoSub.TextSize = 14
 logoSub.TextColor3 = Color3.fromRGB(255, 209, 102)
 logoSub.Text = "CHRISTMAS"
 logoSub.Parent = sidebar
@@ -1229,7 +1253,7 @@ headerTitle.Position = UDim2.new(0, 14, 0, 6)
 headerTitle.BackgroundTransparency = 1
 headerTitle.Font = Enum.Font.GothamBold
 headerTitle.TextSize = 20
-headerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+headerTitle.TextColor3 = Color3.fromRGB(255, 209, 102)
 headerTitle.TextXAlignment = Enum.TextXAlignment.Left
 headerTitle.Text = T("view_Inicio_t")
 headerTitle.Parent = content
@@ -1262,7 +1286,7 @@ headerSub.Parent = content
 -- Barra de acento por seccion (navidad): fina, bajo el subtitulo.
 do
     local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(1, -28, 0, 3)
+    bar.Size = UDim2.new(1, -28, 0, 4)
     bar.Position = UDim2.new(0, 14, 0, 48)
     bar.BackgroundColor3 = Color3.fromRGB(255, 209, 102)
     bar.BorderSizePixel = 0
@@ -1635,7 +1659,7 @@ homeCorner.CornerRadius = UDim.new(0, 10)
 homeCorner.Parent = homePanel
 
 local homeStroke = Instance.new("UIStroke")
-homeStroke.Color = Color3.fromRGB(255, 209, 102)
+homeStroke.Color = Color3.fromRGB(229, 37, 37)
 homeStroke.Thickness = 1
 homeStroke.Transparency = 0.6
 homeStroke.Parent = homePanel
@@ -1946,7 +1970,7 @@ suggCorner.CornerRadius = UDim.new(0, 10)
 suggCorner.Parent = suggPanel
 
 local suggStroke = Instance.new("UIStroke")
-suggStroke.Color = Color3.fromRGB(255, 209, 102)
+suggStroke.Color = Color3.fromRGB(22, 199, 90)
 suggStroke.Thickness = 1
 suggStroke.Transparency = 0.6
 suggStroke.Parent = suggPanel
@@ -1957,7 +1981,7 @@ suggLayout.Parent = suggPanel
 
 local suggPad = Instance.new("UIPadding")
 suggPad.PaddingTop = UDim.new(0, 6)
-suggPad.PaddingBottom = UDim.new(0, 6)
+suggPad.PaddingBottom = UDim.new(0, 12)
 suggPad.PaddingLeft = UDim.new(0, 8)
 suggPad.PaddingRight = UDim.new(0, 8)
 suggPad.Parent = suggPanel
@@ -2002,20 +2026,22 @@ suggCatLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 suggCatLabel.TextXAlignment = Enum.TextXAlignment.Left
 suggCatLabel.Text = T("sugg_cat")
 suggCatLabel.Parent = suggPanel
+suggCatLabel.LayoutOrder = 1
 
 -- Cuadro de categorias (2x2)
 local suggCatFrame = Instance.new("Frame")
 suggCatFrame.Size = UDim2.new(1, 0, 0, 62)
 suggCatFrame.BackgroundTransparency = 1
 suggCatFrame.Parent = suggPanel
+suggCatFrame.LayoutOrder = 2
 
 local catBtns = {}
 local function updateCatBtns()
     for name, b in pairs(catBtns) do
         b.Text = T(scriptsList.CAT_KEYS[name] or name)
         if name == selectedCategory then
-            b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            b.TextColor3 = Color3.fromRGB(0, 0, 0)
+            b.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
+            b.TextColor3 = Color3.fromRGB(255, 255, 255)
         else
             b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2028,8 +2054,8 @@ for i, cat in ipairs(SUGGESTION_CATEGORIES) do
     local row = math.floor((i - 1) / 2)
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(0, 190, 0, 28)
-    b.Position = UDim2.new(0, col * 196, 0, row * 34)
+    b.Size = UDim2.new(0.5, -4, 0, 28)
+    b.Position = UDim2.new(0.5 * col, col == 1 and 4 or 0, 0, row * 34)
     b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     b.BorderSizePixel = 0
     b.Font = Enum.Font.GothamBold
@@ -2064,6 +2090,7 @@ suggTextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 suggTextLabel.TextXAlignment = Enum.TextXAlignment.Left
 suggTextLabel.Text = T("sugg_yours")
 suggTextLabel.Parent = suggPanel
+suggTextLabel.LayoutOrder = 3
 
 -- Caja de texto (varias lineas, max 500 caracteres)
 local suggTextBox = Instance.new("TextBox")
@@ -2085,6 +2112,7 @@ suggTextBox.ClearTextOnFocus = false
 -- (Sin MaxLength: TextBox NO tiene esa propiedad en Roblox; ponerla
 -- rompia todo el hub. El limite de 500 se revisa al enviar.)
 suggTextBox.Parent = suggPanel
+suggTextBox.LayoutOrder = 4
 
 local suggTextCorner = Instance.new("UICorner")
 suggTextCorner.CornerRadius = UDim.new(0, 8)
@@ -2107,6 +2135,7 @@ suggCounter.TextColor3 = Color3.fromRGB(170, 170, 170)
 suggCounter.TextXAlignment = Enum.TextXAlignment.Right
 suggCounter.Text = "0/" .. tostring(SUGGESTION_MAX_CHARS)
 suggCounter.Parent = suggPanel
+suggCounter.LayoutOrder = 5
 
 suggTextBox:GetPropertyChangedSignal("Text"):Connect(function()
     suggCounter.Text = tostring(#suggTextBox.Text) .. "/" .. tostring(SUGGESTION_MAX_CHARS)
@@ -2128,6 +2157,7 @@ do
     lbl.TextWrapped = true
     lbl.Text = T("sugg_privacy")
     lbl.Parent = suggPanel
+    lbl.LayoutOrder = 6
     scriptsList.suggPrivacyLabel = lbl
 end
 
@@ -2142,6 +2172,7 @@ suggSendBtn.TextSize = 13
 suggSendBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
 suggSendBtn.Text = T("sugg_send")
 suggSendBtn.Parent = suggPanel
+suggSendBtn.LayoutOrder = 7
 
 local suggSendCorner = Instance.new("UICorner")
 suggSendCorner.CornerRadius = UDim.new(0, 8)
@@ -2158,6 +2189,7 @@ suggStatus.TextColor3 = Color3.fromRGB(200, 200, 200)
 suggStatus.TextXAlignment = Enum.TextXAlignment.Left
 suggStatus.Text = ""
 suggStatus.Parent = suggPanel
+suggStatus.LayoutOrder = 8
 
 -- Separador
 local suggDivider = Instance.new("Frame")
@@ -2166,6 +2198,7 @@ suggDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 suggDivider.BackgroundTransparency = 0.75
 suggDivider.BorderSizePixel = 0
 suggDivider.Parent = suggPanel
+suggDivider.LayoutOrder = 9
 
 -- Mis sugerencias (las que TU enviaste desde este dispositivo)
 local suggMineLabel = Instance.new("TextLabel")
@@ -2178,12 +2211,14 @@ suggMineLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 suggMineLabel.TextXAlignment = Enum.TextXAlignment.Left
 suggMineLabel.Text = T("sugg_mine")
 suggMineLabel.Parent = suggPanel
+suggMineLabel.LayoutOrder = 10
 
 local suggListFrame = Instance.new("Frame")
 suggListFrame.Size = UDim2.new(1, 0, 0, 0)
 suggListFrame.BackgroundTransparency = 1
 suggListFrame.Visible = false
 suggListFrame.Parent = suggPanel
+suggListFrame.LayoutOrder = 12
 
 local suggEmptyLabel = Instance.new("TextLabel")
 suggEmptyLabel.TextStrokeTransparency = 1
@@ -2195,6 +2230,7 @@ suggEmptyLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
 suggEmptyLabel.TextXAlignment = Enum.TextXAlignment.Left
 suggEmptyLabel.Text = T("sugg_none")
 suggEmptyLabel.Parent = suggPanel
+suggEmptyLabel.LayoutOrder = 11
 
 -- Lista de mis sugerencias (se actualiza con refreshMySuggestions)
 local function refreshMySuggestions()
@@ -2282,6 +2318,7 @@ suggHelpLabel.TextYAlignment = Enum.TextYAlignment.Top
 suggHelpLabel.TextWrapped = true
 suggHelpLabel.Text = T("sugg_help")
 suggHelpLabel.Parent = suggPanel
+suggHelpLabel.LayoutOrder = 13
 
 -- (La seccion del propietario y el boton "Copiar link de Discord" se
 -- quitaron en v16 por peticion de Brandon. El panel del propietario
@@ -2339,7 +2376,7 @@ infoCorner.CornerRadius = UDim.new(0, 10)
 infoCorner.Parent = infoPanel
 
 local infoStroke = Instance.new("UIStroke")
-infoStroke.Color = Color3.fromRGB(255, 209, 102)
+infoStroke.Color = Color3.fromRGB(229, 37, 37)
 infoStroke.Thickness = 1
 infoStroke.Transparency = 0.6
 infoStroke.Parent = infoPanel
@@ -3050,7 +3087,7 @@ do
     panelCorner.CornerRadius = UDim.new(0, 10)
     panelCorner.Parent = panel
     local panelStroke = Instance.new("UIStroke")
-    panelStroke.Color = Color3.fromRGB(255, 209, 102)
+    panelStroke.Color = Color3.fromRGB(22, 199, 90)
     panelStroke.Thickness = 1
     panelStroke.Transparency = 0.6
     panelStroke.Parent = panel
@@ -3274,7 +3311,7 @@ local function setView(view)
     currentView = view
     for n, b in pairs(navBtns) do
         if n == view then
-            b.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
+            b.BackgroundColor3 = Color3.fromRGB(229, 37, 37)
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = "★ " .. T("nav_" .. string.lower(n))
         else
@@ -3327,6 +3364,7 @@ local function setView(view)
         searchFrame.Visible = false
         homePanel.Visible = false
         suggPanel.Visible = true
+        suggPanel.CanvasPosition = Vector2.new(0, 0)
         infoPanel.Visible = false
         scriptsList.chatPanel.Visible = false
     elseif view == "Info" then
