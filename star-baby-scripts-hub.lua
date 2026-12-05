@@ -337,12 +337,13 @@ loadUserData()
 scriptsList.LANGS = {
     es = {
         nav_inicio = "Inicio", nav_scripts = "Scripts", nav_juegos = "Juegos",
-        nav_favoritos = "Favoritos", nav_sugerencias = "Sugerencias", nav_info = "Info",
+        nav_favoritos = "Favoritos", nav_sugerencias = "Sugerencias", nav_chat = "Chat", nav_info = "Info",
         view_Inicio_t = "INICIO", view_Inicio_s = "Información del usuario",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponibles",
         view_Juegos_t = "JUEGOS", view_Juegos_s = "Scripts para otros juegos",
         view_Favoritos_t = "FAVORITOS", view_Favoritos_s = "Mis favoritos",
         view_Sugerencias_t = "SUGERENCIAS", view_Sugerencias_s = "Envía tus ideas y reportes",
+        view_Chat_t = "CHAT", view_Chat_s = "Chat en vivo con la comunidad",
         view_Info_t = "INFO", view_Info_s = "Acerca de STAR BABY",
         search_ph = "Buscar",
         empty_noscripts = "Sin scripts todavia.",
@@ -384,17 +385,19 @@ scriptsList.LANGS = {
         cat_new_idea = "Nueva idea", cat_new_script = "Nuevo script",
         cat_new_feature = "Nueva función", cat_report = "Reportar error",
         sugg_ph = "Escribe tu idea, el script que quieres o el error que encontraste...",
+        chat_ph = "Escribe un mensaje...", chat_send = "ENVIAR", chat_sent = "¡Enviado!", chat_empty = "Aún no hay mensajes. ¡Sé el primero en escribir!", chat_error = "No se pudo enviar, intenta de nuevo.",
         status_pending = "PENDIENTE", status_sent = "ENVIADA",
         info_version = "Versión", info_state = "Estado", info_scripts_row = "Scripts",
     },
     en = {
         nav_inicio = "Home", nav_scripts = "Scripts", nav_juegos = "Games",
-        nav_favoritos = "Favorites", nav_sugerencias = "Suggestions", nav_info = "Info",
+        nav_favoritos = "Favorites", nav_sugerencias = "Suggestions", nav_chat = "Chat", nav_info = "Info",
         view_Inicio_t = "HOME", view_Inicio_s = "User information",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Available scripts",
         view_Juegos_t = "GAMES", view_Juegos_s = "Scripts for other games",
         view_Favoritos_t = "FAVORITES", view_Favoritos_s = "My favorites",
         view_Sugerencias_t = "SUGGESTIONS", view_Sugerencias_s = "Send your ideas and reports",
+        view_Chat_t = "CHAT", view_Chat_s = "Live chat with the community",
         view_Info_t = "INFO", view_Info_s = "About STAR BABY",
         search_ph = "Search",
         empty_noscripts = "No scripts yet.",
@@ -436,17 +439,19 @@ scriptsList.LANGS = {
         cat_new_idea = "New idea", cat_new_script = "New script",
         cat_new_feature = "New feature", cat_report = "Report bug",
         sugg_ph = "Write your idea, the script you want, or the error you found...",
+        chat_ph = "Write a message...", chat_send = "SEND", chat_sent = "Sent!", chat_empty = "No messages yet. Be the first to write!", chat_error = "Couldn't send, try again.",
         status_pending = "PENDING", status_sent = "SENT",
         info_version = "Version", info_state = "Status", info_scripts_row = "Scripts",
     },
     pt = {
         nav_inicio = "Início", nav_scripts = "Scripts", nav_juegos = "Jogos",
-        nav_favoritos = "Favoritos", nav_sugerencias = "Sugestões", nav_info = "Info",
+        nav_favoritos = "Favoritos", nav_sugerencias = "Sugestões", nav_chat = "Chat", nav_info = "Info",
         view_Inicio_t = "INÍCIO", view_Inicio_s = "Informações do usuário",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponíveis",
         view_Juegos_t = "JOGOS", view_Juegos_s = "Scripts para outros jogos",
         view_Favoritos_t = "FAVORITOS", view_Favoritos_s = "Meus favoritos",
         view_Sugerencias_t = "SUGESTÕES", view_Sugerencias_s = "Envie suas ideias e denúncias",
+        view_Chat_t = "CHAT", view_Chat_s = "Chat ao vivo com a comunidade",
         view_Info_t = "INFO", view_Info_s = "Sobre STAR BABY",
         search_ph = "Buscar",
         empty_noscripts = "Sem scripts ainda.",
@@ -488,6 +493,7 @@ scriptsList.LANGS = {
         cat_new_idea = "Nova ideia", cat_new_script = "Novo script",
         cat_new_feature = "Nova função", cat_report = "Reportar erro",
         sugg_ph = "Escreva sua ideia, o script que você quer ou o erro que encontrou...",
+        chat_ph = "Escreva uma mensagem...", chat_send = "ENVIAR", chat_sent = "Enviado!", chat_empty = "Ainda não há mensagens. Seja o primeiro a escrever!", chat_error = "Não foi possível enviar, tente novamente.",
         status_pending = "PENDENTE", status_sent = "ENVIADA",
         info_version = "Versão", info_state = "Estado", info_scripts_row = "Scripts",
     },
@@ -976,18 +982,18 @@ logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
--- 6 botones de 24px con paso 28 (hueco de 4px entre botones, para que no
--- se vean como un solo bloque pegado): 76, 104, 132, 160, 188, 216.
+-- 7 botones de 20px con paso 24 (hueco de 4px entre botones, para que no
+-- se vean como un solo bloque pegado): 76, 100, 124, 148, 172, 196, 220.
 -- El ultimo termina en 240 y el bloque de abajo (★ STAR BABY) empieza en
 -- 248: quedan 8px libres. Sin borde blanco: la separacion la dan el hueco
 -- y el contraste con la barra lateral (el borde fino se veia borroso en
 -- el celular). Texto 13 para que se lea bien en el telefono.
-local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Info"}
+local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Chat", "Info"}
 local navBtns = {}
 local navY = 76
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -16, 0, 24)
+    b.Size = UDim2.new(1, -16, 0, 20)
     b.Position = UDim2.new(0, 8, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     b.BorderSizePixel = 0
@@ -1000,7 +1006,7 @@ for _, n in ipairs(navNames) do
     c.CornerRadius = UDim.new(0, 8)
     c.Parent = b
     navBtns[n] = b
-    navY = navY + 28
+    navY = navY + 24
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -2798,6 +2804,241 @@ local function refreshList()
     statusCount.Text = T("info_scripts") .. tostring(#scriptsList)
 end
 
+
+-- ============ CHAT EN VIVO ============
+-- Chat en vivo con la comunidad (Brandon 2026-12-05): los mensajes van
+-- al servidor (Edge Function hub-api, chat-send / chat-get) y se guardan
+-- en la tabla hub_chat de Supabase. Se muestra el nombre de usuario de
+-- Roblox (igual que en Sugerencias); el UserId NO se manda al servidor.
+-- Sin moderacion automatica: Brandon borra los mensajes malos desde la
+-- tabla hub_chat en Supabase. Todo el estado vive en scriptsList
+-- (0 locales nuevos del chunk principal, limite 200 de Lua).
+do
+    -- Estado del chat (campos de scriptsList, no locales del chunk).
+    scriptsList.chatLastId = 0
+    scriptsList.chatRows = {}
+    scriptsList.chatMaxRows = 50
+    scriptsList.chatMaxChars = 200
+
+    -- Panel del chat (misma posicion y tamano que los demas paneles).
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(1, -28, 0, 200)
+    panel.Position = UDim2.new(0, 14, 0, 52)
+    panel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    panel.BorderSizePixel = 0
+    panel.Visible = false
+    panel.Parent = content
+    local panelCorner = Instance.new("UICorner")
+    panelCorner.CornerRadius = UDim.new(0, 10)
+    panelCorner.Parent = panel
+    local panelStroke = Instance.new("UIStroke")
+    panelStroke.Color = Color3.fromRGB(255, 255, 255)
+    panelStroke.Thickness = 1
+    panelStroke.Transparency = 0.7
+    panelStroke.Parent = panel
+    scriptsList.chatPanel = panel
+
+    -- Lista de mensajes (scroll, los nuevos van abajo).
+    local list = Instance.new("ScrollingFrame")
+    list.Size = UDim2.new(1, -16, 0, 136)
+    list.Position = UDim2.new(0, 8, 0, 8)
+    list.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    list.BorderSizePixel = 0
+    list.ScrollBarThickness = 4
+    list.CanvasSize = UDim2.new(0, 0, 0, 0)
+    list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    list.Parent = panel
+    local listCorner = Instance.new("UICorner")
+    listCorner.CornerRadius = UDim.new(0, 8)
+    listCorner.Parent = list
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.Padding = UDim.new(0, 4)
+    listLayout.Parent = list
+    local listPad = Instance.new("UIPadding")
+    listPad.PaddingTop = UDim.new(0, 6)
+    listPad.PaddingBottom = UDim.new(0, 6)
+    listPad.PaddingLeft = UDim.new(0, 8)
+    listPad.PaddingRight = UDim.new(0, 8)
+    listPad.Parent = list
+    scriptsList.chatList = list
+
+    -- Aviso cuando no hay mensajes todavia.
+    local empty = Instance.new("TextLabel")
+    empty.Size = UDim2.new(1, 0, 0, 16)
+    empty.BackgroundTransparency = 1
+    empty.Font = Enum.Font.Gotham
+    empty.TextSize = 12
+    empty.TextColor3 = Color3.fromRGB(170, 170, 170)
+    empty.Text = T("chat_empty")
+    empty.Parent = list
+    scriptsList.chatEmptyLabel = empty
+
+    -- Caja de texto para escribir.
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(1, -92, 0, 28)
+    box.Position = UDim2.new(0, 8, 0, 152)
+    box.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    box.BorderSizePixel = 0
+    box.Font = Enum.Font.Gotham
+    box.TextSize = 12
+    box.TextColor3 = Color3.fromRGB(255, 255, 255)
+    box.TextXAlignment = Enum.TextXAlignment.Left
+    box.TextStrokeTransparency = 1
+    box.PlaceholderText = T("chat_ph")
+    box.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+    box.Text = ""
+    box.ClearTextOnFocus = false
+    box.Parent = panel
+    local boxCorner = Instance.new("UICorner")
+    boxCorner.CornerRadius = UDim.new(0, 8)
+    boxCorner.Parent = box
+    local boxStroke = Instance.new("UIStroke")
+    boxStroke.Color = Color3.fromRGB(255, 255, 255)
+    boxStroke.Thickness = 1
+    boxStroke.Transparency = 0.4
+    boxStroke.Parent = box
+    scriptsList.chatBox = box
+
+    -- Boton Enviar.
+    local sendBtn = Instance.new("TextButton")
+    sendBtn.Size = UDim2.new(0, 76, 0, 28)
+    sendBtn.Position = UDim2.new(1, -84, 0, 152)
+    sendBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    sendBtn.BorderSizePixel = 0
+    sendBtn.Font = Enum.Font.GothamBold
+    sendBtn.TextSize = 12
+    sendBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    sendBtn.Text = T("chat_send")
+    sendBtn.Parent = panel
+    local sendCorner = Instance.new("UICorner")
+    sendCorner.CornerRadius = UDim.new(0, 8)
+    sendCorner.Parent = sendBtn
+    scriptsList.chatSendBtn = sendBtn
+
+    -- Estado (Enviado / error).
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -16, 0, 14)
+    status.Position = UDim2.new(0, 8, 0, 184)
+    status.BackgroundTransparency = 1
+    status.Font = Enum.Font.Gotham
+    status.TextSize = 11
+    status.TextColor3 = Color3.fromRGB(170, 170, 170)
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.Text = ""
+    status.Parent = panel
+    scriptsList.chatStatus = status
+
+    -- Escapa texto para RichText (un mensaje con <b> no debe romper
+    -- el formato de la fila).
+    local function esc(s)
+        s = tostring(s or "")
+        s = string.gsub(s, "&", "&amp;")
+        s = string.gsub(s, "<", "&lt;")
+        s = string.gsub(s, ">", "&gt;")
+        return s
+    end
+
+    -- Agrega UN mensaje a la lista (max 50 filas: se borra la mas vieja).
+    scriptsList.chatAddMsg = function(m)
+        local listEl = scriptsList.chatList
+        if not listEl then return end
+        if scriptsList.chatEmptyLabel then
+            scriptsList.chatEmptyLabel.Visible = false
+        end
+        local row = Instance.new("TextLabel")
+        row.Size = UDim2.new(1, 0, 0, 14)
+        row.AutomaticSize = Enum.AutomaticSize.Y
+        row.BackgroundTransparency = 1
+        row.Font = Enum.Font.Gotham
+        row.TextSize = 12
+        row.TextColor3 = Color3.fromRGB(190, 190, 190)
+        row.TextXAlignment = Enum.TextXAlignment.Left
+        row.TextYAlignment = Enum.TextYAlignment.Top
+        row.TextWrapped = true
+        row.RichText = true
+        row.Text = "<b><font color=\"#FFFFFF\">@" .. esc(m.username) .. " (" .. esc(m.displayName) .. ")</font></b>: " .. esc(m.message)
+        row.Parent = listEl
+        table.insert(scriptsList.chatRows, row)
+        if #scriptsList.chatRows > scriptsList.chatMaxRows then
+            local old = table.remove(scriptsList.chatRows, 1)
+            if old then old:Destroy() end
+        end
+        -- Baja hasta el ultimo mensaje.
+        listEl.CanvasPosition = Vector2.new(0, 999999)
+    end
+
+    -- Lee mensajes del servidor (afterId = solo los de id mayor; sin
+    -- afterId trae los ultimos 50). Agrega solo los nuevos (por id).
+    scriptsList.chatFetch = function(afterId)
+        if not scriptsList.hubApi then return end
+        local payload = {}
+        if afterId and afterId > 0 then
+            payload.afterId = afterId
+        end
+        local data = scriptsList.hubApi("chat-get", payload)
+        if not data or not data.ok or type(data.messages) ~= "table" then
+            return
+        end
+        for _, m in ipairs(data.messages) do
+            if type(m) == "table" and type(m.id) == "number" and m.id > scriptsList.chatLastId then
+                scriptsList.chatLastId = m.id
+                scriptsList.chatAddMsg(m)
+            end
+        end
+    end
+
+    -- Envia el texto de la caja al servidor (max 200 caracteres).
+    scriptsList.chatSend = function()
+        local boxEl = scriptsList.chatBox
+        local statusEl = scriptsList.chatStatus
+        if not boxEl or not scriptsList.hubApi then return end
+        local text = tostring(boxEl.Text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if text == "" then
+            return
+        end
+        if #text > scriptsList.chatMaxChars then
+            text = string.sub(text, 1, scriptsList.chatMaxChars)
+        end
+        if statusEl then statusEl.Text = "" end
+        local data = scriptsList.hubApi("chat-send", {
+            username = player.Name,
+            displayName = player.DisplayName,
+            message = text,
+        })
+        if data and data.ok then
+            boxEl.Text = ""
+            if statusEl then statusEl.Text = T("chat_sent") end
+        else
+            if statusEl then statusEl.Text = T("chat_error") end
+        end
+    end
+
+    sendBtn.MouseButton1Click:Connect(function()
+        scriptsList.chatSend()
+    end)
+    -- Enter en la caja tambien envia.
+    box.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            scriptsList.chatSend()
+        end
+    end)
+    -- Al escribir se borra el estado anterior.
+    box:GetPropertyChangedSignal("Text"):Connect(function()
+        if scriptsList.chatStatus then scriptsList.chatStatus.Text = "" end
+    end)
+
+    -- Sondeo cada 5s mientras la pestana Chat esta visible. Para cuando
+    -- se cierra el hub (el panel ya no tiene Parent).
+    task.spawn(function()
+        while panel.Parent do
+            if currentView == "Chat" then
+                pcall(scriptsList.chatFetch, scriptsList.chatLastId)
+            end
+            task.wait(5)
+        end
+    end)
+end
+
 -- Encabezados de cada vista: ahora salen de LANGS (T("view_" .. view .. "_t") / T("view_" .. view .. "_s")).
 
 local function setView(view)
@@ -2827,6 +3068,7 @@ local function setView(view)
         homePanel.Visible = true
         suggPanel.Visible = false
         infoPanel.Visible = false
+        scriptsList.chatPanel.Visible = false
         updateHome()
     elseif view == "Scripts" or view == "Favoritos" then
         listScroll.Visible = true
@@ -2837,25 +3079,41 @@ local function setView(view)
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = false
+        scriptsList.chatPanel.Visible = false
     elseif view == "Juegos" then
         listScroll.Visible = true
         searchFrame.Visible = true -- buscador en Juegos (Brandon 2026-12-04, 24 juegos)
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = false
+        scriptsList.chatPanel.Visible = false
     elseif view == "Sugerencias" then
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = false
         suggPanel.Visible = true
         infoPanel.Visible = false
+        scriptsList.chatPanel.Visible = false
     elseif view == "Info" then
         listScroll.Visible = false
         searchFrame.Visible = false
         homePanel.Visible = false
         suggPanel.Visible = false
         infoPanel.Visible = true
+        scriptsList.chatPanel.Visible = false
         infoScriptsValue.Text = tostring(#scriptsList)
+    elseif view == "Chat" then
+        listScroll.Visible = false
+        searchFrame.Visible = false
+        homePanel.Visible = false
+        suggPanel.Visible = false
+        infoPanel.Visible = false
+        scriptsList.chatPanel.Visible = true
+        -- Carga inicial (los ultimos 50) al abrir el chat; el sondeo
+        -- de 5s trae los nuevos mientras la pestana esta visible.
+        task.spawn(function()
+            pcall(scriptsList.chatFetch, scriptsList.chatLastId)
+        end)
     end
     refreshList()
 end
@@ -3658,6 +3916,9 @@ scriptsList.applyLang = function()
     suggMineLabel.Text = T("sugg_mine")
     suggEmptyLabel.Text = T("sugg_none")
     suggHelpLabel.Text = T("sugg_help")
+    if scriptsList.chatBox then scriptsList.chatBox.PlaceholderText = T("chat_ph") end
+    if scriptsList.chatSendBtn then scriptsList.chatSendBtn.Text = T("chat_send") end
+    if scriptsList.chatEmptyLabel then scriptsList.chatEmptyLabel.Text = T("chat_empty") end
     if scriptsList.suggPrivacyLabel then scriptsList.suggPrivacyLabel.Text = T("sugg_privacy") end
     updateCatBtns()
     refreshMySuggestions()
