@@ -608,6 +608,7 @@ do
         boxCorner.Parent = box
 
         local title = Instance.new("TextLabel")
+        title.TextStrokeTransparency = 1
         title.Size = UDim2.new(1, -20, 0, 30)
         title.Position = UDim2.new(0, 10, 0, 12)
         title.BackgroundTransparency = 1
@@ -618,6 +619,7 @@ do
         title.Parent = box
 
         local msg = Instance.new("TextLabel")
+        msg.TextStrokeTransparency = 1
         msg.Size = UDim2.new(1, -24, 0, 150)
         msg.Position = UDim2.new(0, 12, 0, 46)
         msg.BackgroundTransparency = 1
@@ -643,6 +645,7 @@ do
         discBoxCorner.Parent = discBox
 
         local discTag = Instance.new("TextLabel")
+        discTag.TextStrokeTransparency = 1
         discTag.Size = UDim2.new(0, 80, 1, 0)
         discTag.Position = UDim2.new(0, 14, 0, 0)
         discTag.BackgroundTransparency = 1
@@ -654,6 +657,7 @@ do
         discTag.Parent = discBox
 
         local discLink = Instance.new("TextLabel")
+        discLink.TextStrokeTransparency = 1
         discLink.Size = UDim2.new(1, -112, 1, 0)
         discLink.Position = UDim2.new(0, 100, 0, 0)
         discLink.BackgroundTransparency = 1
@@ -665,6 +669,7 @@ do
         discLink.Parent = discBox
 
         local copyBtn = Instance.new("TextButton")
+        copyBtn.TextStrokeTransparency = 1
         copyBtn.Size = UDim2.new(0, 230, 0, 36)
         copyBtn.Position = UDim2.new(0, 12, 0, 252)
         copyBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -688,6 +693,7 @@ do
         end)
 
         local closeBtn = Instance.new("TextButton")
+        closeBtn.TextStrokeTransparency = 1
         closeBtn.Size = UDim2.new(0, 106, 0, 36)
         closeBtn.Position = UDim2.new(0, 250, 0, 252)
         closeBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
@@ -859,6 +865,7 @@ local function makeStars(parentFrame, count)
     for i = 1, count do
         local size = math.random(6, 11)
         local s = Instance.new("TextLabel")
+        s.TextStrokeTransparency = 1
         s.Size = UDim2.new(0, size, 0, size)
         s.Position = UDim2.new(math.random(), 0, math.random(), 0)
         s.BackgroundTransparency = 1
@@ -949,6 +956,7 @@ makeStars(sidebar, 4)
 
 -- Logo: estrella + STAR BABY SCRIPTS
 local logoStar = Instance.new("TextLabel")
+logoStar.TextStrokeTransparency = 1
 logoStar.Size = UDim2.new(1, 0, 0, 28)
 logoStar.Position = UDim2.new(0, 0, 0, 8)
 logoStar.BackgroundTransparency = 1
@@ -962,6 +970,7 @@ local logoStarTween = TweenService:Create(logoStar, TweenInfo.new(1, Enum.Easing
 logoStarTween:Play()
 
 local logoName = Instance.new("TextLabel")
+logoName.TextStrokeTransparency = 1
 logoName.Size = UDim2.new(1, 0, 0, 18)
 logoName.Position = UDim2.new(0, 0, 0, 36)
 logoName.BackgroundTransparency = 1
@@ -972,6 +981,7 @@ logoName.Text = "STAR BABY"
 logoName.Parent = sidebar
 
 local logoSub = Instance.new("TextLabel")
+logoSub.TextStrokeTransparency = 1
 logoSub.Size = UDim2.new(1, 0, 0, 14)
 logoSub.Position = UDim2.new(0, 0, 0, 54)
 logoSub.BackgroundTransparency = 1
@@ -993,6 +1003,7 @@ local navBtns = {}
 local navY = 76
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
+    b.TextStrokeTransparency = 1
     b.Size = UDim2.new(1, -16, 0, 20)
     b.Position = UDim2.new(0, 8, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -1011,6 +1022,7 @@ end
 
 -- Parte baja de la barra lateral: comunidad
 local commStar = Instance.new("TextLabel")
+commStar.TextStrokeTransparency = 1
 commStar.Size = UDim2.new(1, 0, 0, 16)
 commStar.Position = UDim2.new(0, 0, 1, -52)
 commStar.BackgroundTransparency = 1
@@ -1021,6 +1033,7 @@ commStar.Text = "★"
 commStar.Parent = sidebar
 
 local commName = Instance.new("TextLabel")
+commName.TextStrokeTransparency = 1
 commName.Size = UDim2.new(1, 0, 0, 14)
 commName.Position = UDim2.new(0, 0, 1, -36)
 commName.BackgroundTransparency = 1
@@ -1031,6 +1044,7 @@ commName.Text = "STAR BABY"
 commName.Parent = sidebar
 
 local commSub = Instance.new("TextLabel")
+commSub.TextStrokeTransparency = 1
 commSub.Size = UDim2.new(1, 0, 0, 14)
 commSub.Position = UDim2.new(0, 0, 1, -20)
 commSub.BackgroundTransparency = 1
@@ -1053,6 +1067,7 @@ makeStars(content, 6)
 
 -- Botones minimizar / cerrar (arriba a la derecha)
 local minBtn = Instance.new("TextButton")
+minBtn.TextStrokeTransparency = 1
 minBtn.Size = UDim2.new(0, 24, 0, 24)
 minBtn.Position = UDim2.new(1, -56, 0, 6)
 minBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
@@ -1075,6 +1090,7 @@ minStroke.Parent = minBtn
 
 -- Cerrar: blanco con X negra (negro, gris y blanco solamente, sin rojo)
 local closeBtn = Instance.new("TextButton")
+closeBtn.TextStrokeTransparency = 1
 closeBtn.Size = UDim2.new(0, 24, 0, 24)
 closeBtn.Position = UDim2.new(1, -30, 0, 6)
 closeBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -1091,6 +1107,7 @@ closeCorner.Parent = closeBtn
 
 -- Boton flotante para reabrir (arriba a la izquierda, no tapa el centro)
 local floatBtn = Instance.new("TextButton")
+floatBtn.TextStrokeTransparency = 1
 floatBtn.Name = "FloatBtn"
 floatBtn.Size = UDim2.new(0, 80, 0, 32)
 floatBtn.Position = UDim2.new(0, 10, 0, 60)
@@ -1131,6 +1148,7 @@ floatBtn.MouseButton1Click:Connect(showHub)
 
 -- Encabezado (titulo y subtitulo cambian en cada vista)
 local headerTitle = Instance.new("TextLabel")
+headerTitle.TextStrokeTransparency = 1
 headerTitle.Size = UDim2.new(1, -230, 0, 26)
 headerTitle.Position = UDim2.new(0, 14, 0, 6)
 headerTitle.BackgroundTransparency = 1
@@ -1155,6 +1173,7 @@ local headerShineTween = TweenService:Create(headerShine, TweenInfo.new(3, Enum.
 headerShineTween:Play()
 
 local headerSub = Instance.new("TextLabel")
+headerSub.TextStrokeTransparency = 1
 headerSub.Size = UDim2.new(1, -20, 0, 14)
 headerSub.Position = UDim2.new(0, 14, 0, 32)
 headerSub.BackgroundTransparency = 1
@@ -1174,6 +1193,7 @@ headerSub.Parent = content
 -- asi que aqui no tapa nada. Se crea DESPUES de headerTitle para que
 -- se vea por encima.
 scriptsList.langBtn = Instance.new("TextButton")
+scriptsList.langBtn.TextStrokeTransparency = 1
 scriptsList.langBtn.Size = UDim2.new(0, 60, 0, 22)
 scriptsList.langBtn.Position = UDim2.new(1, -200, 0, 28)
 scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -1207,6 +1227,7 @@ do
     local langs = {{"es", "Español"}, {"en", "English"}, {"pt", "Português"}}
     for i, pair in ipairs(langs) do
         local opt = Instance.new("TextButton")
+        opt.TextStrokeTransparency = 1
         opt.Size = UDim2.new(0, 110, 0, 26)
         opt.Position = UDim2.new(0, 0, 0, (i - 1) * 26)
         opt.BackgroundTransparency = 1
@@ -1258,6 +1279,7 @@ do
     end
 
     local lbl = Instance.new("TextLabel")
+    lbl.TextStrokeTransparency = 1
     lbl.Name = "KeyTimeLabel"
     lbl.Size = UDim2.new(0, 120, 0, 24)
     lbl.Position = UDim2.new(1, -182, 0, 6)
@@ -1296,6 +1318,7 @@ end
 -- Va en un bloque do para no gastar variables locales del archivo.
 do
     local lbl = Instance.new("TextLabel")
+    lbl.TextStrokeTransparency = 1
     lbl.Name = "OnlineLabel"
     lbl.Size = UDim2.new(0, 100, 0, 24)
     lbl.Position = UDim2.new(1, -290, 0, 6)
@@ -1497,6 +1520,7 @@ listPad.Parent = listScroll
 
 -- Mensaje cuando la lista esta vacia (el texto cambia segun la vista)
 local emptyLabel = Instance.new("TextLabel")
+emptyLabel.TextStrokeTransparency = 1
 emptyLabel.Size = UDim2.new(1, 0, 0, 170)
 emptyLabel.BackgroundTransparency = 1
 emptyLabel.Font = Enum.Font.Gotham
@@ -1528,6 +1552,7 @@ homeStroke.Transparency = 0.7
 homeStroke.Parent = homePanel
 
 local homeTitle = Instance.new("TextLabel")
+homeTitle.TextStrokeTransparency = 1
 homeTitle.Size = UDim2.new(1, -24, 0, 16)
 homeTitle.Position = UDim2.new(0, 12, 0, 14)
 homeTitle.BackgroundTransparency = 1
@@ -1559,6 +1584,7 @@ homeAvatarStroke.Parent = homeAvatar
 
 -- Bloque de identidad: usuario, Display Name, ID y fecha
 local homeUserName = Instance.new("TextLabel")
+homeUserName.TextStrokeTransparency = 1
 homeUserName.Size = UDim2.new(0, 150, 0, 18)
 homeUserName.Position = UDim2.new(0, 88, 0, 40)
 homeUserName.BackgroundTransparency = 1
@@ -1570,6 +1596,7 @@ homeUserName.Text = "@" .. player.Name
 homeUserName.Parent = homePanel
 
 local homeDisplayName = Instance.new("TextLabel")
+homeDisplayName.TextStrokeTransparency = 1
 homeDisplayName.Size = UDim2.new(0, 150, 0, 16)
 homeDisplayName.Position = UDim2.new(0, 88, 0, 58)
 homeDisplayName.BackgroundTransparency = 1
@@ -1581,6 +1608,7 @@ homeDisplayName.Text = player.DisplayName
 homeDisplayName.Parent = homePanel
 
 local homeUserId = Instance.new("TextLabel")
+homeUserId.TextStrokeTransparency = 1
 homeUserId.Size = UDim2.new(0, 150, 0, 16)
 homeUserId.Position = UDim2.new(0, 88, 0, 74)
 homeUserId.BackgroundTransparency = 1
@@ -1592,6 +1620,7 @@ homeUserId.Text = "ID: " .. tostring(player.UserId)
 homeUserId.Parent = homePanel
 
 local homeSince = Instance.new("TextLabel")
+homeSince.TextStrokeTransparency = 1
 homeSince.Size = UDim2.new(0, 150, 0, 16)
 homeSince.Position = UDim2.new(0, 88, 0, 90)
 homeSince.BackgroundTransparency = 1
@@ -1651,6 +1680,7 @@ do
     eventBoxStroke.Parent = eventBox
 
     local eventTag = Instance.new("TextLabel")
+    eventTag.TextStrokeTransparency = 1
     eventTag.Size = UDim2.new(1, -16, 0, 12)
     eventTag.Position = UDim2.new(0, 8, 0, 8)
     eventTag.BackgroundTransparency = 1
@@ -1662,6 +1692,7 @@ do
     eventTag.Parent = eventBox
 
     local eventTitle = Instance.new("TextLabel")
+    eventTitle.TextStrokeTransparency = 1
     eventTitle.Size = UDim2.new(1, -16, 0, 16)
     eventTitle.Position = UDim2.new(0, 8, 0, 24)
     eventTitle.BackgroundTransparency = 1
@@ -1673,6 +1704,7 @@ do
     eventTitle.Parent = eventBox
 
     local eventDate = Instance.new("TextLabel")
+    eventDate.TextStrokeTransparency = 1
     eventDate.Size = UDim2.new(1, -16, 0, 14)
     eventDate.Position = UDim2.new(0, 8, 0, 42)
     eventDate.BackgroundTransparency = 1
@@ -1684,6 +1716,7 @@ do
     eventDate.Parent = eventBox
 
     local eventCount = Instance.new("TextLabel")
+    eventCount.TextStrokeTransparency = 1
     eventCount.Size = UDim2.new(1, -16, 0, 12)
     eventCount.Position = UDim2.new(0, 8, 0, 58)
     eventCount.BackgroundTransparency = 1
@@ -1726,6 +1759,7 @@ local function makeStatBox(x, captionText)
     bs.Transparency = 0.6
     bs.Parent = box
     local v = Instance.new("TextLabel")
+    v.TextStrokeTransparency = 1
     v.Size = UDim2.new(1, 0, 0, 22)
     v.Position = UDim2.new(0, 0, 0, 6)
     v.BackgroundTransparency = 1
@@ -1736,6 +1770,7 @@ local function makeStatBox(x, captionText)
     v.Text = "0"
     v.Parent = box
     local c = Instance.new("TextLabel")
+    c.TextStrokeTransparency = 1
     c.Size = UDim2.new(1, 0, 0, 12)
     c.Position = UDim2.new(0, 0, 0, 32)
     c.BackgroundTransparency = 1
@@ -1845,6 +1880,7 @@ local selectedCategory = "Nueva idea"
 
 -- Etiqueta de categoria
 local suggCatLabel = Instance.new("TextLabel")
+suggCatLabel.TextStrokeTransparency = 1
 suggCatLabel.Size = UDim2.new(1, 0, 0, 16)
 suggCatLabel.BackgroundTransparency = 1
 suggCatLabel.Font = Enum.Font.GothamBold
@@ -1878,6 +1914,7 @@ for i, cat in ipairs(SUGGESTION_CATEGORIES) do
     local col = (i - 1) % 2
     local row = math.floor((i - 1) / 2)
     local b = Instance.new("TextButton")
+    b.TextStrokeTransparency = 1
     b.Size = UDim2.new(0, 190, 0, 28)
     b.Position = UDim2.new(0, col * 196, 0, row * 34)
     b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -1905,6 +1942,7 @@ updateCatBtns()
 
 -- Etiqueta del texto
 local suggTextLabel = Instance.new("TextLabel")
+suggTextLabel.TextStrokeTransparency = 1
 suggTextLabel.Size = UDim2.new(1, 0, 0, 16)
 suggTextLabel.BackgroundTransparency = 1
 suggTextLabel.Font = Enum.Font.GothamBold
@@ -1947,6 +1985,7 @@ suggTextStroke.Parent = suggTextBox
 
 -- Contador de caracteres
 local suggCounter = Instance.new("TextLabel")
+suggCounter.TextStrokeTransparency = 1
 suggCounter.Size = UDim2.new(1, 0, 0, 14)
 suggCounter.BackgroundTransparency = 1
 suggCounter.Font = Enum.Font.Gotham
@@ -1965,6 +2004,7 @@ end)
 -- Se muestra antes del boton ENVIAR para que el usuario lo vea.
 do
     local lbl = Instance.new("TextLabel")
+    lbl.TextStrokeTransparency = 1
     lbl.Size = UDim2.new(1, 0, 0, 28)
     lbl.BackgroundTransparency = 1
     lbl.Font = Enum.Font.Gotham
@@ -1980,6 +2020,7 @@ end
 
 -- Boton enviar
 local suggSendBtn = Instance.new("TextButton")
+suggSendBtn.TextStrokeTransparency = 1
 suggSendBtn.Size = UDim2.new(1, 0, 0, 32)
 suggSendBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 suggSendBtn.BorderSizePixel = 0
@@ -1995,6 +2036,7 @@ suggSendCorner.Parent = suggSendBtn
 
 -- Estado / confirmacion
 local suggStatus = Instance.new("TextLabel")
+suggStatus.TextStrokeTransparency = 1
 suggStatus.Size = UDim2.new(1, 0, 0, 16)
 suggStatus.BackgroundTransparency = 1
 suggStatus.Font = Enum.Font.Gotham
@@ -2014,6 +2056,7 @@ suggDivider.Parent = suggPanel
 
 -- Mis sugerencias (las que TU enviaste desde este dispositivo)
 local suggMineLabel = Instance.new("TextLabel")
+suggMineLabel.TextStrokeTransparency = 1
 suggMineLabel.Size = UDim2.new(1, 0, 0, 16)
 suggMineLabel.BackgroundTransparency = 1
 suggMineLabel.Font = Enum.Font.GothamBold
@@ -2030,6 +2073,7 @@ suggListFrame.Visible = false
 suggListFrame.Parent = suggPanel
 
 local suggEmptyLabel = Instance.new("TextLabel")
+suggEmptyLabel.TextStrokeTransparency = 1
 suggEmptyLabel.Size = UDim2.new(1, 0, 0, 16)
 suggEmptyLabel.BackgroundTransparency = 1
 suggEmptyLabel.Font = Enum.Font.Gotham
@@ -2066,6 +2110,7 @@ local function refreshMySuggestions()
             rc.CornerRadius = UDim.new(0, 6)
             rc.Parent = row
             local txt = Instance.new("TextLabel")
+            txt.TextStrokeTransparency = 1
             txt.Size = UDim2.new(1, -36, 1, 0)
             txt.Position = UDim2.new(0, 0, 0, 0)
             txt.BackgroundTransparency = 1
@@ -2082,6 +2127,7 @@ local function refreshMySuggestions()
             -- lo que ya se mando al Discord de Brandon se queda ahi).
             -- Es una X: el lapiz no se ve en Roblox (sale un cuadrito).
             local delBtn = Instance.new("TextButton")
+            delBtn.TextStrokeTransparency = 1
             delBtn.Size = UDim2.new(0, 24, 0, 20)
             delBtn.Position = UDim2.new(1, -28, 0, 4)
             delBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
@@ -2112,6 +2158,7 @@ end
 
 -- Ayuda corta (para no perder el soporte que estaba en Ayuda)
 local suggHelpLabel = Instance.new("TextLabel")
+suggHelpLabel.TextStrokeTransparency = 1
 suggHelpLabel.Size = UDim2.new(1, 0, 0, 28)
 suggHelpLabel.BackgroundTransparency = 1
 suggHelpLabel.Font = Enum.Font.Gotham
@@ -2185,6 +2232,7 @@ infoStroke.Transparency = 0.7
 infoStroke.Parent = infoPanel
 
 local infoTitle = Instance.new("TextLabel")
+infoTitle.TextStrokeTransparency = 1
 infoTitle.Size = UDim2.new(1, -24, 0, 16)
 infoTitle.Position = UDim2.new(0, 12, 0, 12)
 infoTitle.BackgroundTransparency = 1
@@ -2198,6 +2246,7 @@ infoTitle.Parent = infoPanel
 -- Fila de info: etiqueta a la izquierda, valor a la derecha
 local function makeInfoRow(y, labelText, valueText, storeKey)
     local l = Instance.new("TextLabel")
+    l.TextStrokeTransparency = 1
     l.Size = UDim2.new(0, 90, 0, 18)
     l.Position = UDim2.new(0, 12, 0, y)
     l.BackgroundTransparency = 1
@@ -2209,6 +2258,7 @@ local function makeInfoRow(y, labelText, valueText, storeKey)
     l.Parent = infoPanel
     if storeKey then scriptsList[storeKey] = l end
     local v = Instance.new("TextLabel")
+    v.TextStrokeTransparency = 1
     v.Size = UDim2.new(1, -110, 0, 18)
     v.Position = UDim2.new(0, 102, 0, y)
     v.BackgroundTransparency = 1
@@ -2231,6 +2281,7 @@ local infoScriptsValue = makeInfoRow(76, T("info_scripts_row"), tostring(#script
 do
     local DISCORD_URL = "https://discord.gg/UHyqnW2cE7"
     local dl = Instance.new("TextLabel")
+    dl.TextStrokeTransparency = 1
     dl.Size = UDim2.new(0, 90, 0, 18)
     dl.Position = UDim2.new(0, 12, 0, 96)
     dl.BackgroundTransparency = 1
@@ -2241,6 +2292,7 @@ do
     dl.Text = "Discord"
     dl.Parent = infoPanel
     local dv = Instance.new("TextButton")
+    dv.TextStrokeTransparency = 1
     dv.Size = UDim2.new(1, -110, 0, 18)
     dv.Position = UDim2.new(0, 102, 0, 96)
     dv.BackgroundTransparency = 1
@@ -2279,6 +2331,7 @@ infoDivider.BorderSizePixel = 0
 infoDivider.Parent = infoPanel
 
 local infoPageLabel = Instance.new("TextLabel")
+infoPageLabel.TextStrokeTransparency = 1
 infoPageLabel.Size = UDim2.new(1, -24, 0, 12)
 infoPageLabel.Position = UDim2.new(0, 12, 0, 126)
 infoPageLabel.BackgroundTransparency = 1
@@ -2290,6 +2343,7 @@ infoPageLabel.Text = T("info_page")
 infoPageLabel.Parent = infoPanel
 
 local infoPageUrl = Instance.new("TextLabel")
+infoPageUrl.TextStrokeTransparency = 1
 infoPageUrl.Size = UDim2.new(1, -24, 0, 14)
 infoPageUrl.Position = UDim2.new(0, 12, 0, 140)
 infoPageUrl.BackgroundTransparency = 1
@@ -2302,6 +2356,7 @@ infoPageUrl.Parent = infoPanel
 
 -- Boton para copiar el link de la pagina
 local copyPageBtn = Instance.new("TextButton")
+copyPageBtn.TextStrokeTransparency = 1
 copyPageBtn.Size = UDim2.new(1, -16, 0, 32)
 copyPageBtn.Position = UDim2.new(0, 8, 1, -40)
 copyPageBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2352,6 +2407,7 @@ statusStroke.Transparency = 0.7
 statusStroke.Parent = statusBar
 
 local statusText = Instance.new("TextLabel")
+statusText.TextStrokeTransparency = 1
 statusText.Size = UDim2.new(0, 120, 1, 0)
 statusText.Position = UDim2.new(0, 10, 0, 0)
 statusText.BackgroundTransparency = 1
@@ -2364,6 +2420,7 @@ statusText.Text = T("info_status")
 statusText.Parent = statusBar
 
 local statusCount = Instance.new("TextLabel")
+statusCount.TextStrokeTransparency = 1
 statusCount.Size = UDim2.new(0, 120, 1, 0)
 statusCount.Position = UDim2.new(0, 141, 0, 0)
 statusCount.BackgroundTransparency = 1
@@ -2376,6 +2433,7 @@ statusCount.Text = T("info_scripts") .. "0"
 statusCount.Parent = statusBar
 
 local statusBrand = Instance.new("TextLabel")
+statusBrand.TextStrokeTransparency = 1
 statusBrand.Size = UDim2.new(0, 120, 1, 0)
 statusBrand.Position = UDim2.new(0, 272, 0, 0)
 statusBrand.BackgroundTransparency = 1
@@ -2410,6 +2468,7 @@ ownerStroke.Transparency = 0.7
 ownerStroke.Parent = ownerPanel
 
 local ownerTitle = Instance.new("TextLabel")
+ownerTitle.TextStrokeTransparency = 1
 ownerTitle.Size = UDim2.new(1, -24, 0, 16)
 ownerTitle.Position = UDim2.new(0, 12, 0, 12)
 ownerTitle.BackgroundTransparency = 1
@@ -2423,6 +2482,7 @@ ownerTitle.Parent = ownerPanel
 -- Fila de info del propietario: etiqueta a la izquierda, valor a la derecha
 local function makeOwnerRow(y, labelText, valueText)
     local l = Instance.new("TextLabel")
+    l.TextStrokeTransparency = 1
     l.Size = UDim2.new(0, 90, 0, 18)
     l.Position = UDim2.new(0, 12, 0, y)
     l.BackgroundTransparency = 1
@@ -2433,6 +2493,7 @@ local function makeOwnerRow(y, labelText, valueText)
     l.Text = labelText
     l.Parent = ownerPanel
     local v = Instance.new("TextLabel")
+    v.TextStrokeTransparency = 1
     v.Size = UDim2.new(1, -110, 0, 18)
     v.Position = UDim2.new(0, 102, 0, y)
     v.BackgroundTransparency = 1
@@ -2457,6 +2518,7 @@ ownerDivider.BorderSizePixel = 0
 ownerDivider.Parent = ownerPanel
 
 local changePassBtn = Instance.new("TextButton")
+changePassBtn.TextStrokeTransparency = 1
 changePassBtn.Size = UDim2.new(1, -16, 0, 28)
 changePassBtn.Position = UDim2.new(0, 8, 0, 86)
 changePassBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2472,6 +2534,7 @@ changePassCorner.CornerRadius = UDim.new(0, 8)
 changePassCorner.Parent = changePassBtn
 
 local resetBtn = Instance.new("TextButton")
+resetBtn.TextStrokeTransparency = 1
 resetBtn.Size = UDim2.new(1, -16, 0, 28)
 resetBtn.Position = UDim2.new(0, 8, 0, 120)
 resetBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2487,6 +2550,7 @@ resetCorner.CornerRadius = UDim.new(0, 8)
 resetCorner.Parent = resetBtn
 
 local ownerBackBtn = Instance.new("TextButton")
+ownerBackBtn.TextStrokeTransparency = 1
 ownerBackBtn.Size = UDim2.new(1, -16, 0, 28)
 ownerBackBtn.Position = UDim2.new(0, 8, 0, 154)
 ownerBackBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -2527,6 +2591,7 @@ lockStroke.Transparency = 0.7
 lockStroke.Parent = ownerLockFrame
 
 local lockTitle = Instance.new("TextLabel")
+lockTitle.TextStrokeTransparency = 1
 lockTitle.Size = UDim2.new(1, -24, 0, 16)
 lockTitle.Position = UDim2.new(0, 12, 0, 12)
 lockTitle.BackgroundTransparency = 1
@@ -2591,6 +2656,7 @@ lockPass2Stroke.Transparency = 0.4
 lockPass2Stroke.Parent = lockPassBox2
 
 local lockStatus = Instance.new("TextLabel")
+lockStatus.TextStrokeTransparency = 1
 lockStatus.Size = UDim2.new(1, -16, 0, 12)
 lockStatus.Position = UDim2.new(0, 8, 0, 120)
 lockStatus.BackgroundTransparency = 1
@@ -2602,6 +2668,7 @@ lockStatus.Text = ""
 lockStatus.Parent = ownerLockFrame
 
 local lockActionBtn = Instance.new("TextButton")
+lockActionBtn.TextStrokeTransparency = 1
 lockActionBtn.Size = UDim2.new(1, -16, 0, 30)
 lockActionBtn.Position = UDim2.new(0, 8, 0, 138)
 lockActionBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2617,6 +2684,7 @@ lockActionCorner.CornerRadius = UDim.new(0, 8)
 lockActionCorner.Parent = lockActionBtn
 
 local lockCancelBtn = Instance.new("TextButton")
+lockCancelBtn.TextStrokeTransparency = 1
 lockCancelBtn.Size = UDim2.new(1, -16, 0, 24)
 lockCancelBtn.Position = UDim2.new(0, 8, 0, 174)
 lockCancelBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -2902,6 +2970,7 @@ do
 
     -- Boton Enviar.
     local sendBtn = Instance.new("TextButton")
+    sendBtn.TextStrokeTransparency = 1
     sendBtn.Size = UDim2.new(0, 76, 0, 28)
     sendBtn.Position = UDim2.new(1, -84, 0, 152)
     sendBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -3155,6 +3224,7 @@ scriptsList.makeRow = function(info)
     rowStroke.Parent = row
 
     local icon = Instance.new("TextLabel")
+    icon.TextStrokeTransparency = 1
     icon.Size = UDim2.new(0, 36, 0, 36)
     icon.Position = UDim2.new(0, 8, 0, 8)
     icon.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
@@ -3170,6 +3240,7 @@ scriptsList.makeRow = function(info)
     iconCorner.Parent = icon
 
     local nameLabel = Instance.new("TextLabel")
+    nameLabel.TextStrokeTransparency = 1
     nameLabel.Size = UDim2.new(1, -100, 0, 18)
     nameLabel.Position = UDim2.new(0, 52, 0, 8)
     nameLabel.BackgroundTransparency = 1
@@ -3184,6 +3255,7 @@ scriptsList.makeRow = function(info)
     -- Va en la zona 3 (fila de etiquetas, abajo), no junto al nombre:
     -- antes estaba en (1,-212, 0, 8) y el nombre pasaba por debajo de ella.
     local keyBadge = Instance.new("TextLabel")
+    keyBadge.TextStrokeTransparency = 1
     keyBadge.Size = UDim2.new(0, 62, 0, 16)
     keyBadge.Position = UDim2.new(0, 52, 0, 64)
     keyBadge.BorderSizePixel = 0
@@ -3211,6 +3283,7 @@ scriptsList.makeRow = function(info)
     keyStroke.Parent = keyBadge
 
     local descLabel = Instance.new("TextLabel")
+    descLabel.TextStrokeTransparency = 1
     descLabel.Size = UDim2.new(1, -172, 0, 30)
     descLabel.Position = UDim2.new(0, 52, 0, 30)
     descLabel.BackgroundTransparency = 1
@@ -3224,6 +3297,7 @@ scriptsList.makeRow = function(info)
     descLabel.Parent = row
 
     local runBtn = Instance.new("TextButton")
+    runBtn.TextStrokeTransparency = 1
     runBtn.Size = UDim2.new(0, 72, 0, 26)
     runBtn.Position = UDim2.new(1, -112, 0, 26)
     runBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -3239,6 +3313,7 @@ scriptsList.makeRow = function(info)
     runCorner.Parent = runBtn
 
     local favBtn = Instance.new("TextButton")
+    favBtn.TextStrokeTransparency = 1
     favBtn.Size = UDim2.new(0, 26, 0, 26)
     favBtn.Position = UDim2.new(1, -34, 0, 26)
     favBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -3261,6 +3336,7 @@ scriptsList.makeRow = function(info)
 
     -- Boton Reportar: va en la zona 3, debajo de Ejecutar.
     local reportBtn = Instance.new("TextButton")
+    reportBtn.TextStrokeTransparency = 1
     reportBtn.Size = UDim2.new(0, 72, 0, 16)
     reportBtn.Position = UDim2.new(1, -112, 0, 64)
     reportBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -3387,6 +3463,7 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
             local row = rowFrames[info.name]
             if row then
                 local newBadge = Instance.new("TextLabel")
+                newBadge.TextStrokeTransparency = 1
                 newBadge.Size = UDim2.new(0, 34, 0, 16)
                 newBadge.Position = UDim2.new(0, 118, 0, 64)
                 newBadge.BorderSizePixel = 0
@@ -3453,6 +3530,7 @@ scriptsList.applyRecommended = function()
         return
     end
     local recBadge = Instance.new("TextLabel")
+    recBadge.TextStrokeTransparency = 1
     recBadge.Size = UDim2.new(0, 78, 0, 16)
     -- A la derecha de SIN KEY (x=118); si el script tambien lleva NUEVO
     -- (x=118..152), se corre a x=156 para no taparla. Antes estaba en
@@ -3590,6 +3668,7 @@ if not isKeyValid() then
     -- La X solo cierra esta ventana, el hub sigue bloqueado sin key.
     do
         local crown = Instance.new("TextLabel")
+        crown.TextStrokeTransparency = 1
         crown.Size = UDim2.new(0, 44, 0, 44)
         crown.Position = UDim2.new(0, 14, 0, 8)
         crown.BackgroundTransparency = 1
@@ -3600,6 +3679,7 @@ if not isKeyValid() then
         crown.Parent = keyBox
 
         local xbtn = Instance.new("TextButton")
+        xbtn.TextStrokeTransparency = 1
         xbtn.Size = UDim2.new(0, 28, 0, 28)
         xbtn.Position = UDim2.new(1, -38, 0, 10)
         xbtn.BackgroundTransparency = 1
@@ -3614,6 +3694,7 @@ if not isKeyValid() then
     end
 
     local keyTitle = Instance.new("TextLabel")
+    keyTitle.TextStrokeTransparency = 1
     keyTitle.Size = UDim2.new(1, -20, 0, 32)
     keyTitle.Position = UDim2.new(0, 10, 0, 14)
     keyTitle.BackgroundTransparency = 1
@@ -3624,6 +3705,7 @@ if not isKeyValid() then
     keyTitle.Parent = keyBox
 
     local keySub = Instance.new("TextLabel")
+    keySub.TextStrokeTransparency = 1
     keySub.Size = UDim2.new(1, -20, 0, 20)
     keySub.Position = UDim2.new(0, 10, 0, 50)
     keySub.BackgroundTransparency = 1
@@ -3634,6 +3716,7 @@ if not isKeyValid() then
     keySub.Parent = keyBox
 
     local keyInput = Instance.new("TextBox")
+    keyInput.TextStrokeTransparency = 1
     keyInput.Size = UDim2.new(1, -40, 0, 42)
     keyInput.Position = UDim2.new(0, 20, 0, 80)
     keyInput.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -3641,6 +3724,7 @@ if not isKeyValid() then
     keyInput.TextSize = 15
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyInput.PlaceholderText = T("key_ph")
+    keyInput.PlaceholderColor3 = Color3.fromRGB(180, 180, 180)
     keyInput.Text = ""
     keyInput.ClearTextOnFocus = false
     keyInput.Parent = keyBox
@@ -3655,6 +3739,7 @@ if not isKeyValid() then
     keyInputStroke.Parent = keyInput
 
     local keyEnterBtn = Instance.new("TextButton")
+    keyEnterBtn.TextStrokeTransparency = 1
     keyEnterBtn.Size = UDim2.new(1, -40, 0, 48)
     keyEnterBtn.Position = UDim2.new(0, 20, 0, 220)
     keyEnterBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
@@ -3677,6 +3762,7 @@ if not isKeyValid() then
     end
 
     local keyStatus = Instance.new("TextLabel")
+    keyStatus.TextStrokeTransparency = 1
     keyStatus.Size = UDim2.new(1, -20, 0, 18)
     keyStatus.Position = UDim2.new(0, 10, 0, 128)
     keyStatus.BackgroundTransparency = 1
@@ -3691,6 +3777,7 @@ if not isKeyValid() then
     do
         local DISCORD_URL = "https://discord.gg/UHyqnW2cE7"
         local dbtn = Instance.new("TextButton")
+        dbtn.TextStrokeTransparency = 1
         dbtn.Size = UDim2.new(1, -40, 0, 54)
         dbtn.Position = UDim2.new(0, 20, 0, 154)
         dbtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
@@ -3712,6 +3799,7 @@ if not isKeyValid() then
         dbtnStroke.Parent = dbtn
 
         local dbtnTitle = Instance.new("TextLabel")
+        dbtnTitle.TextStrokeTransparency = 1
         dbtnTitle.Size = UDim2.new(1, -50, 0, 20)
         dbtnTitle.Position = UDim2.new(0, 12, 0, 7)
         dbtnTitle.BackgroundTransparency = 1
@@ -3723,6 +3811,7 @@ if not isKeyValid() then
         dbtnTitle.Parent = dbtn
 
         local dbtnSub = Instance.new("TextLabel")
+        dbtnSub.TextStrokeTransparency = 1
         dbtnSub.Size = UDim2.new(1, -50, 0, 16)
         dbtnSub.Position = UDim2.new(0, 12, 0, 29)
         dbtnSub.BackgroundTransparency = 1
@@ -3734,6 +3823,7 @@ if not isKeyValid() then
         dbtnSub.Parent = dbtn
 
         local dbtnArrow = Instance.new("TextLabel")
+        dbtnArrow.TextStrokeTransparency = 1
         dbtnArrow.Size = UDim2.new(0, 24, 0, 24)
         dbtnArrow.Position = UDim2.new(1, -32, 0, 15)
         dbtnArrow.BackgroundTransparency = 1
@@ -3782,6 +3872,7 @@ if not isKeyValid() then
         pillStroke.Parent = pill
 
         local trust = Instance.new("TextLabel")
+        trust.TextStrokeTransparency = 1
         trust.Size = UDim2.new(1, -16, 1, 0)
         trust.Position = UDim2.new(0, 8, 0, 0)
         trust.BackgroundTransparency = 1
@@ -3795,6 +3886,7 @@ if not isKeyValid() then
     -- Link del Discord con la invitacion en morado (como en la foto)
     do
         local dpre = Instance.new("TextLabel")
+        dpre.TextStrokeTransparency = 1
         dpre.Size = UDim2.new(0, 170, 0, 18)
         dpre.Position = UDim2.new(0.5, -170, 0, 308)
         dpre.BackgroundTransparency = 1
@@ -3806,6 +3898,7 @@ if not isKeyValid() then
         dpre.Parent = keyBox
 
         local dinv = Instance.new("TextLabel")
+        dinv.TextStrokeTransparency = 1
         dinv.Size = UDim2.new(0, 170, 0, 18)
         dinv.Position = UDim2.new(0.5, 0, 0, 308)
         dinv.BackgroundTransparency = 1
