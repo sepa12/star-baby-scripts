@@ -354,7 +354,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dic",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -408,7 +408,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT ADMIN ABUSE", admin_date = "Sat Dec 12",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -462,7 +462,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dez",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -1295,7 +1295,7 @@ do
     task.spawn(function()
         while lbl.Parent do
             lbl.Text = fmtKeyLeft()
-            if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.eventCountdownText() end
+            if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.adminCountdownText() end
             task.wait(30)
         end
     end)
@@ -1304,7 +1304,7 @@ do
     -- loop de arriba solo lo actualiza cada 30s).
     scriptsList.refreshKey = function()
         lbl.Text = fmtKeyLeft()
-        if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.eventCountdownText() end
+        if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.adminCountdownText() end
     end
 end
 
@@ -1656,16 +1656,40 @@ scriptsList.eventCountdownText = function()
     end
 end
 
--- Aviso del evento A Strange Chill (5 dic, 8:00 AM): va en el hueco a la
--- derecha de los datos del usuario, que Brandon marco en su captura.
--- TEMPORAL: quitar despues del 10 dic (cuando termina el evento).
+-- Proximo Admin Abuse: sabado 12 dic 2026, 15:00 UTC (8 AM Phoenix).
+-- ADMIN_TS verificado: 1797087600 = sab 12 dic 15:00 UTC. La cuenta
+-- regresiva usa el mismo formato que la del evento ("Faltan Xd Xh").
+-- NO se muestra la hora en el banner (Brandon 2026-12-05): solo la
+-- fecha y la cuenta regresiva en vivo.
+scriptsList.ADMIN_TS = 1797087600
+scriptsList.adminCountdownText = function()
+    local left = scriptsList.ADMIN_TS - os.time()
+    if left <= 0 then
+        return T("count_live")
+    end
+    local d = math.floor(left / 86400)
+    local h = math.floor((left % 86400) / 3600)
+    local m = math.floor((left % 3600) / 60)
+    if d > 0 then
+        return T("count_left") .. d .. "d " .. h .. "h"
+    elseif h > 0 then
+        return T("count_left") .. h .. "h " .. m .. "m"
+    else
+        return T("count_left") .. m .. "m"
+    end
+end
+
+-- Cuenta al proximo Admin Abuse: va en el hueco a la derecha de los
+-- datos del usuario. TEMPORAL: actualizar o quitar despues del 12 dic.
 -- Sin "❄": ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
+-- Diseno navidad: azul noche de invierno con acento azul hielo (el look
+-- de nieve que Brandon aprobo para el evento). Sin rojo/verde.
 -- Va en un bloque do para no gastar locales del chunk (limite 200).
 do
     local eventBox = Instance.new("Frame")
     eventBox.Size = UDim2.new(0, 140, 0, 76)
     eventBox.Position = UDim2.new(0, 250, 0, 40)
-    eventBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    eventBox.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
     eventBox.BorderSizePixel = 0
     eventBox.Parent = homePanel
 
@@ -1674,7 +1698,7 @@ do
     eventBoxCorner.Parent = eventBox
 
     local eventBoxStroke = Instance.new("UIStroke")
-    eventBoxStroke.Color = Color3.fromRGB(255, 255, 255)
+    eventBoxStroke.Color = Color3.fromRGB(150, 200, 255)
     eventBoxStroke.Thickness = 1
     eventBoxStroke.Transparency = 0.6
     eventBoxStroke.Parent = eventBox
@@ -1682,65 +1706,50 @@ do
     local eventTag = Instance.new("TextLabel")
     eventTag.TextStrokeTransparency = 1
     eventTag.Size = UDim2.new(1, -16, 0, 12)
-    eventTag.Position = UDim2.new(0, 8, 0, 6)
+    eventTag.Position = UDim2.new(0, 8, 0, 8)
     eventTag.BackgroundTransparency = 1
     eventTag.Font = Enum.Font.GothamBold
     eventTag.TextSize = 10
-    eventTag.TextColor3 = Color3.fromRGB(255, 255, 255)
+    eventTag.TextColor3 = Color3.fromRGB(150, 200, 255)
     eventTag.TextXAlignment = Enum.TextXAlignment.Left
-    eventTag.Text = T("event_tag")
+    eventTag.Text = T("admin_tag")
     eventTag.Parent = eventBox
 
     local eventTitle = Instance.new("TextLabel")
     eventTitle.TextStrokeTransparency = 1
     eventTitle.Size = UDim2.new(1, -16, 0, 16)
-    eventTitle.Position = UDim2.new(0, 8, 0, 20)
+    eventTitle.Position = UDim2.new(0, 8, 0, 24)
     eventTitle.BackgroundTransparency = 1
     eventTitle.Font = Enum.Font.GothamBold
     eventTitle.TextSize = 13
     eventTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventTitle.TextXAlignment = Enum.TextXAlignment.Left
-    eventTitle.Text = "A Strange Chill"
+    eventTitle.Text = "Admin Abuse"
     eventTitle.Parent = eventBox
 
     local eventDate = Instance.new("TextLabel")
     eventDate.TextStrokeTransparency = 1
-    eventDate.Size = UDim2.new(1, -16, 0, 12)
-    eventDate.Position = UDim2.new(0, 8, 0, 36)
+    eventDate.Size = UDim2.new(1, -16, 0, 14)
+    eventDate.Position = UDim2.new(0, 8, 0, 42)
     eventDate.BackgroundTransparency = 1
     eventDate.Font = Enum.Font.Gotham
     eventDate.TextSize = 11
     eventDate.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventDate.TextXAlignment = Enum.TextXAlignment.Left
-    eventDate.Text = T("event_date") .. scriptsList.EVENT_TIME
+    eventDate.Text = T("admin_date")
     eventDate.Parent = eventBox
 
     local eventCount = Instance.new("TextLabel")
     eventCount.TextStrokeTransparency = 1
     eventCount.Size = UDim2.new(1, -16, 0, 12)
-    eventCount.Position = UDim2.new(0, 8, 0, 48)
+    eventCount.Position = UDim2.new(0, 8, 0, 58)
     eventCount.BackgroundTransparency = 1
     eventCount.Font = Enum.Font.GothamBold
     eventCount.TextSize = 10
     eventCount.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventCount.TextXAlignment = Enum.TextXAlignment.Left
-    eventCount.Text = scriptsList.eventCountdownText()
+    eventCount.Text = scriptsList.adminCountdownText()
     eventCount.Parent = eventBox
-
-    -- Linea Admin Abuse (Brandon 2026-12-05): el admin abuse fue hoy
-    -- a la misma hora del evento (8:00 AM Phoenix). Sin traduccion:
-    -- "ADMIN ABUSE" es el nombre del evento en los 3 idiomas.
-    local eventAdmin = Instance.new("TextLabel")
-    eventAdmin.TextStrokeTransparency = 1
-    eventAdmin.Size = UDim2.new(1, -16, 0, 12)
-    eventAdmin.Position = UDim2.new(0, 8, 0, 60)
-    eventAdmin.BackgroundTransparency = 1
-    eventAdmin.Font = Enum.Font.GothamBold
-    eventAdmin.TextSize = 10
-    eventAdmin.TextColor3 = Color3.fromRGB(255, 255, 255)
-    eventAdmin.TextXAlignment = Enum.TextXAlignment.Left
-    eventAdmin.Text = "★ ADMIN ABUSE • " .. scriptsList.EVENT_TIME
-    eventAdmin.Parent = eventBox
 
     -- Referencias para que applyLang las actualice al cambiar de idioma.
     scriptsList.eventTag = eventTag
@@ -4013,9 +4022,9 @@ scriptsList.applyLang = function()
     searchBox.PlaceholderText = T("search_ph")
     homeTitle.Text = T("home_title")
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
-    if scriptsList.eventTag then scriptsList.eventTag.Text = T("event_tag") end
-    if scriptsList.eventDate then scriptsList.eventDate.Text = T("event_date") .. scriptsList.EVENT_TIME end
-    if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.eventCountdownText() end
+    if scriptsList.eventTag then scriptsList.eventTag.Text = T("admin_tag") end
+    if scriptsList.eventDate then scriptsList.eventDate.Text = T("admin_date") end
+    if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.adminCountdownText() end
     local execCap = homeExecuted.Parent:FindFirstChild("Caption")
     if execCap then execCap.Text = T("home_exec") end
     local favCap = homeFavs.Parent:FindFirstChild("Caption")
