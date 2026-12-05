@@ -354,7 +354,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
         badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • MAÑANA", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -408,7 +408,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
         badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TOMORROW", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -462,7 +462,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • AMANHÃ", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -1682,7 +1682,7 @@ do
     local eventTag = Instance.new("TextLabel")
     eventTag.TextStrokeTransparency = 1
     eventTag.Size = UDim2.new(1, -16, 0, 12)
-    eventTag.Position = UDim2.new(0, 8, 0, 8)
+    eventTag.Position = UDim2.new(0, 8, 0, 6)
     eventTag.BackgroundTransparency = 1
     eventTag.Font = Enum.Font.GothamBold
     eventTag.TextSize = 10
@@ -1694,7 +1694,7 @@ do
     local eventTitle = Instance.new("TextLabel")
     eventTitle.TextStrokeTransparency = 1
     eventTitle.Size = UDim2.new(1, -16, 0, 16)
-    eventTitle.Position = UDim2.new(0, 8, 0, 24)
+    eventTitle.Position = UDim2.new(0, 8, 0, 20)
     eventTitle.BackgroundTransparency = 1
     eventTitle.Font = Enum.Font.GothamBold
     eventTitle.TextSize = 13
@@ -1705,8 +1705,8 @@ do
 
     local eventDate = Instance.new("TextLabel")
     eventDate.TextStrokeTransparency = 1
-    eventDate.Size = UDim2.new(1, -16, 0, 14)
-    eventDate.Position = UDim2.new(0, 8, 0, 42)
+    eventDate.Size = UDim2.new(1, -16, 0, 12)
+    eventDate.Position = UDim2.new(0, 8, 0, 36)
     eventDate.BackgroundTransparency = 1
     eventDate.Font = Enum.Font.Gotham
     eventDate.TextSize = 11
@@ -1718,7 +1718,7 @@ do
     local eventCount = Instance.new("TextLabel")
     eventCount.TextStrokeTransparency = 1
     eventCount.Size = UDim2.new(1, -16, 0, 12)
-    eventCount.Position = UDim2.new(0, 8, 0, 58)
+    eventCount.Position = UDim2.new(0, 8, 0, 48)
     eventCount.BackgroundTransparency = 1
     eventCount.Font = Enum.Font.GothamBold
     eventCount.TextSize = 10
@@ -1726,6 +1726,21 @@ do
     eventCount.TextXAlignment = Enum.TextXAlignment.Left
     eventCount.Text = scriptsList.eventCountdownText()
     eventCount.Parent = eventBox
+
+    -- Linea Admin Abuse (Brandon 2026-12-05): el admin abuse fue hoy
+    -- a la misma hora del evento (8:00 AM Phoenix). Sin traduccion:
+    -- "ADMIN ABUSE" es el nombre del evento en los 3 idiomas.
+    local eventAdmin = Instance.new("TextLabel")
+    eventAdmin.TextStrokeTransparency = 1
+    eventAdmin.Size = UDim2.new(1, -16, 0, 12)
+    eventAdmin.Position = UDim2.new(0, 8, 0, 60)
+    eventAdmin.BackgroundTransparency = 1
+    eventAdmin.Font = Enum.Font.GothamBold
+    eventAdmin.TextSize = 10
+    eventAdmin.TextColor3 = Color3.fromRGB(255, 255, 255)
+    eventAdmin.TextXAlignment = Enum.TextXAlignment.Left
+    eventAdmin.Text = "★ ADMIN ABUSE • " .. scriptsList.EVENT_TIME
+    eventAdmin.Parent = eventBox
 
     -- Referencias para que applyLang las actualice al cambiar de idioma.
     scriptsList.eventTag = eventTag
