@@ -8,17 +8,17 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
-    --bg: #000000;
-    --panel: #111111;
-    --panel2: #1a1a1a;
-    --line: #2a2a2a;
+    --bg: #050d1a;
+    --panel: #0d1b2e;
+    --panel2: #12263f;
+    --line: #1e3a5c;
     --text: #ffffff;
-    --muted: #bdbdbd;
-    --dim: #8a8a8a;
+    --muted: #c7d8ea;
+    --dim: #7fa3c4;
   }
   html { scroll-behavior: smooth; }
   body {
-    background: var(--bg);
+    background: linear-gradient(180deg, #0a1a30 0%, #050d1a 55%, #000000 100%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.5;
@@ -73,13 +73,6 @@
   .copybtn.done { background: #fff; color: #000; }
   .note { color: var(--dim); font-size: 13px; margin-top: 14px; }
 
-  /* ---------- Event banner (foto A Strange Chill) ---------- */
-  .event-banner { text-align: center; padding: 28px 0 8px; }
-  .event-banner img {
-    width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto;
-    border-radius: 18px; border: 1px solid var(--line);
-  }
-  .event-banner .cta-row { margin-top: 18px; margin-bottom: 0; }
 
   /* ---------- Sections ---------- */
   section { padding: 46px 0; }
@@ -139,6 +132,29 @@
   .foot-links a:hover { color: #fff; }
   .legal { margin-top: 26px; color: var(--dim); font-size: 12px; line-height: 1.6; }
 
+  /* ---------- Snow theme: letras con nieve ---------- */
+  h1, h2 {
+    background: linear-gradient(180deg, #ffffff 25%, #d6e9ff 55%, #8fb8e8 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(140, 190, 255, .35));
+  }
+  h1 .thin, h2 .thin { color: transparent; }
+  h3 { color: #fff; text-shadow: 0 0 16px rgba(140, 190, 255, .4); }
+  .event-ribbon {
+    display: block; width: fit-content; margin: 14px auto 0;
+    background: rgba(180, 215, 255, .14); border: 1px solid #bcd8f5;
+    color: #fff; font-weight: 800; font-size: 14px; letter-spacing: 1px;
+    padding: 9px 18px; border-radius: 999px;
+  }
+  /* ---------- Snow theme: plantillas con nieve ---------- */
+  .hubbox, .card, details, .codebox { border-top: 3px solid #fff; }
+  .hubbox, .card, details { box-shadow: 0 0 24px rgba(90, 150, 220, .18); }
+  .hubbox { position: relative; }
+  .hubbox::after {
+    content: "❄"; position: absolute; top: 8px; right: 14px;
+    font-size: 18px; color: #fff; opacity: .95; pointer-events: none;
+  }
+
   @media (max-width: 560px) {
     .codebox code { font-size: 11px; }
     header.hero { padding-top: 44px; }
@@ -157,15 +173,9 @@
     <a class="btn small" href="#hub">Get Hub</a>
   </nav>
 
-  <section class="event-banner">
-    <img src="evento-strange-chill.jpg" alt="STAR BABY SCRIPTS — A Strange Chill, mañana sábado 5 dic, 8:00 AM. Usa mi script para entrar con todo al evento.">
-    <div class="cta-row">
-      <a class="btn" href="#hub">Usa el script →</a>
-    </div>
-  </section>
-
   <header class="hero">
     <span class="badge"><span class="dot"></span> ★ STAR BABY SCRIPTS</span>
+    <div class="event-ribbon">❄ A STRANGE CHILL • Mañana • Sábado 5 dic • 8:00 AM ❄</div>
     <h1>The best<br><span class="thin">Steal An Egg</span><br>scripts</h1>
     <p class="sub">Todos los scripts de Steal An Egg en un solo hub. Todos SIN KEY. Suave en teléfono y PC.</p>
     <div class="cta-row">
@@ -275,15 +285,20 @@
 </div>
 
 <script>
-  // ---------- Twinkling stars (B/W only) ----------
+  // ---------- Twinkling stars + falling snow ----------
   (function () {
-    var c = document.getElementById('stars'), ctx = c.getContext('2d'), stars = [], W, H;
+    var c = document.getElementById('stars'), ctx = c.getContext('2d'), stars = [], snow = [], W, H;
     function resize() {
       W = c.width = window.innerWidth; H = c.height = window.innerHeight;
       stars = [];
       var n = Math.floor(W * H / 9000);
       for (var i = 0; i < n; i++) {
         stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.3, p: Math.random() * Math.PI * 2, s: 0.008 + Math.random() * 0.02 });
+      }
+      snow = [];
+      var m = Math.floor(W * H / 16000);
+      for (var j = 0; j < m; j++) {
+        snow.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + 0.8, v: 0.3 + Math.random() * 0.9, p: Math.random() * Math.PI * 2, s: 0.004 + Math.random() * 0.01 });
       }
     }
     function draw() {
@@ -293,6 +308,13 @@
         var a = 0.25 + Math.abs(Math.sin(st.p)) * 0.65;
         ctx.globalAlpha = a; ctx.fillStyle = '#fff';
         ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (var k = 0; k < snow.length; k++) {
+        var f = snow[k]; f.p += f.s; f.y += f.v; f.x += Math.sin(f.p) * 0.4;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
+        ctx.globalAlpha = 0.85; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
