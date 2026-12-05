@@ -906,22 +906,20 @@ mainCorner.Parent = main
 
 local mainStroke = Instance.new("UIStroke")
 mainStroke.Color = Color3.fromRGB(255, 209, 102)
-mainStroke.Thickness = 1
-mainStroke.Transparency = 0.55
+mainStroke.Thickness = 2
+mainStroke.Transparency = 0.35
 mainStroke.Parent = main
 
--- ============ NAVIDAD: luces + nieve (TEMPORAL, diciembre) ============
--- Luces navidenas en el borde superior y nieve cayendo suave. Un solo
--- loop liviano (0.1s) mueve la nieve y cada 5 ticks titilan las luces.
--- Las luces son "●" (glifo seguro) en rojo/verde/dorado/blanco, grandes
--- y brillantes. La nieve son "●" blancos y visibles, Active=false para
--- no tapar botones. Borde baston de caramelo rojo/blanco por fuera.
--- Todo en do-block para no sumar locales al chunk (limite 200).
+-- ============ NAVIDAD: luces + nieve doradas (TEMPORAL, diciembre) ============
+-- Luces navidenas doradas en el borde superior y nieve dorada/blanca
+-- cayendo suave. Un solo loop liviano (0.1s) mueve la nieve y cada 5
+-- ticks titilan las luces. Las luces son "●" (glifo seguro) doradas,
+-- grandes y brillantes. La nieve son "●" dorados y blancos, visibles,
+-- Active=false para no tapar botones. Borde dorado brillante en la
+-- ventana principal (mainStroke dorado, grueso). Todo en do-block para
+-- no sumar locales al chunk (limite 200).
 do
-    local LIGHT_COLORS = {
-        Color3.fromRGB(229, 37, 37), Color3.fromRGB(22, 199, 90),
-        Color3.fromRGB(255, 209, 102), Color3.fromRGB(255, 255, 255),
-    }
+    local LIGHT_COLORS = { Color3.fromRGB(255, 209, 102) }
     local lights = {}
     for x = 8, 490, 14 do
         local l = Instance.new("TextLabel")
@@ -931,36 +929,15 @@ do
         l.BackgroundTransparency = 1
         l.Font = Enum.Font.GothamBold
         l.TextSize = 11
-        l.TextColor3 = LIGHT_COLORS[(#lights % 4) + 1]
+        l.TextColor3 = LIGHT_COLORS[1]
         l.Text = "●"
         l.TextTransparency = 0.1
         l.ZIndex = 5
         l.Parent = main
         table.insert(lights, l)
     end
-    -- Borde baston de caramelo (TEMPORAL, diciembre): cuadros rojos y
-    -- blancos alternados alrededor de la ventana principal. Fuera del
-    -- area de contenido (offsets negativos, main no recorta) para no
-    -- tapar ningun boton; Active=false, ZIndex 1 (detras del contenido).
-    local caneColors = {
-        Color3.fromRGB(229, 37, 37), Color3.fromRGB(255, 255, 255),
-    }
-    local caneIndex = 0
-    local function caneSquare(x, y)
-        caneIndex = caneIndex + 1
-        local s = Instance.new("Frame")
-        s.Size = UDim2.new(0, 10, 0, 10)
-        s.Position = UDim2.new(0, x, 0, y)
-        s.BackgroundColor3 = caneColors[(caneIndex % 2) + 1]
-        s.BorderSizePixel = 0
-        s.Active = false
-        s.ZIndex = 1
-        s.Parent = main
-    end
-    for cx = 14, 544, 10 do caneSquare(cx, -10) end
-    for cx = 14, 544, 10 do caneSquare(cx, 300) end
-    for cy = 14, 284, 10 do caneSquare(-10, cy) end
-    for cy = 14, 284, 10 do caneSquare(560, cy) end
+    -- Borde dorado brillante: lo da el UIStroke dorado de la ventana
+    -- principal (mainStroke, grueso), sin cuadros extra que tapen contenido.
     local flakes = {}
     for i = 1, 18 do
         local f = Instance.new("TextLabel")
@@ -971,7 +948,7 @@ do
         f.BackgroundTransparency = 1
         f.Font = Enum.Font.GothamBold
         f.TextSize = sz
-        f.TextColor3 = Color3.fromRGB(255, 255, 255)
+        f.TextColor3 = (i % 2 == 1) and Color3.fromRGB(255, 209, 102) or Color3.fromRGB(255, 255, 255)
         f.Text = "●"
         f.TextTransparency = 0.4
         f.ZIndex = 5
@@ -1659,7 +1636,7 @@ homeCorner.CornerRadius = UDim.new(0, 10)
 homeCorner.Parent = homePanel
 
 local homeStroke = Instance.new("UIStroke")
-homeStroke.Color = Color3.fromRGB(229, 37, 37)
+homeStroke.Color = Color3.fromRGB(255, 209, 102)
 homeStroke.Thickness = 1
 homeStroke.Transparency = 0.6
 homeStroke.Parent = homePanel
@@ -1795,14 +1772,14 @@ end
 -- Cuenta al proximo Admin Abuse: va en el hueco a la derecha de los
 -- datos del usuario. TEMPORAL: actualizar o quitar despues del 12 dic.
 -- Sin copo de nieve: ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
--- Diseno navidad: azul noche de invierno con acento azul hielo (el look
--- de nieve que Brandon aprobo para el evento). Sin rojo/verde.
+-- Diseno navidad: negro y dorado lujo (opcion 6, la que Brandon eligio).
+-- Banner del Admin Abuse 12 dic en negro con borde y etiqueta dorados.
 -- Va en un bloque do para no gastar locales del chunk (limite 200).
 do
     local eventBox = Instance.new("Frame")
     eventBox.Size = UDim2.new(0, 140, 0, 76)
     eventBox.Position = UDim2.new(0, 250, 0, 40)
-    eventBox.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
+    eventBox.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
     eventBox.BorderSizePixel = 0
     eventBox.Parent = homePanel
 
@@ -1811,7 +1788,7 @@ do
     eventBoxCorner.Parent = eventBox
 
     local eventBoxStroke = Instance.new("UIStroke")
-    eventBoxStroke.Color = Color3.fromRGB(150, 200, 255)
+    eventBoxStroke.Color = Color3.fromRGB(255, 209, 102)
     eventBoxStroke.Thickness = 1
     eventBoxStroke.Transparency = 0.6
     eventBoxStroke.Parent = eventBox
@@ -1823,7 +1800,7 @@ do
     eventTag.BackgroundTransparency = 1
     eventTag.Font = Enum.Font.GothamBold
     eventTag.TextSize = 10
-    eventTag.TextColor3 = Color3.fromRGB(150, 200, 255)
+    eventTag.TextColor3 = Color3.fromRGB(255, 209, 102)
     eventTag.TextXAlignment = Enum.TextXAlignment.Left
     eventTag.Text = T("admin_tag")
     eventTag.Parent = eventBox
@@ -1970,7 +1947,7 @@ suggCorner.CornerRadius = UDim.new(0, 10)
 suggCorner.Parent = suggPanel
 
 local suggStroke = Instance.new("UIStroke")
-suggStroke.Color = Color3.fromRGB(22, 199, 90)
+suggStroke.Color = Color3.fromRGB(255, 209, 102)
 suggStroke.Thickness = 1
 suggStroke.Transparency = 0.6
 suggStroke.Parent = suggPanel
@@ -2040,8 +2017,8 @@ local function updateCatBtns()
     for name, b in pairs(catBtns) do
         b.Text = T(scriptsList.CAT_KEYS[name] or name)
         if name == selectedCategory then
-            b.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
-            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.BackgroundColor3 = Color3.fromRGB(255, 209, 102)
+            b.TextColor3 = Color3.fromRGB(0, 0, 0)
         else
             b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2376,7 +2353,7 @@ infoCorner.CornerRadius = UDim.new(0, 10)
 infoCorner.Parent = infoPanel
 
 local infoStroke = Instance.new("UIStroke")
-infoStroke.Color = Color3.fromRGB(229, 37, 37)
+infoStroke.Color = Color3.fromRGB(255, 209, 102)
 infoStroke.Thickness = 1
 infoStroke.Transparency = 0.6
 infoStroke.Parent = infoPanel
@@ -2546,8 +2523,8 @@ do
     copyDiscordBtn.TextStrokeTransparency = 1
     copyDiscordBtn.Size = UDim2.new(0.5, -12, 0, 32)
     copyDiscordBtn.Position = UDim2.new(0.5, 4, 1, -40)
-    copyDiscordBtn.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
-    copyDiscordBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    copyDiscordBtn.BackgroundColor3 = Color3.fromRGB(255, 209, 102)
+    copyDiscordBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
     copyDiscordBtn.Font = Enum.Font.GothamBold
     copyDiscordBtn.TextSize = 13
     copyDiscordBtn.Text = T("info_copy_discord")
@@ -3087,7 +3064,7 @@ do
     panelCorner.CornerRadius = UDim.new(0, 10)
     panelCorner.Parent = panel
     local panelStroke = Instance.new("UIStroke")
-    panelStroke.Color = Color3.fromRGB(22, 199, 90)
+    panelStroke.Color = Color3.fromRGB(255, 209, 102)
     panelStroke.Thickness = 1
     panelStroke.Transparency = 0.6
     panelStroke.Parent = panel
@@ -3299,11 +3276,12 @@ do
 end
 
 -- Encabezados de cada vista: ahora salen de LANGS (T("view_" .. view .. "_t") / T("view_" .. view .. "_s")).
--- Color de acento navideno por seccion (barra bajo el encabezado).
+-- Color de acento navideno: dorado para todas las secciones (lujo
+-- negro y dorado, opcion 6, la que Brandon eligio).
 scriptsList.SECTION_COLORS = {
-    Inicio = Color3.fromRGB(255, 209, 102), Scripts = Color3.fromRGB(22, 199, 90),
-    Juegos = Color3.fromRGB(229, 37, 37), Favoritos = Color3.fromRGB(255, 209, 102),
-    Sugerencias = Color3.fromRGB(22, 199, 90), Chat = Color3.fromRGB(229, 37, 37),
+    Inicio = Color3.fromRGB(255, 209, 102), Scripts = Color3.fromRGB(255, 209, 102),
+    Juegos = Color3.fromRGB(255, 209, 102), Favoritos = Color3.fromRGB(255, 209, 102),
+    Sugerencias = Color3.fromRGB(255, 209, 102), Chat = Color3.fromRGB(255, 209, 102),
     Info = Color3.fromRGB(255, 209, 102),
 }
 
@@ -3311,8 +3289,8 @@ local function setView(view)
     currentView = view
     for n, b in pairs(navBtns) do
         if n == view then
-            b.BackgroundColor3 = Color3.fromRGB(229, 37, 37)
-            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.BackgroundColor3 = Color3.fromRGB(255, 209, 102)
+            b.TextColor3 = Color3.fromRGB(0, 0, 0)
             b.Text = "★ " .. T("nav_" .. string.lower(n))
         else
             b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
@@ -3501,11 +3479,11 @@ scriptsList.makeRow = function(info)
     runBtn.TextStrokeTransparency = 1
     runBtn.Size = UDim2.new(0, 72, 0, 26)
     runBtn.Position = UDim2.new(1, -112, 0, 26)
-    runBtn.BackgroundColor3 = Color3.fromRGB(22, 199, 90)
+    runBtn.BackgroundColor3 = Color3.fromRGB(255, 209, 102)
     runBtn.BorderSizePixel = 0
     runBtn.Font = Enum.Font.GothamBold
     runBtn.TextSize = 11
-    runBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    runBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
     runBtn.Text = T("btn_run")
     runBtn.Parent = row
 
