@@ -1724,7 +1724,7 @@ do
     eventTitle.TextSize = 13
     eventTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventTitle.TextXAlignment = Enum.TextXAlignment.Left
-    eventTitle.Text = "Admin Abuse"
+    eventTitle.Text = "Wrath of Krampus"
     eventTitle.Parent = eventBox
 
     local eventDate = Instance.new("TextLabel")
