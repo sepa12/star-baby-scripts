@@ -3117,7 +3117,7 @@ do
         row.TextYAlignment = Enum.TextYAlignment.Top
         row.TextWrapped = true
         row.RichText = true
-        row.Text = "<b><font color=\"#FFFFFF\">@" .. esc(m.username) .. " (" .. esc(m.displayName) .. ")</font></b> <font color=\"#999999\">" .. os.date("%H:%M") .. "</font>: " .. esc(m.message)
+        row.Text = "<b><font color=\"#FFFFFF\">@" .. esc(m.username) .. " (" .. esc(m.displayName) .. ")</font></b> <font color=\"#999999\">" .. (os.date("%I:%M %p")):gsub("^0", "") .. "</font>: " .. esc(m.message)
         row.Parent = listEl
         table.insert(scriptsList.chatRows, row)
         if #scriptsList.chatRows > scriptsList.chatMaxRows then
