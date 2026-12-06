@@ -344,6 +344,7 @@ scriptsList.LANGS = {
         nav_favoritos = "Favoritos", nav_sugerencias = "Sugerencias", nav_chat = "Chat", nav_info = "Info",
         view_Inicio_t = "INICIO", view_Inicio_s = "Información del usuario",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponibles",
+        sae_only = "Solo para Steal an Egg",
         view_Juegos_t = "JUEGOS", view_Juegos_s = "Scripts para otros juegos",
         view_Favoritos_t = "FAVORITOS", view_Favoritos_s = "Mis favoritos",
         view_Sugerencias_t = "SUGERENCIAS", view_Sugerencias_s = "Envía tus ideas y reportes",
@@ -398,6 +399,7 @@ scriptsList.LANGS = {
         nav_favoritos = "Favorites", nav_sugerencias = "Suggestions", nav_chat = "Chat", nav_info = "Info",
         view_Inicio_t = "HOME", view_Inicio_s = "User information",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Available scripts",
+        sae_only = "Only for Steal an Egg",
         view_Juegos_t = "GAMES", view_Juegos_s = "Scripts for other games",
         view_Favoritos_t = "FAVORITES", view_Favoritos_s = "My favorites",
         view_Sugerencias_t = "SUGGESTIONS", view_Sugerencias_s = "Send your ideas and reports",
@@ -452,6 +454,7 @@ scriptsList.LANGS = {
         nav_favoritos = "Favoritos", nav_sugerencias = "Sugestões", nav_chat = "Chat", nav_info = "Info",
         view_Inicio_t = "INÍCIO", view_Inicio_s = "Informações do usuário",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponíveis",
+        sae_only = "Somente para Steal an Egg",
         view_Juegos_t = "JOGOS", view_Juegos_s = "Scripts para outros jogos",
         view_Favoritos_t = "FAVORITOS", view_Favoritos_s = "Meus favoritos",
         view_Sugerencias_t = "SUGESTÕES", view_Sugerencias_s = "Envie suas ideias e denúncias",
@@ -1263,6 +1266,25 @@ headerSub.TextColor3 = Color3.fromRGB(195, 195, 195)
 headerSub.TextXAlignment = Enum.TextXAlignment.Left
 headerSub.Text = T("view_Inicio_s")
 headerSub.Parent = content
+
+-- Etiqueta "Solo para Steal an Egg": va en el hueco bajo el subtitulo,
+-- a la izquierda del buscador (misma altura que el buscador, y 56..74).
+-- Solo se ve en la vista Scripts (setView la muestra/oculta y le pone
+-- el texto con T("sae_only")). Sin fondo, texto gris claro como el
+-- subtitulo. Se guarda en scriptsList (no un local nuevo) para no
+-- subir el conteo de locales del chunk principal.
+scriptsList.saeLabel = Instance.new("TextLabel")
+scriptsList.saeLabel.TextStrokeTransparency = 1
+scriptsList.saeLabel.Size = UDim2.new(0, 250, 0, 18)
+scriptsList.saeLabel.Position = UDim2.new(0, 14, 0, 56)
+scriptsList.saeLabel.BackgroundTransparency = 1
+scriptsList.saeLabel.Font = Enum.Font.Gotham
+scriptsList.saeLabel.TextSize = 12
+scriptsList.saeLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+scriptsList.saeLabel.TextXAlignment = Enum.TextXAlignment.Left
+scriptsList.saeLabel.Text = T("sae_only")
+scriptsList.saeLabel.Visible = false
+scriptsList.saeLabel.Parent = content
 
 -- Boton de idioma (ES/EN/PT) en el encabezado: traduce la interfaz
 -- del hub. Va en la fila del SUBTITULO, a la derecha (x 230..290):
@@ -3282,6 +3304,13 @@ local function setView(view)
     -- Encabezado propio de cada vista
     headerTitle.Text = T("view_" .. view .. "_t")
     headerSub.Text = T("view_" .. view .. "_s")
+    -- Etiqueta "Solo para Steal an Egg": solo en Scripts; el texto se
+    -- pone aqui (como el subtitulo) para que cambie con el idioma
+    -- (applyLang llama a setView al final).
+    if scriptsList.saeLabel then
+        scriptsList.saeLabel.Text = T("sae_only")
+        scriptsList.saeLabel.Visible = (view == "Scripts")
+    end
     -- Cierra el menu de idioma al cambiar de vista
     scriptsList.langDrop.Visible = false
     -- Mostrar solo el panel de la vista actual
