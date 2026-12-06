@@ -578,6 +578,9 @@ scriptsList.GAME_NAMES = {
     ["Pet Simulator 99"] = {es = "Simulador de Mascotas 99", pt = "Simulador de Pets 99"},
     ["Grow a Garden"] = {es = "Cultiva un Jardín", pt = "Cultive um Jardim"},
     ["Sena Hub - Break Steal An Egg"] = {es = "Sena Hub - Break Roba un Huevo", pt = "Sena Hub - Break Roube um Ovo"},
+    ["Street Life Remastered"] = {es = "Vida de Calle Remasterizada", pt = "Vida na Rua Remasterizada"},
+    ["Wheelie District"] = {es = "Distrito de Wheelie", pt = "Distrito de Wheelie"},
+    ["Murderers VS Sheriffs DUELS"] = {es = "Asesinos VS Sheriffs DUELOS", pt = "Assassinos VS Xerifes DUELOS"},
 }
 
 scriptsList.translateName = function(name)
