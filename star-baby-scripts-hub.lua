@@ -146,7 +146,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 13
+local HUB_VERSION = 14
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -197,7 +197,7 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/officialmelon/Melon-Hub/main/mvsd.lua"}, -- PlaceId 12355337193, Red21 Games
+    {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
     {name = "Steal with Spider Arms", desc = "Roba huevos de criaturas dormidas y escapa trepando paredes con tus brazos de araña.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/StealwithSpiderArms"}, -- PlaceId 120413462077800, Myth Records
     {name = "Snipe For Animals", desc = "Mystrix Hub | Instant Snipe, Auto Farm, Auto Train y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
     {name = "RIVALS", desc = "Korax.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/rivals/refs/heads/main/main"},
@@ -4141,4 +4141,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v13 cargado.")
+print("STAR BABY SCRIPTS Hub v14 cargado.")
