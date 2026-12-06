@@ -3290,19 +3290,20 @@ end
 -- gastar un local del chunk principal (limite 200 de Lua). El boton
 -- Ejecutar corre el loadstring de info.url igual en los dos casos y
 -- suma la ejecucion al contador (local y global, para RECOMENDADO).
--- Fila de 78px en 3 ZONAS separadas (nada comparte zona, nada se tapa):
+-- Fila de 100px en 3 ZONAS separadas (nada comparte zona, nada se tapa):
 --   zona 1 (y 8..26): nombre (x 52..349) + nada mas ahi;
---   zona 2 (y 26..56): descripcion (x 52..277) + Ejecutar y favorito
---     centrados (y 26..52), con 8px de hueco entre descripcion y Ejecutar;
---   zona 3 (y 58..74): etiquetas SIN KEY (x 52..114), NUEVO (x 118..152)
---     y RECOMENDADO (x 118 o 156, segun lleve NUEVO o no).
--- La lista tiene 170px de alto: caben 2 filas de 84 + hueco de 8 (176)
--- y el resto se ve con scroll, como antes. La descripcion es TextSize 12
--- (antes 10: se veia muy chica en el telefono), por eso la fila es mas
--- alta y las etiquetas bajaron a y=64.
+--   zona 2 (y 30..76): descripcion (x 52..310, 3 lineas, TextSize 13)
+--     + Ejecutar y favorito centrados (y 37..63), con 8px de hueco
+--     entre descripcion y Ejecutar;
+--   zona 3 (y 80..96): etiquetas SIN KEY (x 52..114), NUEVO (x 118..152)
+--     y RECOMENDADO (x 118 o 156, segun lleve NUEVO o no), y Reportar
+--     a la derecha. La lista tiene 170px de alto y hace scroll.
+-- La descripcion ocupa 3 lineas: las descripciones largas (85 caracteres,
+-- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
+-- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 84)
+    row.Size = UDim2.new(1, 0, 0, 100)
     row.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
     row.BorderSizePixel = 0
     row.Parent = listScroll
@@ -3351,7 +3352,7 @@ scriptsList.makeRow = function(info)
     local keyBadge = Instance.new("TextLabel")
     keyBadge.TextStrokeTransparency = 1
     keyBadge.Size = UDim2.new(0, 62, 0, 16)
-    keyBadge.Position = UDim2.new(0, 52, 0, 64)
+    keyBadge.Position = UDim2.new(0, 52, 0, 80)
     keyBadge.BorderSizePixel = 0
     keyBadge.Font = Enum.Font.GothamBold
     keyBadge.TextSize = 10
@@ -3378,7 +3379,7 @@ scriptsList.makeRow = function(info)
 
     local descLabel = Instance.new("TextLabel")
     descLabel.TextStrokeTransparency = 1
-    descLabel.Size = UDim2.new(1, -172, 0, 30)
+    descLabel.Size = UDim2.new(1, -172, 0, 46)
     descLabel.Position = UDim2.new(0, 52, 0, 30)
     descLabel.BackgroundTransparency = 1
     descLabel.Font = Enum.Font.Gotham
@@ -3393,7 +3394,7 @@ scriptsList.makeRow = function(info)
     local runBtn = Instance.new("TextButton")
     runBtn.TextStrokeTransparency = 1
     runBtn.Size = UDim2.new(0, 72, 0, 26)
-    runBtn.Position = UDim2.new(1, -112, 0, 26)
+    runBtn.Position = UDim2.new(1, -112, 0, 37)
     runBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     runBtn.BorderSizePixel = 0
     runBtn.Font = Enum.Font.GothamBold
@@ -3409,7 +3410,7 @@ scriptsList.makeRow = function(info)
     local favBtn = Instance.new("TextButton")
     favBtn.TextStrokeTransparency = 1
     favBtn.Size = UDim2.new(0, 26, 0, 26)
-    favBtn.Position = UDim2.new(1, -34, 0, 26)
+    favBtn.Position = UDim2.new(1, -34, 0, 37)
     favBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     favBtn.BorderSizePixel = 0
     favBtn.Font = Enum.Font.GothamBold
@@ -3432,7 +3433,7 @@ scriptsList.makeRow = function(info)
     local reportBtn = Instance.new("TextButton")
     reportBtn.TextStrokeTransparency = 1
     reportBtn.Size = UDim2.new(0, 72, 0, 16)
-    reportBtn.Position = UDim2.new(1, -112, 0, 64)
+    reportBtn.Position = UDim2.new(1, -112, 0, 80)
     reportBtn.BackgroundColor3 = Color3.fromRGB(75, 75, 75)
     reportBtn.BorderSizePixel = 0
     reportBtn.Font = Enum.Font.GothamBold
@@ -3559,7 +3560,7 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
                 local newBadge = Instance.new("TextLabel")
                 newBadge.TextStrokeTransparency = 1
                 newBadge.Size = UDim2.new(0, 34, 0, 16)
-                newBadge.Position = UDim2.new(0, 118, 0, 64)
+                newBadge.Position = UDim2.new(0, 118, 0, 80)
                 newBadge.BorderSizePixel = 0
                 newBadge.Font = Enum.Font.GothamBold
                 newBadge.TextSize = 9
@@ -3637,7 +3638,7 @@ scriptsList.applyRecommended = function()
             end
         end
     end
-    recBadge.Position = UDim2.new(0, recIsNew and 156 or 118, 0, 64)
+    recBadge.Position = UDim2.new(0, recIsNew and 156 or 118, 0, 80)
     recBadge.BorderSizePixel = 0
     recBadge.Font = Enum.Font.GothamBold
     recBadge.TextSize = 9
