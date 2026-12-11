@@ -1209,7 +1209,11 @@ floatBtn.Active = true
 floatBtn.Draggable = true
 floatBtn.Parent = gui
 
--- Logo STAR BABY dentro del boton flotante (imagen subida por Brandon, ID 121521564674270)
+-- Logo STAR BABY dentro del boton flotante. OJO: hay que usar el ID de
+-- la IMAGEN (78928377838444), no el de la calcomania (121521564674270):
+-- un ImageLabel no dibuja un decal, por eso el logo no se veia en el
+-- juego ("La foto tampoco"). Brandon subio el logo y Roblox creo los
+-- dos activos: la calcomania 121521564674270 y su imagen 78928377838444.
 local floatLogo = Instance.new("ImageLabel")
 floatLogo.Name = "FloatLogo"
 floatLogo.Size = UDim2.new(0, 48, 0, 48)
@@ -1217,7 +1221,7 @@ floatLogo.Position = UDim2.new(0.5, 0, 0.5, 0)
 floatLogo.AnchorPoint = Vector2.new(0.5, 0.5)
 floatLogo.BackgroundTransparency = 1
 floatLogo.BorderSizePixel = 0
-floatLogo.Image = "rbxassetid://121521564674270"
+floatLogo.Image = "rbxassetid://78928377838444"
 floatLogo.ScaleType = Enum.ScaleType.Fit
 floatLogo.Parent = floatBtn
 
