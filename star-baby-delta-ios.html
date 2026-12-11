@@ -322,6 +322,8 @@ header::after {
 .script-btn {
   display: block;
   width: 100%;
+  text-decoration: none;
+  text-align: center;
   border: none;
   cursor: pointer;
   padding: 0.95rem 1rem;
@@ -929,7 +931,7 @@ header::after {
               <p class="scripts-status"><span class="status-dot status-green" aria-hidden="true"></span>Con key</p>
             </div>
           </div>
-          <button class="script-btn" type="button" id="copy-hub">Copiar el script</button>
+          <a class="script-btn" href="https://sepa12.github.io/star-baby-scripts/" target="_blank" rel="noopener">Abrir</a>
         </div>
         <p class="scripts-note">Para entrar al hub necesitas una key. Escribe key en el canal #consigue-tu-key de nuestro Discord. <a class="scripts-discord" href="https://discord.gg/UHyqnW2cE7">Únete a nuestro Discord</a></p>
       </section>
@@ -947,31 +949,6 @@ header::after {
   buttons.forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
   });
-  var copyBtn = document.getElementById('copy-hub');
-  if (copyBtn) {
-    var hubLoadstring = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()';
-    copyBtn.addEventListener('click', function(){
-      var text = hubLoadstring;
-      function done(){
-        copyBtn.textContent = 'Copiado ✓';
-        setTimeout(function(){ copyBtn.textContent = 'Copiar el script'; }, 2000);
-      }
-      function fallback(){
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch(e){}
-        document.body.removeChild(ta);
-        done();
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-      } else {
-        fallback();
-      }
-    });
-  }
 })();
 </script>
 </body>
