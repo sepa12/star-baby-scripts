@@ -360,7 +360,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
         badge_nokey = "SIN KEY", badge_new = "NUEVO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dic",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dic · 8:00 AM",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -415,7 +415,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
         badge_nokey = "NO KEY", badge_new = "NEW",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT ADMIN ABUSE", admin_date = "Sat Dec 12",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT ADMIN ABUSE", admin_date = "Sat Dec 12 · 8:00 AM",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -470,7 +470,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dez",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dez · 8:00 AM",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -979,8 +979,8 @@ end
 -- ---------- Ventana principal (ancha, como la foto) ----------
 local main = Instance.new("Frame")
 main.Name = "Main"
-main.Size = UDim2.new(0, 560, 0, 300)
-main.Position = UDim2.new(0.5, -280, 0.5, -150)
+main.Size = UDim2.new(0, 560, 0, 380)
+main.Position = UDim2.new(0.5, -280, 0.5, -190)
 main.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
 main.BorderSizePixel = 0
 main.Active = true
@@ -1640,7 +1640,7 @@ searchBox.Parent = searchFrame
 
 -- Lista de scripts (scroll)
 local listScroll = Instance.new("ScrollingFrame")
-listScroll.Size = UDim2.new(1, -28, 0, 170)
+listScroll.Size = UDim2.new(1, -28, 0, 250)
 listScroll.Position = UDim2.new(0, 14, 0, 82)
 listScroll.BackgroundTransparency = 1
 listScroll.BorderSizePixel = 0
@@ -1674,7 +1674,7 @@ emptyLabel.Parent = listScroll
 
 -- Panel de INICIO: INFORMACION DEL USUARIO (se muestra en vez de la lista)
 local homePanel = Instance.new("Frame")
-homePanel.Size = UDim2.new(1, -28, 0, 200)
+homePanel.Size = UDim2.new(1, -28, 0, 280)
 homePanel.Position = UDim2.new(0, 14, 0, 52)
 homePanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 homePanel.BorderSizePixel = 0
@@ -1691,21 +1691,11 @@ homeStroke.Thickness = 1
 homeStroke.Transparency = 0.7
 homeStroke.Parent = homePanel
 
-local homeTitle = Instance.new("TextLabel")
-homeTitle.TextStrokeTransparency = 1
-homeTitle.Size = UDim2.new(1, -24, 0, 13)
-homeTitle.Position = UDim2.new(0, 12, 0, 8)
-homeTitle.BackgroundTransparency = 1
-homeTitle.Font = Enum.Font.GothamBold
-homeTitle.TextSize = 13
-homeTitle.TextColor3 = Color3.fromRGB(150, 200, 255)
-homeTitle.TextXAlignment = Enum.TextXAlignment.Left
-homeTitle.Text = T("home_title")
-homeTitle.Parent = homePanel
-
+-- (Sin titulo "INFORMACIÓN DEL USUARIO" dentro del panel: la foto no lo
+-- trae, el titulo grande INICIO ya esta en el encabezado.)
 -- Avatar de Roblox (se carga solo, no bloquea la UI)
 local homeAvatar = Instance.new("ImageLabel")
-homeAvatar.Size = UDim2.new(0, 48, 0, 48)
+homeAvatar.Size = UDim2.new(0, 64, 0, 64)
 homeAvatar.Position = UDim2.new(0, 12, 0, 26)
 homeAvatar.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 homeAvatar.BorderSizePixel = 0
@@ -1713,7 +1703,7 @@ homeAvatar.Image = ""
 homeAvatar.Parent = homePanel
 
 local homeAvatarCorner = Instance.new("UICorner")
-homeAvatarCorner.CornerRadius = UDim.new(0, 10)
+homeAvatarCorner.CornerRadius = UDim.new(0, 12)
 homeAvatarCorner.Parent = homeAvatar
 
 local homeAvatarStroke = Instance.new("UIStroke")
@@ -1725,8 +1715,8 @@ homeAvatarStroke.Parent = homeAvatar
 -- Bloque de identidad: usuario, Display Name, ID y fecha
 local homeUserName = Instance.new("TextLabel")
 homeUserName.TextStrokeTransparency = 1
-homeUserName.Size = UDim2.new(0, 160, 0, 14)
-homeUserName.Position = UDim2.new(0, 68, 0, 26)
+homeUserName.Size = UDim2.new(0, 96, 0, 16)
+homeUserName.Position = UDim2.new(0, 88, 0, 28)
 homeUserName.BackgroundTransparency = 1
 homeUserName.Font = Enum.Font.GothamBold
 homeUserName.TextSize = 14
@@ -1737,11 +1727,11 @@ homeUserName.Parent = homePanel
 
 local homeDisplayName = Instance.new("TextLabel")
 homeDisplayName.TextStrokeTransparency = 1
-homeDisplayName.Size = UDim2.new(0, 160, 0, 12)
-homeDisplayName.Position = UDim2.new(0, 68, 0, 40)
+homeDisplayName.Size = UDim2.new(0, 96, 0, 14)
+homeDisplayName.Position = UDim2.new(0, 88, 0, 46)
 homeDisplayName.BackgroundTransparency = 1
 homeDisplayName.Font = Enum.Font.Gotham
-homeDisplayName.TextSize = 12
+homeDisplayName.TextSize = 11
 homeDisplayName.TextColor3 = Color3.fromRGB(200, 200, 200)
 homeDisplayName.TextXAlignment = Enum.TextXAlignment.Left
 homeDisplayName.Text = player.DisplayName
@@ -1749,11 +1739,11 @@ homeDisplayName.Parent = homePanel
 
 local homeUserId = Instance.new("TextLabel")
 homeUserId.TextStrokeTransparency = 1
-homeUserId.Size = UDim2.new(0, 160, 0, 12)
-homeUserId.Position = UDim2.new(0, 68, 0, 52)
+homeUserId.Size = UDim2.new(0, 96, 0, 14)
+homeUserId.Position = UDim2.new(0, 88, 0, 62)
 homeUserId.BackgroundTransparency = 1
 homeUserId.Font = Enum.Font.Gotham
-homeUserId.TextSize = 12
+homeUserId.TextSize = 11
 homeUserId.TextColor3 = Color3.fromRGB(170, 170, 170)
 homeUserId.TextXAlignment = Enum.TextXAlignment.Left
 homeUserId.Text = "ID: " .. tostring(player.UserId)
@@ -1761,11 +1751,11 @@ homeUserId.Parent = homePanel
 
 local homeSince = Instance.new("TextLabel")
 homeSince.TextStrokeTransparency = 1
-homeSince.Size = UDim2.new(0, 160, 0, 12)
-homeSince.Position = UDim2.new(0, 68, 0, 64)
+homeSince.Size = UDim2.new(0, 96, 0, 14)
+homeSince.Position = UDim2.new(0, 88, 0, 78)
 homeSince.BackgroundTransparency = 1
 homeSince.Font = Enum.Font.Gotham
-homeSince.TextSize = 12
+homeSince.TextSize = 11
 homeSince.TextColor3 = Color3.fromRGB(170, 170, 170)
 homeSince.TextXAlignment = Enum.TextXAlignment.Left
 homeSince.Text = T("home_since") .. "—"
@@ -1819,19 +1809,21 @@ scriptsList.adminCountdownText = function()
     end
 end
 
--- Aviso del proximo Admin Abuse: banner ancho con el arte de Krampus a la
--- izquierda y el texto a la derecha (Brandon 2026-12-11, "lo ocupo identico").
--- Arte: ID 107799715764847 (banner completo); se muestra solo la parte
--- izquierda (0,0,632,512) con ImageRect, el texto va en vivo a la derecha
--- (la cuenta regresiva cambia, no puede ir pintada en la imagen).
+-- Aviso del proximo Admin Abuse: banner ALTO a la derecha de los datos del
+-- usuario (Brandon 2026-12-11, "lo ocupo identico" + "acomoda bien las
+-- fotos"): arte de Krampus a la izquierda, texto a la derecha con titulo,
+-- pastilla, fecha+hora, conteo vivo y descripcion. Arte: ID 107799715764847
+-- (banner completo); se muestra solo la parte izquierda (0,0,632,512) con
+-- ImageRect, el texto va en vivo a la derecha (la cuenta regresiva cambia,
+-- no puede ir pintada en la imagen).
 -- TEMPORAL: actualizar o quitar despues del 12 dic.
 -- Sin "❄": ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
 -- Diseno de invierno: azul noche con acento azul hielo.
 -- Va en un bloque do para no gastar locales del chunk (limite 200).
 do
     local eventBox = Instance.new("Frame")
-    eventBox.Size = UDim2.new(0, 378, 0, 78)
-    eventBox.Position = UDim2.new(0, 12, 0, 80)
+    eventBox.Size = UDim2.new(0, 200, 0, 176)
+    eventBox.Position = UDim2.new(0, 190, 0, 14)
     eventBox.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
     eventBox.BorderSizePixel = 0
     eventBox.ClipsDescendants = true
@@ -1847,24 +1839,25 @@ do
     eventBoxStroke.Transparency = 0.6
     eventBoxStroke.Parent = eventBox
 
-    -- Arte de Krampus (izquierda)
+    -- Arte de Krampus (izquierda): se muestra la escena completa (STEAL AN
+    -- EGG, cabaña, Krampus) con Fit para que no se corte el texto.
     local eventArt = Instance.new("ImageLabel")
     eventArt.BackgroundTransparency = 1
-    eventArt.Size = UDim2.new(0, 118, 0, 78)
+    eventArt.Size = UDim2.new(0, 84, 0, 176)
     eventArt.Position = UDim2.new(0, 0, 0, 0)
     eventArt.Image = "rbxassetid://107799715764847"
     eventArt.ImageRectOffset = Vector2.new(0, 0)
     eventArt.ImageRectSize = Vector2.new(632, 512)
-    eventArt.ScaleType = Enum.ScaleType.Crop
+    eventArt.ScaleType = Enum.ScaleType.Fit
     eventArt.Parent = eventBox
 
     local eventTag = Instance.new("TextLabel")
     eventTag.TextStrokeTransparency = 1
-    eventTag.Size = UDim2.new(0, 244, 0, 12)
-    eventTag.Position = UDim2.new(0, 126, 0, 4)
+    eventTag.Size = UDim2.new(0, 104, 0, 11)
+    eventTag.Position = UDim2.new(0, 92, 0, 8)
     eventTag.BackgroundTransparency = 1
     eventTag.Font = Enum.Font.GothamBold
-    eventTag.TextSize = 10
+    eventTag.TextSize = 9
     eventTag.TextColor3 = Color3.fromRGB(150, 200, 255)
     eventTag.TextXAlignment = Enum.TextXAlignment.Left
     eventTag.Text = T("admin_tag")
@@ -1872,8 +1865,8 @@ do
 
     local eventTitle = Instance.new("TextLabel")
     eventTitle.TextStrokeTransparency = 1
-    eventTitle.Size = UDim2.new(0, 244, 0, 14)
-    eventTitle.Position = UDim2.new(0, 126, 0, 17)
+    eventTitle.Size = UDim2.new(0, 104, 0, 14)
+    eventTitle.Position = UDim2.new(0, 92, 0, 21)
     eventTitle.BackgroundTransparency = 1
     eventTitle.Font = Enum.Font.GothamBold
     eventTitle.TextSize = 12
@@ -1884,31 +1877,31 @@ do
 
     -- Distintivo "CHRISTMAS WORLD OPEN" (pastilla azul)
     local eventBadge = Instance.new("Frame")
-    eventBadge.Size = UDim2.new(0, 150, 0, 13)
-    eventBadge.Position = UDim2.new(0, 126, 0, 32)
+    eventBadge.Size = UDim2.new(0, 104, 0, 14)
+    eventBadge.Position = UDim2.new(0, 92, 0, 38)
     eventBadge.BackgroundColor3 = Color3.fromRGB(60, 140, 255)
     eventBadge.BorderSizePixel = 0
     eventBadge.Parent = eventBox
     local eventBadgeCorner = Instance.new("UICorner")
-    eventBadgeCorner.CornerRadius = UDim.new(0, 6)
+    eventBadgeCorner.CornerRadius = UDim.new(0, 7)
     eventBadgeCorner.Parent = eventBadge
     local eventBadgeText = Instance.new("TextLabel")
     eventBadgeText.TextStrokeTransparency = 1
     eventBadgeText.Size = UDim2.new(1, 0, 1, 0)
     eventBadgeText.BackgroundTransparency = 1
     eventBadgeText.Font = Enum.Font.GothamBold
-    eventBadgeText.TextSize = 9
+    eventBadgeText.TextSize = 8
     eventBadgeText.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventBadgeText.Text = "CHRISTMAS WORLD OPEN"
     eventBadgeText.Parent = eventBadge
 
     local eventDate = Instance.new("TextLabel")
     eventDate.TextStrokeTransparency = 1
-    eventDate.Size = UDim2.new(0, 244, 0, 12)
-    eventDate.Position = UDim2.new(0, 126, 0, 47)
+    eventDate.Size = UDim2.new(0, 104, 0, 12)
+    eventDate.Position = UDim2.new(0, 92, 0, 56)
     eventDate.BackgroundTransparency = 1
     eventDate.Font = Enum.Font.Gotham
-    eventDate.TextSize = 11
+    eventDate.TextSize = 10
     eventDate.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventDate.TextXAlignment = Enum.TextXAlignment.Left
     eventDate.Text = T("admin_date")
@@ -1916,8 +1909,8 @@ do
 
     local eventCount = Instance.new("TextLabel")
     eventCount.TextStrokeTransparency = 1
-    eventCount.Size = UDim2.new(0, 244, 0, 12)
-    eventCount.Position = UDim2.new(0, 126, 0, 59)
+    eventCount.Size = UDim2.new(0, 104, 0, 12)
+    eventCount.Position = UDim2.new(0, 92, 0, 70)
     eventCount.BackgroundTransparency = 1
     eventCount.Font = Enum.Font.GothamBold
     eventCount.TextSize = 11
@@ -1925,6 +1918,21 @@ do
     eventCount.TextXAlignment = Enum.TextXAlignment.Left
     eventCount.Text = scriptsList.adminCountdownText()
     eventCount.Parent = eventBox
+
+    -- Descripcion del evento (como en la foto, 3-4 lineas)
+    local eventDesc = Instance.new("TextLabel")
+    eventDesc.TextStrokeTransparency = 1
+    eventDesc.Size = UDim2.new(0, 104, 0, 82)
+    eventDesc.Position = UDim2.new(0, 92, 0, 86)
+    eventDesc.BackgroundTransparency = 1
+    eventDesc.Font = Enum.Font.Gotham
+    eventDesc.TextSize = 9
+    eventDesc.TextColor3 = Color3.fromRGB(200, 200, 200)
+    eventDesc.TextXAlignment = Enum.TextXAlignment.Left
+    eventDesc.TextYAlignment = Enum.TextYAlignment.Top
+    eventDesc.TextWrapped = true
+    eventDesc.Text = "Gunner completó las partes para el portal de Christmas World y Krampus está causando caos en el otro lado."
+    eventDesc.Parent = eventBox
 
     -- Referencias para que applyLang las actualice al cambiar de idioma.
     scriptsList.eventTag = eventTag
@@ -1935,7 +1943,7 @@ end
 -- Linea divisoria
 local homeDivider = Instance.new("Frame")
 homeDivider.Size = UDim2.new(1, -24, 0, 1)
-homeDivider.Position = UDim2.new(0, 12, 0, 162)
+homeDivider.Position = UDim2.new(0, 12, 0, 200)
 homeDivider.BackgroundColor3 = Color3.fromRGB(60, 140, 255)
 homeDivider.BackgroundTransparency = 0.75
 homeDivider.BorderSizePixel = 0
@@ -1944,10 +1952,12 @@ homeDivider.Parent = homePanel
 -- Estadisticas como 2 cajas visuales (icono + numero + etiqueta)
 -- (REDISENO azul 2026-12-11: fondo azul oscuro, borde azul, texto azul claro.)
 -- Iconos (Brandon 2026-12-11): se muestra solo el simbolo con ImageRect.
+-- Como en la foto: icono a la izquierda, numero grande centrado y etiqueta
+-- abajo del numero.
 local function makeStatBox(x, captionText, iconId, ox, oy, iw, ih)
     local box = Instance.new("Frame")
-    box.Size = UDim2.new(0, 182, 0, 30)
-    box.Position = UDim2.new(0, x, 0, 166)
+    box.Size = UDim2.new(0, 182, 0, 60)
+    box.Position = UDim2.new(0, x, 0, 210)
     box.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
     box.BorderSizePixel = 0
     box.Parent = homePanel
@@ -1961,8 +1971,8 @@ local function makeStatBox(x, captionText, iconId, ox, oy, iw, ih)
     bs.Parent = box
     local ic = Instance.new("ImageLabel")
     ic.BackgroundTransparency = 1
-    ic.Size = UDim2.new(0, 20, 0, 20)
-    ic.Position = UDim2.new(0, 8, 0, 5)
+    ic.Size = UDim2.new(0, 32, 0, 32)
+    ic.Position = UDim2.new(0, 12, 0, 14)
     ic.Image = "rbxassetid://" .. tostring(iconId)
     ic.ImageRectOffset = Vector2.new(ox, oy)
     ic.ImageRectSize = Vector2.new(iw, ih)
@@ -1970,22 +1980,22 @@ local function makeStatBox(x, captionText, iconId, ox, oy, iw, ih)
     ic.Parent = box
     local v = Instance.new("TextLabel")
     v.TextStrokeTransparency = 1
-    v.Size = UDim2.new(0, 138, 0, 16)
-    v.Position = UDim2.new(0, 34, 0, 2)
+    v.Size = UDim2.new(0, 126, 0, 26)
+    v.Position = UDim2.new(0, 48, 0, 8)
     v.BackgroundTransparency = 1
     v.Font = Enum.Font.GothamBold
-    v.TextSize = 15
+    v.TextSize = 22
     v.TextColor3 = Color3.fromRGB(255, 255, 255)
     v.TextXAlignment = Enum.TextXAlignment.Center
     v.Text = "0"
     v.Parent = box
     local c = Instance.new("TextLabel")
     c.TextStrokeTransparency = 1
-    c.Size = UDim2.new(0, 138, 0, 10)
-    c.Position = UDim2.new(0, 34, 0, 18)
+    c.Size = UDim2.new(0, 126, 0, 12)
+    c.Position = UDim2.new(0, 48, 0, 38)
     c.BackgroundTransparency = 1
     c.Font = Enum.Font.Gotham
-    c.TextSize = 8
+    c.TextSize = 10
     c.TextColor3 = Color3.fromRGB(150, 200, 255)
     c.TextXAlignment = Enum.TextXAlignment.Center
     c.Text = captionText
@@ -2030,7 +2040,7 @@ end
 
 -- Panel de SUGERENCIAS: formulario + mis sugerencias + ayuda corta.
 local suggPanel = Instance.new("ScrollingFrame")
-suggPanel.Size = UDim2.new(1, -28, 0, 200)
+suggPanel.Size = UDim2.new(1, -28, 0, 280)
 suggPanel.Position = UDim2.new(0, 14, 0, 52)
 suggPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 suggPanel.BorderSizePixel = 0
@@ -2439,7 +2449,7 @@ end)
 
 -- Panel de INFO: filas ordenadas + enlace de la pagina + copiar
 local infoPanel = Instance.new("Frame")
-infoPanel.Size = UDim2.new(1, -28, 0, 200)
+infoPanel.Size = UDim2.new(1, -28, 0, 280)
 infoPanel.Position = UDim2.new(0, 14, 0, 52)
 infoPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 infoPanel.BorderSizePixel = 0
@@ -2712,7 +2722,7 @@ statusBrand.Parent = statusBar
 -- del propietario) y con la contrasena correcta. La contrasena NUNCA
 -- se guarda en el codigo: solo su huella (hash) en TU archivo local.
 local ownerPanel = Instance.new("Frame")
-ownerPanel.Size = UDim2.new(1, -28, 0, 200)
+ownerPanel.Size = UDim2.new(1, -28, 0, 280)
 ownerPanel.Position = UDim2.new(0, 14, 0, 52)
 ownerPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 ownerPanel.BorderSizePixel = 0
@@ -2835,7 +2845,7 @@ ownerBackStroke.Parent = ownerBackBtn
 
 -- Ventana de la contrasena (se muestra encima del contenido)
 local ownerLockFrame = Instance.new("Frame")
-ownerLockFrame.Size = UDim2.new(1, -28, 0, 200)
+ownerLockFrame.Size = UDim2.new(1, -28, 0, 280)
 ownerLockFrame.Position = UDim2.new(0, 14, 0, 52)
 ownerLockFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 ownerLockFrame.BorderSizePixel = 0
@@ -3152,7 +3162,7 @@ do
 
     -- Panel del chat (misma posicion y tamano que los demas paneles).
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(1, -28, 0, 200)
+    panel.Size = UDim2.new(1, -28, 0, 280)
     panel.Position = UDim2.new(0, 14, 0, 52)
     panel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
     panel.BorderSizePixel = 0
@@ -4280,7 +4290,6 @@ scriptsList.applyLang = function()
     commSub.Text = T("comm_sub")
     scriptsList.langBtn.Text = string.upper(userData.lang or "es")
     searchBox.PlaceholderText = T("search_ph")
-    homeTitle.Text = T("home_title")
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
     if scriptsList.eventTag then scriptsList.eventTag.Text = T("admin_tag") end
     if scriptsList.eventDate then scriptsList.eventDate.Text = T("admin_date") end
