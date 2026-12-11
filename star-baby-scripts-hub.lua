@@ -3754,11 +3754,11 @@ scriptsList.applyTop3 = function()
                 end
                 local badge = Instance.new("TextLabel")
                 badge.TextStrokeTransparency = 1
-                badge.Size = UDim2.new(0, 34, 0, 16)
-                badge.Position = UDim2.new(0, isNew and 156 or 118, 0, 80)
+                badge.Size = UDim2.new(0, 40, 0, 18)
+                badge.Position = UDim2.new(0, isNew and 156 or 118, 0, 79)
                 badge.BorderSizePixel = 0
                 badge.Font = Enum.Font.GothamBold
-                badge.TextSize = 10
+                badge.TextSize = 12
                 badge.Text = "#" .. tostring(rank)
                 badge.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
                 badge.TextColor3 = Color3.fromRGB(255, 255, 255)
