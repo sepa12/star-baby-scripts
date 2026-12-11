@@ -210,6 +210,7 @@ header::after {
   flex: 1;
   background: transparent;
   border: none;
+  font-family: inherit;
   padding: 0.78rem 0.9rem;
   border-radius: 999px;
   color: rgba(246, 251, 255, 0.78);
@@ -249,6 +250,82 @@ header::after {
 /* Oculta secciones no activas */
 .hidden {
   display: none;
+}
+
+/* --- PANEL DE SCRIPTS (pestaña Scripts) --- */
+.scripts-panel {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.055)),
+    rgba(12, 17, 23, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 1.1rem 1rem;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  text-align: center;
+}
+
+.scripts-panel h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0 0 0.4rem;
+  color: #fff;
+}
+
+.scripts-panel p {
+  margin: 0 0 0.9rem;
+  color: rgba(246, 251, 255, 0.78);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.loadstring-box {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 0.8rem;
+  margin-bottom: 0.8rem;
+  text-align: left;
+}
+
+.loadstring-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #b8f5e8;
+  word-break: break-all;
+}
+
+.copy-btn {
+  display: inline-block;
+  border: none;
+  cursor: pointer;
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #02120f;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(50, 240, 208, 0.78) 52%, rgba(104, 168, 255, 0.76));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 12px 30px rgba(50, 240, 208, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+  margin-bottom: 0.9rem;
+}
+
+.scripts-note {
+  font-size: 0.9rem;
+}
+
+.scripts-discord {
+  color: #7ee8d3;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* --- BLOQUES DE ENLACES --- */
@@ -743,14 +820,14 @@ header::after {
       <a href="https://whatsapp.com/channel/0029Vb9IcagGZNCxgCg6kT2C" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
     </div>
     <nav class="tabs">
-      <a class="tab-button active" href="https://sepa12.github.io/star-baby-scripts/star-baby-delta-ios.html">Inicio</a>
-      <a class="tab-button" href="https://sepa12.github.io/star-baby-scripts/">Scripts</a>
+      <button class="tab-button active" type="button" data-tab="inicio">Inicio</button>
+      <button class="tab-button" type="button" data-tab="scripts">Scripts</button>
     </nav>
   </header>
 
   <main>
     <div class="container">
-      <section class="block links">
+      <section class="block links" id="tab-inicio">
       <a href="https://davidum19.github.io/ios-perfil/CFDNS-CP144%20(1).mobileconfig" class="link-item">
         <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABcAIADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6+C+ePtOdpX+H6UAfbPmPybOPXNBBmb7Qh2ovVfpQwN0d0R2BeDnvQAA/bPkPybOc9c0bvOP2U/Lt/i9cUMftXyRfIV5Oe9RXlzFHblGO1k6n1IoAl3c/Y8cdN369KC32c/Zvvbv4umM1gT6jcSKED7EHZep+pquZnPV2P41oqbMnVR05P2P5R8+/n0xQQLP94Dv38Y6Yrz7xX4y8N+FbYXHiTxBY6WhGVFxOFZv91ep/AV5lqf7UHwqtJWjh1PVb/B+9b2L7T+LbaOS3UFUb6H0cQIR9qzkt/D9aMAj7Znkc7f0r5y0v9p/4VXsqxzatqdhu43XVk4Ufiu6vT/C/i3w/4otPtXh3XrLVIR9421wHK/7w6j8RQoX6g6jXQ74L9oH2jO0r/D1zjmgD7byfk2fjmuYE7jkOw/Gp4tQnUgNIXUdiaHTYKqup0AP2v92fk2c565o3eafsnQL/ABfSmRTJfxL5Hy45OaeSJF+zLw69W+lZmobtp+x9QeN369KC32Y+QBu3d+mM8UZCr9lP+sPG7tSqRbjyXG5m6Ee9ACEMzb4eIB94dPrxQ2ZDm0+VR97HFB3BtsPMH8RH60NlT/ofK/xY5oAGIk4tflYfexxWD4huAbpIVAHlr859W71vNhebTlv4sc1yXiBwNUkwecDd9e9VDcip8JF5nHXFfOHxl+Pmoz6tL4P+F4Se83GGbVsBlD9CkAPDN23HjPT1rT/am8fXWm6dB4G0O6MGoarHvvrhSc29qTjHHILnI+gPrXJ/Drwn4X8E+DJfGPjJUXTIdoigBWZLyQENHLCynIPUbe/OeAQNHLoYpdTlfBXwU8UeOJxr+r3U121xsm+2X8rHzCJCskTZy24YJHGOPeuru/h18GfDMr6fr/j6wS6jFxE0cah3UP8Ac3AZwyfr7V1/gL45aP8AEa/vvCcdhe+H9QvLaVNPmlkDCQ7SOCANrDrjnp1rx61+ENpp8TDxFq9taXCsVkEj87gSD1I9j1paIer3Oxi+HvwX8RTLb6J4/wBMMryQfupsRsURdrKu4jlzg57VyPiv4O+LvAM8ev6LeT2ksSiQXunStgyPJtSJMYJ4wTkY5PWm3nwi0+7t2l0bVba7xzhHGf5kfqOtL4O8bePfhPqIs7pp9V0NWAnsLhidq56xk8oeuOxx070rodmeo/BT4+XVxqsfg74kiK01Tf5NvqYAWKZ+myUDhXzxkcE+lfQ2+vlH4n+C/DfijwhbeL/CHlHRriPhCyxR2Dcl2kJO5nLYXHUHA5GBXffsv/EC71/Qp/Cmu3Jm1fRlHlTOTuubborHPJK/dJ+lUmQ0tz6F8PSytO8ERwSN3XFbpIZfLj4nHU9PrzXKeHZJf7TXycltp/KurO0Lui/4+O47+9Zz3N6fwhkBfLb/AI+Ox9/rSqQg2XHMp+6Tz9OaT5du5v8Aj57DvmgbSM3HEv8ADnj6VJYEmI+TH80Z6t169aGJtztg+cNye+KN3kH7MBuDfxfWgn7Gdo+ffz6YoAGAt/mg+ctwR1xXE+JmC6xLzjIDN7E9a7Yj7H84+ffx6V5v8QpGhutQdD832ZnH12k1UdyJ7Hyrpi3vjX4q6prqm83XmoGGCa2eNjBCp2KWjb7ybRk9uvWpfjVc/wDCT/EGHwvaIE0Xw+iwpBEmFacgFiFX0GFwPfFS/BBbJfFWjxzHTmnVXkRXtpTODsPKuPkH4/zqnp0ZfxpeyzIXe41aVpMqW/5anr8rDHTrj6ii5NjC+JUNp4Sh0mDQ4tviEMtysidYdp4PQdxgcDODmuh+Img2fxM8P6X8SLEmC6eJbTWbdTxHOvAbHb0+hWoNX08Xnj3Vry6XcUKRR57KEH+JrT+GQ1HRvEOuafa6bJqmn32nSTSWKtjzJEIC4J6E7iPyov0G0eZHwprGiyi+0XUJoJ4+Q0bYP/169B8L6uvjvw/c6bq9uia3YL8wAwJVP8QGDjOMHAyD0xmuolsfBShRd+MLXTbgoDLaTFJXgYjlGZWAJHTpVLRtI8A6b4ri1m3+Idhu8p45IRCB5gI9d/YgGjUNDO+BU76N4yv/AATeKJNI1yJ2jjljDLFOgzna2RyoPB7qKrWJvPBnxh0fVpfti4vfsV3JdSIHnikOwtsX7q9GHUcCvQ/Amh+DW8Tf2vpfiKDVry1DmKGIoohDZGdo56Ej05rzz4vC0/4S7Vltm05Z1uElZYraVZt2FOWdvlJ/3aZNtT688LTOmrrsG47TxjNdmQEXz05lPVfr14rgfA90V1eNyMkxcjP0rvivlD7X1Lfw/WpluXDYMBl+0H/XDnb/APWpQBMPNlO116Dpmk27h9s6Ec7fpxQF+0jzz8pTt16c0iwB8lfs7Dc7dG+tCn7J8snzluRjtQCEXy5uZj909fpzQpEXF18zH7ueaABQbU75DvDcADtXmHj5wPEU8bH5ZEBx7EV6euYjm6+ZT93PNeQfE6Vo/FkwJ4MaFfp2pp2E1c+dPDtxceG/FsMMs16lvZ3bRT5v0t7VEyVLOG+/xyFGCeMUfEizfRvEtxdxKuxrgXcLEAjDHdnJVsfNkcAn0rU+Lui/6YuuW8Ns4lwsjTw+akcg6OV6HIHcEZHSn6PdW3jfwxFpd7O6avbxt9nlu9kct3GMAybF+6hPA+mfWkKw+8hh1GBNesvmjmjUTjHKMOOR1HoQehHNQ+M9Qk8L+EV0yxJTX9eG3cvDQW/c+x5/M+1R/DrQfEfhrUrxtWC22h28bSEMyneQM/KAeAADnHXJySa5zQfEOheKPE174k1y8eEudtsmceXEN20dCOisfzoCxl2ngC3MCtLM4YjkA1ck+H1hp2mTavezyIioRCnO6Q+wHJz2A5PNdff+LPBulRmSN2vJV+6rtkZzgdgOuBznqK4u61PWviFrUcEEEn2Pd8kQHBHXJz14x1+6VODg0DJvgj4Ve38eWWvRTtHBaxTS3DbvlKFSuCcDIJIPIHStq7lufEvjFY/MvmgvL8eWrXyXNuY933oyvCjaM7ecVq+Ir+28H+GZND064c6nOFF5cWoSV7RT91mjb70Z+7+JPcAy/CDRRDI+uTW9vFgFIRDF5aMx4ZwvbjjjA5PAxRcVj6I+Hl0o8RZIyPKbgfhXpABjb7SxyjdF+teTfCm4jPig+aMr5Dds9xXrIBVvMk5gPQdfpxQxxVkBBZvtYOEHO3vQym4PnIdqr1B74oIJbzV/49+4/wDrUENId8HyxD7w6fXigYDaVzN/r/4c9fahcH/j84b+HPH8qUASL50nyyjovTp04pFAuPmuPkK8DtmgAXJP+l8L/Dnj+VeMfGNZIfFgkYEJLApQ+oBIr2dSbg7bj5FXkHpmuM+KPhybXdNWW2QfaLQExHpvX+7mhgeJ3IhuraS2uYxLDIu10PcV5L4q8O6j4X1E6rprzmzeRXkmtztmkVeVhZv4ASBnHX3xivWJY5IpGilRkdThlYYINN/hZSFZWGGVhkMPQg9RU3A8+8P/ABOtLmzax8T26rIYo47mWBCYnkmYhYVXqSF6kejelZ8vw78C3ZZ9K8Ri1jzINjENjZw4zkZAzycd66bXfAGg6nKtxbiTTbhXEitEN6Bh0O09D9D+FcrL8KtWgUR2Ot2bRCKSJQxdTtk+91HU/Wi4WLFp8PvBFhOj6j4iN0TIiBFAGWcZUZJOMgccVNf+PNI0bThZ+DdPhR5Yi8UswP70o+HibuGxkjt045qpD8LdWmY/btdtEVvK3eWXY5iXahHHXHvXU6B4C0DSn86RJNQnLFy0w2puPU7B1/E/hRcLHK+EPDF94gv11bVZLg2kbN5U8/M5QnPlbv4wCSMnp+leswmOCFIYEWOKNQqIvRQO1Qkk4HAAGAAMAD0A7CnwRSzzLDDG0kjnCqoySaLgegfBZEm8SXEsv+rjtzz2ySP8DXsAyWxL/wAe/b09q5H4XeGjo2kMb1dlxcYdz0x6L+FdcCXbyH4iHRvp05qkAHO7C/8AHt39MUNuBAt+Yf4sfrQSQ32cDMJ43f8A16GJhPlQjdG3U9aAAL54+1H5Sv8AD9KAPtnzn5NnHHNcdceKtQ+1r+4te38Lf/FUX3irUN6/uLXp/db/AOKoA7EH7Ydh+TZzxzmjPnn7KRgL39cVyF94q1DYn7i16/3W/wDiqJ/FWofZE/cWvb+Fv/iqAL+veEdE1iYQ3NoolHAmThvXtXO3Pwt0hJxGtxP83fd0zWn/AMJVqH2H/UWvT+63r/vUW3irUPsrfuLXv/C3/wAVRYDKuPhXpcBAN3O+f9rGKJ/hVpkCqxu53z2zitSx8Vahtf8AcWvX+63/AMVSWXirUPMf9xa9P7rf/FUrAZr/AAq0xIRMbycg4+XPrR/wqrTDB5/2ufH93P8AWtKHxVqH2xv3Fr3/AIW/+KoPirUPt3+otev91vT/AHqLAULX4V6Q6GVrmfavVd3Wuh8N+D9E0/8AeWlqqSLwXb5ifxNZtz4q1D7Sv7i17fwt6/71F/4p1DKfuLXv/C3/AMVTA7EH7WfLI2BOcjmjPmn7IRgL/F9K5C98Vah5SfuLXr/db/4qibxVqH2Nf3Fr2/hb/wCKoA68nafseODxu+vNBb7MfIA3Bu/pniuQXxVqH2E/uLXof4W9f96i18Vah9nf9xa9/wCFvT/eoA//2Q==" alt="DNS">
         <div class="text">
@@ -815,8 +892,57 @@ header::after {
       </a>
 
       </section>
+      <section class="block links hidden" id="tab-scripts">
+        <div class="scripts-panel">
+          <h2>STAR BABY SCRIPTS</h2>
+          <p>El hub con los mejores scripts de Steal an Egg. Los scripts dentro del hub son sin key.</p>
+          <div class="loadstring-box">
+            <code id="hub-loadstring">loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()</code>
+          </div>
+          <button class="copy-btn" type="button" id="copy-hub">Copiar código</button>
+          <p class="scripts-note">Para entrar al hub necesitas una key. Consíguela en nuestro Discord con <b>/key</b>.</p>
+          <a class="scripts-discord" href="https://discord.gg/UHyqnW2cE7">Únete a nuestro Discord</a>
+        </div>
+      </section>
       <p class="page-foot">STAR BABY &mdash; Delta para iPhone y iPad</p>
     </div>
   </main>
+<script>
+(function(){
+  var buttons = document.querySelectorAll('.tab-button');
+  function showTab(name){
+    buttons.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === name); });
+    document.getElementById('tab-inicio').classList.toggle('hidden', name !== 'inicio');
+    document.getElementById('tab-scripts').classList.toggle('hidden', name !== 'scripts');
+  }
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+  });
+  var copyBtn = document.getElementById('copy-hub');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function(){
+      var text = document.getElementById('hub-loadstring').textContent;
+      function done(){
+        copyBtn.textContent = 'Copiado ✓';
+        setTimeout(function(){ copyBtn.textContent = 'Copiar código'; }, 2000);
+      }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch(e){}
+        document.body.removeChild(ta);
+        done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
