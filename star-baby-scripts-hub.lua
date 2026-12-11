@@ -1192,18 +1192,30 @@ closeCorner.Parent = closeBtn
 local floatBtn = Instance.new("TextButton")
 floatBtn.TextStrokeTransparency = 1
 floatBtn.Name = "FloatBtn"
-floatBtn.Size = UDim2.new(0, 80, 0, 32)
+floatBtn.Size = UDim2.new(0, 56, 0, 56)
 floatBtn.Position = UDim2.new(0, 10, 0, 60)
 floatBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
 floatBtn.BorderSizePixel = 0
 floatBtn.Font = Enum.Font.GothamBold
 floatBtn.TextSize = 12
 floatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-floatBtn.Text = "★ STAR BABY"
+floatBtn.Text = ""
 floatBtn.Visible = false
 floatBtn.Active = true
 floatBtn.Draggable = true
 floatBtn.Parent = gui
+
+-- Logo STAR BABY dentro del boton flotante (imagen subida por Brandon, ID 121521564674270)
+local floatLogo = Instance.new("ImageLabel")
+floatLogo.Name = "FloatLogo"
+floatLogo.Size = UDim2.new(0, 48, 0, 48)
+floatLogo.Position = UDim2.new(0.5, 0, 0.5, 0)
+floatLogo.AnchorPoint = Vector2.new(0.5, 0.5)
+floatLogo.BackgroundTransparency = 1
+floatLogo.BorderSizePixel = 0
+floatLogo.Image = "rbxassetid://121521564674270"
+floatLogo.ScaleType = Enum.ScaleType.Fit
+floatLogo.Parent = floatBtn
 
 local floatCorner = Instance.new("UICorner")
 floatCorner.CornerRadius = UDim.new(0, 12)
