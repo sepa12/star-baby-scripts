@@ -282,31 +282,15 @@ header::after {
   line-height: 1.45;
 }
 
-.loadstring-box {
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  padding: 0.8rem;
-  margin-bottom: 0.8rem;
-  text-align: left;
-}
-
-.loadstring-box code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: #b8f5e8;
-  word-break: break-all;
-}
-
-.copy-btn {
-  display: inline-block;
+.script-btn {
+  display: block;
+  width: 100%;
   border: none;
   cursor: pointer;
-  padding: 0.7rem 1.6rem;
+  padding: 0.95rem 1rem;
   border-radius: 999px;
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-family: inherit;
   color: #02120f;
   background:
@@ -316,6 +300,11 @@ header::after {
     0 12px 30px rgba(50, 240, 208, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.76);
   margin-bottom: 0.9rem;
+  transition: transform 0.2s ease;
+}
+
+.script-btn:active {
+  transform: scale(0.98);
 }
 
 .scripts-note {
@@ -896,10 +885,7 @@ header::after {
         <div class="scripts-panel">
           <h2>STAR BABY SCRIPTS</h2>
           <p>El hub con los mejores scripts de Steal an Egg. Los scripts dentro del hub son sin key.</p>
-          <div class="loadstring-box">
-            <code id="hub-loadstring">loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()</code>
-          </div>
-          <button class="copy-btn" type="button" id="copy-hub">Copiar código</button>
+          <button class="script-btn" type="button" id="copy-hub">Copiar el script</button>
           <p class="scripts-note">Para entrar al hub necesitas una key. Consíguela en nuestro Discord con <b>/key</b>.</p>
           <a class="scripts-discord" href="https://discord.gg/UHyqnW2cE7">Únete a nuestro Discord</a>
         </div>
@@ -920,11 +906,12 @@ header::after {
   });
   var copyBtn = document.getElementById('copy-hub');
   if (copyBtn) {
+    var hubLoadstring = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()';
     copyBtn.addEventListener('click', function(){
-      var text = document.getElementById('hub-loadstring').textContent;
+      var text = hubLoadstring;
       function done(){
         copyBtn.textContent = 'Copiado ✓';
-        setTimeout(function(){ copyBtn.textContent = 'Copiar código'; }, 2000);
+        setTimeout(function(){ copyBtn.textContent = 'Copiar el script'; }, 2000);
       }
       function fallback(){
         var ta = document.createElement('textarea');
