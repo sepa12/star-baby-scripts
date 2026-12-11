@@ -46,6 +46,13 @@
 -- sugerencias, cuenta EN LINEA y ejecuciones a traves del servidor
 -- (Supabase Edge Function hub-api). Version sube a v11 para que el
 -- hub v10 viejo deje de servir (aviso de actualizacion).
+-- Version 17 (2026-12-11): se agrego Steal a Brainrot a Juegos (lo
+-- pidio el miembro 111 en Discord). Script de Snipcola, verificado
+-- SIN KEY en el codigo legible; trae una libreria ESP/Drawing
+-- ofuscada embebida que no se puede revisar del todo, NO PROBADO en
+-- el juego todavia. Se agrego gist.githubusercontent.com a la lista
+-- de hosts permitidos porque el script vive en un Gist. Hoodside
+-- (lo pidio santiago) NO se agrego: no hay script keyless verificado.
 -- La version es v10: se agregaron a Juegos 16 juegos mas de la lista
 -- de Brandon (2026-12-04: los juegos mas famosos). Cada fila lleva EL
 -- NOMBRE DEL JUEGO y un script SIN KEY verificado en ScriptBlox
@@ -79,9 +86,11 @@
 -- el de Auto Farms), Brookhaven RP (Sander XY, 676K), 99 Nights in the
 -- Forest (VOIDWARE, 3M), Murder Mystery 2 (rattex, 978K), Pet Simulator
 -- 99 (6FootScripts, 51K), Grow a Garden (ZapHub). Steal an Egg NO se
--- repite en Juegos: ya esta en Scripts. Steal a Brainrot NO se agrego:
--- en ScriptBlox (paginas 1-4) no hay ningun script keyless VERIFICADO
--- para ese juego, asi que no se puso uno sin verificar. ZWARE tampoco:
+-- repite en Juegos: ya esta en Scripts. Steal a Brainrot NO se agrego
+-- en v9: en ScriptBlox (paginas 1-4) no habia ningun script keyless
+-- VERIFICADO para ese juego, asi que no se puso uno sin verificar.
+-- ACTUALIZADO v17 (2026-12-11): ya hay uno verificado SIN KEY, el de
+-- Snipcola (Gist de GitHub), y se agrego a Juegos. ZWARE tampoco:
 -- esta prohibido para siempre (v3). OJO: ZeroPoint para Adopt Me se
 -- DESCARTO aunque ScriptBlox lo marca keyless: su codigo tiene un
 -- sistema de key (FlowAuth + Linkvertise) y Adopt Me no esta en su
@@ -146,7 +155,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 16
+local HUB_VERSION = 17
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -197,7 +206,8 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "The Fortress", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
+    {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
+    {name = "The Fortress", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
     {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
@@ -569,6 +579,7 @@ scriptsList.translateDesc = function(desc)
         desc = string.gsub(desc, "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash%.", "Pull wheelies on bikes around the city and chain combos to earn cash.")
         desc = string.gsub(desc, "Duelos de cuchillo contra pistola, 1v1 a 4v4%. Elimina al otro equipo para ganar%.", "Knife vs revolver duels, 1v1 to 4v4. Eliminate the other team to win.")
         desc = string.gsub(desc, "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E %(Gold, Diamond, Rainbow%)%.", "Auto Farm: collects pets on its own, walks to them and picks them up with E (Gold, Diamond, Rainbow).")
+        desc = string.gsub(desc, "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas%.", "Auto Steal: steals the best brainrots on its own, locks your base and avoids traps.")
         desc = string.gsub(desc, "y mas%.", "and more.")
         desc = string.gsub(desc, "Invisibilidad", "Invisibility")
         desc = string.gsub(desc, "Steal por valor", "Steal by value")
@@ -581,6 +592,7 @@ scriptsList.translateDesc = function(desc)
     desc = string.gsub(desc, "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash%.", "Empine motos e bicicletas pela cidade e faça combos para ganhar dinheiro.")
     desc = string.gsub(desc, "Duelos de cuchillo contra pistola, 1v1 a 4v4%. Elimina al otro equipo para ganar%.", "Duelos de faca contra revólver, 1v1 a 4v4. Elimine o outro time para vencer.")
     desc = string.gsub(desc, "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E %(Gold, Diamond, Rainbow%)%.", "Auto Farm: coleta mascotes sozinho, caminha até elas e as recolhe com E (Gold, Diamond, Rainbow).")
+    desc = string.gsub(desc, "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas%.", "Auto Steal: rouba os melhores brainrots sozinho, bloqueia sua base e evita armadilhas.")
     desc = string.gsub(desc, "y mas%.", "e mais.")
     desc = string.gsub(desc, "Invisibilidad", "Invisibilidade")
     desc = string.gsub(desc, "Roba huevos de criaturas dormidas", "Roube ovos de criaturas adormecidas")
@@ -650,6 +662,7 @@ scriptsList.GAME_NAMES = {
     ["Wheelie District"] = {es = "Distrito de Wheelie", pt = "Distrito de Wheelie"},
     ["Murderers VS Sheriffs DUELS"] = {es = "Asesinos VS Sheriffs DUELOS", pt = "Assassinos VS Xerifes DUELOS"},
     ["The Fortress"] = {es = "LA FORTALEZA", pt = "A Fortaleza"},
+    ["Steal a Brainrot"] = {es = "Roba un Brainrot", pt = "Roube um Brainrot"},
 }
 
 scriptsList.translateName = function(name)
@@ -2016,14 +2029,17 @@ scriptsList.CAT_KEYS = {["Nueva idea"] = "cat_new_idea", ["Nuevo script"] = "cat
 scriptsList.STATUS_KEYS = {["PENDIENTE"] = "status_pending", ["ENVIADA"] = "status_sent"}
 -- Hosts autorizados para ejecutar scripts (auditoria 2026-12-04): el
 -- boton Ejecutar solo descarga codigo de estos hosts. Si un enlace
--- apunta a otro host, no se ejecuta nada. Lista sacada de los 32
--- enlaces reales del hub (8 scripts + 28 juegos).
+-- apunta a otro host, no se ejecuta nada. Lista sacada de los 38
+-- enlaces reales del hub (8 scripts + 30 juegos). gist se agrego en
+-- v17 porque el script de Steal a Brainrot (Snipcola) vive en un Gist
+-- de GitHub; es host oficial de GitHub, igual que raw.githubusercontent.
 scriptsList.ALLOWED_SCRIPT_HOSTS = {
     ["raw.githubusercontent.com"] = true, ["moondiety.com"] = true,
     ["senahub.xyz"] = true, ["zeroinhub.com"] = true, ["zaphub.xyz"] = true,
     ["scriptblox.com"] = true, ["rifton.top"] = true, ["pastebin.com"] = true,
     ["naikoscripts.pages.dev"] = true, ["mythios.online"] = true,
     ["iridiumon.top"] = true, ["files.vapevoidware.xyz"] = true,
+    ["gist.githubusercontent.com"] = true,
 }
 scriptsList.isAllowedScriptUrl = function(u)
     local host = tostring(u or ""):match("^https://([^/]+)")
@@ -4273,4 +4289,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v16 cargado.")
+print("STAR BABY SCRIPTS Hub v17 cargado.")
