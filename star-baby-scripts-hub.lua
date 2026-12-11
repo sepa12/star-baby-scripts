@@ -1029,7 +1029,7 @@ end
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
 sidebar.Size = UDim2.new(0, 130, 1, 0)
-sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+sidebar.BackgroundColor3 = Color3.fromRGB(10, 16, 32)
 sidebar.BorderSizePixel = 0
 sidebar.ClipsDescendants = true
 sidebar.Parent = main
@@ -1042,6 +1042,7 @@ sideCorner.Parent = sidebar
 makeStars(sidebar, 4)
 
 -- Logo: estrella + STAR BABY SCRIPTS
+-- (REDISENO azul 2026-12-11: estrella azul claro, "SCRIPTS" azul.)
 local logoStar = Instance.new("TextLabel")
 logoStar.TextStrokeTransparency = 1
 logoStar.Size = UDim2.new(1, 0, 0, 28)
@@ -1049,7 +1050,7 @@ logoStar.Position = UDim2.new(0, 0, 0, 8)
 logoStar.BackgroundTransparency = 1
 logoStar.Font = Enum.Font.GothamBold
 logoStar.TextSize = 22
-logoStar.TextColor3 = Color3.fromRGB(255, 255, 255)
+logoStar.TextColor3 = Color3.fromRGB(150, 200, 255)
 logoStar.Text = "★"
 logoStar.Parent = sidebar
 
@@ -1074,26 +1075,25 @@ logoSub.Position = UDim2.new(0, 0, 0, 54)
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
 logoSub.TextSize = 12
-logoSub.TextColor3 = Color3.fromRGB(200, 200, 200)
+logoSub.TextColor3 = Color3.fromRGB(60, 140, 255)
 logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
 -- Botones de navegacion (barra lateral)
--- 7 botones de 20px con paso 24 (hueco de 4px entre botones, para que no
--- se vean como un solo bloque pegado): 76, 100, 124, 148, 172, 196, 220.
--- El ultimo termina en 240 y el bloque de abajo (★ STAR BABY) empieza en
--- 248: quedan 8px libres. Sin borde blanco: la separacion la dan el hueco
--- y el contraste con la barra lateral (el borde fino se veia borroso en
--- el celular). Texto 13 para que se lea bien en el telefono.
+-- 7 botones de 24px con paso 25 (hueco de 1px entre botones, para que no
+-- se vean como un solo bloque pegado): 70, 95, 120, 145, 170, 195, 220.
+-- El ultimo termina en 244 y el bloque de abajo (★ STAR BABY) empieza en
+-- 248: quedan 4px libres. Azul oscuro (REDISENO azul 2026-12-11), con
+-- borde azul fino. Texto 13 para que se lea bien en el telefono.
 local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Chat", "Info"}
 local navBtns = {}
-local navY = 76
+local navY = 70
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -16, 0, 20)
+    b.Size = UDim2.new(1, -16, 0, 24)
     b.Position = UDim2.new(0, 8, 0, navY)
-    b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    b.BackgroundColor3 = Color3.fromRGB(18, 32, 64)
     b.BorderSizePixel = 0
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
@@ -1103,8 +1103,13 @@ for _, n in ipairs(navNames) do
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
     c.Parent = b
+    local s = Instance.new("UIStroke")
+    s.Color = Color3.fromRGB(60, 140, 255)
+    s.Thickness = 1
+    s.Transparency = 0.6
+    s.Parent = b
     navBtns[n] = b
-    navY = navY + 24
+    navY = navY + 25
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -1115,7 +1120,7 @@ commStar.Position = UDim2.new(0, 0, 1, -52)
 commStar.BackgroundTransparency = 1
 commStar.Font = Enum.Font.GothamBold
 commStar.TextSize = 14
-commStar.TextColor3 = Color3.fromRGB(255, 255, 255)
+commStar.TextColor3 = Color3.fromRGB(150, 200, 255)
 commStar.Text = "★"
 commStar.Parent = sidebar
 
@@ -1137,7 +1142,7 @@ commSub.Position = UDim2.new(0, 0, 1, -20)
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
 commSub.TextSize = 9
-commSub.TextColor3 = Color3.fromRGB(190, 190, 190)
+commSub.TextColor3 = Color3.fromRGB(150, 190, 255)
 commSub.Text = T("comm_sub")
 commSub.Parent = sidebar
 
@@ -1318,11 +1323,11 @@ scriptsList.langBtn = Instance.new("TextButton")
 scriptsList.langBtn.TextStrokeTransparency = 1
 scriptsList.langBtn.Size = UDim2.new(0, 60, 0, 22)
 scriptsList.langBtn.Position = UDim2.new(1, -200, 0, 28)
-scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(60, 140, 255)
 scriptsList.langBtn.BorderSizePixel = 0
 scriptsList.langBtn.Font = Enum.Font.GothamBold
 scriptsList.langBtn.TextSize = 12
-scriptsList.langBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+scriptsList.langBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 scriptsList.langBtn.Text = string.upper(userData.lang or "es")
 scriptsList.langBtn.Parent = content
 
@@ -1681,7 +1686,7 @@ homeTitle.Position = UDim2.new(0, 12, 0, 14)
 homeTitle.BackgroundTransparency = 1
 homeTitle.Font = Enum.Font.GothamBold
 homeTitle.TextSize = 13
-homeTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+homeTitle.TextColor3 = Color3.fromRGB(150, 200, 255)
 homeTitle.TextXAlignment = Enum.TextXAlignment.Left
 homeTitle.Text = T("home_title")
 homeTitle.Parent = homePanel
@@ -1700,7 +1705,7 @@ homeAvatarCorner.CornerRadius = UDim.new(0, 12)
 homeAvatarCorner.Parent = homeAvatar
 
 local homeAvatarStroke = Instance.new("UIStroke")
-homeAvatarStroke.Color = Color3.fromRGB(255, 255, 255)
+homeAvatarStroke.Color = Color3.fromRGB(60, 140, 255)
 homeAvatarStroke.Thickness = 1
 homeAvatarStroke.Transparency = 0.5
 homeAvatarStroke.Parent = homeAvatar
@@ -1821,7 +1826,7 @@ do
     eventBoxCorner.Parent = eventBox
 
     local eventBoxStroke = Instance.new("UIStroke")
-    eventBoxStroke.Color = Color3.fromRGB(150, 200, 255)
+    eventBoxStroke.Color = Color3.fromRGB(60, 140, 255)
     eventBoxStroke.Thickness = 1
     eventBoxStroke.Transparency = 0.6
     eventBoxStroke.Parent = eventBox
@@ -1884,24 +1889,25 @@ end
 local homeDivider = Instance.new("Frame")
 homeDivider.Size = UDim2.new(1, -24, 0, 1)
 homeDivider.Position = UDim2.new(0, 12, 0, 118)
-homeDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+homeDivider.BackgroundColor3 = Color3.fromRGB(60, 140, 255)
 homeDivider.BackgroundTransparency = 0.75
 homeDivider.BorderSizePixel = 0
 homeDivider.Parent = homePanel
 
 -- Estadisticas como 2 cajas visuales (numero grande + etiqueta)
+-- (REDISENO azul 2026-12-11: fondo azul oscuro, borde azul, texto azul claro.)
 local function makeStatBox(x, captionText)
     local box = Instance.new("Frame")
     box.Size = UDim2.new(0, 182, 0, 52)
     box.Position = UDim2.new(0, x, 0, 132)
-    box.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    box.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
     box.BorderSizePixel = 0
     box.Parent = homePanel
     local bc = Instance.new("UICorner")
     bc.CornerRadius = UDim.new(0, 10)
     bc.Parent = box
     local bs = Instance.new("UIStroke")
-    bs.Color = Color3.fromRGB(255, 255, 255)
+    bs.Color = Color3.fromRGB(60, 140, 255)
     bs.Thickness = 1
     bs.Transparency = 0.6
     bs.Parent = box
@@ -1923,7 +1929,7 @@ local function makeStatBox(x, captionText)
     c.BackgroundTransparency = 1
     c.Font = Enum.Font.Gotham
     c.TextSize = 9
-    c.TextColor3 = Color3.fromRGB(170, 170, 170)
+    c.TextColor3 = Color3.fromRGB(150, 200, 255)
     c.TextXAlignment = Enum.TextXAlignment.Center
     c.Text = captionText
     c.Name = "Caption"
@@ -3313,12 +3319,12 @@ local function setView(view)
     currentView = view
     for n, b in pairs(navBtns) do
         if n == view then
-            b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            b.TextColor3 = Color3.fromRGB(0, 0, 0)
+            b.BackgroundColor3 = Color3.fromRGB(60, 140, 255)
+            b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = "★ " .. T("nav_" .. string.lower(n))
         else
-            b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.BackgroundColor3 = Color3.fromRGB(18, 32, 64)
+            b.TextColor3 = Color3.fromRGB(200, 220, 255)
             b.Text = T("nav_" .. string.lower(n))
         end
     end
