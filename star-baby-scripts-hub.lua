@@ -146,7 +146,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 15
+local HUB_VERSION = 16
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -189,7 +189,7 @@ local scriptsList = {
 -- (name, desc, icon, key, url). Vive como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua, el hub ya
 -- esta al limite: este cambio suma 0 locales netos). El isNew la lleva
--- solo UN script a la vez y es el mas nuevo (ahora: Street Life Remastered). Cada
+-- solo UN script a la vez y es el mas nuevo (ahora: LA FORTALEZA). Cada
 -- fila lleva EL NOMBRE DEL JUEGO (Brandon 2026-12-04: no un solo boton
 -- generico que detecte el juego solo) y un script sin key verificado
 -- en ScriptBlox para ese juego. Steal an Egg NO esta aqui: ya esta en
@@ -197,7 +197,8 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
+    {name = "LA FORTALEZA", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
+    {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
     {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
     {name = "Steal with Spider Arms", desc = "Roba huevos de criaturas dormidas y escapa trepando paredes con tus brazos de araña.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/StealwithSpiderArms"}, -- PlaceId 120413462077800, Myth Records
