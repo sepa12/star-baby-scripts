@@ -52,7 +52,14 @@
 -- ofuscada embebida que no se puede revisar del todo, NO PROBADO en
 -- el juego todavia. Se agrego gist.githubusercontent.com a la lista
 -- de hosts permitidos porque el script vive en un Gist. Hoodside
--- (lo pidio santiago) NO se agrego: no hay script keyless verificado.
+-- (lo pidio santiago) NO se agrego en v17: no habia script keyless
+-- verificado.
+-- Version 18 (2026-12-11): se agrego Hoodside a Juegos porque
+-- Brandon dijo 'manquesea con key' y paso el loadstring. El script
+-- (ccrrrr7/sportsclub) esta TODO ofuscado con Luraph: NO se puede
+-- verificar si pide key, si es para Hoodside ni que hace; por eso
+-- la fila dice CON KEY (no SIN KEY) y NO esta probado en el juego.
+-- Brandon debe probarlo y avisar si pide key o no jala.
 -- La version es v10: se agregaron a Juegos 16 juegos mas de la lista
 -- de Brandon (2026-12-04: los juegos mas famosos). Cada fila lleva EL
 -- NOMBRE DEL JUEGO y un script SIN KEY verificado en ScriptBlox
@@ -155,7 +162,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 17
+local HUB_VERSION = 18
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -206,7 +213,8 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
+    {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/ccrrrr7/sportsclub/refs/heads/main/loader"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key'); script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; NO PROBADO en el juego
+    {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
     {name = "The Fortress", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
@@ -580,6 +588,7 @@ scriptsList.translateDesc = function(desc)
         desc = string.gsub(desc, "Duelos de cuchillo contra pistola, 1v1 a 4v4%. Elimina al otro equipo para ganar%.", "Knife vs revolver duels, 1v1 to 4v4. Eliminate the other team to win.")
         desc = string.gsub(desc, "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E %(Gold, Diamond, Rainbow%)%.", "Auto Farm: collects pets on its own, walks to them and picks them up with E (Gold, Diamond, Rainbow).")
         desc = string.gsub(desc, "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas%.", "Auto Steal: steals the best brainrots on its own, locks your base and avoids traps.")
+        desc = string.gsub(desc, "Silent Aim, Auto Farm, ESP y desbloquea todos los carros%.", "Silent Aim, Auto Farm, ESP and unlocks all cars.")
         desc = string.gsub(desc, "y mas%.", "and more.")
         desc = string.gsub(desc, "Invisibilidad", "Invisibility")
         desc = string.gsub(desc, "Steal por valor", "Steal by value")
@@ -593,6 +602,7 @@ scriptsList.translateDesc = function(desc)
     desc = string.gsub(desc, "Duelos de cuchillo contra pistola, 1v1 a 4v4%. Elimina al otro equipo para ganar%.", "Duelos de faca contra revólver, 1v1 a 4v4. Elimine o outro time para vencer.")
     desc = string.gsub(desc, "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E %(Gold, Diamond, Rainbow%)%.", "Auto Farm: coleta mascotes sozinho, caminha até elas e as recolhe com E (Gold, Diamond, Rainbow).")
     desc = string.gsub(desc, "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas%.", "Auto Steal: rouba os melhores brainrots sozinho, bloqueia sua base e evita armadilhas.")
+    desc = string.gsub(desc, "Silent Aim, Auto Farm, ESP y desbloquea todos los carros%.", "Silent Aim, Auto Farm, ESP e desbloqueia todos os carros.")
     desc = string.gsub(desc, "y mas%.", "e mais.")
     desc = string.gsub(desc, "Invisibilidad", "Invisibilidade")
     desc = string.gsub(desc, "Roba huevos de criaturas dormidas", "Roube ovos de criaturas adormecidas")
@@ -4289,4 +4299,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v17 cargado.")
+print("STAR BABY SCRIPTS Hub v18 cargado.")
