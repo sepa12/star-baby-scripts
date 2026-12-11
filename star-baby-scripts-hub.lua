@@ -358,7 +358,7 @@ scriptsList.LANGS = {
         empty_noscripts_add = "Sin scripts todavia.\nPasame el script + nombre y lo agrego.",
         empty_noresults = "No se encontró ningún script.\nPrueba con otro nombre.",
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
-        badge_nokey = "SIN KEY", badge_new = "NUEVO", badge_rec = "RECOMENDADO",
+        badge_nokey = "SIN KEY", badge_new = "NUEVO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dic",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
@@ -413,7 +413,7 @@ scriptsList.LANGS = {
         empty_noscripts_add = "No scripts yet.\nSend me the script + name and I'll add it.",
         empty_noresults = "No script found.\nTry another name.",
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
-        badge_nokey = "NO KEY", badge_new = "NEW", badge_rec = "RECOMMENDED",
+        badge_nokey = "NO KEY", badge_new = "NEW",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
         home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT ADMIN ABUSE", admin_date = "Sat Dec 12",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
@@ -468,7 +468,7 @@ scriptsList.LANGS = {
         empty_noscripts_add = "Sem scripts ainda.\nMe mande o script + nome e eu adiciono.",
         empty_noresults = "Nenhum script encontrado.\nTente outro nome.",
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
-        badge_nokey = "SEM CHAVE", badge_new = "NOVO", badge_rec = "RECOMENDADO",
+        badge_nokey = "SEM CHAVE", badge_new = "NOVO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dez",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
@@ -1507,8 +1507,8 @@ do
 
     -- Contador global de ejecuciones por script (tabla script_stats en
     -- el mismo proyecto Supabase). Cada ejecucion suma 1 al contador
-    -- de ese script y el hub lee el lider para la etiqueta
-    -- "RECOMENDADO". Va en este mismo bloque para reutilizar SB_KEY
+    -- de ese script y el hub lee el Top 3 para las etiquetas
+    -- "#1", "#2", "#3". Va en este mismo bloque para reutilizar SB_KEY
     -- y reqFunc (HttpGet no puede mandar headers).
     -- Suma 1 al contador global del script. Se dispara en un hilo
     -- aparte y con pcall: si la red falla, el script se ejecuta igual
@@ -1524,41 +1524,42 @@ do
         end)
     end
 
-    -- Lee el script con mas ejecuciones entre todos los usuarios.
-    -- REGLA (Brandon 2026-12-03): RECOMENDADO es solo para Scripts
-    -- (Steal an Egg): el lider se busca SOLO entre scriptsList, nunca
-    -- entre scriptsList.games, por muchas ejecuciones que tenga un
-    -- juego. Por eso se piden los primeros N (scripts + juegos) y se
-    -- toma el primer renglon cuyo nombre este en scriptsList con
-    -- executions > 0. Solo hay recomendado si ese lider tiene
-    -- executions > 0: si la tabla esta vacia o la lectura falla, no
-    -- hay etiqueta (nunca se inventa una). Actualiza la etiqueta
-    -- visible si ya existe la funcion que la dibuja (se define junto
-    -- al segundo recorrido).
-    local function refreshRecommended()
+    -- Lee el Top 3 (los 3 scripts con mas ejecuciones entre todos los
+    -- usuarios). REGLA (Brandon 2026-12-03): solo para Scripts (Steal
+    -- an Egg): el ranking se busca SOLO entre scriptsList, nunca entre
+    -- scriptsList.games, por muchas ejecuciones que tenga un juego.
+    -- Solo hay top 3 si hay ejecuciones > 0: si la tabla esta vacia o
+    -- la lectura falla, no hay ranking (nunca se inventa uno).
+    -- Actualiza las etiquetas si ya existe la funcion que las dibuja.
+    local function refreshTop3()
         local data = hubApi("stats")
         if not data or not data.ok or type(data.counts) ~= "table" then
             return
         end
-        -- El lider es el script de Steal an Egg con mas ejecuciones (> 0).
-        -- Los juegos se saltan aunque tengan mas: RECOMENDADO es solo
-        -- para Scripts (regla de Brandon 2026-12-03).
-        local leader = nil
-        local best = 0
+        -- Top 3: los 3 scripts de Steal an Egg con mas ejecuciones (> 0),
+        -- ordenados de mayor a menor. REGLA (Brandon 2026-12-03): solo
+        -- para Scripts: los juegos se saltan aunque tengan mas.
+        -- Solo hay top 3 si hay ejecuciones > 0; si la tabla esta vacia
+        -- o la lectura falla, no hay ranking (nunca se inventa uno).
+        local scored = {}
         for name, n in pairs(data.counts) do
-            if type(n) == "number" and n > best then
+            if type(n) == "number" and n > 0 then
                 for _, info in ipairs(scriptsList) do
                     if info.name == name then
-                        leader = name
-                        best = n
+                        table.insert(scored, {name = name, n = n})
                         break
                     end
                 end
             end
         end
-        scriptsList.recommendedName = leader
-        if scriptsList.applyRecommended then
-            pcall(scriptsList.applyRecommended)
+        table.sort(scored, function(a, b) return a.n > b.n end)
+        local top = {}
+        for i = 1, math.min(3, #scored) do
+            top[i] = scored[i].name
+        end
+        scriptsList.top3Names = top
+        if scriptsList.applyTop3 then
+            pcall(scriptsList.applyTop3)
         end
     end
 
@@ -1573,7 +1574,7 @@ do
         end
         while lbl.Parent do
             refreshOnline()
-            refreshRecommended()
+            refreshTop3()
             task.wait(30)
         end
     end)
@@ -1951,7 +1952,7 @@ local function onScriptExecuted(scriptName)
     userData.executed = userData.executed + 1
     saveUserData()
     updateHome()
-    -- Suma 1 al contador global de ese script (para RECOMENDADO).
+    -- Suma 1 al contador global de ese script (para el Top 3).
     -- Con pcall: si algo falla, el contador local ya quedo bien.
     if scriptName and scriptsList.recordExecution then
         pcall(scriptsList.recordExecution, scriptName)
@@ -3396,14 +3397,14 @@ end
 -- estrella de favorito). Se guarda como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua). El boton
 -- Ejecutar corre el loadstring de info.url igual en los dos casos y
--- suma la ejecucion al contador (local y global, para RECOMENDADO).
+-- suma la ejecucion al contador (local y global, para el Top 3).
 -- Fila de 100px en 3 ZONAS separadas (nada comparte zona, nada se tapa):
 --   zona 1 (y 8..26): nombre (x 52..349) + nada mas ahi;
 --   zona 2 (y 30..76): descripcion (x 52..310, 3 lineas, TextSize 13)
 --     + Ejecutar y favorito centrados (y 37..63), con 8px de hueco
 --     entre descripcion y Ejecutar;
 --   zona 3 (y 80..96): etiquetas SIN KEY (x 52..114), NUEVO (x 118..152)
---     y RECOMENDADO (x 118 o 156, segun lleve NUEVO o no), y Reportar
+--     y Top 3 (#1/#2/#3, x 118 o 156, segun lleve NUEVO o no), y Reportar
 --     a la derecha. La lista tiene 170px de alto y hace scroll.
 -- La descripcion ocupa 3 lineas: las descripciones largas (85 caracteres,
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
@@ -3686,88 +3687,93 @@ for _, list in ipairs({scriptsList, scriptsList.games}) do
     end
 end
 
--- Etiqueta RECOMENDADO: la lleva el script con mas ejecuciones entre
--- TODOS los usuarios (tabla script_stats en Supabase, se lee cada
--- 30s junto a EN LINEA). REGLA (Brandon 2026-12-03): SOLO para
--- Scripts (Steal an Egg): el lider se busca solo entre scriptsList y
--- la etiqueta nunca se dibuja en un juego de scriptsList.games, por
--- muchas ejecuciones que tenga. Solo se muestra si el lider tiene
--- executions > 0; si la tabla esta vacia o la lectura falla, no hay
--- etiqueta (nunca se inventa una). Puede ir junto con NUEVO en el
--- mismo script. Va en la zona 3 (fila de etiquetas, abajo), a la derecha
--- de SIN KEY (y de NUEVO si el script tambien la lleva): pastilla negra,
--- texto blanco en negrita, con borde blanco (distinta a la pastilla
--- blanca de NUEVO). Se dibuja con una funcion guardada en
--- scriptsList para que el bloque de presencia la pueda actualizar
--- cuando llegue el lider (las filas se crean una sola vez al cargar).
-scriptsList.applyRecommended = function()
-    local name = scriptsList.recommendedName
-    if scriptsList._recBadge and scriptsList._recName == name then
-        return
-    end
-    if scriptsList._recBadge then
-        pcall(function() scriptsList._recBadge:Destroy() end)
-        scriptsList._recBadge = nil
-        scriptsList._recName = nil
-    end
-    if not name then
-        return
-    end
-    -- Segunda barrera: aunque recommendedName trajera un juego (dato
-    -- viejo o un cambio futuro), la etiqueta NUNCA se dibuja en una
-    -- fila que no sea de scriptsList (Steal an Egg). RECOMENDADO es
-    -- solo para Scripts (Brandon 2026-12-03).
-    local isScript = false
-    for _, info in ipairs(scriptsList) do
-        if info.name == name then
-            isScript = true
-            break
-        end
-    end
-    if not isScript then
-        return
-    end
-    local row = rowFrames[name]
-    if not row then
-        return
-    end
-    local recBadge = Instance.new("TextLabel")
-    recBadge.TextStrokeTransparency = 1
-    recBadge.Size = UDim2.new(0, 78, 0, 16)
-    -- A la derecha de SIN KEY (x=118); si el script tambien lleva NUEVO
-    -- (x=118..152), se corre a x=156 para no taparla. Antes estaba en
-    -- (1,-228, 0, 28), encima del texto de la descripcion.
-    local recIsNew = false
-    for _, list in ipairs({scriptsList, scriptsList.games}) do
-        for _, info in ipairs(list) do
-            if info.name == name then
-                recIsNew = info.isNew == true
+-- Top 3: los 3 scripts con mas ejecuciones entre TODOS los usuarios
+-- (tabla script_stats en Supabase, se lee cada 30s junto a EN LINEA).
+-- REGLA (Brandon 2026-12-03, Top 3 2026-12-11): SOLO para Scripts
+-- (Steal an Egg): el ranking se busca solo entre scriptsList y las
+-- etiquetas nunca se dibujan en un juego de scriptsList.games, por
+-- muchas ejecuciones que tenga. Solo se muestra si hay ejecuciones
+-- > 0; si la tabla esta vacia o la lectura falla, no hay ranking
+-- (nunca se inventa uno). Las etiquetas son "#1", "#2", "#3" (numeros,
+-- no necesitan traduccion). Van en la zona 3 (fila de etiquetas,
+-- abajo), a la derecha de SIN KEY (y de NUEVO si el script tambien
+-- la lleva): pastilla negra, texto blanco en negrita, con borde
+-- blanco. Se dibujan con una funcion guardada en scriptsList para
+-- que el bloque de presencia las pueda actualizar cuando llegue el
+-- ranking (las filas se crean una sola vez al cargar).
+scriptsList.applyTop3 = function()
+    local top = scriptsList.top3Names or {}
+    -- Si el top 3 no cambio, no redibujar.
+    local same = true
+    if #(scriptsList._top3Names or {}) ~= #top then
+        same = false
+    else
+        for i, name in ipairs(top) do
+            if (scriptsList._top3Names or {})[i] ~= name then
+                same = false
+                break
             end
         end
     end
-    recBadge.Position = UDim2.new(0, recIsNew and 156 or 118, 0, 80)
-    recBadge.BorderSizePixel = 0
-    recBadge.Font = Enum.Font.GothamBold
-    recBadge.TextSize = 9
-    recBadge.Text = T("badge_rec")
-    recBadge.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-    recBadge.TextColor3 = Color3.fromRGB(255, 255, 255)
-    recBadge.Parent = row
-
-    local recCorner = Instance.new("UICorner")
-    recCorner.CornerRadius = UDim.new(0, 8)
-    recCorner.Parent = recBadge
-
-    local recStroke = Instance.new("UIStroke")
-    recStroke.Color = Color3.fromRGB(255, 255, 255)
-    recStroke.Thickness = 1
-    recStroke.Transparency = 0.3
-    recStroke.Parent = recBadge
-
-    scriptsList._recBadge = recBadge
-    scriptsList._recName = name
+    if same and scriptsList._top3Badges then
+        return
+    end
+    -- Borrar las etiquetas viejas.
+    if scriptsList._top3Badges then
+        for _, b in pairs(scriptsList._top3Badges) do
+            pcall(function() b:Destroy() end)
+        end
+    end
+    scriptsList._top3Badges = {}
+    scriptsList._top3Names = {}
+    for rank, name in ipairs(top) do
+        -- Segunda barrera: aunque top3Names trajera un juego (dato
+        -- viejo o un cambio futuro), la etiqueta NUNCA se dibuja en una
+        -- fila que no sea de scriptsList (Steal an Egg). El Top 3 es
+        -- solo para Scripts (Brandon 2026-12-03).
+        local isScript = false
+        for _, info in ipairs(scriptsList) do
+            if info.name == name then
+                isScript = true
+                break
+            end
+        end
+        if isScript then
+            local row = rowFrames[name]
+            if row then
+                local isNew = false
+                for _, info in ipairs(scriptsList) do
+                    if info.name == name then
+                        isNew = info.isNew == true
+                        break
+                    end
+                end
+                local badge = Instance.new("TextLabel")
+                badge.TextStrokeTransparency = 1
+                badge.Size = UDim2.new(0, 34, 0, 16)
+                badge.Position = UDim2.new(0, isNew and 156 or 118, 0, 80)
+                badge.BorderSizePixel = 0
+                badge.Font = Enum.Font.GothamBold
+                badge.TextSize = 10
+                badge.Text = "#" .. tostring(rank)
+                badge.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+                badge.TextColor3 = Color3.fromRGB(255, 255, 255)
+                badge.Parent = row
+                local corner = Instance.new("UICorner")
+                corner.CornerRadius = UDim.new(0, 8)
+                corner.Parent = badge
+                local stroke = Instance.new("UIStroke")
+                stroke.Color = Color3.fromRGB(255, 255, 255)
+                stroke.Thickness = 1
+                stroke.Transparency = 0.3
+                stroke.Parent = badge
+                scriptsList._top3Badges[rank] = badge
+                scriptsList._top3Names[rank] = name
+            end
+        end
+    end
 end
-scriptsList.applyRecommended()
+scriptsList.applyTop3()
 
 -- Restablecer mis datos (panel del propietario): borra el archivo y reinicia todo
 -- (incluye la contrasena del propietario: habria que crearla de nuevo)
@@ -4155,7 +4161,7 @@ end
 -- cada 30s, pero eso tardaba hasta 30s en verse).
 -- Re-escribe el texto de TODAS las filas en el idioma actual (nombre,
 -- descripcion, boton Ejecutar/Detener, etiqueta SIN KEY, NUEVO y
--- RECOMENDADO). Las filas se crean una sola vez al cargar y refreshList()
+-- Top 3). Las filas se crean una sola vez al cargar y refreshList()
 -- solo las muestra/oculta, asi que sin esto las filas se quedaban en el
 -- idioma viejo al cambiar de idioma (el resto del hub si se actualizaba).
 -- No destruye las filas: conserva el estado (si un script esta corriendo,
@@ -4186,9 +4192,8 @@ scriptsList.retextRows = function()
             end
         end
     end
-    if scriptsList._recBadge then
-        scriptsList._recBadge.Text = T("badge_rec")
-    end
+    -- Las etiquetas del Top 3 ("#1", "#2", "#3") son numeros y no
+    -- necesitan traduccion, asi que no se re-escriben al cambiar idioma.
 end
 
 scriptsList.applyLang = function()
