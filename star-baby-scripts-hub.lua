@@ -35,7 +35,7 @@
 -- CAMBIO v8 (link de la pagina en el hub): vista Info con PAGE_URL y
 -- boton "Copiar link de la pagina".
 -- CAMBIO KEY (2026-11-29): el hub pide una KEY para abrirse. La key se
--- consigue en Discord con /key. Hay 50 keys validas; cada key le dura 24h
+-- consigue en Discord escribiendo key en #consigue-tu-key. Hay 50 keys validas; cada key le dura 24h
 -- a quien la usa (el hub guarda la key + la hora de primer uso en
 -- userdata.json). Si pasan 24h, pide otra key (puede ser la misma: al
 -- volver a ponerla se reinicia el timer).
@@ -381,10 +381,10 @@ scriptsList.LANGS = {
         key_sub = "Pon tu key para entrar al hub",
         key_ph = "🔑  Ingresa tu key...", key_enter = "🚀  ENTRAR",
         key_discord = "ÚNETE A NUESTRO DISCORD",
-        key_discord_sub = "Obtén tu key con /key, te dura 24 horas",
+        key_discord_sub = "Escribe key en #consigue-tu-key, te dura 24 horas",
         key_trust = "🛡️ 100% Seguro  |  ⚡ Scripts Actualizados  |  📱 Compatible con Móvil",
         key_join = "Únete a nuestro Discord: ",
-        key_welcome_used = "Esta key de bienvenida ya la usaste, consigue una en Discord con /key.",
+        key_welcome_used = "Esta key de bienvenida ya la usaste, consigue una en Discord escribiendo key en #consigue-tu-key.",
         key_wrong = "Key incorrecta, revisa y prueba otra vez.",
         reset_data = "Restablecer mis datos", reset_done = "¡Datos restablecidos!",
         comm_sub = "Unete a nuestro servidor",
@@ -436,10 +436,10 @@ scriptsList.LANGS = {
         key_sub = "Enter your key to access the hub",
         key_ph = "🔑 Enter your key...", key_enter = "🚀  ENTER",
         key_discord = "JOIN OUR DISCORD",
-        key_discord_sub = "Get your key with /key, it lasts 24 hours",
+        key_discord_sub = "Type key in #consigue-tu-key, it lasts 24 hours",
         key_trust = "🛡️ 100% Safe  |  ⚡ Updated Scripts  |  📱 Mobile Compatible",
         key_join = "Join our Discord: ",
-        key_welcome_used = "You already used this welcome key, get one on Discord with /key.",
+        key_welcome_used = "You already used this welcome key, get one on Discord by typing key in #consigue-tu-key.",
         key_wrong = "Wrong key, check and try again.",
         reset_data = "Reset my data", reset_done = "Data reset!",
         comm_sub = "Join our server",
@@ -491,10 +491,10 @@ scriptsList.LANGS = {
         key_sub = "Digite sua chave para entrar no hub",
         key_ph = "🔑 Digite sua chave...", key_enter = "🚀  ENTRAR",
         key_discord = "ENTRE NO NOSSO DISCORD",
-        key_discord_sub = "Pegue sua chave com /key, dura 24 horas",
+        key_discord_sub = "Digite key em #consigue-tu-key, dura 24 horas",
         key_trust = "🛡️ 100% Seguro  |  ⚡ Scripts Atualizados  |  📱 Compatível com Celular",
         key_join = "Entre no nosso Discord: ",
-        key_welcome_used = "Você já usou esta chave de boas-vindas, pegue uma no Discord com /key.",
+        key_welcome_used = "Você já usou esta chave de boas-vindas, pegue uma no Discord digitando key em #consigue-tu-key.",
         key_wrong = "Chave incorreta, confira e tente novamente.",
         reset_data = "Redefinir meus dados", reset_done = "Dados redefinidos!",
         comm_sub = "Entre no nosso servidor",
@@ -803,7 +803,7 @@ do
 end
 
 -- ============ KEY DEL HUB (24h por usuario) ============
--- El hub pide una key para abrirse. La key se consigue en Discord con /key.
+-- El hub pide una key para abrirse. La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Hay 50 keys validas. Cada key le dura 24h a quien la usa. Ademas hay
 -- 20 keys PERMANENTES para creadores de videos: no caducan y el contador
 -- muestra PERMANENTE. Las keys se validan en el servidor (ver abajo):
@@ -4273,4 +4273,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v15 cargado.")
+print("STAR BABY SCRIPTS Hub v16 cargado.")
