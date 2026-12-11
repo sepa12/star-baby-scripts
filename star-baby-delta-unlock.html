@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Continuar - STAR BABY</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #05070a;
+      background-image:
+        radial-gradient(ellipse 60% 50% at 20% 0%, rgba(50, 240, 208, 0.16), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 85% 10%, rgba(255, 77, 141, 0.14), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(104, 168, 255, 0.12), transparent 60%);
+      background-attachment: fixed;
+      color: #fff;
+      min-height: 100svh;
+    }
+    .unlock-header {
+      padding: calc(1.2rem + env(safe-area-inset-top)) 1rem 1rem;
+      text-align: center;
+    }
+    .unlock-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: clamp(1.35rem, 6vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .avatar-star {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #000;
+      border: 2px solid rgba(255,255,255,0.8);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #fff;
+      flex: 0 0 auto;
+    }
+    .unlock-shell {
+      width: min(92vw, 560px);
+      margin: clamp(1rem, 4vw, 2rem) auto;
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    }
+    .unlock-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: clamp(1.1rem, 4vw, 1.6rem);
+    }
+    .unlock-title {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.85rem;
+    }
+    .unlock-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(50, 240, 208, 0.16);
+      color: #32f0d0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .unlock-title h1 {
+      font-size: clamp(1.35rem, 6vw, 1.95rem);
+      line-height: 1.15;
+    }
+    .unlock-copy {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: clamp(0.98rem, 4vw, 1.08rem);
+      line-height: 1.55;
+      margin-bottom: 1.25rem;
+    }
+    .unlock-step {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .unlock-step strong {
+      display: block;
+      color: #fff;
+      font-size: clamp(1rem, 4vw, 1.08rem);
+      margin-bottom: 0.25rem;
+    }
+    .unlock-step span {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: clamp(0.9rem, 3.6vw, 0.98rem);
+      line-height: 1.45;
+    }
+    .unlock-actions {
+      display: grid;
+      gap: 0.8rem;
+    }
+    .unlock-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: clamp(0.96rem, 3.8vw, 1rem);
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+    }
+    .unlock-button:hover { transform: translateY(-1px); }
+    .unlock-button.subscribe {
+      background: linear-gradient(135deg, #32f0d0, #68a8ff);
+      color: #04121a;
+      box-shadow: 0 8px 18px rgba(50, 240, 208, 0.28);
+    }
+    .unlock-button.continue {
+      background: #45ad4d;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(69, 173, 77, 0.22);
+    }
+    .unlock-button.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .unlock-button:disabled {
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      opacity: 0.55;
+    }
+    .unlock-footnote {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      text-align: center;
+      margin-top: 1rem;
+    }
+    .unlock-error {
+      display: none;
+      color: #ffb4ab;
+      background: rgba(230, 33, 23, 0.16);
+      border: 1px solid rgba(255, 120, 110, 0.5);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 480px) {
+      .unlock-shell { margin: 1.25rem auto; }
+      .unlock-card { padding: 1.1rem; }
+      .avatar-star { width: 46px; height: 46px; font-size: 24px; }
+      .unlock-title { align-items: flex-start; }
+      .unlock-icon { width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="unlock-header">
+    <div class="unlock-brand">
+      <div class="avatar-star">&#9734;</div>
+      <span>STAR BABY</span>
+    </div>
+  </header>
+
+  <main class="unlock-shell">
+    <div class="unlock-error" id="unlockError">
+      Este enlace no existe o fue escrito incorrectamente. Vuelve a la página principal e intenta de nuevo.
+    </div>
+
+    <section class="unlock-card">
+      <div class="unlock-title">
+        <div class="unlock-icon">1</div>
+        <h1>Antes de continuar</h1>
+      </div>
+
+      <p class="unlock-copy">
+        Apoya a STAR BABY siguiéndome en TikTok. Gracias por tu apoyo &#10084;&#65039;. Gracias a eso puedo seguir compartiendo scripts y apps para iPhone.
+      </p>
+
+      <div class="unlock-step">
+        <strong id="linkTitle">Delta</strong>
+        <span>Toca el botón, sígueme en TikTok y luego regresa aquí para continuar.</span>
+      </div>
+
+      <div class="unlock-actions">
+        <a class="unlock-button subscribe" id="subscribeButton" href="https://www.tiktok.com/@deltax_oficial1" target="_blank" rel="noopener">
+          Seguirme en TikTok
+        </a>
+        <button class="unlock-button continue" id="continueButton" type="button" disabled>
+          Apoya el canal
+        </button>
+        <a class="unlock-button secondary" href="https://sepa12.github.io/star-baby-scripts/star-baby-delta-ios.html">
+          Volver a STAR BABY
+        </a>
+      </div>
+      <p class="unlock-footnote">STAR BABY &mdash; Delta para iPhone y iPad</p>
+    </section>
+  </main>
+
+  <script>
+    const links = {
+      "delta-ipa": {
+        title: "Delta 2.748.1526 iPA",
+        url: "https://lootdest.org/s?LXd035Tg"
+      },
+      "delta-nonghyup": {
+        title: "Delta 2.748.1526 - NongHyup",
+        url: "https://lootdest.org/s?d4wqVLED"
+      },
+      "delta-bz": {
+        title: "Delta 2.748.1526 - Yonsei Medical",
+        url: "https://lootdest.org/s?u8aaZ2Ep"
+      },
+      "delta-chengdu": {
+        title: "Delta 2.748.1526 - Chengdu",
+        url: "https://loot-link.com/s?nw7CHvJh"
+      },
+      "delta-ecolab": {
+        title: "Delta 2.748.1526 - Ecolab",
+        url: "https://lootdest.org/s?8pzF5QxH"
+      },
+      "delta-hsbc": {
+        title: "Delta 2.748.1526 NUEVO - HSBC",
+        url: "https://lootdest.org/s?zcJKS43V"
+      },
+      "delta-simcere": {
+        title: "Delta 2.748.1526 Jiangsu Simcere",
+        url: "https://lootdest.org/s?QvdynGSX"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const selectedLink = links[id];
+    const title = document.getElementById("linkTitle");
+    const error = document.getElementById("unlockError");
+    const continueButton = document.getElementById("continueButton");
+    const subscribeButton = document.getElementById("subscribeButton");
+
+    if (!selectedLink) {
+      error.style.display = "block";
+      continueButton.disabled = true;
+      continueButton.textContent = "Enlace no disponible";
+      continueButton.style.background = "#9aa3b2";
+    } else {
+      title.textContent = selectedLink.title;
+    }
+
+    subscribeButton.addEventListener("click", () => {
+      let secondsLeft = 5;
+      continueButton.disabled = true;
+      continueButton.textContent = "Esperando...";
+
+      const countdown = setInterval(() => {
+        secondsLeft -= 1;
+
+        if (secondsLeft > 0) {
+          continueButton.textContent = "Esperando...";
+          return;
+        }
+
+        clearInterval(countdown);
+        continueButton.disabled = false;
+        continueButton.textContent = "Continuar al enlace";
+      }, 1000);
+    });
+
+    continueButton.addEventListener("click", () => {
+      if (!selectedLink) return;
+      window.location.href = selectedLink.url;
+    });
+  </script>
+</body>
+</html>
