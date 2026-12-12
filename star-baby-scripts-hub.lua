@@ -3975,7 +3975,6 @@ if not isKeyValid() then
         cs.Transparency = 0.7
         cs.Parent = card
         local thumb = Instance.new("ImageLabel")
-        thumb.TextStrokeTransparency = 1
         thumb.Size = UDim2.new(0, 48, 0, 48)
         thumb.Position = UDim2.new(0, 6, 0, 6)
         thumb.BackgroundTransparency = 1
