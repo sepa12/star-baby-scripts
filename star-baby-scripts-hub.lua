@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v20 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v21 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 20
+local HUB_VERSION = 21
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -75,6 +75,7 @@ local scriptsList = {
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
     {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
+    {name = "Ajjans Hub", desc = "Auto Steal, Auto Hatch, Auto Fuse, ESP y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://api.luarmor.net/files/v4/loaders/359e97f8618e9008afe5f496184ebb7c.lua"}, -- Steal an Egg | Brandon lo pidio en Scripts 2026-12-11 (es de Steal an Egg, 9no script); listado SIN KEY en 4 sitios (deltascript.dev, stealaneggscript.cloud, xenoscripts, scriptsbin); loader Luarmor 1,293 B cifrado, key NO verificable en el codigo, NO PROBADO; host api.luarmor.net autorizado en v21 para que ejecute
 }
 
 -- JUEGOS (otros juegos, no Steal an Egg): misma forma que scriptsList
@@ -89,7 +90,7 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts (2026-11-27, 927,724 ejecuciones) y GameGeekFusion (verificado 2026-12-02); payload 291,185 B todo ofuscado, NO PROBADO en el juego; Brandon lo aprobo 2026-12-11 (foto Admin Abuse)
+    {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts (2026-11-27, 927,724 ejecuciones) y GameGeekFusion (verificado 2026-12-02); payload 291,185 B todo ofuscado, NO PROBADO en el juego; Brandon lo aprobo 2026-12-11 (foto Admin Abuse)
     {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/hoodside-loader.lua"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key') y dijo 'Ponle Todo': la fila usa TODO el codigo que paso, con la analitica de rscripts + el loader ccrrrr7/sportsclub; script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; Brandon dice que SI agarra (2026-12-11)
     {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
     {name = "The Fortress", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
@@ -1926,13 +1927,15 @@ scriptsList.STATUS_KEYS = {["PENDIENTE"] = "status_pending", ["ENVIADA"] = "stat
 -- enlaces reales del hub (8 scripts + 30 juegos). gist se agrego en
 -- v17 porque el script de Steal a Brainrot (Snipcola) vive en un Gist
 -- de GitHub; es host oficial de GitHub, igual que raw.githubusercontent.
+-- api.luarmor.net se agrego en v21 porque el loader de Ajjans Hub
+-- (Steal an Egg, pedido por Brandon) vive ahi; su codigo va cifrado.
 scriptsList.ALLOWED_SCRIPT_HOSTS = {
     ["raw.githubusercontent.com"] = true, ["moondiety.com"] = true,
     ["senahub.xyz"] = true, ["zeroinhub.com"] = true, ["zaphub.xyz"] = true,
     ["scriptblox.com"] = true, ["rifton.top"] = true, ["pastebin.com"] = true,
     ["naikoscripts.pages.dev"] = true, ["mythios.online"] = true,
     ["iridiumon.top"] = true, ["files.vapevoidware.xyz"] = true,
-    ["gist.githubusercontent.com"] = true,
+    ["gist.githubusercontent.com"] = true, ["api.luarmor.net"] = true,
 }
 scriptsList.isAllowedScriptUrl = function(u)
     local host = tostring(u or ""):match("^https://([^/]+)")
@@ -4249,4 +4252,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v20 cargado.")
+print("STAR BABY SCRIPTS Hub v21 cargado.")
