@@ -253,7 +253,7 @@ scriptsList.LANGS = {
         empty_nogames = "Sin juegos todavia.",
         empty_noscripts_add = "Sin scripts todavia.\nPasame el script + nombre y lo agrego.",
         empty_noresults = "No se encontró ningún script.\nPrueba con otro nombre.",
-        btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado",
+        btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado", report_title = "Reportar: ", report_ph = "¿Qué no jala? Escríbelo aquí...", report_send = "ENVIAR", report_cancel = "Cancelar",
         badge_nokey = "SIN KEY", badge_new = "NUEVO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dic",
@@ -310,7 +310,7 @@ scriptsList.LANGS = {
         empty_nogames = "No games yet.",
         empty_noscripts_add = "No scripts yet.\nSend me the script + name and I'll add it.",
         empty_noresults = "No script found.\nTry another name.",
-        btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported",
+        btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported", report_title = "Report: ", report_ph = "What is not working? Write it here...", report_send = "SEND", report_cancel = "Cancel",
         badge_nokey = "NO KEY", badge_new = "NEW",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
         home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT ADMIN ABUSE", admin_date = "Sat Dec 12",
@@ -367,7 +367,7 @@ scriptsList.LANGS = {
         empty_nogames = "Sem jogos ainda.",
         empty_noscripts_add = "Sem scripts ainda.\nMe mande o script + nome e eu adiciono.",
         empty_noresults = "Nenhum script encontrado.\nTente outro nome.",
-        btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado",
+        btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado", report_title = "Reportar: ", report_ph = "O que não funciona? Escreva aqui...", report_send = "ENVIAR", report_cancel = "Cancelar",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
         home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dez",
@@ -832,6 +832,7 @@ local function sendSuggestionToDiscord(sug)
         username = player.Name,
         displayName = player.DisplayName,
         userId = player.UserId,
+        scriptName = sug.scriptName,
         category = sug.category,
         id = sug.id,
         date = sug.date,
@@ -3487,26 +3488,127 @@ scriptsList.makeRow = function(info)
         if scriptsList.reported[info.name] then
             return
         end
-        local sug = {
-            id = "SB-" .. tostring(os.time()) .. "-" .. tostring(math.random(100, 999)),
-            category = "Reportar error",
-            text = T("report_text") .. info.name,
-            date = os.date("%d/%m/%Y %H:%M"),
-            status = "PENDIENTE",
-        }
-        local sent = sendSuggestionToDiscord(sug)
-        if sent then
-            sug.status = "ENVIADA"
-        else
-            sug.status = "PENDIENTE"
+        -- Ventana para escribir que no jala del script.
+        if scriptsList.reportPopup then
+            scriptsList.reportPopup:Destroy()
+            scriptsList.reportPopup = nil
         end
-        table.insert(mySuggestions, 1, sug)
-        saveSuggestions()
-        refreshMySuggestions()
-        scriptsList.reported[info.name] = true
-        reportBtn.Text = T("report_done")
-        reportBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-        reportBtn.Active = false
+        local pop = Instance.new("Frame")
+        pop.Name = "ReportPopup"
+        pop.Size = UDim2.new(0, 320, 0, 190)
+        pop.Position = UDim2.new(0.5, -160, 0.5, -95)
+        pop.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+        pop.BorderSizePixel = 0
+        pop.ZIndex = 50
+        pop.Parent = gui
+        scriptsList.reportPopup = pop
+        local popCorner = Instance.new("UICorner")
+        popCorner.CornerRadius = UDim.new(0, 12)
+        popCorner.Parent = pop
+        local popStroke = Instance.new("UIStroke")
+        popStroke.Color = Color3.fromRGB(139, 92, 246)
+        popStroke.Thickness = 2
+        popStroke.Parent = pop
+        local popTitle = Instance.new("TextLabel")
+        popTitle.TextStrokeTransparency = 1
+        popTitle.Size = UDim2.new(1, -20, 0, 26)
+        popTitle.Position = UDim2.new(0, 10, 0, 10)
+        popTitle.BackgroundTransparency = 1
+        popTitle.Font = Enum.Font.GothamBold
+        popTitle.TextSize = 16
+        popTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+        popTitle.TextXAlignment = Enum.TextXAlignment.Left
+        popTitle.Text = T("report_title") .. info.name
+        popTitle.ZIndex = 51
+        popTitle.Parent = pop
+        local popBox = Instance.new("TextBox")
+        popBox.TextStrokeTransparency = 1
+        popBox.Size = UDim2.new(1, -20, 0, 80)
+        popBox.Position = UDim2.new(0, 10, 0, 44)
+        popBox.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+        popBox.BorderSizePixel = 0
+        popBox.Font = Enum.Font.Gotham
+        popBox.TextSize = 14
+        popBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+        popBox.PlaceholderText = T("report_ph")
+        popBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 160)
+        popBox.Text = ""
+        popBox.TextWrapped = true
+        popBox.TextXAlignment = Enum.TextXAlignment.Left
+        popBox.TextYAlignment = Enum.TextYAlignment.Top
+        popBox.ClearTextOnFocus = false
+        popBox.ZIndex = 51
+        popBox.Parent = pop
+        local popBoxCorner = Instance.new("UICorner")
+        popBoxCorner.CornerRadius = UDim.new(0, 8)
+        popBoxCorner.Parent = popBox
+        local sendBtn2 = Instance.new("TextButton")
+        sendBtn2.TextStrokeTransparency = 1
+        sendBtn2.Size = UDim2.new(0, 140, 0, 36)
+        sendBtn2.Position = UDim2.new(0, 10, 1, -50)
+        sendBtn2.BackgroundColor3 = Color3.fromRGB(139, 92, 246)
+        sendBtn2.BorderSizePixel = 0
+        sendBtn2.Font = Enum.Font.GothamBold
+        sendBtn2.TextSize = 14
+        sendBtn2.TextColor3 = Color3.fromRGB(255, 255, 255)
+        sendBtn2.Text = T("report_send")
+        sendBtn2.ZIndex = 51
+        sendBtn2.Parent = pop
+        local sendCorner2 = Instance.new("UICorner")
+        sendCorner2.CornerRadius = UDim.new(0, 8)
+        sendCorner2.Parent = sendBtn2
+        local cancelBtn2 = Instance.new("TextButton")
+        cancelBtn2.TextStrokeTransparency = 1
+        cancelBtn2.Size = UDim2.new(0, 140, 0, 36)
+        cancelBtn2.Position = UDim2.new(1, -150, 1, -50)
+        cancelBtn2.BackgroundColor3 = Color3.fromRGB(60, 60, 68)
+        cancelBtn2.BorderSizePixel = 0
+        cancelBtn2.Font = Enum.Font.GothamBold
+        cancelBtn2.TextSize = 14
+        cancelBtn2.TextColor3 = Color3.fromRGB(255, 255, 255)
+        cancelBtn2.Text = T("report_cancel")
+        cancelBtn2.ZIndex = 51
+        cancelBtn2.Parent = pop
+        local cancelCorner2 = Instance.new("UICorner")
+        cancelCorner2.CornerRadius = UDim.new(0, 8)
+        cancelCorner2.Parent = cancelBtn2
+        cancelBtn2.MouseButton1Click:Connect(function()
+            pop:Destroy()
+            scriptsList.reportPopup = nil
+        end)
+        sendBtn2.MouseButton1Click:Connect(function()
+            local detail = popBox.Text
+            if #detail > 400 then
+                detail = string.sub(detail, 1, 400)
+            end
+            local text = T("report_text") .. info.name
+            if detail ~= "" then
+                text = text .. " — " .. detail
+            end
+            local sug = {
+                id = "SB-" .. tostring(os.time()) .. "-" .. tostring(math.random(100, 999)),
+                category = "Reportar error",
+                text = text,
+                scriptName = info.name,
+                date = os.date("%d/%m/%Y %H:%M"),
+                status = "PENDIENTE",
+            }
+            local sent = sendSuggestionToDiscord(sug)
+            if sent then
+                sug.status = "ENVIADA"
+            else
+                sug.status = "PENDIENTE"
+            end
+            table.insert(mySuggestions, 1, sug)
+            saveSuggestions()
+            refreshMySuggestions()
+            scriptsList.reported[info.name] = true
+            reportBtn.Text = T("report_done")
+            reportBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            reportBtn.Active = false
+            pop:Destroy()
+            scriptsList.reportPopup = nil
+        end)
     end)
 
     runBtn.MouseButton1Click:Connect(function()
