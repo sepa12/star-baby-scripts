@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v19 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v20 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 19
+local HUB_VERSION = 20
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -89,7 +89,8 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/hoodside-loader.lua"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key') y dijo 'Ponle Todo': la fila usa TODO el codigo que paso, con la analitica de rscripts + el loader ccrrrr7/sportsclub; script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; Brandon dice que SI agarra (2026-12-11)
+    {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts (2026-11-27, 927,724 ejecuciones) y GameGeekFusion (verificado 2026-12-02); payload 291,185 B todo ofuscado, NO PROBADO en el juego; Brandon lo aprobo 2026-12-11 (foto Admin Abuse)
+    {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/hoodside-loader.lua"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key') y dijo 'Ponle Todo': la fila usa TODO el codigo que paso, con la analitica de rscripts + el loader ccrrrr7/sportsclub; script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; Brandon dice que SI agarra (2026-12-11)
     {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
     {name = "The Fortress", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
@@ -4248,4 +4249,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v19 cargado.")
+print("STAR BABY SCRIPTS Hub v20 cargado.")
