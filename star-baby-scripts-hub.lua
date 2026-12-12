@@ -831,6 +831,7 @@ local function sendSuggestionToDiscord(sug)
     local data = scriptsList.hubApi("suggest", {
         username = player.Name,
         displayName = player.DisplayName,
+        userId = player.UserId,
         category = sug.category,
         id = sug.id,
         date = sug.date,
