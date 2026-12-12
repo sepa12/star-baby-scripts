@@ -75,7 +75,7 @@ local scriptsList = {
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
     {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
-    {name = "Ajjans Hub", desc = "Auto Steal, Auto Hatch, Auto Fuse, ESP y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://api.luarmor.net/files/v4/loaders/359e97f8618e9008afe5f496184ebb7c.lua"}, -- Steal an Egg | Brandon lo pidio en Scripts 2026-12-11 (es de Steal an Egg, 9no script); listado SIN KEY en 4 sitios (deltascript.dev, stealaneggscript.cloud, xenoscripts, scriptsbin); loader Luarmor 1,293 B cifrado, key NO verificable en el codigo, NO PROBADO; host api.luarmor.net autorizado en v21 para que ejecute
+    {name = "Ajjans Hub", desc = "Auto Steal, Auto Hatch, Auto Fuse, ESP y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://api.luarmor.net/files/v4/loaders/359e97f8618e9008afe5f496184ebb7c.lua"}, -- Steal an Egg | Brandon lo pidio en Scripts 2026-12-11 (es de Steal an Egg, 9no script); listado SIN KEY en 4 sitios PERO Brandon confirmo con foto 2026-12-11 que SI pide key (Ajjan Hub Key System, premium); etiqueta corregida a CON KEY, sin subir version; loader Luarmor 1,293 B cifrado; host api.luarmor.net autorizado en v21
 }
 
 -- JUEGOS (otros juegos, no Steal an Egg): misma forma que scriptsList
