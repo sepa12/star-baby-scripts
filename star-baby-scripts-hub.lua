@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v34 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v35 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 34
+local HUB_VERSION = 35
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -4357,4 +4357,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v34 cargado.")
+print("STAR BABY SCRIPTS Hub v35 cargado.")
