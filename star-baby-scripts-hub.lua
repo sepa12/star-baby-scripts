@@ -257,7 +257,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Ejecutar", btn_open = "Abierto", btn_stop = "■ Detener", btn_report = "Reportar", report_text = "No funciona: ", report_done = "Reportado", report_title = "Reportar: ", report_ph = "¿Qué no jala? Escríbelo aquí...", report_send = "ENVIAR", report_cancel = "Cancelar",
         badge_nokey = "SIN KEY", badge_new = "NUEVO",
         online = "EN LÍNEA", key_expired = "KEY EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dic",
+        home_title = "★ INFORMACIÓN DEL USUARIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOY", event_date = "Sáb 5 dic • ", count_left = "Faltan ", count_live = "¡Ya empezó!", admin_tag = "★ PRÓXIMO EVENTO", admin_date = "Sáb 19 dic",
         home_exec = "EJECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGERENCIAS",
         sugg_cat = "Categoría", sugg_yours = "Tu sugerencia",
         sugg_send = "ENVIAR SUGERENCIA", sugg_mine = "MIS SUGERENCIAS",
@@ -314,7 +314,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Run", btn_open = "Open", btn_stop = "■ Stop", btn_report = "Report", report_text = "Not working: ", report_done = "Reported", report_title = "Report: ", report_ph = "What is not working? Write it here...", report_send = "SEND", report_cancel = "Cancel",
         badge_nokey = "NO KEY", badge_new = "NEW",
         online = "ONLINE", key_expired = "KEY EXPIRED", key_perm = "PERMANENT",
-        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT ADMIN ABUSE", admin_date = "Sat Dec 12",
+        home_title = "★ USER INFORMATION", home_since = "Since: ", event_tag = "★ EVENT • TODAY", event_date = "Sat Dec 5 • ", count_left = "Starts in ", count_live = "Live now!", admin_tag = "★ NEXT EVENT", admin_date = "Sat Dec 19",
         home_exec = "RUN", home_fav = "FAVORITES", home_sug = "SUGGESTIONS",
         sugg_cat = "Category", sugg_yours = "Your suggestion",
         sugg_send = "SEND SUGGESTION", sugg_mine = "MY SUGGESTIONS",
@@ -371,7 +371,7 @@ scriptsList.LANGS = {
         btn_run = "▶ Executar", btn_open = "Aberto", btn_stop = "■ Parar", btn_report = "Reportar", report_text = "Não funciona: ", report_done = "Reportado", report_title = "Reportar: ", report_ph = "O que não funciona? Escreva aqui...", report_send = "ENVIAR", report_cancel = "Cancelar",
         badge_nokey = "SEM CHAVE", badge_new = "NOVO",
         online = "ONLINE", key_expired = "CHAVE EXPIRADA", key_perm = "PERMANENTE",
-        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO ADMIN ABUSE", admin_date = "Sáb 12 dez",
+        home_title = "★ INFORMAÇÕES DO USUÁRIO", home_since = "Desde: ", event_tag = "★ EVENTO • HOJE", event_date = "Sáb 5 dez • ", count_left = "Faltam ", count_live = "Já começou!", admin_tag = "★ PRÓXIMO EVENTO", admin_date = "Sáb 19 dez",
         home_exec = "EXECUTADOS", home_fav = "FAVORITOS", home_sug = "SUGESTÕES",
         sugg_cat = "Categoria", sugg_yours = "Sua sugestão",
         sugg_send = "ENVIAR SUGESTÃO", sugg_mine = "MINHAS SUGESTÕES",
@@ -1699,7 +1699,7 @@ end
 -- regresiva usa el mismo formato que la del evento ("Faltan Xd Xh").
 -- NO se muestra la hora en el banner (Brandon 2026-12-05): solo la
 -- fecha y la cuenta regresiva en vivo.
-scriptsList.ADMIN_TS = 1797087600
+scriptsList.ADMIN_TS = 1797692400
 scriptsList.adminCountdownText = function()
     local left = scriptsList.ADMIN_TS - os.time()
     if left <= 0 then
@@ -1762,7 +1762,7 @@ do
     eventTitle.TextSize = 13
     eventTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
     eventTitle.TextXAlignment = Enum.TextXAlignment.Left
-    eventTitle.Text = "Wrath of Krampus"
+    eventTitle.Text = "Trading + Krampus Castle"
     eventTitle.Parent = eventBox
 
     local eventDate = Instance.new("TextLabel")
