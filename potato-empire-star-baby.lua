@@ -1,111 +1,252 @@
--- STAR BABY SCRIPTS - Potato Empire
+-- STAR BABY SCRIPTS - POTATO EMPIRE HUB v2
 -- Hecho por STAR BABY. Sin llave.
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
+local startTime = os.time()
+local state = {}
+local harvestCount = 0
+
 local gui = Instance.new("ScreenGui")
-gui.Name = "StarBabyPotato"
+gui.Name = "StarBabyPotatoHub"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 230, 0, 386)
-frame.Position = UDim2.new(0, 16, 0.5, -193)
+frame.Size = UDim2.new(0, 460, 0, 340)
+frame.Position = UDim2.new(0.5, -230, 0.5, -170)
 frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
 frame.BorderSizePixel = 0
 frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = frame
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(255, 255, 255)
-stroke.Thickness = 1
-stroke.Transparency = 0.4
-stroke.Parent = frame
+local fc = Instance.new("UICorner") fc.CornerRadius = UDim.new(0, 14) fc.Parent = frame
+local fs = Instance.new("UIStroke") fs.Color = Color3.fromRGB(255,255,255) fs.Thickness = 1 fs.Transparency = 0.4 fs.Parent = frame
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -16, 0, 30)
-title.Position = UDim2.new(0, 8, 0, 8)
-title.BackgroundTransparency = 1
-title.Font = Enum.Font.GothamBlack
-title.TextSize = 15
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.Text = "★ STAR BABY"
-title.Parent = frame
+title.Size = UDim2.new(1, -60, 0, 30) title.Position = UDim2.new(0, 14, 0, 8)
+title.BackgroundTransparency = 1 title.Font = Enum.Font.GothamBlack title.TextSize = 17
+title.TextColor3 = Color3.fromRGB(255,255,255) title.TextXAlignment = Enum.TextXAlignment.Left
+title.Text = "★ STAR BABY  |  POTATO EMPIRE HUB" title.Parent = frame
 
-local sub = Instance.new("TextLabel")
-sub.Size = UDim2.new(1, -16, 0, 18)
-sub.Position = UDim2.new(0, 8, 0, 36)
-sub.BackgroundTransparency = 1
-sub.Font = Enum.Font.GothamBold
-sub.TextSize = 11
-sub.TextColor3 = Color3.fromRGB(190, 190, 190)
-sub.Text = "Potato Empire"
-sub.Parent = frame
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 34, 0, 26) minBtn.Position = UDim2.new(1, -46, 0, 10)
+minBtn.BackgroundColor3 = Color3.fromRGB(255,255,255) minBtn.BorderSizePixel = 0
+minBtn.Font = Enum.Font.GothamBlack minBtn.TextSize = 14 minBtn.TextColor3 = Color3.fromRGB(0,0,0)
+minBtn.Text = "—" minBtn.Parent = frame
+local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 8) mc.Parent = minBtn
 
-local state = { harvest = false, sell = false, speed = false, tool = false, walk = false, gift = false, jump = false }
+local tabBar = Instance.new("ScrollingFrame")
+tabBar.Size = UDim2.new(0, 118, 1, -52) tabBar.Position = UDim2.new(0, 10, 0, 44)
+tabBar.BackgroundTransparency = 1 tabBar.BorderSizePixel = 0 tabBar.ScrollBarThickness = 3
+tabBar.CanvasSize = UDim2.new(0, 0, 0, 480) tabBar.Parent = frame
 
-local function makeToggle(text, y, key)
+local page = Instance.new("ScrollingFrame")
+page.Size = UDim2.new(1, -146, 1, -52) page.Position = UDim2.new(0, 136, 0, 44)
+page.BackgroundColor3 = Color3.fromRGB(18,18,18) page.BorderSizePixel = 0 page.ScrollBarThickness = 3
+page.CanvasSize = UDim2.new(0, 0, 0, 600) page.Parent = frame
+local pc = Instance.new("UICorner") pc.CornerRadius = UDim.new(0, 10) pc.Parent = page
+
+local minimized = false
+minBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	tabBar.Visible = not minimized
+	page.Visible = not minimized
+	frame.Size = minimized and UDim2.new(0, 460, 0, 46) or UDim2.new(0, 460, 0, 340)
+end)
+
+local function statValue(names)
+	local ls = player:FindFirstChild("leaderstats")
+	for _, n in ipairs(names) do
+		local v = ls and ls:FindFirstChild(n)
+		if v then return tostring(v.Value) end
+		local a = player:GetAttribute(n)
+		if a ~= nil then return tostring(a) end
+	end
+	return "—"
+end
+
+local function clearPage()
+	for _, c in ipairs(page:GetChildren()) do
+		if not c:IsA("UICorner") then c:Destroy() end
+	end
+end
+
+local y = 0
+local function label(text, size, bold)
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.new(1, -20, 0, size and size + 10 or 24)
+	l.Position = UDim2.new(0, 10, 0, y)
+	l.BackgroundTransparency = 1
+	l.Font = bold and Enum.Font.GothamBlack or Enum.Font.Gotham
+	l.TextSize = size or 13
+	l.TextColor3 = Color3.fromRGB(255,255,255)
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextWrapped = true
+	l.Text = text
+	l.Parent = page
+	y = y + (size and size + 14 or 28)
+	return l
+end
+
+local function toggle(text, key)
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, -24, 0, 38)
-	btn.Position = UDim2.new(0, 12, 0, y)
-	btn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+	btn.Size = UDim2.new(1, -20, 0, 36)
+	btn.Position = UDim2.new(0, 10, 0, y)
+	btn.BackgroundColor3 = state[key] and Color3.fromRGB(255,255,255) or Color3.fromRGB(32,32,32)
 	btn.BorderSizePixel = 0
-	btn.Font = Enum.Font.GothamBold
-	btn.TextSize = 13
-	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-	btn.Text = text .. ": OFF"
-	btn.Parent = frame
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 9)
-	c.Parent = btn
+	btn.Font = Enum.Font.GothamBold btn.TextSize = 13
+	btn.TextColor3 = state[key] and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
+	btn.Text = text .. (state[key] and ": ON" or ": OFF")
+	btn.Parent = page
+	local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 9) c.Parent = btn
 	btn.MouseButton1Click:Connect(function()
 		state[key] = not state[key]
 		btn.Text = text .. (state[key] and ": ON" or ": OFF")
-		btn.BackgroundColor3 = state[key] and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(28, 28, 28)
-		btn.TextColor3 = state[key] and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+		btn.BackgroundColor3 = state[key] and Color3.fromRGB(255,255,255) or Color3.fromRGB(32,32,32)
+		btn.TextColor3 = state[key] and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
 	end)
+	y = y + 44
 end
 
-makeToggle("Auto cosechar", 64, "harvest")
-makeToggle("Auto herramienta", 110, "tool")
-makeToggle("Caminar a cultivos", 156, "walk")
-makeToggle("Auto vender", 202, "sell")
-makeToggle("Auto regalos", 248, "gift")
-makeToggle("Velocidad x2", 294, "speed")
+local function button(text, fn)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -20, 0, 36)
+	btn.Position = UDim2.new(0, 10, 0, y)
+	btn.BackgroundColor3 = Color3.fromRGB(255,255,255)
+	btn.BorderSizePixel = 0
+	btn.Font = Enum.Font.GothamBold btn.TextSize = 13
+	btn.TextColor3 = Color3.fromRGB(0,0,0)
+	btn.Text = text
+	btn.Parent = page
+	local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 9) c.Parent = btn
+	btn.MouseButton1Click:Connect(fn)
+	y = y + 44
+end
 
-local note = Instance.new("TextLabel")
-note.Size = UDim2.new(1, -24, 0, 34)
-note.Position = UDim2.new(0, 12, 0, 342)
-note.BackgroundTransparency = 1
-note.Font = Enum.Font.Gotham
-note.TextSize = 10
-note.TextWrapped = true
-note.TextColor3 = Color3.fromRGB(160, 160, 160)
-note.Text = "Párate en tu granja y activa Auto cosechar."
-note.Parent = frame
+local pages = {}
+pages["HOME"] = function()
+	label("Jugador: " .. player.DisplayName .. " (@" .. player.Name .. ")", 14, true)
+	label("Oro: " .. statValue({"Gold","Oro","Cash","Money","Coins"}))
+	label("Nivel: " .. statValue({"Level","Nivel"}))
+	label("Renacimientos: " .. statValue({"Rebirths","Rebirth","Renacimientos"}))
+	label("Progreso de la granja: " .. statValue({"Harvested","Cosechado","Potatoes","Papas"}))
+	label("Tiempo de sesión: " .. math.floor((os.time()-startTime)/60) .. " min")
+	local act = {}
+	for k, v in pairs(state) do if v then table.insert(act, k) end end
+	label("Funciones activas: " .. (#act > 0 and table.concat(act, ", ") or "ninguna"))
+end
+pages["FARM"] = function()
+	label("Granja", 15, true)
+	toggle("Auto Harvest", "harvest")
+	toggle("Auto Plant", "plant")
+	toggle("Auto Collect", "collect")
+	toggle("Farm Assistant (caminar a cultivos)", "walk")
+	toggle("Auto herramienta (USE)", "tool")
+	label("Cosechas con el hub: " .. harvestCount)
+	label("Párate en tu granja y activa Auto Harvest + Auto herramienta.")
+end
+pages["WATER"] = function()
+	label("Riego", 15, true)
+	toggle("Auto Water", "water")
+	toggle("Water All Crops", "waterAll")
+	label("Activa los aspersores de tu granja tocándolos con Auto Water.")
+end
+pages["SHOP"] = function()
+	label("Tienda", 15, true)
+	label("Oro actual: " .. statValue({"Gold","Oro","Cash","Money","Coins"}))
+	toggle("Shop Assistant (ir a la tienda)", "shop")
+	label("Mejora herramientas, aspersores y granja en los puestos de la tienda.")
+end
+pages["PETS"] = function()
+	label("Mascotas", 15, true)
+	label("Mascotas: " .. statValue({"Pets","Mascotas"}))
+	label("Equipa tus mejores mascotas en el menú PETS del juego.")
+end
+pages["VEHICLES"] = function()
+	label("Vehículos", 15, true)
+	label("Desbloquea guadañas y tractores mejorando en la tienda.")
+	toggle("Velocidad x2", "speed")
+end
+pages["POTATOES"] = function()
+	label("Colección de papas", 15, true)
+	label("Golden / Galaxy / God: salen cosechando, valen más al vender.")
+	label("Cosechado: " .. statValue({"Harvested","Cosechado","Potatoes","Papas"}))
+end
+pages["REBIRTH"] = function()
+	label("Renacimiento", 15, true)
+	label("Renacimientos: " .. statValue({"Rebirths","Rebirth","Renacimientos"}))
+	label("Revisa los requisitos en el menú REBIRTH del juego.")
+end
+pages["STATS"] = function()
+	label("Estadísticas", 15, true)
+	label("Oro: " .. statValue({"Gold","Oro","Cash","Money","Coins"}))
+	label("Cosechado: " .. statValue({"Harvested","Cosechado","Potatoes","Papas"}))
+	label("Renacimientos: " .. statValue({"Rebirths","Rebirth","Renacimientos"}))
+	label("Tiempo de sesión: " .. math.floor((os.time()-startTime)/60) .. " min")
+end
+pages["SETTINGS"] = function()
+	label("Ajustes", 15, true)
+	toggle("Velocidad x2", "speed")
+	toggle("Auto regalos", "gift")
+	toggle("Auto vender", "sell")
+	button("Copiar información", function()
+		pcall(function() setclipboard("STAR BABY POTATO EMPIRE HUB | " .. player.Name) end)
+	end)
+	button("Reiniciar configuración", function()
+		for k in pairs(state) do state[k] = false end
+	end)
+	label("Versión: STAR BABY POTATO EMPIRE HUB v2")
+end
+
+local tabNames = {"HOME","FARM","WATER","SHOP","PETS","VEHICLES","POTATOES","REBIRTH","STATS","SETTINGS"}
+local tabBtns = {}
+local function showPage(name)
+	clearPage()
+	y = 10
+	pages[name]()
+	page.CanvasSize = UDim2.new(0, 0, 0, y + 20)
+	for n, b in pairs(tabBtns) do
+		b.BackgroundColor3 = (n == name) and Color3.fromRGB(255,255,255) or Color3.fromRGB(28,28,28)
+		b.TextColor3 = (n == name) and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
+	end
+end
+for i, name in ipairs(tabNames) do
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, -6, 0, 38)
+	b.Position = UDim2.new(0, 3, 0, (i-1) * 44)
+	b.BackgroundColor3 = Color3.fromRGB(28,28,28)
+	b.BorderSizePixel = 0
+	b.Font = Enum.Font.GothamBold b.TextSize = 12
+	b.TextColor3 = Color3.fromRGB(255,255,255)
+	b.Text = name
+	b.Parent = tabBar
+	local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 9) c.Parent = b
+	tabBtns[name] = b
+	b.MouseButton1Click:Connect(function() showPage(name) end)
+end
+showPage("HOME")
 
 local function root()
 	local char = player.Character
 	return char and char:FindFirstChild("HumanoidRootPart")
 end
 
--- Auto cosechar: activa prompts y click detectors cercanos (plantar/regar/cosechar)
+-- Prompts cercanos: cosechar / plantar / regar / recoger
 task.spawn(function()
 	while gui.Parent do
-		if state.harvest then
+		if state.harvest or state.plant or state.water or state.waterAll or state.collect then
 			local r = root()
 			if r then
 				for _, obj in ipairs(workspace:GetDescendants()) do
 					if obj:IsA("ProximityPrompt") and obj.Enabled then
 						local part = obj.Parent
-						if part and part:IsA("BasePart") and (part.Position - r.Position).Magnitude <= 18 then
+						if part and part:IsA("BasePart") and (part.Position - r.Position).Magnitude <= 20 then
 							pcall(function() fireproximityprompt(obj) end)
+							harvestCount = harvestCount + 1
 						end
 					elseif obj:IsA("ClickDetector") then
 						local part = obj.Parent
-						if part and part:IsA("BasePart") and (part.Position - r.Position).Magnitude <= 18 then
+						if part and part:IsA("BasePart") and (part.Position - r.Position).Magnitude <= 20 then
 							pcall(function() fireclickdetector(obj) end)
 						end
 					end
@@ -116,57 +257,10 @@ task.spawn(function()
 	end
 end)
 
--- Auto vender: busca la zona de venta por nombre y se para ahí
+-- Auto herramienta (USE)
 task.spawn(function()
 	while gui.Parent do
-		if state.sell then
-			local r = root()
-			if r then
-				for _, obj in ipairs(workspace:GetDescendants()) do
-					if obj:IsA("ProximityPrompt") and obj.Enabled then
-						local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
-						if string.find(t, "sell") or string.find(t, "vender") then
-							local part = obj.Parent
-							if part and part:IsA("BasePart") then
-								r.CFrame = part.CFrame + Vector3.new(0, 3, 6)
-								task.wait(0.6)
-								pcall(function() fireproximityprompt(obj) end)
-								task.wait(1.2)
-							end
-							break
-						end
-					elseif obj:IsA("BasePart") then
-						local n = string.lower(obj.Name)
-						if string.find(n, "sell") or string.find(n, "vender") then
-							r.CFrame = obj.CFrame + Vector3.new(0, 4, 0)
-							task.wait(1.2)
-							break
-						end
-					end
-				end
-			end
-		end
-		task.wait(2)
-	end
-end)
-
--- Velocidad
-task.spawn(function()
-	while gui.Parent do
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if hum then
-			hum.WalkSpeed = state.speed and 32 or 16
-		end
-		task.wait(0.5)
-	end
-end)
-
-
--- Auto herramienta: equipa la herramienta de la mochila y la usa sin parar (boton USE)
-task.spawn(function()
-	while gui.Parent do
-		if state.tool then
+		if state.tool or state.harvest then
 			local char = player.Character
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			if hum then
@@ -184,7 +278,7 @@ task.spawn(function()
 	end
 end)
 
--- Caminar a cultivos: busca papas/cultivos cercanos y camina hacia ellos
+-- Caminar a cultivos
 task.spawn(function()
 	while gui.Parent do
 		if state.walk then
@@ -192,11 +286,11 @@ task.spawn(function()
 			local char = player.Character
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			if r and hum then
-				local best, bestDist = nil, 400
+				local best, bestDist = nil, 500
 				for _, obj in ipairs(workspace:GetDescendants()) do
 					if obj:IsA("BasePart") then
 						local n = string.lower(obj.Name)
-						if string.find(n, "potato") or string.find(n, "crop") or string.find(n, "plant") or string.find(n, "papa") then
+						if string.find(n, "potato") or string.find(n, "crop") or string.find(n, "plant") then
 							local d = (obj.Position - r.Position).Magnitude
 							if d < bestDist and d > 4 then best, bestDist = obj, d end
 						end
@@ -209,20 +303,42 @@ task.spawn(function()
 	end
 end)
 
--- Auto regalos: activa prompts de regalo/recompensa en todo el mapa
+-- Auto vender / ir a tienda / regalos
 task.spawn(function()
 	while gui.Parent do
-		if state.gift then
-			for _, obj in ipairs(workspace:GetDescendants()) do
-				if obj:IsA("ProximityPrompt") and obj.Enabled then
-					local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
-					if string.find(t, "gift") or string.find(t, "claim") or string.find(t, "regalo") or string.find(t, "reclamar") then
-						pcall(function() fireproximityprompt(obj) end)
+		if state.sell or state.shop or state.gift then
+			local r = root()
+			if r then
+				for _, obj in ipairs(workspace:GetDescendants()) do
+					if obj:IsA("ProximityPrompt") and obj.Enabled then
+						local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
+						local want = (state.sell and (string.find(t, "sell") or string.find(t, "vender")))
+							or (state.gift and (string.find(t, "gift") or string.find(t, "claim") or string.find(t, "regalo")))
+						if want then
+							local part = obj.Parent
+							if part and part:IsA("BasePart") then
+								r.CFrame = part.CFrame + Vector3.new(0, 3, 6)
+								task.wait(0.6)
+								pcall(function() fireproximityprompt(obj) end)
+								task.wait(1.2)
+							end
+							break
+						end
 					end
 				end
 			end
 		end
 		task.wait(2)
+	end
+end)
+
+-- Velocidad
+task.spawn(function()
+	while gui.Parent do
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = state.speed and 32 or 16 end
+		task.wait(0.5)
 	end
 end)
 
@@ -234,4 +350,4 @@ player.Idled:Connect(function()
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
 
-print("STAR BABY SCRIPTS - Potato Empire cargado")
+print("STAR BABY POTATO EMPIRE HUB v2 cargado")
