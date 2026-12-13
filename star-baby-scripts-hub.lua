@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v21 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v22 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 21
+local HUB_VERSION = 22
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -75,7 +75,7 @@ local scriptsList = {
     {name = "BigFroot", desc = "Auto Steal Eggs, Auto Hatch, Anti-Ban.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/hanniii1/Loader/refs/heads/main/BFLoader.lua"},
     {name = "CloutHub", desc = "Egg Sniper, Auto Steal, God Mode, Auto Claim.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ClouthubOnTop/Loader/main/main.lua"},
     {name = "Syntaxis", desc = "Auto Steal, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/quantumdingle123/Syntaxis/main/BiteBySyntax"},
-    {name = "Ajjans Hub", desc = "Auto Steal, Auto Hatch, Auto Fuse, ESP y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://api.luarmor.net/files/v4/loaders/359e97f8618e9008afe5f496184ebb7c.lua"}, -- Steal an Egg | Brandon lo pidio en Scripts 2026-12-11 (es de Steal an Egg, 9no script); listado SIN KEY en 4 sitios PERO Brandon confirmo con foto 2026-12-11 que SI pide key (Ajjan Hub Key System, premium); etiqueta corregida a CON KEY, sin subir version; loader Luarmor 1,293 B cifrado; host api.luarmor.net autorizado en v21
+    {name = "Ajjans Hub", desc = "Auto Steal, Auto Hatch, Auto Fuse, ESP y mas.", icon = "★", key = "CON KEY", url = "https://api.luarmor.net/files/v4/loaders/359e97f8618e9008afe5f496184ebb7c.lua"}, -- Steal an Egg | Brandon lo pidio en Scripts 2026-12-11 (es de Steal an Egg, 9no script); listado SIN KEY en 4 sitios PERO Brandon confirmo con foto 2026-12-11 que SI pide key (Ajjan Hub Key System, premium); etiqueta corregida a CON KEY, sin subir version; loader Luarmor 1,293 B cifrado; host api.luarmor.net autorizado en v21
 }
 
 -- JUEGOS (otros juegos, no Steal an Egg): misma forma que scriptsList
@@ -122,6 +122,7 @@ scriptsList.games = {
     {name = "Pet Simulator 99", desc = "6FootScripts | Auto Rank y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/SlamminPig/6FootScripts/main/Scripts/PetSimulator99.lua"},
     {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
     {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
+    {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -4354,4 +4355,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v21 cargado.")
+print("STAR BABY SCRIPTS Hub v22 cargado.")
