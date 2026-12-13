@@ -14,19 +14,19 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local frame = Instance.new("Frame")
 frame.Size = UDim2.new(0, 460, 0, 340)
 frame.Position = UDim2.new(0.5, -230, 0.5, -170)
-frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+frame.BackgroundColor3 = Color3.fromRGB(8, 18, 38)
 frame.BorderSizePixel = 0
 frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
 local fc = Instance.new("UICorner") fc.CornerRadius = UDim.new(0, 14) fc.Parent = frame
-local fs = Instance.new("UIStroke") fs.Color = Color3.fromRGB(255,255,255) fs.Thickness = 1 fs.Transparency = 0.4 fs.Parent = frame
+local fs = Instance.new("UIStroke") fs.Color = Color3.fromRGB(0, 170, 255) fs.Thickness = 1 fs.Transparency = 0.4 fs.Parent = frame
 
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -60, 0, 30) title.Position = UDim2.new(0, 14, 0, 8)
 title.BackgroundTransparency = 1 title.Font = Enum.Font.GothamBlack title.TextSize = 17
 title.TextColor3 = Color3.fromRGB(255,255,255) title.TextXAlignment = Enum.TextXAlignment.Left
-title.Text = "★ STAR BABY  |  POTATO EMPIRE HUB" title.Parent = frame
+title.Text = "★ STAR BABY SCRIPTS  |  POTATO EMPIRE" title.Parent = frame
 
 local minBtn = Instance.new("TextButton")
 minBtn.Size = UDim2.new(0, 34, 0, 26) minBtn.Position = UDim2.new(1, -46, 0, 10)
@@ -42,7 +42,7 @@ tabBar.CanvasSize = UDim2.new(0, 0, 0, 480) tabBar.Parent = frame
 
 local page = Instance.new("ScrollingFrame")
 page.Size = UDim2.new(1, -146, 1, -52) page.Position = UDim2.new(0, 136, 0, 44)
-page.BackgroundColor3 = Color3.fromRGB(18,18,18) page.BorderSizePixel = 0 page.ScrollBarThickness = 3
+page.BackgroundColor3 = Color3.fromRGB(10, 26, 54) page.BorderSizePixel = 0 page.ScrollBarThickness = 3
 page.CanvasSize = UDim2.new(0, 0, 0, 600) page.Parent = frame
 local pc = Instance.new("UICorner") pc.CornerRadius = UDim.new(0, 10) pc.Parent = page
 
@@ -92,18 +92,18 @@ local function toggle(text, key)
 	local btn = Instance.new("TextButton")
 	btn.Size = UDim2.new(1, -20, 0, 36)
 	btn.Position = UDim2.new(0, 10, 0, y)
-	btn.BackgroundColor3 = state[key] and Color3.fromRGB(255,255,255) or Color3.fromRGB(32,32,32)
+	btn.BackgroundColor3 = state[key] and Color3.fromRGB(0, 140, 255) or Color3.fromRGB(14, 34, 70)
 	btn.BorderSizePixel = 0
 	btn.Font = Enum.Font.GothamBold btn.TextSize = 13
-	btn.TextColor3 = state[key] and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
+	btn.TextColor3 = Color3.fromRGB(255,255,255)
 	btn.Text = text .. (state[key] and ": ON" or ": OFF")
 	btn.Parent = page
 	local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 9) c.Parent = btn
 	btn.MouseButton1Click:Connect(function()
 		state[key] = not state[key]
 		btn.Text = text .. (state[key] and ": ON" or ": OFF")
-		btn.BackgroundColor3 = state[key] and Color3.fromRGB(255,255,255) or Color3.fromRGB(32,32,32)
-		btn.TextColor3 = state[key] and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
+		btn.BackgroundColor3 = state[key] and Color3.fromRGB(0, 140, 255) or Color3.fromRGB(14, 34, 70)
+		btn.TextColor3 = Color3.fromRGB(255,255,255)
 	end)
 	y = y + 44
 end
@@ -207,15 +207,15 @@ local function showPage(name)
 	pages[name]()
 	page.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 	for n, b in pairs(tabBtns) do
-		b.BackgroundColor3 = (n == name) and Color3.fromRGB(255,255,255) or Color3.fromRGB(28,28,28)
-		b.TextColor3 = (n == name) and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
+		b.BackgroundColor3 = (n == name) and Color3.fromRGB(0, 140, 255) or Color3.fromRGB(14, 34, 70)
+		b.TextColor3 = Color3.fromRGB(255,255,255)
 	end
 end
 for i, name in ipairs(tabNames) do
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.new(1, -6, 0, 38)
 	b.Position = UDim2.new(0, 3, 0, (i-1) * 44)
-	b.BackgroundColor3 = Color3.fromRGB(28,28,28)
+	b.BackgroundColor3 = Color3.fromRGB(14, 34, 70)
 	b.BorderSizePixel = 0
 	b.Font = Enum.Font.GothamBold b.TextSize = 12
 	b.TextColor3 = Color3.fromRGB(255,255,255)
