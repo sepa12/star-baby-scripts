@@ -1,4 +1,4 @@
--- STAR BABY HUB - Steal an Egg v3 (plantilla principal)
+-- STAR BABY HUB - Steal an Egg v4 (plantilla principal)
 -- Hecho por STAR BABY. Sin llave.
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
@@ -123,6 +123,11 @@ local function button(text, fn)
 	y = y + 44
 end
 
+local function root()
+	local char = player.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
+end
+
 local pages = {}
 pages["INICIO"] = function()
 	label("Jugador: " .. player.DisplayName .. " (@" .. player.Name .. ")", 14, true)
@@ -139,8 +144,43 @@ pages["ROBO"] = function()
 	label("Robo de huevos", 15, true)
 	toggle("Robo automático", "steal")
 	toggle("Teletransporte a huevos", "tpEgg")
-	toggle("Robo huevo de Navidad", "xmas")
-	label("Párate cerca de los huevos y activa Robo automático.")
+	button("Buscar huevos cercanos", function() showPage("ROBO") end)
+	local r = root()
+	local found = {}
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("Model") and string.find(string.lower(obj.Name), "egg") then
+			local part = obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+			if part then
+				local dist = r and math.floor((part.Position - r.Position).Magnitude) or 0
+				local value = obj:GetAttribute("Value") or obj:GetAttribute("Income") or obj:GetAttribute("Price") or "—"
+				table.insert(found, {name = obj.Name, part = part, dist = dist, value = tostring(value)})
+			end
+		end
+	end
+	table.sort(found, function(a,b) return a.dist < b.dist end)
+	if #found == 0 then label("No se encontraron huevos cerca. Acércate y busca de nuevo.") end
+	for i = 1, math.min(#found, 12) do
+		local egg = found[i]
+		label("🥚 " .. egg.name .. " · Valor: " .. egg.value .. " · " .. egg.dist .. "m", 13, true)
+		button("ROBAR " .. egg.name, function()
+			local rr = root()
+			if rr and egg.part and egg.part.Parent then
+				rr.CFrame = CFrame.new(egg.part.Position + Vector3.new(0, 4, 0))
+				task.wait(0.5)
+				for _, obj in ipairs(workspace:GetDescendants()) do
+					if obj:IsA("ProximityPrompt") and obj.Enabled then
+						local part = obj.Parent
+						if part and part:IsA("BasePart") and (part.Position - rr.Position).Magnitude <= 18 then
+							local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
+							if not (string.find(t, "invite") or string.find(t, "friend")) then
+								pcall(function() fireproximityprompt(obj) end)
+							end
+						end
+					end
+				end
+			end
+		end)
+	end
 end
 pages["FARMEO"] = function()
 	label("Farmeo", 15, true)
@@ -179,12 +219,12 @@ pages["AJUSTES"] = function()
 	button("Reiniciar configuración", function()
 		for k in pairs(state) do state[k] = false end
 	end)
-	label("Versión: STAR BABY HUB v3")
+	label("Versión: STAR BABY HUB v4")
 end
 
 local tabNames = {"INICIO","ROBO","FARMEO","NAVIDAD","MINA","ESP","AJUSTES"}
 local tabBtns = {}
-local function showPage(name)
+function showPage(name)
 	clearPage()
 	y = 10
 	pages[name]()
@@ -209,11 +249,6 @@ for i, name in ipairs(tabNames) do
 	b.MouseButton1Click:Connect(function() showPage(name) end)
 end
 showPage("INICIO")
-
-local function root()
-	local char = player.Character
-	return char and char:FindFirstChild("HumanoidRootPart")
-end
 
 -- Prompts cercanos: cosechar / plantar / regar / recoger
 task.spawn(function()
@@ -404,4 +439,4 @@ player.Idled:Connect(function()
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
 
-print("STAR BABY HUB Steal an Egg v3 cargado")
+print("STAR BABY HUB Steal an Egg v4 cargado")
