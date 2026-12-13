@@ -1,4 +1,4 @@
--- STAR BABY HUB - Steal an Egg v4 (plantilla principal)
+-- STAR BABY HUB - Steal an Egg v6 (plantilla principal)
 -- Hecho por STAR BABY. Sin llave.
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
@@ -129,7 +129,7 @@ local function root()
 end
 
 local pages = {}
-pages["INICIO"] = function()
+pages["SERVIDOR"] = function()
 	label("Jugador: " .. player.DisplayName .. " (@" .. player.Name .. ")", 14, true)
 	label("Velocidad: " .. statValue({"Speed","Velocidad"}))
 	label("Dinero: " .. statValue({"Cash","Money","Dinero","Coins"}))
@@ -140,11 +140,12 @@ pages["INICIO"] = function()
 	label("Funciones activas: " .. (#act > 0 and table.concat(act, ", ") or "ninguna"))
 	label("Evento: Trading + Krampus Castle, sábado 19 dic")
 end
-pages["ROBO"] = function()
+pages["HUEVOS"] = function()
 	label("Robo de huevos", 15, true)
 	toggle("Robo automático", "steal")
 	toggle("Teletransporte a huevos", "tpEgg")
-	button("Buscar huevos cercanos", function() showPage("ROBO") end)
+	button("Buscar huevos cercanos", function() showPage("HUEVOS") end)
+	toggle("Traer todos los huevos", "bringAll")
 	local r = root()
 	local found = {}
 	for _, obj in ipairs(workspace:GetDescendants()) do
@@ -161,8 +162,44 @@ pages["ROBO"] = function()
 	if #found == 0 then label("No se encontraron huevos cerca. Acércate y busca de nuevo.") end
 	for i = 1, math.min(#found, 12) do
 		local egg = found[i]
-		label("🥚 " .. egg.name .. " · Valor: " .. egg.value .. " · " .. egg.dist .. "m", 13, true)
-		button("ROBAR " .. egg.name, function()
+		local col = (i - 1) % 3
+		local row = math.floor((i - 1) / 3)
+		local card = Instance.new("Frame")
+		card.Size = UDim2.new(0.32, -8, 0, 150)
+		card.Position = UDim2.new(col * 0.335, 6, 0, y + row * 160)
+		card.BackgroundColor3 = Color3.fromRGB(14,34,70)
+		card.BorderSizePixel = 0
+		card.Parent = page
+		local cc = Instance.new("UICorner") cc.CornerRadius = UDim.new(0, 12) cc.Parent = card
+		local rank = Instance.new("TextLabel")
+		rank.Size = UDim2.new(0, 34, 0, 20) rank.Position = UDim2.new(0, 6, 0, 6)
+		rank.BackgroundColor3 = Color3.fromRGB(0,0,0) rank.Font = Enum.Font.GothamBlack
+		rank.TextSize = 12 rank.TextColor3 = Color3.fromRGB(255,255,255)
+		rank.Text = "#" .. i rank.Parent = card
+		local icon = Instance.new("TextLabel")
+		icon.Size = UDim2.new(1, 0, 0, 52) icon.Position = UDim2.new(0, 0, 0, 24)
+		icon.BackgroundTransparency = 1 icon.Font = Enum.Font.GothamBlack
+		icon.TextSize = 40 icon.TextColor3 = Color3.fromRGB(255,255,255)
+		icon.Text = "🥚" icon.Parent = card
+		local nm = Instance.new("TextLabel")
+		nm.Size = UDim2.new(1, -8, 0, 20) nm.Position = UDim2.new(0, 4, 0, 78)
+		nm.BackgroundTransparency = 1 nm.Font = Enum.Font.GothamBold
+		nm.TextSize = 13 nm.TextColor3 = Color3.fromRGB(255,255,255)
+		nm.TextTruncate = Enum.TextTruncate.AtEnd
+		nm.Text = egg.name nm.Parent = card
+		local val = Instance.new("TextLabel")
+		val.Size = UDim2.new(1, -8, 0, 18) val.Position = UDim2.new(0, 4, 0, 98)
+		val.BackgroundTransparency = 1 val.Font = Enum.Font.GothamBold
+		val.TextSize = 12 val.TextColor3 = Color3.fromRGB(80,255,140)
+		val.Text = "$" .. egg.value .. "/s · " .. egg.dist .. "m" val.Parent = card
+		local stealBtn = Instance.new("TextButton")
+		stealBtn.Size = UDim2.new(1, -16, 0, 26) stealBtn.Position = UDim2.new(0, 8, 0, 118)
+		stealBtn.BackgroundColor3 = Color3.fromRGB(0,200,90) stealBtn.BorderSizePixel = 0
+		stealBtn.Font = Enum.Font.GothamBlack stealBtn.TextSize = 13
+		stealBtn.TextColor3 = Color3.fromRGB(255,255,255)
+		stealBtn.Text = "STEAL" stealBtn.Parent = card
+		local sc = Instance.new("UICorner") sc.CornerRadius = UDim.new(0, 8) sc.Parent = stealBtn
+		stealBtn.MouseButton1Click:Connect(function()
 			local rr = root()
 			if rr and egg.part and egg.part.Parent then
 				rr.CFrame = CFrame.new(egg.part.Position + Vector3.new(0, 4, 0))
@@ -181,6 +218,7 @@ pages["ROBO"] = function()
 			end
 		end)
 	end
+	y = y + math.ceil(math.min(#found, 12) / 3) * 160 + 10
 end
 pages["FARMEO"] = function()
 	label("Farmeo", 15, true)
@@ -190,12 +228,12 @@ pages["FARMEO"] = function()
 	toggle("Auto reclamar", "claim")
 	toggle("Auto regalos", "gift")
 end
-pages["ESP"] = function()
+pages["VENTANAS"] = function()
 	label("ESP", 15, true)
 	toggle("ESP huevos", "espEgg")
 	toggle("ESP jugadores", "espPlayer")
 end
-pages["NAVIDAD"] = function()
+pages["EVENTOS"] = function()
 	label("Christmas World", 15, true)
 	toggle("Robo huevo de Navidad", "xmas")
 	toggle("Farmeo monstruos Navidad", "xmasFarm")
@@ -203,7 +241,7 @@ pages["NAVIDAD"] = function()
 	toggle("Auto reclamar Frosted Sovereign", "frosted")
 	label("Christmas Egg: 1,500 Cursed Bells")
 end
-pages["MINA"] = function()
+pages["MASCOTAS"] = function()
 	label("Mina de Flint", 15, true)
 	toggle("Auto minar", "mine")
 	toggle("Auto vender a Flint", "flint")
@@ -219,10 +257,10 @@ pages["AJUSTES"] = function()
 	button("Reiniciar configuración", function()
 		for k in pairs(state) do state[k] = false end
 	end)
-	label("Versión: STAR BABY HUB v4")
+	label("Versión: STAR BABY HUB v6")
 end
 
-local tabNames = {"INICIO","ROBO","FARMEO","NAVIDAD","MINA","ESP","AJUSTES"}
+local tabNames = {"HUEVOS","MASCOTAS","EVENTOS","FARMEO","VENTANAS","SERVIDOR"}
 local tabBtns = {}
 function showPage(name)
 	clearPage()
@@ -248,7 +286,7 @@ for i, name in ipairs(tabNames) do
 	tabBtns[name] = b
 	b.MouseButton1Click:Connect(function() showPage(name) end)
 end
-showPage("INICIO")
+showPage("HUEVOS")
 
 -- Prompts cercanos: cosechar / plantar / regar / recoger
 task.spawn(function()
@@ -305,7 +343,7 @@ end)
 -- Caminar a cultivos
 task.spawn(function()
 	while gui.Parent do
-		if state.tpEgg or state.xmas then
+		if state.tpEgg or state.xmas or state.bringAll then
 			local r = root()
 			local char = player.Character
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -439,4 +477,4 @@ player.Idled:Connect(function()
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
 
-print("STAR BABY HUB Steal an Egg v4 cargado")
+print("STAR BABY HUB Steal an Egg v6 cargado")
