@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v40 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v41 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 40
+local HUB_VERSION = 41
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -67,7 +67,6 @@ end
 --    del anterior. Es cambio de diseno: NO sube la version.
 -- ============================================================
 local scriptsList = {
-    {name = "STAR BABY HUB", desc = "Nuestro script | Robo automatico, ESP, velocidad y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/steal-an-egg-star-baby.lua"}, -- propio STAR BABY 2026-12-13; sin probar
     {name = "Chilli Hub", desc = "Auto Steal, Instant Steal, ESP, Fly y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/tienkhanh1/spicy/main/Chilli.lua"},
     {name = "Sena Hub", desc = "Auto Steal, Botting Mode, Rift, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "Zeroin Hub", desc = "Auto Steal, Steal por valor, Auto Hatch y mas.", icon = "★", key = "SIN KEY", url = "https://zeroinhub.com/api/script"},
@@ -124,7 +123,7 @@ scriptsList.games = {
     {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
     {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
-    {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
+    {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -4357,4 +4356,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v40 cargado.")
+print("STAR BABY SCRIPTS Hub v41 cargado.")
