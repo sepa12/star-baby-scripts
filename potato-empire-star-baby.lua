@@ -240,10 +240,15 @@ task.spawn(function()
 			if r then
 				for _, obj in ipairs(workspace:GetDescendants()) do
 					if obj:IsA("ProximityPrompt") and obj.Enabled then
+						local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
+						if string.find(t, "invite") or string.find(t, "friend") or string.find(t, "invitar") then
+							-- ignorar invitaciones
+						else
 						local part = obj.Parent
 						if part and part:IsA("BasePart") and (part.Position - r.Position).Magnitude <= 20 then
 							pcall(function() fireproximityprompt(obj) end)
 							harvestCount = harvestCount + 1
+						end
 						end
 					elseif obj:IsA("ClickDetector") then
 						local part = obj.Parent
