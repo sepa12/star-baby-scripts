@@ -1,4 +1,4 @@
--- STAR BABY HUB - Steal an Egg v2 (plantilla principal)
+-- STAR BABY HUB - Steal an Egg v3 (plantilla principal)
 -- Hecho por STAR BABY. Sin llave.
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
@@ -155,6 +155,20 @@ pages["ESP"] = function()
 	toggle("ESP huevos", "espEgg")
 	toggle("ESP jugadores", "espPlayer")
 end
+pages["NAVIDAD"] = function()
+	label("Christmas World", 15, true)
+	toggle("Robo huevo de Navidad", "xmas")
+	toggle("Farmeo monstruos Navidad", "xmasFarm")
+	toggle("Auto reclamar calendario", "advent")
+	toggle("Auto reclamar Frosted Sovereign", "frosted")
+	label("Christmas Egg: 1,500 Cursed Bells")
+end
+pages["MINA"] = function()
+	label("Mina de Flint", 15, true)
+	toggle("Auto minar", "mine")
+	toggle("Auto vender a Flint", "flint")
+	label("Párate en la mina y activa Auto minar.")
+end
 pages["AJUSTES"] = function()
 	label("Ajustes", 15, true)
 	toggle("Velocidad x2", "speed")
@@ -165,10 +179,10 @@ pages["AJUSTES"] = function()
 	button("Reiniciar configuración", function()
 		for k in pairs(state) do state[k] = false end
 	end)
-	label("Versión: STAR BABY HUB v2")
+	label("Versión: STAR BABY HUB v3")
 end
 
-local tabNames = {"INICIO","ROBO","FARMEO","ESP","AJUSTES"}
+local tabNames = {"INICIO","ROBO","FARMEO","NAVIDAD","MINA","ESP","AJUSTES"}
 local tabBtns = {}
 local function showPage(name)
 	clearPage()
@@ -204,7 +218,7 @@ end
 -- Prompts cercanos: cosechar / plantar / regar / recoger
 task.spawn(function()
 	while gui.Parent do
-		if state.steal or state.farm or state.claim then
+		if state.steal or state.farm or state.claim or state.xmasFarm or state.advent or state.frosted or state.mine or state.flint then
 			local r = root()
 			if r then
 				for _, obj in ipairs(workspace:GetDescendants()) do
@@ -390,4 +404,4 @@ player.Idled:Connect(function()
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
 
-print("STAR BABY HUB Steal an Egg v2 cargado")
+print("STAR BABY HUB Steal an Egg v3 cargado")
