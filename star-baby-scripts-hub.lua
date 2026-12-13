@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v23 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v24 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 23
+local HUB_VERSION = 24
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -123,7 +123,7 @@ scriptsList.games = {
     {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
     {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
-    {name = "Potato Empire", desc = "STAR BABY | Auto cosechar, auto vender y velocidad.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/potato-empire-star-baby.lua"}, -- PlaceId 72297563441708; script propio STAR BABY 2026-12-13; sin probar en juego
+    {name = "Potato Empire", desc = "STAR BABY | Auto cosechar, herramienta, vender, regalos y velocidad.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/potato-empire-star-baby.lua"}, -- PlaceId 72297563441708; script propio STAR BABY 2026-12-13; sin probar en juego
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -4356,4 +4356,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v23 cargado.")
+print("STAR BABY SCRIPTS Hub v24 cargado.")

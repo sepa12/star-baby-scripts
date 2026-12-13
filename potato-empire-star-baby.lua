@@ -8,8 +8,8 @@ gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 230, 0, 250)
-frame.Position = UDim2.new(0, 16, 0.5, -125)
+frame.Size = UDim2.new(0, 230, 0, 386)
+frame.Position = UDim2.new(0, 16, 0.5, -193)
 frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
 frame.BorderSizePixel = 0
 frame.Active = true
@@ -44,7 +44,7 @@ sub.TextColor3 = Color3.fromRGB(190, 190, 190)
 sub.Text = "Potato Empire"
 sub.Parent = frame
 
-local state = { harvest = false, sell = false, speed = false }
+local state = { harvest = false, sell = false, speed = false, tool = false, walk = false, gift = false, jump = false }
 
 local function makeToggle(text, y, key)
 	local btn = Instance.new("TextButton")
@@ -69,12 +69,15 @@ local function makeToggle(text, y, key)
 end
 
 makeToggle("Auto cosechar", 64, "harvest")
-makeToggle("Auto vender", 110, "sell")
-makeToggle("Velocidad x2", 156, "speed")
+makeToggle("Auto herramienta", 110, "tool")
+makeToggle("Caminar a cultivos", 156, "walk")
+makeToggle("Auto vender", 202, "sell")
+makeToggle("Auto regalos", 248, "gift")
+makeToggle("Velocidad x2", 294, "speed")
 
 local note = Instance.new("TextLabel")
 note.Size = UDim2.new(1, -24, 0, 34)
-note.Position = UDim2.new(0, 12, 0, 204)
+note.Position = UDim2.new(0, 12, 0, 342)
 note.BackgroundTransparency = 1
 note.Font = Enum.Font.Gotham
 note.TextSize = 10
@@ -120,9 +123,21 @@ task.spawn(function()
 			local r = root()
 			if r then
 				for _, obj in ipairs(workspace:GetDescendants()) do
-					if obj:IsA("BasePart") then
+					if obj:IsA("ProximityPrompt") and obj.Enabled then
+						local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
+						if string.find(t, "sell") or string.find(t, "vender") then
+							local part = obj.Parent
+							if part and part:IsA("BasePart") then
+								r.CFrame = part.CFrame + Vector3.new(0, 3, 6)
+								task.wait(0.6)
+								pcall(function() fireproximityprompt(obj) end)
+								task.wait(1.2)
+							end
+							break
+						end
+					elseif obj:IsA("BasePart") then
 						local n = string.lower(obj.Name)
-						if string.find(n, "sell") or string.find(n, "vender") or string.find(n, "shop") then
+						if string.find(n, "sell") or string.find(n, "vender") then
 							r.CFrame = obj.CFrame + Vector3.new(0, 4, 0)
 							task.wait(1.2)
 							break
@@ -144,6 +159,70 @@ task.spawn(function()
 			hum.WalkSpeed = state.speed and 32 or 16
 		end
 		task.wait(0.5)
+	end
+end)
+
+
+-- Auto herramienta: equipa la herramienta de la mochila y la usa sin parar (boton USE)
+task.spawn(function()
+	while gui.Parent do
+		if state.tool then
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				local tool = char:FindFirstChildOfClass("Tool")
+				if not tool then
+					for _, item in ipairs(player.Backpack:GetChildren()) do
+						if item:IsA("Tool") then hum:EquipTool(item) break end
+					end
+					tool = char:FindFirstChildOfClass("Tool")
+				end
+				if tool then pcall(function() tool:Activate() end) end
+			end
+		end
+		task.wait(0.25)
+	end
+end)
+
+-- Caminar a cultivos: busca papas/cultivos cercanos y camina hacia ellos
+task.spawn(function()
+	while gui.Parent do
+		if state.walk then
+			local r = root()
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if r and hum then
+				local best, bestDist = nil, 400
+				for _, obj in ipairs(workspace:GetDescendants()) do
+					if obj:IsA("BasePart") then
+						local n = string.lower(obj.Name)
+						if string.find(n, "potato") or string.find(n, "crop") or string.find(n, "plant") or string.find(n, "papa") then
+							local d = (obj.Position - r.Position).Magnitude
+							if d < bestDist and d > 4 then best, bestDist = obj, d end
+						end
+					end
+				end
+				if best then hum:MoveTo(best.Position) end
+			end
+		end
+		task.wait(1)
+	end
+end)
+
+-- Auto regalos: activa prompts de regalo/recompensa en todo el mapa
+task.spawn(function()
+	while gui.Parent do
+		if state.gift then
+			for _, obj in ipairs(workspace:GetDescendants()) do
+				if obj:IsA("ProximityPrompt") and obj.Enabled then
+					local t = string.lower((obj.ActionText or "") .. " " .. (obj.ObjectText or ""))
+					if string.find(t, "gift") or string.find(t, "claim") or string.find(t, "regalo") or string.find(t, "reclamar") then
+						pcall(function() fireproximityprompt(obj) end)
+					end
+				end
+			end
+		end
+		task.wait(2)
 	end
 end)
 
