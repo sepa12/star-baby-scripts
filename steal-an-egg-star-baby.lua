@@ -1,4 +1,4 @@
--- STAR BABY HUB - Steal an Egg v6 (plantilla principal)
+-- STAR BABY HUB - Steal an Egg v7 (plantilla principal)
 -- Hecho por STAR BABY. Sin llave.
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
@@ -202,7 +202,7 @@ pages["HUEVOS"] = function()
 		stealBtn.MouseButton1Click:Connect(function()
 			local rr = root()
 			if rr and egg.part and egg.part.Parent then
-				rr.CFrame = CFrame.new(egg.part.Position + Vector3.new(0, 4, 0))
+				local hum2 = player.Character and player.Character:FindFirstChildOfClass("Humanoid") if hum2 then hum2:MoveTo(egg.part.Position) end task.wait(2)
 				task.wait(0.5)
 				for _, obj in ipairs(workspace:GetDescendants()) do
 					if obj:IsA("ProximityPrompt") and obj.Enabled then
@@ -257,7 +257,7 @@ pages["AJUSTES"] = function()
 	button("Reiniciar configuración", function()
 		for k in pairs(state) do state[k] = false end
 	end)
-	label("Versión: STAR BABY HUB v6")
+	label("Versión: STAR BABY HUB v7")
 end
 
 local tabNames = {"HUEVOS","MASCOTAS","EVENTOS","FARMEO","VENTANAS","SERVIDOR"}
@@ -358,7 +358,7 @@ task.spawn(function()
 						end
 					end
 				end
-				if best then r.CFrame = CFrame.new(best.Position + Vector3.new(0, 4, 0)) end
+				if best then local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid") if hum then hum:MoveTo(best.Position) end end
 			end
 		end
 		task.wait(1)
@@ -477,4 +477,4 @@ player.Idled:Connect(function()
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
 
-print("STAR BABY HUB Steal an Egg v6 cargado")
+print("STAR BABY HUB Steal an Egg v7 cargado")
