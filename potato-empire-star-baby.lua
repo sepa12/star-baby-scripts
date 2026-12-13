@@ -141,6 +141,7 @@ pages["FARM"] = function()
 	toggle("Auto Plant", "plant")
 	toggle("Auto Collect", "collect")
 	toggle("Farm Assistant (caminar a cultivos)", "walk")
+	toggle("Auto farm completo (recorre la granja)", "farm")
 	toggle("Auto herramienta (USE)", "tool")
 	label("Cosechas con el hub: " .. harvestCount)
 	label("Párate en tu granja y activa Auto Harvest + Auto herramienta.")
@@ -260,7 +261,7 @@ end)
 -- Auto herramienta (USE)
 task.spawn(function()
 	while gui.Parent do
-		if state.tool or state.harvest then
+		if state.tool or state.harvest or state.farm then
 			local char = player.Character
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			if hum then
@@ -300,6 +301,37 @@ task.spawn(function()
 			end
 		end
 		task.wait(1)
+	end
+end)
+
+
+-- Auto farm completo: recorre los cultivos teletransportandose y usando la herramienta
+task.spawn(function()
+	while gui.Parent do
+		if state.farm then
+			local r = root()
+			if r then
+				local spots = {}
+				for _, obj in ipairs(workspace:GetDescendants()) do
+					if obj:IsA("BasePart") then
+						local n = string.lower(obj.Name)
+						if string.find(n, "potato") or string.find(n, "crop") or string.find(n, "soil") or string.find(n, "plot") then
+							table.insert(spots, obj)
+						end
+					end
+				end
+				table.sort(spots, function(a,b) return (a.Position-r.Position).Magnitude < (b.Position-r.Position).Magnitude end)
+				for i = 1, math.min(#spots, 40) do
+					if not state.farm then break end
+					local part = spots[i]
+					if part and part.Parent then
+						r.CFrame = CFrame.new(part.Position + Vector3.new(0, 4, 0))
+						task.wait(0.35)
+					end
+				end
+			end
+		end
+		task.wait(0.5)
 	end
 end)
 
