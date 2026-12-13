@@ -159,6 +159,19 @@
     .codebox code { font-size: 11px; }
     header.hero { padding-top: 44px; }
   }
+
+  /* ---------- Evento: Trading + Krampus Castle ---------- */
+  .event-box{position:relative;overflow:hidden;background:linear-gradient(180deg,#0b2140,#050d1a);border:1px solid #bcd8f5;border-radius:20px;padding:26px 20px 0;text-align:center;box-shadow:0 0 34px rgba(90,150,220,.35)}
+  .event-box .moon{position:absolute;top:18px;right:26px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 0 34px 10px rgba(200,225,255,.55)}
+  .event-box h3{font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:.5px}
+  .event-box .when{color:#bcd8f5;font-weight:800;letter-spacing:2px;font-size:13px;margin:6px 0 4px}
+  .countdown{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
+  .countdown div{background:rgba(255,255,255,.08);border:1px solid #bcd8f5;border-radius:14px;padding:10px 14px;min-width:74px}
+  .countdown b{display:block;font-size:28px;line-height:1}
+  .countdown span{font-size:11px;letter-spacing:2px;color:#bcd8f5;font-weight:800}
+  .event-feats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 20px}
+  .event-feats li{list-style:none;border:1px solid #bcd8f5;background:rgba(180,215,255,.12);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
+  .castle{display:block;width:100%;height:auto;margin-top:4px}
 </style>
 </head>
 <body>
@@ -188,6 +201,40 @@
     </div>
     <p class="note">Copia el loadstring, pégalo en Delta y presiona Ejecutar. El hub se abre dentro del juego.</p>
   </header>
+
+  
+  <section id="evento" style="padding-top:10px">
+    <div class="event-box">
+      <div class="moon"></div>
+      <p class="kicker" style="color:#bcd8f5">★ PRÓXIMO EVENTO</p>
+      <h3>Trading + Krampus Castle</h3>
+      <p class="when">SÁBADO 19 DIC • 8:00 AM</p>
+      <div class="countdown">
+        <div><b id="cd-d">--</b><span>DÍAS</span></div>
+        <div><b id="cd-h">--</b><span>HORAS</span></div>
+        <div><b id="cd-m">--</b><span>MIN</span></div>
+        <div><b id="cd-s">--</b><span>SEG</span></div>
+      </div>
+      <ul class="event-feats">
+        <li>🏰 Krampus Castle</li>
+        <li>🎅 Libera a Santa</li>
+        <li>⇄ Trade Hub nuevo</li>
+      </ul>
+      <svg class="castle" viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path fill="#000" d="M0 190 L0 150 L60 150 L60 110 L85 110 L85 88 L100 88 L100 110 L125 110 L125 150 L210 150 L210 80 L235 80 L235 55 L250 55 L250 80 L275 80 L275 150 L360 150 L360 60 L390 60 L390 30 L405 30 L405 12 L420 30 L435 30 L435 60 L465 60 L465 150 L550 150 L550 80 L575 80 L575 55 L590 55 L590 80 L615 80 L615 150 L700 150 L700 110 L725 110 L725 88 L740 88 L740 110 L765 110 L765 150 L900 150 L900 190 Z"/>
+        <g fill="#cfe6ff">
+          <rect x="398" y="82" width="10" height="16" rx="5"/><rect x="418" y="82" width="10" height="16" rx="5"/>
+          <rect x="398" y="112" width="10" height="16" rx="5"/><rect x="418" y="112" width="10" height="16" rx="5"/>
+          <rect x="238" y="100" width="9" height="14" rx="4"/><rect x="578" y="100" width="9" height="14" rx="4"/>
+          <rect x="88" y="124" width="8" height="12" rx="4"/><rect x="728" y="124" width="8" height="12" rx="4"/>
+        </g>
+        <path fill="#fff" d="M405 12 L405 0 L428 6 L405 12"/>
+        <ellipse cx="180" cy="176" rx="26" ry="10" fill="#fff" opacity=".9"/>
+        <ellipse cx="660" cy="176" rx="26" ry="10" fill="#fff" opacity=".9"/>
+        <text x="420" y="182" font-size="26" fill="#fff" font-weight="900">⇄</text>
+      </svg>
+    </div>
+  </section>
 
   <section id="welcome">
     <div class="hubbox">
@@ -354,6 +401,16 @@
     var l = e.target.closest('[data-load]');
     if (l) { copyText(l.getAttribute('data-load'), l); }
   });
+</script>
+
+<script>
+(function(){var t=Date.UTC(2026,11,19,15,0,0);function p(n){return (n<10?"0":"")+n}
+function tick(){var d=t-Date.now();if(d<0)d=0;var s=Math.floor(d/1000);
+document.getElementById("cd-d").textContent=Math.floor(s/86400);
+document.getElementById("cd-h").textContent=p(Math.floor(s%86400/3600));
+document.getElementById("cd-m").textContent=p(Math.floor(s%3600/60));
+document.getElementById("cd-s").textContent=p(s%60);}
+tick();setInterval(tick,1000);})();
 </script>
 </body>
 </html>
