@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v42 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v43 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 42
+local HUB_VERSION = 43
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -99,7 +99,7 @@ scriptsList.games = {
     {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
     {name = "Steal with Spider Arms", desc = "Roba huevos de criaturas dormidas y escapa trepando paredes con tus brazos de araña.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/StealwithSpiderArms"}, -- PlaceId 120413462077800, Myth Records
     {name = "Snipe For Animals", desc = "Mystrix Hub | Instant Snipe, Auto Farm, Auto Train y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
-    {name = "RIVALS", desc = "EGFS AIMBOT.", icon = "★", key = "SIN KEY", isNew = true, url = "https://obfuscatorhub.lol/api/egfs-aimbot"},
+    {name = "RIVALS", desc = "EGFS AIMBOT.", icon = "★", key = "SIN KEY", url = "https://obfuscatorhub.lol/api/egfs-aimbot"},
     {name = "Throw Food For Animals", desc = "Perfect Auto Throw.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/small/refs/heads/main/tffa"},
     {name = "Jujutsu Shenanigans", desc = "Moondiety | Auto Farm, Combat y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Anime Crusaders X", desc = "Rift | Auto Farm, Match Bot, ESP y mas.", icon = "★", key = "SIN KEY", url = "https://rifton.top/loader.lua"},
@@ -124,6 +124,7 @@ scriptsList.games = {
     {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
     {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
+    {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -4357,4 +4358,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v42 cargado.")
+print("STAR BABY SCRIPTS Hub v43 cargado.")
