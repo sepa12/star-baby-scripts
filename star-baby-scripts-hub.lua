@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v45 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v46 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 45
+local HUB_VERSION = 46
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,11 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Evolve A Pet", desc = "#1 NUEVO | Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
-    {name = "Name Them All", desc = "#2 NUEVO | SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
-    {name = "BlockSpin", desc = "#3 NUEVO | Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
+    {name = "Dead Rails", desc = "#1 NUEVO | Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
+    {name = "DOORS", desc = "#2 NUEVO | Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
+    {name = "Evolve A Pet", desc = "#3 NUEVO | Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
+    {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
+    {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
     {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts/GameGeekFusion PERO Brandon confirmo con foto 2026-12-11 que SI pide key (KEY SYSTEM, free key sin ads); etiqueta corregida a CON KEY, sin subir version; payload 291,185 B ofuscado
     {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/hoodside-loader.lua"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key') y dijo 'Ponle Todo': la fila usa TODO el codigo que paso, con la analitica de rscripts + el loader ccrrrr7/sportsclub; script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; Brandon dice que SI agarra (2026-12-11)
     {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
@@ -4358,4 +4360,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v45 cargado.")
+print("STAR BABY SCRIPTS Hub v46 cargado.")
