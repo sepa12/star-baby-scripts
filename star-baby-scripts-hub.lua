@@ -1138,7 +1138,7 @@ floatLogo.Position = UDim2.new(0.5, 0, 0.5, 0)
 floatLogo.AnchorPoint = Vector2.new(0.5, 0.5)
 floatLogo.BackgroundTransparency = 1
 floatLogo.BorderSizePixel = 0
-floatLogo.Image = "rbxassetid://80128755297717"
+floatLogo.Image = "rbxassetid://133893797792932"
 floatLogo.ScaleType = Enum.ScaleType.Fit
 floatLogo.Parent = floatBtn
 
