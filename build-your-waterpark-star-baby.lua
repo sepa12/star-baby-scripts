@@ -353,14 +353,15 @@ do
 
     -- Generador de parques grandes: llena W x H sin traslapes.
     -- Borde jardin, anillo piscina, isla pasto, ninos, caminos en cruz, escaleras.
-    local function parkParts(W, H)
+    local function parkParts(W, H, variant)
+        variant = variant or 0
         local parts = {}
         local function add(item, x, z, w, h)
             if w > 0 and h > 0 then parts[#parts + 1] = { item, x, z, w, h } end
         end
-        local border = W >= 60 and 2 or 1
-        local ring = W >= 60 and 4 or 2
-        local path = W >= 60 and 2 or 1
+        local border = (W >= 60 and 2 or 1) + (variant % 2)
+        local ring = (W >= 60 and 4 or 2) + (variant % 3)
+        local path = (W >= 60 and 2 or 1) + (math.floor(variant / 2) % 2)
         add("TallGrass", 0, 0, W, border)
         add("TallGrass", 0, H - border, W, border)
         add("TallGrass", 0, border, border, H - 2 * border)
@@ -396,11 +397,15 @@ do
         local r3 = ih - 2 * path - r1 - r2
         local cols = { { ix, c1 }, { ix + c1 + path, c2 }, { ix + c1 + path + c2 + path, c3 } }
         local rows = { { iz, r1 }, { iz + r1 + path, r2 }, { iz + r1 + path + r2 + path, r3 } }
-        local items = {
-            { "KiddiePool", "PoolTile", "KiddiePool" },
-            { "PoolTile", "TallGrass", "PoolTile" },
-            { "KiddiePool", "PoolTile", "KiddiePool" },
-        }
+        local baseItems = { "KiddiePool", "PoolTile", "TallGrass" }
+        local items = {}
+        for ri = 1, 3 do
+            items[ri] = {}
+            for ci = 1, 3 do
+                items[ri][ci] = baseItems[((ri + ci + variant) % 3) + 1]
+            end
+        end
+        items[2][2] = "TallGrass" -- isla de pasto en medio siempre
         for ri = 1, 3 do
             for ci = 1, 3 do
                 add(items[ri][ci], cols[ci][1], rows[ri][1], cols[ci][2], rows[ri][2])
@@ -455,6 +460,21 @@ do
         { name = "★ PARQUE 1M", money = "1,000,000+", wait = 0.03,
           desc = "EL DE UN MILLON: parque gigante completo. Ocupa casi todo el terreno vacio y tarda muchisimo construyendo. Ten 1M o mas.",
           parts = parkParts(118, 85) },
+        { name = "★ PARQUE 2M", money = "2,000,000+", cost = 2000000, wait = 0.03,
+          desc = "DOS MILLONES: terreno completo, anillo mas grueso e isla enorme. Tarda muchisimo construyendo. Ten 2M o mas.",
+          parts = parkParts(118, 85, 1) },
+        { name = "★ PARQUE 5M", money = "5,000,000+", cost = 5000000, wait = 0.03,
+          desc = "CINCO MILLONES: parque de lujo en todo el terreno, zonas de ninos y jardines gigantes. Tarda muchisimo. Ten 5M o mas.",
+          parts = parkParts(116, 84, 2) },
+        { name = "★ PARQUE 10M", money = "10,000,000+", cost = 10000000, wait = 0.03,
+          desc = "DIEZ MILLONES: el parque de los ricos, terreno completo y caminos anchos. Tarda muchisimo construyendo. Ten 10M o mas.",
+          parts = parkParts(118, 82, 3) },
+        { name = "★ PARQUE 50M", money = "50,000,000+", cost = 50000000, wait = 0.03,
+          desc = "CINCUENTA MILLONES: solo para millonarios de verdad, terreno completo. Tarda muchisimo construyendo. Ten 50M o mas.",
+          parts = parkParts(114, 85, 4) },
+        { name = "★ PARQUE 100M", money = "100,000,000+", cost = 100000000, wait = 0.03,
+          desc = "CIEN MILLONES: el mas caro de todos, terreno completo de lujo. Tarda muchisimo construyendo. Ten 100M o mas.",
+          parts = parkParts(118, 85, 5) },
     }
     local PREVIEW_COLORS = {
         PoolTile = Color3.fromRGB(40, 130, 255),
@@ -480,7 +500,7 @@ do
         for _, part in ipairs(design.parts) do n = n + part[4] * part[5] end
         return n
     end
-    table.sort(DESIGNS, function(a, b) return designPieces(a) < designPieces(b) end)
+    table.sort(DESIGNS, function(a, b) return (a.cost or designPieces(a) * 100) < (b.cost or designPieces(b) * 100) end)
     -- Foto del diseno: cuadritos de colores vistos desde arriba.
     local function preview(parent, design)
         local box = Instance.new("Frame")
@@ -520,14 +540,14 @@ do
         end
     end
     local leyenda = row(p, 80)
-    local ll = label(leyenda, "★ DISENOS: la foto es como va a quedar visto desde arriba.\nAzul piscina, celeste ninos, gris camino, verde pasto, amarillo escaleras.",
+    local ll = label(leyenda, "★ DISENOS PARA TU DINERO: solo salen los de tu nivel para arriba.\nAzul piscina, celeste ninos, gris camino, verde pasto, amarillo escaleras.",
         UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 2), Enum.Font.GothamBold, 17,
         Color3.fromRGB(140, 195, 255))
     ll.TextWrapped = true
     local cards = {}
     local function addCard(design, dynamic)
         local pieces = designPieces(design)
-        local cost = pieces * 100
+        local cost = design.cost or pieces * 100
         local f = row(p, 160)
         preview(f, design)
         label(f, design.name, UDim2.new(1, -252, 0, 30), UDim2.new(0, 242, 0, 10),
@@ -541,7 +561,7 @@ do
         local b = button(f, "Construir", UDim2.new(0, 132, 0, 50), UDim2.new(1, -144, 0, 100),
             Color3.fromRGB(60, 190, 90))
         b.TextSize = 17
-        local card = { design = design, button = b, cost = cost, pieces = pieces,
+        local card = { design = design, button = b, frame = f, cost = cost, pieces = pieces,
             costLabel = costLabel, descLabel = dl, dynamic = dynamic }
         cards[#cards + 1] = card
         b.MouseButton1Click:Connect(function()
@@ -579,6 +599,27 @@ do
             dynCard.costLabel.Text = dynCard.pieces .. " piezas  |  Dinero aprox: $" .. fmtMoney(dynCard.cost)
             dynCard.descLabel.Text = "Con tus $" .. fmtMoney(money) .. " te alcanza un parque de "
                 .. dynCard.pieces .. " piezas. Se ajusta solo cuando juntas mas."
+            -- Filtro por dinero: solo parques de tu nivel para arriba.
+            -- Si tienes 1M no salen los de abajo; si tienes 50M, solo 50M+.
+            local threshold = money * 0.8
+            local anyInRange, bestAffordable = false, nil
+            for _, card in ipairs(cards) do
+                if not card.dynamic then
+                    if card.cost >= threshold then anyInRange = true end
+                    if card.cost <= money and (not bestAffordable or card.cost > bestAffordable.cost) then
+                        bestAffordable = card
+                    end
+                end
+            end
+            for _, card in ipairs(cards) do
+                if card.dynamic or card.cost >= threshold then
+                    card.frame.Visible = true
+                elseif not anyInRange and card == bestAffordable then
+                    card.frame.Visible = true
+                else
+                    card.frame.Visible = false
+                end
+            end
             for _, card in ipairs(cards) do
                 if money >= card.cost then
                     card.button.Text = "Construir"
