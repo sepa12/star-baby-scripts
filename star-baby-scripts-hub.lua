@@ -1123,11 +1123,11 @@ do
     ml.Text = "MAIN"
     ml.Parent = sidebar
 end
-local navY = 94
+local navY = 86
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -32, 0, 30)
+    b.Size = UDim2.new(1, -32, 0, 23)
     b.Position = UDim2.new(0, 16, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 b.BackgroundTransparency = 1
@@ -1158,7 +1158,7 @@ b.BackgroundTransparency = 1
     accent.Visible = false
     accent.Parent = b
     navBtns[n] = b
-    navY = navY + 33
+    navY = navY + 25
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -1177,7 +1177,7 @@ commStar.Parent = sidebar
 local commName = Instance.new("TextLabel")
 commName.TextStrokeTransparency = 1
 commName.Size = UDim2.new(1, 0, 0, 14)
-commName.Position = UDim2.new(0, 20, 1, -48)
+commName.Position = UDim2.new(0, 20, 1, -36)
 commName.TextXAlignment = Enum.TextXAlignment.Left
 commName.Text = player.Name
 commName.BackgroundTransparency = 1
@@ -1189,7 +1189,7 @@ commName.Parent = sidebar
 local commSub = Instance.new("TextLabel")
 commSub.TextStrokeTransparency = 1
 commSub.Size = UDim2.new(1, 0, 0, 14)
-commSub.Position = UDim2.new(0, 20, 1, -30)
+commSub.Position = UDim2.new(0, 20, 1, -20)
 commSub.TextXAlignment = Enum.TextXAlignment.Left
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
@@ -1368,8 +1368,8 @@ headerSub.Parent = content
 -- subir el conteo de locales del chunk principal.
 scriptsList.saeLabel = Instance.new("TextLabel")
 scriptsList.saeLabel.TextStrokeTransparency = 1
-scriptsList.saeLabel.Size = UDim2.new(0, 250, 0, 18)
-scriptsList.saeLabel.Position = UDim2.new(0, 14, 0, 56)
+scriptsList.saeLabel.Size = UDim2.new(0, 250, 0, 14)
+scriptsList.saeLabel.Position = UDim2.new(0, 18, 0, 54)
 scriptsList.saeLabel.BackgroundTransparency = 1
 scriptsList.saeLabel.Font = Enum.Font.Gotham
 scriptsList.saeLabel.TextSize = 12
@@ -1477,8 +1477,8 @@ do
     local lbl = Instance.new("TextLabel")
     lbl.TextStrokeTransparency = 1
     lbl.Name = "KeyTimeLabel"
-    lbl.Size = UDim2.new(0, 110, 0, 30)
-    lbl.Position = UDim2.new(0, 18, 0, 34)
+    lbl.Size = UDim2.new(0, 110, 0, 14)
+    lbl.Position = UDim2.new(0, 18, 0, 36)
     lbl.BackgroundTransparency = 1
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 11
@@ -1708,8 +1708,8 @@ end
 
 -- Lista de scripts (scroll)
 local listScroll = Instance.new("ScrollingFrame")
-listScroll.Size = UDim2.new(1, -36, 1, -104)
-listScroll.Position = UDim2.new(0, 18, 0, 60)
+listScroll.Size = UDim2.new(1, -36, 1, -124)
+listScroll.Position = UDim2.new(0, 18, 0, 80)
 listScroll.BackgroundTransparency = 1
 listScroll.BorderSizePixel = 0
 listScroll.ScrollBarThickness = 5
@@ -1742,8 +1742,8 @@ emptyLabel.Parent = listScroll
 
 -- Panel de INICIO: INFORMACION DEL USUARIO (se muestra en vez de la lista)
 local homePanel = Instance.new("Frame")
-homePanel.Size = UDim2.new(1, -36, 1, -104)
-homePanel.Position = UDim2.new(0, 18, 0, 60)
+homePanel.Size = UDim2.new(1, -36, 1, -124)
+homePanel.Position = UDim2.new(0, 18, 0, 80)
 homePanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 homePanel.BackgroundTransparency = 0.35
 homePanel.BorderSizePixel = 0
@@ -2144,8 +2144,8 @@ end
 
 -- Panel de SUGERENCIAS: formulario + mis sugerencias + ayuda corta.
 local suggPanel = Instance.new("ScrollingFrame")
-suggPanel.Size = UDim2.new(1, -36, 1, -104)
-suggPanel.Position = UDim2.new(0, 18, 0, 60)
+suggPanel.Size = UDim2.new(1, -36, 1, -124)
+suggPanel.Position = UDim2.new(0, 18, 0, 80)
 suggPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 suggPanel.BackgroundTransparency = 0.35
 suggPanel.BorderSizePixel = 0
@@ -2582,8 +2582,8 @@ end)
 
 -- Panel de INFO: filas ordenadas + enlace de la pagina + copiar
 local infoPanel = Instance.new("Frame")
-infoPanel.Size = UDim2.new(1, -36, 1, -104)
-infoPanel.Position = UDim2.new(0, 18, 0, 60)
+infoPanel.Size = UDim2.new(1, -36, 1, -124)
+infoPanel.Position = UDim2.new(0, 18, 0, 80)
 infoPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 infoPanel.BackgroundTransparency = 0.35
 infoPanel.BorderSizePixel = 0
@@ -2857,8 +2857,8 @@ statusBrand.Parent = statusBar
 -- del propietario) y con la contrasena correcta. La contrasena NUNCA
 -- se guarda en el codigo: solo su huella (hash) en TU archivo local.
 local ownerPanel = Instance.new("Frame")
-ownerPanel.Size = UDim2.new(1, -36, 1, -104)
-ownerPanel.Position = UDim2.new(0, 18, 0, 60)
+ownerPanel.Size = UDim2.new(1, -36, 1, -124)
+ownerPanel.Position = UDim2.new(0, 18, 0, 80)
 ownerPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 ownerPanel.BorderSizePixel = 0
 ownerPanel.Visible = false
@@ -2980,8 +2980,8 @@ ownerBackStroke.Parent = ownerBackBtn
 
 -- Ventana de la contrasena (se muestra encima del contenido)
 local ownerLockFrame = Instance.new("Frame")
-ownerLockFrame.Size = UDim2.new(1, -36, 1, -104)
-ownerLockFrame.Position = UDim2.new(0, 18, 0, 60)
+ownerLockFrame.Size = UDim2.new(1, -36, 1, -124)
+ownerLockFrame.Position = UDim2.new(0, 18, 0, 80)
 ownerLockFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 ownerLockFrame.BorderSizePixel = 0
 ownerLockFrame.Visible = false
@@ -3297,8 +3297,8 @@ do
 
     -- Panel del chat (misma posicion y tamano que los demas paneles).
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(1, -36, 1, -104)
-    panel.Position = UDim2.new(0, 18, 0, 60)
+    panel.Size = UDim2.new(1, -36, 1, -124)
+    panel.Position = UDim2.new(0, 18, 0, 80)
     panel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
     panel.BorderSizePixel = 0
     panel.Visible = false
