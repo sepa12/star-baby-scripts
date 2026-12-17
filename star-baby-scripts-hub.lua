@@ -920,7 +920,7 @@ main.Draggable = true
 main.Parent = gui
 
 local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 14)
+mainCorner.CornerRadius = UDim.new(0, 18)
 mainCorner.Parent = main
 
 local mainStroke = Instance.new("UIStroke")
@@ -947,7 +947,7 @@ do
     -- del padre): UICorner propio; el borde izquierdo va 14px bajo la
     -- sidebar (ZIndex mayor) para esconder ese redondeo.
     local bgCorner = Instance.new("UICorner")
-    bgCorner.CornerRadius = UDim.new(0, 14)
+    bgCorner.CornerRadius = UDim.new(0, 18)
     bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
@@ -960,7 +960,7 @@ do
     veil.ClipsDescendants = true
     veil.Parent = main
     local veilCorner = Instance.new("UICorner")
-    veilCorner.CornerRadius = UDim.new(0, 14)
+    veilCorner.CornerRadius = UDim.new(0, 18)
     veilCorner.Parent = veil
 end
 
@@ -1008,7 +1008,7 @@ sidebar.ClipsDescendants = true
 sidebar.Parent = main
 
 local sideCorner = Instance.new("UICorner")
-sideCorner.CornerRadius = UDim.new(0, 14)
+sideCorner.CornerRadius = UDim.new(0, 18)
 sideCorner.Parent = sidebar
 
 -- Relleno cuadrado en el borde derecho: el UICorner redondea las 4
@@ -1034,7 +1034,7 @@ end
 local logoThumb = Instance.new("ImageLabel")
 logoThumb.Name = "LogoPhoto"
 logoThumb.Size = UDim2.new(0, 34, 0, 34)
-logoThumb.Position = UDim2.new(0, 14, 0, 14)
+logoThumb.Position = UDim2.new(0, 18, 0, 14)
 logoThumb.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
 logoThumb.BackgroundTransparency = 0
 logoThumb.BorderSizePixel = 0
@@ -1049,7 +1049,7 @@ logoThumbCorner.Parent = logoThumb
 local logoName = Instance.new("TextLabel")
 logoName.TextStrokeTransparency = 1
 logoName.Size = UDim2.new(1, -52, 0, 18)
-logoName.Position = UDim2.new(0, 56, 0, 14)
+logoName.Position = UDim2.new(0, 60, 0, 14)
 logoName.TextXAlignment = Enum.TextXAlignment.Left
 logoName.BackgroundTransparency = 1
 logoName.Font = Enum.Font.GothamBold
@@ -1061,7 +1061,7 @@ logoName.Parent = sidebar
 local logoSub = Instance.new("TextLabel")
 logoSub.TextStrokeTransparency = 1
 logoSub.Size = UDim2.new(1, -52, 0, 14)
-logoSub.Position = UDim2.new(0, 56, 0, 32)
+logoSub.Position = UDim2.new(0, 60, 0, 32)
 logoSub.TextXAlignment = Enum.TextXAlignment.Left
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
@@ -1075,7 +1075,7 @@ do
     local g = Instance.new("TextLabel")
     g.TextStrokeTransparency = 1
     g.Size = UDim2.new(1, -66, 0, 14)
-    g.Position = UDim2.new(0, 56, 0, 46)
+    g.Position = UDim2.new(0, 60, 0, 46)
     g.BackgroundTransparency = 1
     g.Font = Enum.Font.Gotham
     g.TextSize = 11
@@ -1105,16 +1105,16 @@ local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Ch
 local navBtns = {}
 do
     local div = Instance.new("Frame")
-    div.Size = UDim2.new(1, -28, 0, 1)
-    div.Position = UDim2.new(0, 14, 0, 64)
+    div.Size = UDim2.new(1, -36, 0, 1)
+    div.Position = UDim2.new(0, 18, 0, 64)
     div.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     div.BackgroundTransparency = 0.88
     div.BorderSizePixel = 0
     div.Parent = sidebar
     local ml = Instance.new("TextLabel")
     ml.TextStrokeTransparency = 1
-    ml.Size = UDim2.new(1, -28, 0, 14)
-    ml.Position = UDim2.new(0, 16, 0, 74)
+    ml.Size = UDim2.new(1, -36, 0, 14)
+    ml.Position = UDim2.new(0, 20, 0, 74)
     ml.BackgroundTransparency = 1
     ml.Font = Enum.Font.GothamBold
     ml.TextSize = 10
@@ -1127,8 +1127,8 @@ local navY = 94
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -20, 0, 34)
-    b.Position = UDim2.new(0, 10, 0, navY)
+    b.Size = UDim2.new(1, -32, 0, 34)
+    b.Position = UDim2.new(0, 16, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 b.BackgroundTransparency = 1
     b.BorderSizePixel = 0
@@ -1138,6 +1138,9 @@ b.BackgroundTransparency = 1
     b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
     b.TextXAlignment = Enum.TextXAlignment.Left
     b.Parent = sidebar
+    local pad = Instance.new("UIPadding")
+    pad.PaddingLeft = UDim.new(0, 12)
+    pad.Parent = b
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 8)
     c.Parent = b
@@ -1149,7 +1152,7 @@ b.BackgroundTransparency = 1
     local accent = Instance.new("Frame")
     accent.Name = "Accent"
     accent.Size = UDim2.new(0, 3, 0, 18)
-    accent.Position = UDim2.new(0, 0, 0.5, -9)
+    accent.Position = UDim2.new(0, 2, 0.5, -9)
     accent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     accent.BorderSizePixel = 0
     accent.Visible = false
@@ -1174,7 +1177,7 @@ commStar.Parent = sidebar
 local commName = Instance.new("TextLabel")
 commName.TextStrokeTransparency = 1
 commName.Size = UDim2.new(1, 0, 0, 14)
-commName.Position = UDim2.new(0, 58, 1, -48)
+commName.Position = UDim2.new(0, 62, 1, -48)
 commName.TextXAlignment = Enum.TextXAlignment.Left
 commName.Text = player.Name
 commName.BackgroundTransparency = 1
@@ -1186,7 +1189,7 @@ commName.Parent = sidebar
 local commSub = Instance.new("TextLabel")
 commSub.TextStrokeTransparency = 1
 commSub.Size = UDim2.new(1, 0, 0, 14)
-commSub.Position = UDim2.new(0, 58, 1, -30)
+commSub.Position = UDim2.new(0, 62, 1, -30)
 commSub.TextXAlignment = Enum.TextXAlignment.Left
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
@@ -1198,7 +1201,7 @@ commSub.Parent = sidebar
 do
     local av = Instance.new("ImageLabel")
     av.Size = UDim2.new(0, 34, 0, 34)
-    av.Position = UDim2.new(0, 14, 1, -50)
+    av.Position = UDim2.new(0, 18, 1, -50)
     av.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
     av.BorderSizePixel = 0
     av.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(player.UserId) .. "&w=150&h=150"
@@ -1689,8 +1692,8 @@ searchStroke.Transparency = 0.4
 searchStroke.Parent = searchFrame
 
 local searchBox = Instance.new("TextBox")
-searchBox.Size = UDim2.new(1, -34, 1, 0)
-searchBox.Position = UDim2.new(0, 26, 0, 0)
+searchBox.Size = UDim2.new(1, -24, 1, 0)
+searchBox.Position = UDim2.new(0, 12, 0, 0)
 searchBox.BackgroundTransparency = 1
 searchBox.BorderSizePixel = 0
 searchBox.Font = Enum.Font.Gotham
@@ -1704,26 +1707,6 @@ searchBox.Text = ""
 searchBox.ClearTextOnFocus = false
 searchBox.Parent = searchFrame
 do
-    local mag = Instance.new("TextLabel")
-    mag.TextStrokeTransparency = 1
-    mag.Size = UDim2.new(0, 22, 1, 0)
-    mag.Position = UDim2.new(0, 6, 0, 0)
-    mag.BackgroundTransparency = 1
-    mag.Font = Enum.Font.Gotham
-    mag.TextSize = 14
-    mag.TextColor3 = Color3.fromRGB(190, 190, 190)
-    mag.Text = "⌕"
-    mag.Parent = searchFrame
-    local bell = Instance.new("TextLabel")
-    bell.TextStrokeTransparency = 1
-    bell.Size = UDim2.new(0, 24, 0, 30)
-    bell.Position = UDim2.new(1, -100, 0, 10)
-    bell.BackgroundTransparency = 1
-    bell.Font = Enum.Font.Gotham
-    bell.TextSize = 16
-    bell.TextColor3 = Color3.fromRGB(255, 255, 255)
-    bell.Text = "♩"
-    bell.Parent = content
     local div = Instance.new("Frame")
     div.Size = UDim2.new(1, -36, 0, 1)
     div.Position = UDim2.new(0, 18, 0, 50)
@@ -3673,16 +3656,13 @@ scriptsList.makeRow = function(info)
     rowStroke.Transparency = 0.5
     rowStroke.Parent = row
 
-    local icon = Instance.new("TextLabel")
-    icon.TextStrokeTransparency = 1
+    local icon = Instance.new("ImageLabel")
     icon.Size = UDim2.new(0, 36, 0, 36)
     icon.Position = UDim2.new(0, 8, 0, 8)
     icon.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
     icon.BorderSizePixel = 0
-    icon.Font = Enum.Font.GothamBold
-    icon.TextSize = 18
-    icon.TextColor3 = Color3.fromRGB(255, 255, 255)
-    icon.Text = info.icon
+    icon.Image = "rbxassetid://112005693878234"
+    icon.ScaleType = Enum.ScaleType.Crop
     icon.Parent = row
 
     local iconCorner = Instance.new("UICorner")
