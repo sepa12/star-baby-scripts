@@ -1328,7 +1328,8 @@ floatBtn.MouseButton1Click:Connect(showHub)
 -- Encabezado (titulo y subtitulo cambian en cada vista)
 local headerTitle = Instance.new("TextLabel")
 headerTitle.TextStrokeTransparency = 1
-headerTitle.Size = UDim2.new(0, 180, 0, 22)
+headerTitle.Size = UDim2.new(1, -452, 0, 22)
+headerTitle.TextTruncate = Enum.TextTruncate.AtEnd
 headerTitle.Position = UDim2.new(0, 18, 0, 14)
 headerTitle.BackgroundTransparency = 1
 headerTitle.Font = Enum.Font.GothamBold
@@ -1353,7 +1354,8 @@ headerShineTween:Play()
 
 local headerSub = Instance.new("TextLabel")
 headerSub.TextStrokeTransparency = 1
-headerSub.Size = UDim2.new(1, -20, 0, 14)
+headerSub.Size = UDim2.new(1, -452, 0, 14)
+headerSub.TextTruncate = Enum.TextTruncate.AtEnd
 headerSub.Position = UDim2.new(0, 18, 0, 36)
 headerSub.Visible = false
 headerSub.BackgroundTransparency = 1
@@ -1898,35 +1900,43 @@ end
 -- a hub-api script_request, igual que #anadir-script).
 do
     local box = Instance.new("Frame")
-    box.Size = UDim2.new(0, 140, 0, 76)
-    box.Position = UDim2.new(0, 250, 0, 40)
+    box.Size = UDim2.new(0.44, -12, 0, 112)
+    box.Position = UDim2.new(0.56, 0, 0, 36)
     box.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
     box.BackgroundTransparency = 0.35
     box.BorderSizePixel = 0
     box.Parent = homePanel
-    local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 10); bc.Parent = box
-    local bs = Instance.new("UIStroke"); bs.Color = Color3.fromRGB(60, 140, 255); bs.Thickness = 1; bs.Transparency = 0.6; bs.Parent = box
+    local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 14); bc.Parent = box
+    local bs = Instance.new("UIStroke"); bs.Color = Color3.fromRGB(60, 140, 255); bs.Thickness = 1; bs.Transparency = 0.35; bs.Parent = box
+    local photo = Instance.new("ImageLabel")
+    photo.Size = UDim2.new(0, 58, 0, 58); photo.Position = UDim2.new(0, 10, 0, 10)
+    photo.BackgroundColor3 = Color3.fromRGB(45, 45, 45); photo.BorderSizePixel = 0
+    photo.Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.GameId or 0) .. "&w=150&h=150"
+    photo.ScaleType = Enum.ScaleType.Crop; photo.Parent = box
+    local pc = Instance.new("UICorner"); pc.CornerRadius = UDim.new(0, 10); pc.Parent = photo
     local tag = Instance.new("TextLabel")
-    tag.TextStrokeTransparency = 1; tag.Size = UDim2.new(1, -16, 0, 12); tag.Position = UDim2.new(0, 8, 0, 6)
-    tag.BackgroundTransparency = 1; tag.Font = Enum.Font.GothamBold; tag.TextSize = 10
+    tag.TextStrokeTransparency = 1; tag.Size = UDim2.new(1, -86, 0, 14); tag.Position = UDim2.new(0, 78, 0, 10)
+    tag.BackgroundTransparency = 1; tag.Font = Enum.Font.GothamBold; tag.TextSize = 11
     tag.TextColor3 = Color3.fromRGB(150, 200, 255); tag.TextXAlignment = Enum.TextXAlignment.Left
     tag.Text = "★ JUEGO ACTUAL"; tag.Parent = box
     local title = Instance.new("TextLabel")
-    title.TextStrokeTransparency = 1; title.Size = UDim2.new(1, -16, 0, 16); title.Position = UDim2.new(0, 8, 0, 20)
-    title.BackgroundTransparency = 1; title.Font = Enum.Font.GothamBold; title.TextSize = 12
+    title.TextStrokeTransparency = 1; title.Size = UDim2.new(1, -86, 0, 38); title.Position = UDim2.new(0, 78, 0, 26)
+    title.BackgroundTransparency = 1; title.Font = Enum.Font.GothamBold; title.TextSize = 17
+    title.TextWrapped = true
+    title.TextYAlignment = Enum.TextYAlignment.Top
     title.TextColor3 = Color3.fromRGB(255, 255, 255); title.TextXAlignment = Enum.TextXAlignment.Left
     title.TextTruncate = Enum.TextTruncate.AtEnd; title.Text = "Roblox"; title.Parent = box
     local status = Instance.new("TextLabel")
-    status.TextStrokeTransparency = 1; status.Size = UDim2.new(1, -16, 0, 12); status.Position = UDim2.new(0, 8, 0, 37)
-    status.BackgroundTransparency = 1; status.Font = Enum.Font.Gotham; status.TextSize = 10
+    status.TextStrokeTransparency = 1; status.Size = UDim2.new(1, -86, 0, 14); status.Position = UDim2.new(0, 78, 0, 62)
+    status.BackgroundTransparency = 1; status.Font = Enum.Font.Gotham; status.TextSize = 11
     status.TextColor3 = Color3.fromRGB(200, 220, 255); status.TextXAlignment = Enum.TextXAlignment.Left
     status.Text = "..."; status.Parent = box
     local btn = Instance.new("TextButton")
-    btn.TextStrokeTransparency = 1; btn.Size = UDim2.new(1, -16, 0, 20); btn.Position = UDim2.new(0, 8, 0, 51)
+    btn.TextStrokeTransparency = 1; btn.Size = UDim2.new(1, -20, 0, 28); btn.Position = UDim2.new(0, 10, 0, 76)
     btn.BackgroundColor3 = Color3.fromRGB(60, 140, 255); btn.BorderSizePixel = 0
-    btn.Font = Enum.Font.GothamBold; btn.TextSize = 11; btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold; btn.TextSize = 14; btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     btn.Text = "Pedir script"; btn.Parent = box
-    local btnc = Instance.new("UICorner"); btnc.CornerRadius = UDim.new(0, 6); btnc.Parent = btn
+    local btnc = Instance.new("UICorner"); btnc.CornerRadius = UDim.new(0, 8); btnc.Parent = btn
     local gname = "Roblox"
     pcall(function()
         local info = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
@@ -2066,7 +2076,7 @@ end
 -- Linea divisoria
 local homeDivider = Instance.new("Frame")
 homeDivider.Size = UDim2.new(1, -24, 0, 1)
-homeDivider.Position = UDim2.new(0, 12, 0, 118)
+homeDivider.Position = UDim2.new(0, 12, 0, 156)
 homeDivider.BackgroundColor3 = Color3.fromRGB(60, 140, 255)
 homeDivider.BackgroundTransparency = 0.75
 homeDivider.BorderSizePixel = 0
@@ -2076,8 +2086,8 @@ homeDivider.Parent = homePanel
 -- (REDISENO azul 2026-12-11: fondo azul oscuro, borde azul, texto azul claro.)
 local function makeStatBox(x, captionText)
     local box = Instance.new("Frame")
-    box.Size = UDim2.new(0, 182, 0, 52)
-    box.Position = UDim2.new(0, x, 0, 132)
+    box.Size = UDim2.new(0.5, -18, 0, 46)
+    box.Position = UDim2.new(x == 12 and 0 or 0.5, x == 12 and 12 or 6, 0, 164)
     box.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
     box.BackgroundTransparency = 0.35
     box.BorderSizePixel = 0
