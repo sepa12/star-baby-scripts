@@ -16,7 +16,7 @@ local player = Players.LocalPlayer
 local S = {
     speed = 16, jump = 50, fly = false, flySpeed = 50,
     espPlayers = false, espGuests = false,
-    antiAfk = true, building = false, stopBuild = false,
+    antiAfk = true, autoRewards = false, building = false, stopBuild = false,
     noclip = false, fullbright = false, fpsBoost = false, saved = {},
     highlights = {}, tab = "Inicio",
 }
@@ -341,9 +341,40 @@ do
             Color3.fromRGB(60, 140, 255))
         b.MouseButton1Click:Connect(function() build(text, make()) end)
     end
+    -- PARQUE AUTOMATICO: layout completo desde tu cuadricula.
+    local function parqueItems()
+        local gx, gz = gridHere(); if not gx then return {} end
+        local items = {}
+        local function addRect(item, ox, oz, w, h)
+            for dx = 0, w - 1 do
+                for dz = 0, h - 1 do
+                    items[#items + 1] = { item, gx + ox + dx, gz + oz + dz }
+                end
+            end
+        end
+        addRect("PoolTile", 0, 0, 10, 5)      -- piscina principal 10x5
+        addRect("KiddiePool", 12, 0, 3, 3)    -- piscina de ninos al lado
+        addRect("TilePath", 0, -1, 12, 1)     -- camino enfrente
+        addRect("TallGrass", 0, 6, 10, 2)     -- pasto atras
+        addRect("TrussLadder", 10, 0, 1, 5)   -- escaleras junto a la piscina
+        return items
+    end
+    do
+        local f = row(p, 70)
+        local l = label(f, "★ PARQUE AUTOMATICO\nPiscina + ninos + camino + pasto + escaleras. Parate en un lugar vacio, gasta dinero del juego.",
+            UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 12,
+            Color3.fromRGB(140, 195, 255))
+        l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
+        local b = button(f, "Construir", UDim2.new(0, 96, 0, 44), UDim2.new(1, -106, 0, 13),
+            Color3.fromRGB(60, 140, 255))
+        b.TextSize = 15
+        b.MouseButton1Click:Connect(function() build("Parque automatico", parqueItems()) end)
+    end
+    buildBtn("Piscina grande 15x8", function() return rect("PoolTile", 15, 8) end)
     buildBtn("Piscina 5x5", function() return rect("PoolTile", 5, 5) end)
     buildBtn("Piscina 10x3", function() return rect("PoolTile", 10, 3) end)
     buildBtn("Camino x10", function() return line("TilePath", 10) end)
+    buildBtn("Camino x20", function() return line("TilePath", 20) end)
     buildBtn("Pasto 5x5", function() return rect("TallGrass", 5, 5) end)
     buildBtn("Escaleras x5", function() return line("TrussLadder", 5) end)
 
@@ -369,6 +400,26 @@ do
                 or "Codigo: no se pudo, quiza ya lo canjeaste."
         end)
     end)
+
+    -- Auto recompensas: remote verificado Rewards("play", n).
+    toggle(p, "Auto recompensas (por tiempo jugado)", "autoRewards", function(on)
+        if not on then status.Text = "Auto recompensas apagado."; return end
+        status.Text = "Auto recompensas prendido: reclama cuando esten listas."
+        task.spawn(function()
+            while S.autoRewards and gui.Parent do
+                for n = 1, 12 do
+                    if not S.autoRewards then break end
+                    pcall(function() remotes.Rewards:InvokeServer("play", n) end)
+                    task.wait(0.3)
+                end
+                if S.autoRewards then
+                    status.Text = "Recompensas revisadas, otra vez en 45 segundos."
+                end
+                task.wait(45)
+            end
+        end)
+    end)
+
 end
 
 -- ===== Jugador =====
@@ -411,8 +462,8 @@ end
 -- ===== Info =====
 do
     local p = page("Info")
-    local f = row(p, 330)
-    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con la Piscina 5x5 para ver que quede donde quieres.",
+    local f = row(p, 380)
+    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con la Piscina 5x5 para ver que quede donde quieres.\n\n★ PARQUE AUTOMATICO construye todo junto: parate en un lugar vacio.\n\n★ AUTO RECOMPENSAS reclama solo las recompensas por tiempo jugado cuando esten listas.",
         UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 12,
         Color3.fromRGB(220, 235, 255))
     l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Top
