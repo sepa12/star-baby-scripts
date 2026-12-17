@@ -4063,16 +4063,28 @@ if not isKeyValid() then
         end)
     end
 
+    -- Aviso de key incorrecta: pastilla chica y bonita (Brandon 2026-12-16)
     local keyStatus = Instance.new("TextLabel")
     keyStatus.TextStrokeTransparency = 1
-    keyStatus.Size = UDim2.new(1, -20, 0, 18)
-    keyStatus.Position = UDim2.new(0, 10, 0, 128)
-    keyStatus.BackgroundTransparency = 1
-    keyStatus.Font = Enum.Font.Gotham
-    keyStatus.TextSize = 12
-    keyStatus.TextColor3 = Color3.fromRGB(255, 255, 255)
+    keyStatus.AnchorPoint = Vector2.new(0.5, 0)
+    keyStatus.Size = UDim2.new(0, 264, 0, 20)
+    keyStatus.Position = UDim2.new(0.5, 0, 0, 126)
+    keyStatus.BackgroundColor3 = Color3.fromRGB(38, 38, 38)
+    keyStatus.BorderSizePixel = 0
+    keyStatus.Font = Enum.Font.GothamBold
+    keyStatus.TextSize = 10
+    keyStatus.TextColor3 = Color3.fromRGB(230, 230, 230)
     keyStatus.Text = ""
+    keyStatus.Visible = false
     keyStatus.Parent = keyBox
+    local keyStatusCorner = Instance.new("UICorner")
+    keyStatusCorner.CornerRadius = UDim.new(0, 10)
+    keyStatusCorner.Parent = keyStatus
+    local keyStatusStroke = Instance.new("UIStroke")
+    keyStatusStroke.Color = Color3.fromRGB(255, 255, 255)
+    keyStatusStroke.Thickness = 1
+    keyStatusStroke.Transparency = 0.75
+    keyStatusStroke.Parent = keyStatus
 
     -- Tarjeta del juego actual, estilo sportsclub: icono + nombre + estado.
     -- Todo en do-block para no sumar locales al chunk principal.
@@ -4226,7 +4238,7 @@ if not isKeyValid() then
     keyEnterBtn.MouseButton1Click:Connect(function()
         local entered = normalizeKey(keyInput.Text)
         if entered == "" then
-            keyStatus.Text = T("key_wrong")
+            keyStatus.Visible = true; keyStatus.Text = T("key_wrong")
             return
         end
         local ok, remaining, permanent = validateKeyWithServer(entered)
@@ -4251,7 +4263,7 @@ if not isKeyValid() then
                 end
             end
         else
-            keyStatus.Text = T("key_wrong")
+            keyStatus.Visible = true; keyStatus.Text = T("key_wrong")
         end
     end)
 end
