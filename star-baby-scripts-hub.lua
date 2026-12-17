@@ -3903,8 +3903,8 @@ if not isKeyValid() then
     keyGui.Parent = parent
 
     local keyBox = Instance.new("Frame")
-    keyBox.Size = UDim2.new(0, 380, 0, 320)
-    keyBox.Position = UDim2.new(0.5, -190, 0.5, -160)
+    keyBox.Size = UDim2.new(0, 380, 0, 260)
+    keyBox.Position = UDim2.new(0.5, -190, 0.5, -130)
     keyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
     keyBox.BorderSizePixel = 0
     keyBox.Active = true
@@ -3913,7 +3913,7 @@ if not isKeyValid() then
     -- el centro cae en medio pixel y el texto se ve borroso.
     local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
     if vp then
-        keyBox.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 320) / 2 + 0.5))
+        keyBox.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 260) / 2 + 0.5))
     end
 
     do
@@ -3932,7 +3932,7 @@ if not isKeyValid() then
     do
         local dragBar = Instance.new("TextButton")
         dragBar.TextStrokeTransparency = 1
-        dragBar.Size = UDim2.new(1, -44, 0, 54)
+        dragBar.Size = UDim2.new(1, -44, 0, 42)
         dragBar.Position = UDim2.new(0, 0, 0, 0)
         dragBar.BackgroundTransparency = 1
         dragBar.Text = ""
@@ -3963,8 +3963,8 @@ if not isKeyValid() then
 
         local xbtn = Instance.new("TextButton")
         xbtn.TextStrokeTransparency = 1
-        xbtn.Size = UDim2.new(0, 28, 0, 28)
-        xbtn.Position = UDim2.new(1, -36, 0, 8)
+        xbtn.Size = UDim2.new(0, 26, 0, 26)
+        xbtn.Position = UDim2.new(1, -35, 0, 6)
         xbtn.BackgroundTransparency = 1
         xbtn.Font = Enum.Font.GothamBold
         xbtn.TextSize = 20
@@ -3979,21 +3979,21 @@ if not isKeyValid() then
     do
         local keyTitle = Instance.new("TextLabel")
         keyTitle.TextStrokeTransparency = 1
-        keyTitle.Size = UDim2.new(1, -20, 0, 26)
-        keyTitle.Position = UDim2.new(0, 10, 0, 8)
+        keyTitle.Size = UDim2.new(1, -20, 0, 22)
+        keyTitle.Position = UDim2.new(0, 10, 0, 6)
         keyTitle.BackgroundTransparency = 1
         keyTitle.Font = Enum.Font.GothamBold
-        keyTitle.TextSize = 20
+        keyTitle.TextSize = 18
         keyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
         keyTitle.Text = "STAR BABY SCRIPTS"
         keyTitle.Parent = keyBox
         local keySub = Instance.new("TextLabel")
         keySub.TextStrokeTransparency = 1
-        keySub.Size = UDim2.new(1, -20, 0, 16)
-        keySub.Position = UDim2.new(0, 10, 0, 36)
+        keySub.Size = UDim2.new(1, -20, 0, 14)
+        keySub.Position = UDim2.new(0, 10, 0, 28)
         keySub.BackgroundTransparency = 1
         keySub.Font = Enum.Font.Gotham
-        keySub.TextSize = 11
+        keySub.TextSize = 10
         keySub.TextColor3 = Color3.fromRGB(200, 200, 200)
         keySub.Text = T("key_sub")
         keySub.Parent = keyBox
@@ -4001,11 +4001,11 @@ if not isKeyValid() then
 
     local keyInput = Instance.new("TextBox")
     keyInput.TextStrokeTransparency = 1
-    keyInput.Size = UDim2.new(1, -32, 0, 36)
-    keyInput.Position = UDim2.new(0, 16, 0, 58)
+    keyInput.Size = UDim2.new(1, -32, 0, 32)
+    keyInput.Position = UDim2.new(0, 16, 0, 44)
     keyInput.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     keyInput.Font = Enum.Font.GothamBold
-    keyInput.TextSize = 14
+    keyInput.TextSize = 13
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyInput.PlaceholderText = T("key_ph")
     keyInput.PlaceholderColor3 = Color3.fromRGB(180, 180, 180)
@@ -4026,8 +4026,8 @@ if not isKeyValid() then
     -- Botones estilo sportsclub: Continue (azul) + Get Key, y Join Discord.
     local keyEnterBtn = Instance.new("TextButton")
     keyEnterBtn.TextStrokeTransparency = 1
-    keyEnterBtn.Size = UDim2.new(0, 170, 0, 38)
-    keyEnterBtn.Position = UDim2.new(0, 16, 0, 178)
+    keyEnterBtn.Size = UDim2.new(0, 170, 0, 34)
+    keyEnterBtn.Position = UDim2.new(0, 16, 0, 142)
     keyEnterBtn.BackgroundColor3 = Color3.fromRGB(59, 130, 246)
     keyEnterBtn.Font = Enum.Font.GothamBold
     keyEnterBtn.TextSize = 15
@@ -4044,8 +4044,8 @@ if not isKeyValid() then
     do
         local keyGetBtn = Instance.new("TextButton")
         keyGetBtn.TextStrokeTransparency = 1
-        keyGetBtn.Size = UDim2.new(0, 170, 0, 38)
-        keyGetBtn.Position = UDim2.new(0, 194, 0, 178)
+        keyGetBtn.Size = UDim2.new(0, 170, 0, 34)
+        keyGetBtn.Position = UDim2.new(0, 194, 0, 142)
         keyGetBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
         keyGetBtn.Font = Enum.Font.GothamBold
         keyGetBtn.TextSize = 15
@@ -4059,8 +4059,8 @@ if not isKeyValid() then
 
         local keyJoinBtn = Instance.new("TextButton")
         keyJoinBtn.TextStrokeTransparency = 1
-        keyJoinBtn.Size = UDim2.new(1, -32, 0, 38)
-        keyJoinBtn.Position = UDim2.new(0, 16, 0, 222)
+        keyJoinBtn.Size = UDim2.new(1, -32, 0, 34)
+        keyJoinBtn.Position = UDim2.new(0, 16, 0, 180)
         keyJoinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
         keyJoinBtn.Font = Enum.Font.GothamBold
         keyJoinBtn.TextSize = 15
@@ -4102,8 +4102,8 @@ if not isKeyValid() then
     local keyStatus = Instance.new("TextLabel")
     keyStatus.TextStrokeTransparency = 1
     keyStatus.AnchorPoint = Vector2.new(0.5, 0)
-    keyStatus.Size = UDim2.new(0, 240, 0, 18)
-    keyStatus.Position = UDim2.new(0.5, 0, 0, 98)
+    keyStatus.Size = UDim2.new(0, 240, 0, 16)
+    keyStatus.Position = UDim2.new(0.5, 0, 0, 78)
     keyStatus.BackgroundColor3 = Color3.fromRGB(38, 38, 38)
     keyStatus.BorderSizePixel = 0
     keyStatus.Font = Enum.Font.GothamBold
@@ -4125,8 +4125,8 @@ if not isKeyValid() then
     -- Todo en do-block para no sumar locales al chunk principal.
     do
         local card = Instance.new("Frame")
-        card.Size = UDim2.new(1, -32, 0, 50)
-        card.Position = UDim2.new(0, 16, 0, 122)
+        card.Size = UDim2.new(1, -32, 0, 40)
+        card.Position = UDim2.new(0, 16, 0, 96)
         card.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
         card.BorderSizePixel = 0
         card.Parent = keyBox
@@ -4139,8 +4139,8 @@ if not isKeyValid() then
         cs.Transparency = 0.7
         cs.Parent = card
         local thumb = Instance.new("ImageLabel")
-        thumb.Size = UDim2.new(0, 40, 0, 40)
-        thumb.Position = UDim2.new(0, 5, 0, 5)
+        thumb.Size = UDim2.new(0, 32, 0, 32)
+        thumb.Position = UDim2.new(0, 4, 0, 4)
         thumb.BackgroundTransparency = 1
         thumb.ScaleType = Enum.ScaleType.Fit
         thumb.Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.PlaceId or 0) .. "&w=150&h=150"
@@ -4189,22 +4189,22 @@ if not isKeyValid() then
         end
         local gtitle = Instance.new("TextLabel")
         gtitle.TextStrokeTransparency = 1
-        gtitle.Size = UDim2.new(1, -60, 0, 20)
-        gtitle.Position = UDim2.new(0, 54, 0, 6)
+        gtitle.Size = UDim2.new(1, -52, 0, 18)
+        gtitle.Position = UDim2.new(0, 44, 0, 4)
         gtitle.BackgroundTransparency = 1
         gtitle.Font = Enum.Font.GothamBold
-        gtitle.TextSize = 13
+        gtitle.TextSize = 12
         gtitle.TextColor3 = Color3.fromRGB(255, 255, 255)
         gtitle.TextXAlignment = Enum.TextXAlignment.Left
         gtitle.Text = T("key_game") .. " " .. gname
         gtitle.Parent = card
         local gstatus = Instance.new("TextLabel")
         gstatus.TextStrokeTransparency = 1
-        gstatus.Size = UDim2.new(1, -60, 0, 18)
-        gstatus.Position = UDim2.new(0, 54, 0, 27)
+        gstatus.Size = UDim2.new(1, -52, 0, 16)
+        gstatus.Position = UDim2.new(0, 44, 0, 22)
         gstatus.BackgroundTransparency = 1
         gstatus.Font = Enum.Font.Gotham
-        gstatus.TextSize = 12
+        gstatus.TextSize = 11
         gstatus.TextXAlignment = Enum.TextXAlignment.Left
         if supported then
             gstatus.Text = "Status: " .. T("key_supported")
@@ -4219,14 +4219,14 @@ if not isKeyValid() then
     -- Fila de confianza en pastilla con borde (como en la foto)
     do
         local pill = Instance.new("Frame")
-        pill.Size = UDim2.new(1, -32, 0, 24)
-        pill.Position = UDim2.new(0, 16, 0, 266)
+        pill.Size = UDim2.new(1, -32, 0, 20)
+        pill.Position = UDim2.new(0, 16, 0, 218)
         pill.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
         pill.BorderSizePixel = 0
         pill.Parent = keyBox
 
         local pillCorner = Instance.new("UICorner")
-        pillCorner.CornerRadius = UDim.new(0, 12)
+        pillCorner.CornerRadius = UDim.new(0, 10)
         pillCorner.Parent = pill
 
         local pillStroke = Instance.new("UIStroke")
@@ -4251,8 +4251,8 @@ if not isKeyValid() then
     do
         local dpre = Instance.new("TextLabel")
         dpre.TextStrokeTransparency = 1
-        dpre.Size = UDim2.new(0, 160, 0, 16)
-        dpre.Position = UDim2.new(0.5, -160, 0, 296)
+        dpre.Size = UDim2.new(0, 160, 0, 14)
+        dpre.Position = UDim2.new(0.5, -160, 0, 240)
         dpre.BackgroundTransparency = 1
         dpre.Font = Enum.Font.Gotham
         dpre.TextSize = 11
@@ -4263,8 +4263,8 @@ if not isKeyValid() then
 
         local dinv = Instance.new("TextLabel")
         dinv.TextStrokeTransparency = 1
-        dinv.Size = UDim2.new(0, 160, 0, 16)
-        dinv.Position = UDim2.new(0.5, 0, 0, 296)
+        dinv.Size = UDim2.new(0, 160, 0, 14)
+        dinv.Position = UDim2.new(0.5, 0, 0, 240)
         dinv.BackgroundTransparency = 1
         dinv.Font = Enum.Font.GothamBold
         dinv.TextSize = 11
