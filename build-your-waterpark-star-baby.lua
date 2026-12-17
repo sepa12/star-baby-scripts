@@ -307,7 +307,7 @@ do
         end)
         return ok
     end
-    local function build(nombre, items)
+    local function build(nombre, items, espera)
         if S.building then status.Text = "Ya esta construyendo, espera o toca Parar."; return end
         S.building = true; S.stopBuild = false
         task.spawn(function()
@@ -321,7 +321,7 @@ do
                 place(it[1], it[2], it[3])
                 done = done + 1
                 status.Text = nombre .. ": " .. done .. "/" .. total .. " (gasta dinero del juego)"
-                task.wait(0.15)
+                task.wait(espera or 0.15)
             end
             status.Text = sinDinero and ("Se acabo el dinero, junta mas y sigue. (" .. done .. "/" .. total .. ")")
                 or (S.stopBuild and (nombre .. " parado en " .. done .. "/" .. total .. ".")
@@ -348,6 +348,14 @@ do
     -- ===== DISENOS: tarjetas con foto (vista de arriba) y dinero aprox =====
     -- Cada diseno: piezas {item, offsetX, offsetZ, ancho, alto} desde tu cuadricula.
     local DESIGNS = {
+        { name = "★ PARQUE MILLONARIO 200K", money = "200,000+", wait = 0.05,
+          desc = "EL MAS PERRON: anillo gigante con isla, ninos, jardines y caminos en cruz. Ocupa terreno vacio enorme, tarda varios minutos construyendo, ten 200k o mas.",
+          parts = { {"TallGrass",0,0,60,2}, {"TallGrass",0,38,60,2}, {"TallGrass",0,2,2,36}, {"TallGrass",58,2,2,36},
+            {"PoolTile",2,2,56,4}, {"PoolTile",2,34,56,4}, {"PoolTile",2,6,4,28}, {"PoolTile",54,6,4,28},
+            {"TallGrass",22,14,16,12}, {"KiddiePool",8,10,10,8}, {"KiddiePool",42,10,10,8},
+            {"KiddiePool",8,24,10,6}, {"PoolTile",42,24,10,6}, {"PoolTile",22,6,16,6}, {"PoolTile",22,28,16,6},
+            {"TilePath",18,6,2,28}, {"TilePath",40,6,2,28}, {"TilePath",20,12,20,2}, {"TilePath",20,26,20,2},
+            {"TrussLadder",6,6,1,28}, {"TrussLadder",53,6,1,28} } },
         { name = "★ Parque en L", desc = "Piscina en forma de L con ninos en la esquina y pasto atras.",
           parts = { {"PoolTile",0,0,3,8}, {"PoolTile",3,5,6,3}, {"KiddiePool",5,0,3,3}, {"TilePath",0,-1,9,1}, {"TallGrass",0,8,6,2}, {"TrussLadder",3,0,1,3} } },
         { name = "★ Parque borde de pasto", desc = "Piscina con borde de pasto completo alrededor, como parque de verdad.",
@@ -406,6 +414,14 @@ do
         local ox = (220 - cell * cols) / 2
         local oz = (140 - cell * rows) / 2
         for _, part in ipairs(design.parts) do
+            if designPieces(design) > 500 then
+                local c = Instance.new("Frame")
+                c.Size = UDim2.new(0, math.max(part[4] * cell - 1, 1), 0, math.max(part[5] * cell - 1, 1))
+                c.Position = UDim2.new(0, ox + (part[2] - minX) * cell,
+                    0, oz + (part[3] - minZ) * cell)
+                c.BackgroundColor3 = PREVIEW_COLORS[part[1]]
+                c.BorderSizePixel = 0; c.Parent = box
+            else
             for dx = 0, part[4] - 1 do
                 for dz = 0, part[5] - 1 do
                     local c = Instance.new("Frame")
@@ -415,6 +431,7 @@ do
                     c.BackgroundColor3 = PREVIEW_COLORS[part[1]]
                     c.BorderSizePixel = 0; c.Parent = box
                 end
+            end
             end
         end
     end
@@ -432,13 +449,13 @@ do
         local dl = label(f, design.desc, UDim2.new(1, -252, 0, 54), UDim2.new(0, 242, 0, 44),
             Enum.Font.Gotham, 17, Color3.fromRGB(170, 190, 225))
         dl.TextWrapped = true; dl.TextYAlignment = Enum.TextYAlignment.Top
-        label(f, pieces .. " piezas  |  Dinero aprox: $" .. (pieces * 25),
+        label(f, pieces .. " piezas  |  Dinero aprox: $" .. (design.money or (pieces * 25)),
             UDim2.new(1, -392, 0, 26), UDim2.new(0, 242, 0, 122),
             Enum.Font.GothamBold, 18, Color3.fromRGB(255, 220, 150))
         local b = button(f, "Construir", UDim2.new(0, 132, 0, 50), UDim2.new(1, -144, 0, 100),
             Color3.fromRGB(60, 140, 255))
         b.MouseButton1Click:Connect(function()
-            build(design.name, designItems(design))
+            build(design.name, designItems(design), design.wait)
         end)
     end
 
