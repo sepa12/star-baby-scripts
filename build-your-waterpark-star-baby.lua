@@ -301,34 +301,36 @@ do
 
     local remotes = game:GetService("ReplicatedStorage"):WaitForChild("Remotes")
     local function place(item, gx, gz)
-        local ok = pcall(function()
+        local ok, res = pcall(function()
             if item == "TrussLadder" then
-                remotes.PlaceItem:InvokeServer(item, gx, gz, 0, 0)
+                return remotes.PlaceItem:InvokeServer(item, gx, gz, 0, 0)
             else
-                remotes.PlaceItem:InvokeServer(item, gx, gz, 0, 0, 0)
+                return remotes.PlaceItem:InvokeServer(item, gx, gz, 0, 0, 0)
             end
         end)
-        return ok
+        if not ok then return false end
+        return res
     end
     local function build(nombre, items, espera)
         if S.building then status.Text = "Ya esta construyendo, espera o toca Parar."; return end
         S.building = true; S.stopBuild = false
         task.spawn(function()
-            local done, total = 0, #items
+            local done, total, fallos = 0, #items, 0
             local sinDinero = false
             for _, it in ipairs(items) do
                 if S.stopBuild then break end
                 local ls = player:FindFirstChild("leaderstats")
                 local money = ls and ls:FindFirstChild("Money")
                 if money and money.Value < 30 then sinDinero = true; break end
-                place(it[1], it[2], it[3])
+                if place(it[1], it[2], it[3]) == false then fallos = fallos + 1 end
                 done = done + 1
                 status.Text = nombre .. ": " .. done .. "/" .. total .. " (gasta dinero del juego)"
                 task.wait(espera or 0.15)
             end
             status.Text = sinDinero and ("Se acabo el dinero, junta mas y sigue. (" .. done .. "/" .. total .. ")")
                 or (S.stopBuild and (nombre .. " parado en " .. done .. "/" .. total .. ".")
-                or (nombre .. " listo: " .. done .. "/" .. total .. ". Si no se ve, revisa tu dinero."))
+                or (nombre .. " listo: " .. done .. "/" .. total .. "."
+                    .. (fallos > 0 and (" " .. fallos .. " piezas no se pudieron: revisa nivel del parque, dinero o lugar ocupado.") or "")))
             S.building = false
         end)
     end
@@ -429,8 +431,24 @@ do
         local m = ls and ls:FindFirstChild("Money")
         return m and m.Value or 0
     end
+    -- Precios reales de la tienda (datos de Brandon).
+    local ITEM_PRICES = {
+        PoolTile = 50, TilePath = 50, TallGrass = 50, TrussLadder = 50,
+        KiddiePool = 2100, SplashPad = 1800, RoundPool = 1700, HotTub = 6000,
+        SmallWavePool = 5000, SplashPool = 7000, LapPool = 18000,
+        -- Precios no visibles en tienda (???): estimados aprox.
+        SplashTower = 25000, LagoonPool = 40000, GiantWavePool = 75000,
+        GiantSplashFort = 100000, PoolBlock = 10000,
+    }
+    local function designCost(design)
+        local total = 0
+        for _, part in ipairs(design.parts) do
+            total = total + (ITEM_PRICES[part[1]] or 50) * part[4] * part[5]
+        end
+        return total
+    end
     local DESIGNS = {
-        { name = "★ PARQUE MILLONARIO 200K", money = "200,000+", wait = 0.05,
+        { name = "★ PARQUE MILLONARIO 200K", money = "200,000+", cost = 200000, wait = 0.05,
           desc = "EL MAS PERRON: anillo gigante con isla, ninos, jardines y caminos en cruz. Ocupa terreno vacio enorme, tarda varios minutos construyendo, ten 200k o mas.",
           parts = { {"TallGrass",0,0,60,2}, {"TallGrass",0,38,60,2}, {"TallGrass",0,2,2,36}, {"TallGrass",58,2,2,36},
             {"PoolTile",2,2,56,4}, {"PoolTile",2,34,56,4}, {"PoolTile",2,6,4,28}, {"PoolTile",54,6,4,28},
@@ -454,10 +472,10 @@ do
           parts = { {"PoolTile",0,0,7,5}, {"KiddiePool",11,0,5,4}, {"TallGrass",0,7,7,5}, {"TallGrass",11,7,5,5}, {"TilePath",7,0,4,12}, {"TilePath",0,5,7,2}, {"TilePath",11,4,5,3}, {"TrussLadder",-1,0,1,5} } },
         { name = "★ Parque de lujo", desc = "Enorme: anillo con isla, ninos, jardin y caminos. Para mucho dinero.",
           parts = { {"PoolTile",0,0,14,2}, {"PoolTile",0,9,14,2}, {"PoolTile",0,2,2,7}, {"PoolTile",12,2,2,7}, {"TallGrass",5,4,4,3}, {"KiddiePool",2,3,3,5}, {"PoolTile",9,3,3,5}, {"TilePath",0,-1,24,1}, {"TilePath",14,0,2,11}, {"KiddiePool",16,0,7,5}, {"TallGrass",16,6,7,4}, {"TrussLadder",-1,3,1,5}, {"TallGrass",0,11,14,2} } },
-        { name = "★ PARQUE 500K", money = "500,000+", wait = 0.04,
+        { name = "★ PARQUE 500K", money = "500,000+", cost = 500000, wait = 0.04,
           desc = "MEGA: anillo gigante, isla de pasto, ninos y caminos en cruz. Ocupa terreno vacio enorme y tarda mucho construyendo. Ten 500k o mas.",
           parts = parkParts(90, 56) },
-        { name = "★ PARQUE 1M", money = "1,000,000+", wait = 0.03,
+        { name = "★ PARQUE 1M", money = "1,000,000+", cost = 1000000, wait = 0.03,
           desc = "EL DE UN MILLON: parque gigante completo. Ocupa casi todo el terreno vacio y tarda muchisimo construyendo. Ten 1M o mas.",
           parts = parkParts(118, 85) },
         { name = "★ PARQUE 2M", money = "2,000,000+", cost = 2000000, wait = 0.03,
@@ -475,6 +493,35 @@ do
         { name = "★ PARQUE 100M", money = "100,000,000+", cost = 100000000, wait = 0.03,
           desc = "CIEN MILLONES: el mas caro de todos, terreno completo de lujo. Tarda muchisimo construyendo. Ten 100M o mas.",
           parts = parkParts(118, 85, 5) },
+        { name = "★ Parque Nivel 3", level = 3,
+          desc = "Necesitas parque nivel 3. Piscina base + Splash Pad, Round Pool y Hot Tub.",
+          parts = { {"PoolTile",0,0,12,6}, {"TilePath",0,-1,18,1}, {"TallGrass",0,6,12,2},
+            {"TrussLadder",-1,1,1,4}, {"SplashPad",0,9,1,1}, {"RoundPool",6,9,1,1}, {"HotTub",12,9,1,1} } },
+        { name = "★ Parque Nivel 3 Pro", level = 3,
+          desc = "Necesitas parque nivel 3. Todo lo del Nivel 3 + Small Wave Pool, Splash Pool y Race Pool.",
+          parts = { {"PoolTile",0,0,16,8}, {"TilePath",0,-1,24,1}, {"TallGrass",0,8,16,2},
+            {"TrussLadder",-1,1,1,6}, {"SplashPad",0,11,1,1}, {"RoundPool",6,11,1,1}, {"HotTub",12,11,1,1},
+            {"SmallWavePool",18,11,1,1}, {"SplashPool",0,17,1,1}, {"LapPool",8,17,1,1} } },
+        { name = "★ Parque Nivel 4", level = 4,
+          desc = "Necesitas parque nivel 4. Nivel 3 Pro + 2 Splash Tower. Precio de torres aprox.",
+          parts = { {"PoolTile",0,0,18,9}, {"TilePath",0,-1,26,1}, {"TallGrass",0,9,18,2},
+            {"TrussLadder",-1,1,1,7}, {"SplashPad",0,12,1,1}, {"RoundPool",6,12,1,1}, {"HotTub",12,12,1,1},
+            {"SmallWavePool",18,12,1,1}, {"SplashPool",0,18,1,1}, {"LapPool",8,18,1,1},
+            {"SplashTower",16,18,1,1}, {"SplashTower",22,18,1,1} } },
+        { name = "★ Parque Nivel 5", level = 5,
+          desc = "Necesitas parque nivel 5. Nivel 4 + Lagoon Pool. Precios bloqueados aprox.",
+          parts = { {"PoolTile",0,0,20,10}, {"TilePath",0,-1,28,1}, {"TallGrass",0,10,20,2},
+            {"TrussLadder",-1,1,1,8}, {"SplashPad",0,13,1,1}, {"RoundPool",6,13,1,1}, {"HotTub",12,13,1,1},
+            {"SmallWavePool",18,13,1,1}, {"SplashPool",0,19,1,1}, {"LapPool",8,19,1,1},
+            {"SplashTower",16,19,1,1}, {"SplashTower",22,19,1,1}, {"LagoonPool",10,25,1,1} } },
+        { name = "★ Parque Nivel 6", level = 6,
+          desc = "Necesitas parque nivel 6. Nivel 5 + Giant Wave Pool, Giant Splash Fort y 4 Pool Block. Precios bloqueados aprox.",
+          parts = { {"PoolTile",0,0,22,11}, {"TilePath",0,-1,30,1}, {"TallGrass",0,11,22,2},
+            {"TrussLadder",-1,1,1,9}, {"SplashPad",0,14,1,1}, {"RoundPool",6,14,1,1}, {"HotTub",12,14,1,1},
+            {"SmallWavePool",18,14,1,1}, {"SplashPool",0,20,1,1}, {"LapPool",8,20,1,1},
+            {"SplashTower",16,20,1,1}, {"SplashTower",22,20,1,1}, {"LagoonPool",0,26,1,1},
+            {"GiantWavePool",10,26,1,1}, {"GiantSplashFort",20,26,1,1},
+            {"PoolBlock",0,32,1,1}, {"PoolBlock",6,32,1,1}, {"PoolBlock",12,32,1,1}, {"PoolBlock",18,32,1,1} } },
     }
     local PREVIEW_COLORS = {
         PoolTile = Color3.fromRGB(40, 130, 255),
@@ -482,6 +529,12 @@ do
         TilePath = Color3.fromRGB(160, 160, 170),
         TallGrass = Color3.fromRGB(60, 190, 90),
         TrussLadder = Color3.fromRGB(255, 210, 60),
+        SplashPad = Color3.fromRGB(0, 220, 220), RoundPool = Color3.fromRGB(80, 160, 255),
+        HotTub = Color3.fromRGB(255, 120, 80), SmallWavePool = Color3.fromRGB(30, 100, 230),
+        SplashPool = Color3.fromRGB(0, 180, 255), LapPool = Color3.fromRGB(20, 80, 200),
+        SplashTower = Color3.fromRGB(255, 80, 180), LagoonPool = Color3.fromRGB(0, 200, 160),
+        GiantWavePool = Color3.fromRGB(0, 90, 255), GiantSplashFort = Color3.fromRGB(160, 80, 255),
+        PoolBlock = Color3.fromRGB(120, 200, 255),
     }
     local function designItems(design)
         local gx, gz = gridHere(); if not gx then return {} end
@@ -500,7 +553,7 @@ do
         for _, part in ipairs(design.parts) do n = n + part[4] * part[5] end
         return n
     end
-    table.sort(DESIGNS, function(a, b) return (a.cost or designPieces(a) * 100) < (b.cost or designPieces(b) * 100) end)
+    table.sort(DESIGNS, function(a, b) return (a.cost or designCost(a)) < (b.cost or designCost(b)) end)
     -- Foto del diseno: cuadritos de colores vistos desde arriba.
     local function preview(parent, design)
         local box = Instance.new("Frame")
@@ -523,7 +576,7 @@ do
                 c.Size = UDim2.new(0, math.max(part[4] * cell - 1, 1), 0, math.max(part[5] * cell - 1, 1))
                 c.Position = UDim2.new(0, ox + (part[2] - minX) * cell,
                     0, oz + (part[3] - minZ) * cell)
-                c.BackgroundColor3 = PREVIEW_COLORS[part[1]]
+                c.BackgroundColor3 = PREVIEW_COLORS[part[1]] or Color3.fromRGB(200, 200, 200)
                 c.BorderSizePixel = 0; c.Parent = box
             else
             for dx = 0, part[4] - 1 do
@@ -532,7 +585,7 @@ do
                     c.Size = UDim2.new(0, math.max(cell - 1, 1), 0, math.max(cell - 1, 1))
                     c.Position = UDim2.new(0, ox + (part[2] + dx - minX) * cell,
                         0, oz + (part[3] + dz - minZ) * cell)
-                    c.BackgroundColor3 = PREVIEW_COLORS[part[1]]
+                    c.BackgroundColor3 = PREVIEW_COLORS[part[1]] or Color3.fromRGB(200, 200, 200)
                     c.BorderSizePixel = 0; c.Parent = box
                 end
             end
@@ -547,7 +600,7 @@ do
     local cards = {}
     local function addCard(design, dynamic)
         local pieces = designPieces(design)
-        local cost = design.cost or pieces * 100
+        local cost = design.cost or designCost(design)
         local f = row(p, 160)
         preview(f, design)
         label(f, design.name, UDim2.new(1, -252, 0, 30), UDim2.new(0, 242, 0, 10),
@@ -572,7 +625,7 @@ do
             end
             local d = design
             if dynamic then
-                local target = math.clamp(math.floor(money / 100 * 0.9), 50, 10000)
+                local target = math.clamp(math.floor(money / 360 * 0.9), 50, 10000)
                 local W = math.max(12, math.floor(math.sqrt(target * 1.45)))
                 local H = math.max(9, math.floor(target / W))
                 d = { name = design.name, parts = parkParts(W, H) }
@@ -591,11 +644,11 @@ do
         while gui.Parent do
             local money = myMoney()
             moneyLabel.Text = "Tu dinero: $" .. fmtMoney(money)
-            local target = math.clamp(math.floor(money / 100 * 0.9), 50, 10000)
+            local target = math.clamp(math.floor(money / 360 * 0.9), 50, 10000)
             local W = math.max(12, math.floor(math.sqrt(target * 1.45)))
             local H = math.max(9, math.floor(target / W))
             dynCard.pieces = W * H
-            dynCard.cost = dynCard.pieces * 100
+            dynCard.cost = designCost({ parts = parkParts(W, H) })
             dynCard.costLabel.Text = dynCard.pieces .. " piezas  |  Dinero aprox: $" .. fmtMoney(dynCard.cost)
             dynCard.descLabel.Text = "Con tus $" .. fmtMoney(money) .. " te alcanza un parque de "
                 .. dynCard.pieces .. " piezas. Se ajusta solo cuando juntas mas."
@@ -678,7 +731,7 @@ do
             if #items == 0 then status.Text = "Tu parque ya esta vacio."; return end
             S.building = true; S.stopBuild = false
             task.spawn(function()
-                local done, total = 0, #items
+                local done, total, fallos = 0, #items, 0
                 for i = 1, total, 20 do
                     if S.stopBuild then break end
                     local chunk = {}
@@ -716,8 +769,8 @@ do
         end)
     end)
 
-    -- Auto recompensas: remote verificado Rewards("play", n).
-    toggle(p, "Auto recompensas (por tiempo jugado)", "autoRewards", function(on)
+    -- Auto recompensas: remote verificado Rewards("play", n); tambien prueba "daily".
+    toggle(p, "Auto recompensas (tiempo jugado y diario)", "autoRewards", function(on)
         if not on then status.Text = "Auto recompensas apagado."; return end
         status.Text = "Auto recompensas prendido: reclama cuando esten listas."
         task.spawn(function()
@@ -725,6 +778,11 @@ do
                 for n = 1, 12 do
                     if not S.autoRewards then break end
                     pcall(function() remotes.Rewards:InvokeServer("play", n) end)
+                    task.wait(0.3)
+                end
+                for n = 1, 7 do
+                    if not S.autoRewards then break end
+                    pcall(function() remotes.Rewards:InvokeServer("daily", n) end)
                     task.wait(0.3)
                 end
                 if S.autoRewards then
@@ -866,7 +924,7 @@ do
                 .. "   |   Piezas en tu parque: " .. fmt(myPieces())
                 .. "\nGanando aprox: $" .. fmt(math.max(perMin, 0)) .. " por minuto"
             local cost = meta.dynamic
-                and math.max(5000, math.floor(money / 100 * 0.9) * 100)
+                and math.max(5000, math.floor(money * 0.9))
                 or meta.cost
             metaTitle.Text = "★ META: " .. meta.name .. " ($" .. fmt(cost)
                 .. (meta.aprox and " aprox" or "") .. ")"
