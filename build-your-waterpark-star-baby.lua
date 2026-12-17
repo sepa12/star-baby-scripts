@@ -16,7 +16,7 @@ local player = Players.LocalPlayer
 local S = {
     speed = 16, jump = 50, fly = false, flySpeed = 50,
     espPlayers = false, espGuests = false,
-    antiAfk = true, autoRewards = false, building = false, stopBuild = false,
+    antiAfk = true, autoRewards = false, avisos = true, building = false, stopBuild = false,
     noclip = false, fullbright = false, fpsBoost = false, saved = {},
     highlights = {}, tab = "Inicio",
 }
@@ -737,6 +737,187 @@ do
 
 end
 
+
+-- ===== Progreso: stats en vivo, metas y avisos =====
+do
+    local p = page("Progreso")
+    local function fmt(n)
+        local str = tostring(math.floor(n))
+        local out = str:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+        return (out:gsub("^,", ""))
+    end
+    local function stat(name)
+        local ls = player:FindFirstChild("leaderstats")
+        local v = ls and ls:FindFirstChild(name)
+        return v and v.Value or 0
+    end
+    local CENTERS = { -3400, -1700, 0, 1700, 3400 }
+    local function myPieces()
+        local _, root = hum(); if not root then return 0 end
+        local center, best = CENTERS[1], math.huge
+        for _, c in ipairs(CENTERS) do
+            local d = math.abs(root.Position.X - c)
+            if d < best then best = d; center = c end
+        end
+        local idx
+        for i, c in ipairs(CENTERS) do if c == center then idx = i end end
+        local plots = workspace:FindFirstChild("Plots")
+        local plot = plots and plots:FindFirstChild("Plot" .. idx)
+        local builds = plot and plot:FindFirstChild("Builds")
+        return builds and #builds:GetChildren() or 0
+    end
+    -- Popup de aviso (funciona aunque la ventana este minimizada)
+    local popup = Instance.new("Frame")
+    popup.Size = UDim2.new(0, 460, 0, 76); popup.AnchorPoint = Vector2.new(0.5, 0)
+    popup.Position = UDim2.new(0.5, 0, 0, 16)
+    popup.BackgroundColor3 = Color3.fromRGB(10, 30, 60); popup.BorderSizePixel = 0
+    popup.Visible = false; popup.Parent = gui; corner(popup, 14)
+    stroke(popup, Color3.fromRGB(120, 255, 160), 0.1)
+    local popupText = label(popup, "", UDim2.new(1, -24, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 21, Color3.fromRGB(255, 255, 255), Enum.TextXAlignment.Center)
+    popupText.TextWrapped = true
+    local popupUntil = 0
+    local function avisar(text)
+        if not S.avisos then return end
+        popupText.Text = text; popup.Visible = true
+        popupUntil = os.clock() + 5
+        task.delay(5.1, function()
+            if os.clock() >= popupUntil then popup.Visible = false end
+        end)
+    end
+    local statsRow = row(p, 196)
+    label(statsRow, "★ TU PROGRESO EN VIVO", UDim2.new(1, -20, 0, 30), UDim2.new(0, 14, 0, 10),
+        Enum.Font.GothamBold, 21, Color3.fromRGB(140, 195, 255))
+    local statsLabel = label(statsRow, "Cargando...", UDim2.new(1, -20, 0, 140),
+        UDim2.new(0, 14, 0, 48), Enum.Font.GothamBold, 20)
+    statsLabel.TextWrapped = true; statsLabel.TextYAlignment = Enum.TextYAlignment.Top
+    local tipRow = row(p, 110)
+    local tipLabel = label(tipRow, "★ QUE SIGUE", UDim2.new(1, -24, 1, -10),
+        UDim2.new(0, 12, 0, 6), Enum.Font.GothamBold, 19, Color3.fromRGB(255, 220, 150))
+    tipLabel.TextWrapped = true; tipLabel.TextYAlignment = Enum.TextYAlignment.Top
+    local metaRow = row(p, 170)
+    local metaTitle = label(metaRow, "★ META: Mejorar parque ($15,000 aprox)",
+        UDim2.new(1, -20, 0, 30), UDim2.new(0, 14, 0, 10),
+        Enum.Font.GothamBold, 21, Color3.fromRGB(140, 195, 255))
+    local barBg = Instance.new("Frame")
+    barBg.Size = UDim2.new(1, -28, 0, 34); barBg.Position = UDim2.new(0, 14, 0, 52)
+    barBg.BackgroundColor3 = Color3.fromRGB(35, 45, 70); barBg.BorderSizePixel = 0
+    barBg.Parent = metaRow; corner(barBg, 10); stroke(barBg)
+    local barFill = Instance.new("Frame")
+    barFill.Size = UDim2.new(0, 0, 1, 0); barFill.BackgroundColor3 = Color3.fromRGB(60, 200, 100)
+    barFill.BorderSizePixel = 0; barFill.Parent = barBg; corner(barFill, 10)
+    local barText = label(barBg, "0%", UDim2.new(1, 0, 1, 0), UDim2.new(0, 0, 0, 0),
+        Enum.Font.GothamBold, 19, Color3.fromRGB(255, 255, 255), Enum.TextXAlignment.Center)
+    local metaInfo = label(metaRow, "", UDim2.new(1, -20, 0, 64), UDim2.new(0, 14, 0, 96),
+        Enum.Font.GothamBold, 19, Color3.fromRGB(220, 235, 255))
+    metaInfo.TextWrapped = true; metaInfo.TextYAlignment = Enum.TextYAlignment.Top
+    local METAS = {
+        { name = "Mejorar parque", cost = 15000, aprox = true },
+        { name = "Hot Tub", cost = 6000 },
+        { name = "Race Pool", cost = 18000 },
+        { name = "Parque segun tu dinero", dynamic = true },
+        { name = "Parque 200K", cost = 200000 },
+        { name = "Parque 500K", cost = 500000 },
+        { name = "Parque 1M", cost = 1000000 },
+    }
+    local meta = METAS[1]
+    local metaReached = false
+    local selRow = row(p, 190)
+    label(selRow, "Elige tu meta:", UDim2.new(1, -20, 0, 28), UDim2.new(0, 14, 0, 8),
+        Enum.Font.GothamBold, 19)
+    local metaBtns = {}
+    for i, m in ipairs(METAS) do
+        local col = (i - 1) % 2
+        local r = math.floor((i - 1) / 2)
+        local b = button(selRow, m.name, UDim2.new(0.5, -22, 0, 44),
+            UDim2.new(col * 0.5, 14, 0, 42 + r * 50))
+        b.TextSize = 16
+        metaBtns[m] = b
+        b.MouseButton1Click:Connect(function()
+            meta = m; metaReached = false
+            for k, bb in pairs(metaBtns) do
+                bb.BackgroundColor3 = (k == m) and Color3.fromRGB(60, 140, 255)
+                    or Color3.fromRGB(18, 32, 64)
+            end
+        end)
+    end
+    metaBtns[meta].BackgroundColor3 = Color3.fromRGB(60, 140, 255)
+    toggle(p, "Avisos cuando llegues a tu meta", "avisos")
+    local MILESTONES = { 10000, 50000, 100000, 200000, 500000, 1000000 }
+    local crossed = {}
+    local moneyHistory = {}
+    task.spawn(function()
+        while gui.Parent do
+            local money = stat("Money")
+            local now = os.clock()
+            moneyHistory[#moneyHistory + 1] = { t = now, m = money }
+            while #moneyHistory > 1 and now - moneyHistory[1].t > 60 do
+                table.remove(moneyHistory, 1)
+            end
+            local perMin = 0
+            local first = moneyHistory[1]
+            if first and now - first.t >= 10 then
+                perMin = (money - first.m) / (now - first.t) * 60
+            end
+            statsLabel.Text = "Dinero: $" .. fmt(money)
+                .. "\nInvitados: " .. fmt(stat("Guests"))
+                .. "   |   Estrellas: " .. fmt(stat("Stars"))
+                .. "\nEntrada: $" .. fmt(stat("Entry"))
+                .. "   |   Piezas en tu parque: " .. fmt(myPieces())
+                .. "\nGanando aprox: $" .. fmt(math.max(perMin, 0)) .. " por minuto"
+            local cost = meta.dynamic
+                and math.max(5000, math.floor(money / 100 * 0.9) * 100)
+                or meta.cost
+            metaTitle.Text = "★ META: " .. meta.name .. " ($" .. fmt(cost)
+                .. (meta.aprox and " aprox" or "") .. ")"
+            local pct = math.clamp(money / cost, 0, 1)
+            barFill.Size = UDim2.new(pct, 0, 1, 0)
+            barText.Text = math.floor(pct * 100) .. "%"
+            if money >= cost then
+                metaInfo.Text = "¡YA TE ALCANZA! Tienes $" .. fmt(money) .. "."
+                if not metaReached then
+                    metaReached = true
+                    avisar("★ ¡YA TE ALCANZA PARA " .. string.upper(meta.name) .. "!")
+                end
+            else
+                local falta = cost - money
+                local eta = "junta mas invitados para ganar mas rapido"
+                if perMin > 0 then
+                    local mins = falta / perMin
+                    eta = mins < 60 and ("en aprox " .. math.ceil(mins) .. " minutos")
+                        or ("en aprox " .. string.format("%.1f", mins / 60) .. " horas")
+                end
+                metaInfo.Text = "Te falta $" .. fmt(falta) .. "  |  Lo logras " .. eta .. "."
+            end
+            for _, ms in ipairs(MILESTONES) do
+                if money >= ms and not crossed[ms] then
+                    crossed[ms] = true
+                    if moneyHistory[1] and money - ms < 5000 then
+                        avisar("★ ¡LLEGASTE A $" .. fmt(ms) .. "!")
+                    end
+                end
+            end
+            local stars = stat("Stars")
+            local tip
+            if money < 6000 then
+                tip = "Junta $6,000 y desbloquea el Hot Tub (nivel 3 de parque)."
+            elseif money < 15000 then
+                tip = "Ya te alcanza el Hot Tub. Sigue juntando para mejorar el parque y desbloquear cosas nuevas."
+            elseif money < 18000 then
+                tip = "Ya puedes mejorar el parque. Despues junta $18,000 para la Race Pool."
+            elseif money < 50000 then
+                tip = "Ya te alcanza la Race Pool. Construye con PARQUE SEGUN TU DINERO en Auto y sube tus estrellas (" .. fmt(stars) .. ")."
+            elseif money < 200000 then
+                tip = "Vas bien: junta para el Parque 200K o construye segun tu dinero en Auto."
+            else
+                tip = "¡Millonario! En Auto ya te salen los parques grandes de tu nivel."
+            end
+            tipLabel.Text = "★ QUE SIGUE\n" .. tip
+            task.wait(1)
+        end
+    end)
+end
+
 -- ===== Jugador =====
 do
     local p = page("Jugador")
@@ -786,10 +967,10 @@ end
 
 -- Navegacion
 do
-    local names = { "Inicio", "Auto", "Jugador", "Info" }
+    local names = { "Inicio", "Auto", "Progreso", "Jugador", "Info" }
     local btns = {}
     for i, n in ipairs(names) do
-        local b = button(main, n, UDim2.new(0, 156, 0.12, 0), UDim2.new(0, 12, 0.28 + (i - 1) * 0.145, 0))
+        local b = button(main, n, UDim2.new(0, 156, 0.105, 0), UDim2.new(0, 12, 0.26 + (i - 1) * 0.125, 0))
         b.TextSize = 18
         btns[n] = b
         b.MouseButton1Click:Connect(function()
