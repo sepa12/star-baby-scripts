@@ -1165,7 +1165,8 @@ local function showHub()
     floatBtn.Visible = false
 end
 
-closeBtn.MouseButton1Click:Connect(hideHub)
+-- X cierra por completo (Brandon 2026-12-16); — solo minimiza.
+closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
 minBtn.MouseButton1Click:Connect(hideHub)
 floatBtn.MouseButton1Click:Connect(showHub)
 
