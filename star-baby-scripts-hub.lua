@@ -1093,7 +1093,7 @@ do
         end
     end)
 end
-scriptsList.navIcons = {Inicio = "⌂", Scripts = "★", Juegos = "◆", Favoritos = "♥", Sugerencias = "✎", Chat = "☰", Info = "ⓘ"}
+-- sin iconos en la navegacion (Brandon 2026-12-17): solo texto
 
 -- Botones de navegacion (barra lateral)
 -- 7 botones de 24px con paso 25 (hueco de 1px entre botones, para que no
@@ -1127,7 +1127,7 @@ local navY = 94
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -32, 0, 34)
+    b.Size = UDim2.new(1, -32, 0, 30)
     b.Position = UDim2.new(0, 16, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 b.BackgroundTransparency = 1
@@ -1135,7 +1135,7 @@ b.BackgroundTransparency = 1
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
+    b.Text = T("nav_" .. string.lower(n))
     b.TextXAlignment = Enum.TextXAlignment.Left
     b.Parent = sidebar
     local pad = Instance.new("UIPadding")
@@ -1158,7 +1158,7 @@ b.BackgroundTransparency = 1
     accent.Visible = false
     accent.Parent = b
     navBtns[n] = b
-    navY = navY + 38
+    navY = navY + 33
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -1177,7 +1177,7 @@ commStar.Parent = sidebar
 local commName = Instance.new("TextLabel")
 commName.TextStrokeTransparency = 1
 commName.Size = UDim2.new(1, 0, 0, 14)
-commName.Position = UDim2.new(0, 62, 1, -48)
+commName.Position = UDim2.new(0, 20, 1, -48)
 commName.TextXAlignment = Enum.TextXAlignment.Left
 commName.Text = player.Name
 commName.BackgroundTransparency = 1
@@ -1189,7 +1189,7 @@ commName.Parent = sidebar
 local commSub = Instance.new("TextLabel")
 commSub.TextStrokeTransparency = 1
 commSub.Size = UDim2.new(1, 0, 0, 14)
-commSub.Position = UDim2.new(0, 62, 1, -30)
+commSub.Position = UDim2.new(0, 20, 1, -30)
 commSub.TextXAlignment = Enum.TextXAlignment.Left
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
@@ -1199,16 +1199,6 @@ commSub.Text = "Free"
 commSub.Parent = sidebar
 
 do
-    local av = Instance.new("ImageLabel")
-    av.Size = UDim2.new(0, 34, 0, 34)
-    av.Position = UDim2.new(0, 18, 1, -50)
-    av.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-    av.BorderSizePixel = 0
-    av.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(player.UserId) .. "&w=150&h=150"
-    av.Parent = sidebar
-    local ac = Instance.new("UICorner")
-    ac.CornerRadius = UDim.new(1, 0)
-    ac.Parent = av
     local frames = 0
     RunService.Heartbeat:Connect(function() frames = frames + 1 end)
     task.spawn(function()
@@ -3538,13 +3528,13 @@ local function setView(view)
             b.BackgroundTransparency = 0
             if b:FindFirstChild("Accent") then b.Accent.Visible = true end
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
-            b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
+            b.Text = T("nav_" .. string.lower(n))
         else
             b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
             b.BackgroundTransparency = 1
             if b:FindFirstChild("Accent") then b.Accent.Visible = false end
             b.TextColor3 = Color3.fromRGB(210, 210, 210)
-            b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
+            b.Text = T("nav_" .. string.lower(n))
         end
     end
     -- Encabezado propio de cada vista
@@ -3638,6 +3628,55 @@ end
 -- La descripcion ocupa 3 lineas: las descripciones largas (85 caracteres,
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
+scriptsList.gameIcons = {
+    ["Throw An Egg Into Space"] = 10775691788,
+    ["Melt & Steal an Egg"] = 10772158628,
+    ["Grow Wings!"] = 10775233577,
+    ["Melt Ice for Dinos"] = 10766176458,
+    ["Throw a Friend for Monsters"] = 10774497765,
+    ["Slay and Steal an Egg"] = 10769180580,
+    ["Chop a Tree and Grow an Egg"] = 10774649708,
+    ["Giftsplosion"] = 10787667405,
+    ["Build Your WaterPark"] = 10778517716,
+    ["Anime Pixel Legends"] = 10774764208,
+    ["Dead Rails"] = 7018190066,
+    ["DOORS"] = 2440500124,
+    ["Evolve A Pet"] = 10772162465,
+    ["Name Them All"] = 10774657974,
+    ["BlockSpin"] = 6765805766,
+    ["BedWars"] = 2619619496,
+    ["Hoodside"] = 10769704026,
+    ["Steal a Brainrot"] = 7709344486,
+    ["The Fortress"] = 10776249847,
+    ["Street Life Remastered"] = 6726637224,
+    ["Wheelie District"] = 9765324104,
+    ["Murderers VS Sheriffs DUELS"] = 4348829796,
+    ["Steal with Spider Arms"] = 10776408857,
+    ["Snipe For Animals"] = 10776692342,
+    ["RIVALS"] = 6035872082,
+    ["Throw Food For Animals"] = 10766972131,
+    ["Jujutsu Shenanigans"] = 3508322461,
+    ["Anime Crusaders X"] = 7660436108,
+    ["Fisch"] = 5750914919,
+    ["Dandy's World"] = 5569032992,
+    ["Anime Adventures"] = 3183403065,
+    ["The Strongest Battlegrounds"] = 3808081382,
+    ["Bee Swarm Simulator"] = 601130232,
+    ["Evade"] = 3647333358,
+    ["Forsaken"] = 6331902150,
+    ["King Legacy"] = 1451439645,
+    ["Tower of Hell"] = 703124385,
+    ["Driving Empire"] = 1202096104,
+    ["Dress To Impress"] = 5203828273,
+    ["Blox Fruits"] = 994732206,
+    ["Adopt Me"] = 383310974,
+    ["Brookhaven RP"] = 1686885941,
+    ["99 Nights in the Forest"] = 7326934954,
+    ["Murder Mystery 2"] = 66654135,
+    ["Pet Simulator 99"] = 3317771874,
+    ["Grow a Garden"] = 7436755782,
+    ["Break and Steal an Egg"] = 10765288803,
+}
 scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 100)
@@ -3661,7 +3700,8 @@ scriptsList.makeRow = function(info)
     icon.Position = UDim2.new(0, 8, 0, 8)
     icon.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
     icon.BorderSizePixel = 0
-    icon.Image = "rbxassetid://112005693878234"
+    local uid = scriptsList.gameIcons[info.name] or 10563114921
+    icon.Image = "rbxthumb://type=GameIcon&id=" .. tostring(uid) .. "&w=150&h=150"
     icon.ScaleType = Enum.ScaleType.Crop
     icon.Parent = row
 
@@ -4635,7 +4675,7 @@ end
 
 scriptsList.applyLang = function()
     for n, b in pairs(navBtns) do
-        b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
+        b.Text = T("nav_" .. string.lower(n))
     end
     commSub.Text = T("comm_sub")
     scriptsList.langBtn.Text = "◎ " .. string.upper(userData.lang or "es")
