@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v49 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v50 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 49
+local HUB_VERSION = 50
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,11 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Throw An Egg Into Space", desc = "#1 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
-    {name = "Melt & Steal an Egg", desc = "#2 NUEVO | Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
-    {name = "Grow Wings!", desc = "#3 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135213262003668; SenaHub supported 2026-12-17 Brandon
+    {name = "Pixel Blade", desc = "#1 NUEVO | Bac0nHck | Kill Aura, Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/SPOOKY-Pixel-Blade-keyless-kill-aura-auto-parry-auto-fishing-233799"}, -- PlaceId 18172550962; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
+    {name = "Blade Ball", desc = "#2 NUEVO | SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
+    {name = "Throw An Egg Into Space", desc = "#3 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
+    {name = "Melt & Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
+    {name = "Grow Wings!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135213262003668; SenaHub supported 2026-12-17 Brandon
     {name = "Melt Ice for Dinos", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135771443416012; SenaHub supported 2026-12-17 Brandon
     {name = "Throw a Friend for Monsters", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135753683017288; SenaHub supported 2026-12-17 Brandon
     {name = "Slay and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 72981495076369; SenaHub supported 2026-12-17 Brandon
@@ -545,6 +547,8 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Pixel Blade"] = {es = "Hoja de Pixeles", pt = "Lâmina de Pixels"},
+    ["Blade Ball"] = {es = "Bola de Cuchilla", pt = "Bola de Lâmina"},
     ["Throw An Egg Into Space"] = {es = "Lanza un Huevo al Espacio", pt = "Jogue um Ovo no Espaço"},
     ["Melt & Steal an Egg"] = {es = "Derrite y Roba un Huevo", pt = "Derreta e Roube um Ovo"},
     ["Grow Wings!"] = {es = "¡Haz Crecer Alas!", pt = "Faça Crescer Asas!"},
@@ -1934,6 +1938,8 @@ do
     -- an Egg). Incluye los juegos Sena agregados en v49: sin esto,
     -- Chop a Tree salia "Todavia no hay script" (Brandon 2026-12-17).
     local byPlace = {
+        [18172550962] = "Pixel Blade",
+        [13772394625] = "Blade Ball",
         [128516664027669] = "Throw An Egg Into Space",
         [111605641107400] = "Melt & Steal an Egg",
         [135213262003668] = "Grow Wings!",
@@ -3629,6 +3635,8 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Pixel Blade"] = 6161049307,
+    ["Blade Ball"] = 4777817887,
     ["Throw An Egg Into Space"] = 10775691788,
     ["Melt & Steal an Egg"] = 10772158628,
     ["Grow Wings!"] = 10775233577,
@@ -4737,4 +4745,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v49 cargado.")
+print("STAR BABY SCRIPTS Hub v50 cargado.")
