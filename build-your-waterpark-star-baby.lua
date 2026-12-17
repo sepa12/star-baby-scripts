@@ -2,9 +2,10 @@
 -- Script propio, sin key. NO publicado: Brandon lo prueba primero.
 -- Investigado 2026-12-16: el dinero es PASIVO (los invitados llegan,
 -- se suben, comen y pagan solos); no hay pads de cobrar conocidos.
--- Por eso lo fuerte es Anti-AFK + guia de construccion. Los prompts
--- automaticos quedan como EXPERIMENTAL por si el juego usa prompts.
--- Sin remotes inventados.
+-- AUTO BUILD real (2026-12-16): remote verificado con espia de Brandon:
+-- PlaceItem(item, gridX, gridZ, 0, 0, 0); TrussLadder con 5 argumentos.
+-- Cuadricula inferida: centros de plot X -3400..3400, celda 10 studs,
+-- worldX = centro - 605 + gridX*10, worldZ = -395 - gridZ*10.
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -15,7 +16,7 @@ local player = Players.LocalPlayer
 local S = {
     speed = 16, jump = 50, fly = false, flySpeed = 50,
     espPlayers = false, espGuests = false,
-    autoCollect = false, autoBuy = false, antiAfk = true,
+    antiAfk = true, building = false, stopBuild = false,
     noclip = false, fullbright = false, fpsBoost = false, saved = {},
     highlights = {}, tab = "Inicio",
 }
@@ -249,20 +250,125 @@ do
     end)
 end
 
--- ===== Auto =====
+-- ===== Auto: Anti-AFK + AUTO BUILD real =====
 do
     local p = page("Auto")
     local top = row(p, 58)
-    label(top, "★ El dinero es pasivo: los invitados pagan solos. Deja esto prendido y tu parque gana aunque no toques nada.",
+    label(top, "★ El dinero es pasivo: los invitados pagan solos. Deja el Anti-AFK prendido y construye con los botones de abajo.",
         UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 11,
         Color3.fromRGB(140, 195, 255)).TextWrapped = true
     toggle(p, "Anti-AFK (ganar sin tocar nada)", "antiAfk")
-    toggle(p, "EXPERIMENTAL: auto cobrar prompts", "autoCollect")
-    toggle(p, "EXPERIMENTAL: auto comprar prompts", "autoBuy")
-    local f = row(p, 58)
-    label(f, "Lo experimental solo jala si el juego pone botones (prompts) cerca de ti. No toca invitaciones.",
-        UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.Gotham, 11,
-        Color3.fromRGB(170, 190, 225)).TextWrapped = true
+
+    -- Cuadricula inferida del espia: centros X de plots y celda 10.
+    local CENTERS = { -3400, -1700, 0, 1700, 3400 }
+    local function gridHere()
+        local _, root = hum()
+        if not root then return nil end
+        local pos = root.Position
+        local center, best = CENTERS[1], math.huge
+        for _, c in ipairs(CENTERS) do
+            local d = math.abs(pos.X - c)
+            if d < best then best = d; center = c end
+        end
+        local gx = math.floor((pos.X - center + 605) / 10 + 0.5)
+        local gz = math.floor((-395 - pos.Z) / 10 + 0.5)
+        return gx, gz, center
+    end
+
+    local infoRow = row(p, 58)
+    local coord = label(infoRow, "Tu cuadricula: —", UDim2.new(1, -20, 0, 18),
+        UDim2.new(0, 12, 0, 6), Enum.Font.GothamBold, 13, Color3.fromRGB(140, 195, 255))
+    local status = label(infoRow, "Parate donde quieres construir y toca un boton. Gasta dinero del juego.",
+        UDim2.new(1, -20, 0, 28), UDim2.new(0, 12, 0, 26), Enum.Font.Gotham, 11,
+        Color3.fromRGB(255, 220, 150))
+    status.TextWrapped = true
+    task.spawn(function()
+        while gui.Parent do
+            local gx, gz = gridHere()
+            if gx then coord.Text = "Tu cuadricula: X " .. gx .. "  Z " .. gz end
+            task.wait(0.5)
+        end
+    end)
+
+    local remotes = game:GetService("ReplicatedStorage"):WaitForChild("Remotes")
+    local function place(item, gx, gz)
+        local ok = pcall(function()
+            if item == "TrussLadder" then
+                remotes.PlaceItem:InvokeServer(item, gx, gz, 0, 0)
+            else
+                remotes.PlaceItem:InvokeServer(item, gx, gz, 0, 0, 0)
+            end
+        end)
+        return ok
+    end
+    local function build(nombre, items)
+        if S.building then status.Text = "Ya esta construyendo, espera o toca Parar."; return end
+        S.building = true; S.stopBuild = false
+        task.spawn(function()
+            local done, total = 0, #items
+            for _, it in ipairs(items) do
+                if S.stopBuild then break end
+                place(it[1], it[2], it[3])
+                done = done + 1
+                status.Text = nombre .. ": " .. done .. "/" .. total .. " (gasta dinero del juego)"
+                task.wait(0.15)
+            end
+            status.Text = S.stopBuild and (nombre .. " parado en " .. done .. "/" .. total .. ".")
+                or (nombre .. " listo: " .. done .. "/" .. total .. ". Si no se ve, revisa tu dinero.")
+            S.building = false
+        end)
+    end
+    local function rect(item, w, h)
+        local gx, gz = gridHere(); if not gx then return {} end
+        local items = {}
+        for dx = 0, w - 1 do
+            for dz = 0, h - 1 do
+                items[#items + 1] = { item, gx + dx, gz + dz }
+            end
+        end
+        return items
+    end
+    local function line(item, n)
+        local gx, gz = gridHere(); if not gx then return {} end
+        local items = {}
+        for dx = 0, n - 1 do items[#items + 1] = { item, gx + dx, gz } end
+        return items
+    end
+    local function buildBtn(text, make)
+        local f = row(p, 44)
+        label(f, text, UDim2.new(1, -110, 1, 0), UDim2.new(0, 12, 0, 0), Enum.Font.GothamBold, 13)
+        local b = button(f, "Construir", UDim2.new(0, 90, 0, 30), UDim2.new(1, -100, 0, 7),
+            Color3.fromRGB(60, 140, 255))
+        b.MouseButton1Click:Connect(function() build(text, make()) end)
+    end
+    buildBtn("Piscina 5x5", function() return rect("PoolTile", 5, 5) end)
+    buildBtn("Piscina 10x3", function() return rect("PoolTile", 10, 3) end)
+    buildBtn("Camino x10", function() return line("TilePath", 10) end)
+    buildBtn("Pasto 5x5", function() return rect("TallGrass", 5, 5) end)
+    buildBtn("Escaleras x5", function() return line("TrussLadder", 5) end)
+
+    local stopRow = row(p, 44)
+    label(stopRow, "Parar construccion", UDim2.new(1, -110, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 13)
+    local stopBtn = button(stopRow, "Parar", UDim2.new(0, 90, 0, 30), UDim2.new(1, -100, 0, 7),
+        Color3.fromRGB(150, 60, 60))
+    stopBtn.MouseButton1Click:Connect(function() S.stopBuild = true end)
+
+    local codeRow = row(p, 44)
+    label(codeRow, "Canjear codigo RELEASE", UDim2.new(1, -110, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 13)
+    local codeBtn = button(codeRow, "Canjear", UDim2.new(0, 90, 0, 30), UDim2.new(1, -100, 0, 7),
+        Color3.fromRGB(60, 140, 255))
+    codeBtn.MouseButton1Click:Connect(function()
+        status.Text = "Canjeando RELEASE..."
+        task.spawn(function()
+            local ok, res = pcall(function()
+                return remotes.RedeemCode:InvokeServer("RELEASE")
+            end)
+            status.Text = ok and ("Codigo: " .. tostring(res))
+                or "Codigo: no se pudo, quiza ya lo canjeaste."
+        end)
+    end)
 end
 
 -- ===== Jugador =====
@@ -305,8 +411,8 @@ end
 -- ===== Info =====
 do
     local p = page("Info")
-    local f = row(p, 250)
-    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE. El dinero llega solo con los invitados, deja el Anti-AFK prendido.",
+    local f = row(p, 330)
+    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con la Piscina 5x5 para ver que quede donde quieres.",
         UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 12,
         Color3.fromRGB(220, 235, 255))
     l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Top
@@ -402,48 +508,6 @@ task.spawn(function()
             end
         end
         task.wait(2)
-    end
-end)
-
--- Auto cobrar / comprar con prompts cercanos (caminando, sin teletransporte)
-local BAD = { "invite", "invitar", "friend", "amigo", "join", "unirse", "group", "grupo" }
-local function hasAny(t, words)
-    for _, w in ipairs(words) do if string.find(t, w, 1, true) then return true end end
-    return false
-end
-task.spawn(function()
-    while gui.Parent do
-        if S.autoCollect or S.autoBuy then
-            local h, root = hum()
-            if h and root then
-                for _, pr in ipairs(workspace:GetDescendants()) do
-                    if pr:IsA("ProximityPrompt") and pr.Enabled and pr.Parent
-                        and pr.Parent:IsA("BasePart") then
-                        local d = (pr.Parent.Position - root.Position).Magnitude
-                        if d <= math.max(pr.MaxActivationDistance, 12) + 6 then
-                            local t = string.lower((pr.ActionText or "") .. " " .. (pr.ObjectText or ""))
-                            if not hasAny(t, BAD) then
-                                local collect = hasAny(t, { "collect", "claim", "cash", "money",
-                                    "cobrar", "reclamar", "dinero", "take" })
-                                local buy = hasAny(t, { "buy", "build", "unlock", "comprar",
-                                    "construir", "desbloquear", "purchase", "upgrade", "mejorar" })
-                                if (S.autoCollect and collect) or (S.autoBuy and buy) then
-                                    if d > pr.MaxActivationDistance then
-                                        h:MoveTo(pr.Parent.Position)
-                                        task.wait(0.6)
-                                    end
-                                    if fireproximityprompt then
-                                        pcall(fireproximityprompt, pr)
-                                    end
-                                    task.wait(0.8)
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-        task.wait(1)
     end
 end)
 
