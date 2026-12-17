@@ -421,6 +421,66 @@ do
         Color3.fromRGB(150, 60, 60))
     stopBtn.MouseButton1Click:Connect(function() S.stopBuild = true end)
 
+    -- BORRAR TODO: remote verificado BuildAction("deleteMany", {instancias}).
+    do
+        local f = row(p, 70)
+        local l = label(f, "BORRAR TODO MI PARQUE\nBorra todas tus piezas. No se puede deshacer.",
+            UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 12,
+            Color3.fromRGB(255, 150, 150))
+        l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
+        local b = button(f, "Borrar todo", UDim2.new(0, 96, 0, 44), UDim2.new(1, -106, 0, 13),
+            Color3.fromRGB(180, 50, 50))
+        b.TextSize = 14
+        local armedAt = 0
+        b.MouseButton1Click:Connect(function()
+            if S.building then status.Text = "Espera, esta trabajando. Toca Parar primero."; return end
+            if os.clock() - armedAt > 5 then
+                armedAt = os.clock()
+                b.Text = "Seguro?"
+                status.Text = "Seguro? Toca otra vez para borrar TODO tu parque. No se puede deshacer."
+                task.delay(5, function()
+                    if os.clock() - armedAt > 5 then b.Text = "Borrar todo" end
+                end)
+                return
+            end
+            armedAt = 0
+            b.Text = "Borrar todo"
+            local _, _, center = gridHere()
+            if not center then status.Text = "No se encontro tu parque."; return end
+            local plotName
+            for i, c in ipairs(CENTERS) do
+                if c == center then plotName = "Plot" .. i end
+            end
+            local plots = workspace:FindFirstChild("Plots")
+            local plot = plots and plotName and plots:FindFirstChild(plotName)
+            local builds = plot and plot:FindFirstChild("Builds")
+            if not builds then status.Text = "No se encontro tu parque, parate adentro de el."; return end
+            local items = builds:GetChildren()
+            if #items == 0 then status.Text = "Tu parque ya esta vacio."; return end
+            S.building = true; S.stopBuild = false
+            task.spawn(function()
+                local done, total = 0, #items
+                for i = 1, total, 20 do
+                    if S.stopBuild then break end
+                    local chunk = {}
+                    for j = i, math.min(i + 19, total) do
+                        chunk[#chunk + 1] = items[j]
+                    end
+                    pcall(function()
+                        remotes.BuildAction:InvokeServer("deleteMany", chunk)
+                    end)
+                    done = done + #chunk
+                    status.Text = "Borrando tu parque: " .. done .. "/" .. total
+                    task.wait(0.3)
+                end
+                status.Text = S.stopBuild
+                    and ("Borrado parado en " .. done .. "/" .. total .. ".")
+                    or ("Parque borrado: " .. done .. "/" .. total .. " piezas.")
+                S.building = false
+            end)
+        end)
+    end
+
     local codeRow = row(p, 44)
     label(codeRow, "Canjear codigo RELEASE", UDim2.new(1, -110, 1, 0), UDim2.new(0, 12, 0, 0),
         Enum.Font.GothamBold, 13)
