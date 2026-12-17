@@ -290,12 +290,12 @@ scriptsList.LANGS = {
         upd_copy = "Copiar link de Discord",
         upd_copied = "¡Copiado! Únete a nuestro Discord", upd_close = "Cerrar",
         key_sub = "Pon tu key para entrar al hub",
-        key_ph = "🔑  Ingresa tu key...", key_enter = "Continuar",
+        key_ph = "Ingresa tu key...", key_enter = "Continuar",
         key_getkey = "Obtener Key", key_joindiscord = "Unirse a Discord",
         key_game = "Juego:", key_supported = "Compatible", key_hubonly = "Hub",
         key_discord = "ÚNETE A NUESTRO DISCORD",
         key_discord_sub = "Escribe key en #consigue-tu-key, te dura 24 horas",
-        key_trust = "🛡️ 100% Seguro  |  ⚡ Scripts Actualizados  |  📱 Compatible con Móvil",
+        key_trust = "100% Seguro  |  Scripts Actualizados  |  Compatible con Movil",
         key_join = "Únete a nuestro Discord: ",
         key_welcome_used = "Esta key de bienvenida ya la usaste, consigue una en Discord escribiendo key en #consigue-tu-key.",
         key_wrong = "Key incorrecta, revisa y prueba otra vez.",
@@ -347,12 +347,12 @@ scriptsList.LANGS = {
         upd_copy = "Copy Discord link",
         upd_copied = "Copied! Join our Discord", upd_close = "Close",
         key_sub = "Enter your key to access the hub",
-        key_ph = "🔑 Enter your key...", key_enter = "Continue",
+        key_ph = "Enter your key...", key_enter = "Continue",
         key_getkey = "Get Key", key_joindiscord = "Join Discord",
         key_game = "Game:", key_supported = "Supported", key_hubonly = "Hub",
         key_discord = "JOIN OUR DISCORD",
         key_discord_sub = "Type key in #consigue-tu-key, it lasts 24 hours",
-        key_trust = "🛡️ 100% Safe  |  ⚡ Updated Scripts  |  📱 Mobile Compatible",
+        key_trust = "100% Safe  |  Updated Scripts  |  Mobile Compatible",
         key_join = "Join our Discord: ",
         key_welcome_used = "You already used this welcome key, get one on Discord by typing key in #consigue-tu-key.",
         key_wrong = "Wrong key, check and try again.",
@@ -404,12 +404,12 @@ scriptsList.LANGS = {
         upd_copy = "Copiar link do Discord",
         upd_copied = "Copiado! Entre no nosso Discord", upd_close = "Fechar",
         key_sub = "Digite sua chave para entrar no hub",
-        key_ph = "🔑 Digite sua chave...", key_enter = "Continuar",
+        key_ph = "Digite sua chave...", key_enter = "Continuar",
         key_getkey = "Obter Chave", key_joindiscord = "Entrar no Discord",
         key_game = "Jogo:", key_supported = "Suportado", key_hubonly = "Hub",
         key_discord = "ENTRE NO NOSSO DISCORD",
         key_discord_sub = "Digite key em #consigue-tu-key, dura 24 horas",
-        key_trust = "🛡️ 100% Seguro  |  ⚡ Scripts Atualizados  |  📱 Compatível com Celular",
+        key_trust = "100% Seguro  |  Scripts Atualizados  |  Compativel com Celular",
         key_join = "Entre no nosso Discord: ",
         key_welcome_used = "Você já usou esta chave de boas-vindas, pegue uma no Discord digitando key em #consigue-tu-key.",
         key_wrong = "Chave incorreta, confira e tente novamente.",
@@ -3903,16 +3903,17 @@ if not isKeyValid() then
     keyGui.Parent = parent
 
     local keyBox = Instance.new("Frame")
-    keyBox.Size = UDim2.new(0, 480, 0, 400)
-    keyBox.Position = UDim2.new(0.5, -240, 0.5, -200)
+    keyBox.Size = UDim2.new(0, 380, 0, 320)
+    keyBox.Position = UDim2.new(0.5, -190, 0.5, -160)
     keyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
     keyBox.BorderSizePixel = 0
+    keyBox.Active = true
     keyBox.Parent = keyGui
     -- Pixeles enteros (ver ventana main): con escala 0.5 y viewport impar
     -- el centro cae en medio pixel y el texto se ve borroso.
     local vp = workspace and workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
     if vp then
-        keyBox.Position = UDim2.new(0, math.floor((vp.X - 480) / 2 + 0.5), 0, math.floor((vp.Y - 400) / 2 + 0.5))
+        keyBox.Position = UDim2.new(0, math.floor((vp.X - 380) / 2 + 0.5), 0, math.floor((vp.Y - 320) / 2 + 0.5))
     end
 
     do
@@ -3925,27 +3926,45 @@ if not isKeyValid() then
         keyBoxStroke.Parent = keyBox
     end
 
-    -- Estrellas titilando dentro de la ventana (como en la foto)
-    makeStars(keyBox, 8)
-
-    -- Corona y boton X (2026-11-30): como en la foto de referencia.
-    -- La X solo cierra esta ventana, el hub sigue bloqueado sin key.
+    -- Sin emojis y movible (Brandon 2026-12-17): se arrastra desde
+    -- la barra del titulo, con dedo o mouse. La X solo cierra esta
+    -- ventana, el hub sigue bloqueado sin key.
     do
-        local crown = Instance.new("TextLabel")
-        crown.TextStrokeTransparency = 1
-        crown.Size = UDim2.new(0, 44, 0, 44)
-        crown.Position = UDim2.new(0, 14, 0, 8)
-        crown.BackgroundTransparency = 1
-        crown.Font = Enum.Font.GothamBold
-        crown.TextSize = 32
-        crown.TextColor3 = Color3.fromRGB(255, 255, 255)
-        crown.Text = "👑"
-        crown.Parent = keyBox
+        local dragBar = Instance.new("TextButton")
+        dragBar.TextStrokeTransparency = 1
+        dragBar.Size = UDim2.new(1, -44, 0, 54)
+        dragBar.Position = UDim2.new(0, 0, 0, 0)
+        dragBar.BackgroundTransparency = 1
+        dragBar.Text = ""
+        dragBar.AutoButtonColor = false
+        dragBar.ZIndex = 5
+        dragBar.Parent = keyBox
+        local dragging = false
+        local dragStart = nil
+        local boxStart = nil
+        dragBar.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = input.Position
+                boxStart = keyBox.Position
+            end
+        end)
+        game:GetService("UserInputService").InputChanged:Connect(function(input)
+            if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+                local delta = input.Position - dragStart
+                keyBox.Position = UDim2.new(boxStart.X.Scale, boxStart.X.Offset + delta.X, boxStart.Y.Scale, boxStart.Y.Offset + delta.Y)
+            end
+        end)
+        game:GetService("UserInputService").InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = false
+            end
+        end)
 
         local xbtn = Instance.new("TextButton")
         xbtn.TextStrokeTransparency = 1
         xbtn.Size = UDim2.new(0, 28, 0, 28)
-        xbtn.Position = UDim2.new(1, -38, 0, 10)
+        xbtn.Position = UDim2.new(1, -36, 0, 8)
         xbtn.BackgroundTransparency = 1
         xbtn.Font = Enum.Font.GothamBold
         xbtn.TextSize = 20
@@ -3960,21 +3979,21 @@ if not isKeyValid() then
     do
         local keyTitle = Instance.new("TextLabel")
         keyTitle.TextStrokeTransparency = 1
-        keyTitle.Size = UDim2.new(1, -20, 0, 32)
-        keyTitle.Position = UDim2.new(0, 10, 0, 14)
+        keyTitle.Size = UDim2.new(1, -20, 0, 26)
+        keyTitle.Position = UDim2.new(0, 10, 0, 8)
         keyTitle.BackgroundTransparency = 1
         keyTitle.Font = Enum.Font.GothamBold
-        keyTitle.TextSize = 24
+        keyTitle.TextSize = 20
         keyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-        keyTitle.Text = "★ STAR BABY SCRIPTS ★"
+        keyTitle.Text = "STAR BABY SCRIPTS"
         keyTitle.Parent = keyBox
         local keySub = Instance.new("TextLabel")
         keySub.TextStrokeTransparency = 1
-        keySub.Size = UDim2.new(1, -20, 0, 20)
-        keySub.Position = UDim2.new(0, 10, 0, 50)
+        keySub.Size = UDim2.new(1, -20, 0, 16)
+        keySub.Position = UDim2.new(0, 10, 0, 36)
         keySub.BackgroundTransparency = 1
         keySub.Font = Enum.Font.Gotham
-        keySub.TextSize = 13
+        keySub.TextSize = 11
         keySub.TextColor3 = Color3.fromRGB(200, 200, 200)
         keySub.Text = T("key_sub")
         keySub.Parent = keyBox
@@ -3982,11 +4001,11 @@ if not isKeyValid() then
 
     local keyInput = Instance.new("TextBox")
     keyInput.TextStrokeTransparency = 1
-    keyInput.Size = UDim2.new(1, -40, 0, 42)
-    keyInput.Position = UDim2.new(0, 20, 0, 80)
+    keyInput.Size = UDim2.new(1, -32, 0, 36)
+    keyInput.Position = UDim2.new(0, 16, 0, 58)
     keyInput.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
     keyInput.Font = Enum.Font.GothamBold
-    keyInput.TextSize = 15
+    keyInput.TextSize = 14
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyInput.PlaceholderText = T("key_ph")
     keyInput.PlaceholderColor3 = Color3.fromRGB(180, 180, 180)
@@ -4007,11 +4026,11 @@ if not isKeyValid() then
     -- Botones estilo sportsclub: Continue (azul) + Get Key, y Join Discord.
     local keyEnterBtn = Instance.new("TextButton")
     keyEnterBtn.TextStrokeTransparency = 1
-    keyEnterBtn.Size = UDim2.new(0, 216, 0, 44)
-    keyEnterBtn.Position = UDim2.new(0, 20, 0, 224)
+    keyEnterBtn.Size = UDim2.new(0, 170, 0, 38)
+    keyEnterBtn.Position = UDim2.new(0, 16, 0, 178)
     keyEnterBtn.BackgroundColor3 = Color3.fromRGB(59, 130, 246)
     keyEnterBtn.Font = Enum.Font.GothamBold
-    keyEnterBtn.TextSize = 17
+    keyEnterBtn.TextSize = 15
     keyEnterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyEnterBtn.Text = T("key_enter")
     keyEnterBtn.Parent = keyBox
@@ -4025,11 +4044,11 @@ if not isKeyValid() then
     do
         local keyGetBtn = Instance.new("TextButton")
         keyGetBtn.TextStrokeTransparency = 1
-        keyGetBtn.Size = UDim2.new(0, 216, 0, 44)
-        keyGetBtn.Position = UDim2.new(0, 244, 0, 224)
+        keyGetBtn.Size = UDim2.new(0, 170, 0, 38)
+        keyGetBtn.Position = UDim2.new(0, 194, 0, 178)
         keyGetBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
         keyGetBtn.Font = Enum.Font.GothamBold
-        keyGetBtn.TextSize = 17
+        keyGetBtn.TextSize = 15
         keyGetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         keyGetBtn.Text = T("key_getkey")
         keyGetBtn.Parent = keyBox
@@ -4040,11 +4059,11 @@ if not isKeyValid() then
 
         local keyJoinBtn = Instance.new("TextButton")
         keyJoinBtn.TextStrokeTransparency = 1
-        keyJoinBtn.Size = UDim2.new(1, -40, 0, 44)
-        keyJoinBtn.Position = UDim2.new(0, 20, 0, 276)
+        keyJoinBtn.Size = UDim2.new(1, -32, 0, 38)
+        keyJoinBtn.Position = UDim2.new(0, 16, 0, 222)
         keyJoinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
         keyJoinBtn.Font = Enum.Font.GothamBold
-        keyJoinBtn.TextSize = 17
+        keyJoinBtn.TextSize = 15
         keyJoinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         keyJoinBtn.Text = T("key_joindiscord")
         keyJoinBtn.Parent = keyBox
@@ -4083,8 +4102,8 @@ if not isKeyValid() then
     local keyStatus = Instance.new("TextLabel")
     keyStatus.TextStrokeTransparency = 1
     keyStatus.AnchorPoint = Vector2.new(0.5, 0)
-    keyStatus.Size = UDim2.new(0, 264, 0, 20)
-    keyStatus.Position = UDim2.new(0.5, 0, 0, 126)
+    keyStatus.Size = UDim2.new(0, 240, 0, 18)
+    keyStatus.Position = UDim2.new(0.5, 0, 0, 98)
     keyStatus.BackgroundColor3 = Color3.fromRGB(38, 38, 38)
     keyStatus.BorderSizePixel = 0
     keyStatus.Font = Enum.Font.GothamBold
@@ -4106,8 +4125,8 @@ if not isKeyValid() then
     -- Todo en do-block para no sumar locales al chunk principal.
     do
         local card = Instance.new("Frame")
-        card.Size = UDim2.new(1, -40, 0, 60)
-        card.Position = UDim2.new(0, 20, 0, 152)
+        card.Size = UDim2.new(1, -32, 0, 50)
+        card.Position = UDim2.new(0, 16, 0, 122)
         card.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
         card.BorderSizePixel = 0
         card.Parent = keyBox
@@ -4120,8 +4139,8 @@ if not isKeyValid() then
         cs.Transparency = 0.7
         cs.Parent = card
         local thumb = Instance.new("ImageLabel")
-        thumb.Size = UDim2.new(0, 48, 0, 48)
-        thumb.Position = UDim2.new(0, 6, 0, 6)
+        thumb.Size = UDim2.new(0, 40, 0, 40)
+        thumb.Position = UDim2.new(0, 5, 0, 5)
         thumb.BackgroundTransparency = 1
         thumb.ScaleType = Enum.ScaleType.Fit
         thumb.Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.PlaceId or 0) .. "&w=150&h=150"
@@ -4137,6 +4156,10 @@ if not isKeyValid() then
             end
         end)
         if type(gname) ~= "string" then gname = "Roblox" end
+        -- Sin emojis en el nombre del juego (Brandon 2026-12-17)
+        gname = string.gsub(gname, "[%z\1-\31\127-\255]", "")
+        gname = string.gsub(gname, "%[%s*%]", "")
+        gname = string.gsub(gname, "%s+", " ")
         local supported = false
         do
             local pid = game.PlaceId or 0
@@ -4166,22 +4189,22 @@ if not isKeyValid() then
         end
         local gtitle = Instance.new("TextLabel")
         gtitle.TextStrokeTransparency = 1
-        gtitle.Size = UDim2.new(1, -70, 0, 24)
-        gtitle.Position = UDim2.new(0, 62, 0, 8)
+        gtitle.Size = UDim2.new(1, -60, 0, 20)
+        gtitle.Position = UDim2.new(0, 54, 0, 6)
         gtitle.BackgroundTransparency = 1
         gtitle.Font = Enum.Font.GothamBold
-        gtitle.TextSize = 15
+        gtitle.TextSize = 13
         gtitle.TextColor3 = Color3.fromRGB(255, 255, 255)
         gtitle.TextXAlignment = Enum.TextXAlignment.Left
         gtitle.Text = T("key_game") .. " " .. gname
         gtitle.Parent = card
         local gstatus = Instance.new("TextLabel")
         gstatus.TextStrokeTransparency = 1
-        gstatus.Size = UDim2.new(1, -70, 0, 20)
-        gstatus.Position = UDim2.new(0, 62, 0, 32)
+        gstatus.Size = UDim2.new(1, -60, 0, 18)
+        gstatus.Position = UDim2.new(0, 54, 0, 27)
         gstatus.BackgroundTransparency = 1
         gstatus.Font = Enum.Font.Gotham
-        gstatus.TextSize = 13
+        gstatus.TextSize = 12
         gstatus.TextXAlignment = Enum.TextXAlignment.Left
         if supported then
             gstatus.Text = "Status: " .. T("key_supported")
@@ -4196,14 +4219,14 @@ if not isKeyValid() then
     -- Fila de confianza en pastilla con borde (como en la foto)
     do
         local pill = Instance.new("Frame")
-        pill.Size = UDim2.new(1, -40, 0, 30)
-        pill.Position = UDim2.new(0, 20, 0, 332)
+        pill.Size = UDim2.new(1, -32, 0, 24)
+        pill.Position = UDim2.new(0, 16, 0, 266)
         pill.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
         pill.BorderSizePixel = 0
         pill.Parent = keyBox
 
         local pillCorner = Instance.new("UICorner")
-        pillCorner.CornerRadius = UDim.new(0, 15)
+        pillCorner.CornerRadius = UDim.new(0, 12)
         pillCorner.Parent = pill
 
         local pillStroke = Instance.new("UIStroke")
@@ -4218,7 +4241,7 @@ if not isKeyValid() then
         trust.Position = UDim2.new(0, 8, 0, 0)
         trust.BackgroundTransparency = 1
         trust.Font = Enum.Font.Gotham
-        trust.TextSize = 11
+        trust.TextSize = 10
         trust.TextColor3 = Color3.fromRGB(200, 200, 200)
         trust.Text = T("key_trust")
         trust.Parent = pill
@@ -4228,11 +4251,11 @@ if not isKeyValid() then
     do
         local dpre = Instance.new("TextLabel")
         dpre.TextStrokeTransparency = 1
-        dpre.Size = UDim2.new(0, 170, 0, 18)
-        dpre.Position = UDim2.new(0.5, -170, 0, 368)
+        dpre.Size = UDim2.new(0, 160, 0, 16)
+        dpre.Position = UDim2.new(0.5, -160, 0, 296)
         dpre.BackgroundTransparency = 1
         dpre.Font = Enum.Font.Gotham
-        dpre.TextSize = 12
+        dpre.TextSize = 11
         dpre.TextColor3 = Color3.fromRGB(255, 255, 255)
         dpre.TextXAlignment = Enum.TextXAlignment.Right
         dpre.Text = T("key_join")
@@ -4240,11 +4263,11 @@ if not isKeyValid() then
 
         local dinv = Instance.new("TextLabel")
         dinv.TextStrokeTransparency = 1
-        dinv.Size = UDim2.new(0, 170, 0, 18)
-        dinv.Position = UDim2.new(0.5, 0, 0, 368)
+        dinv.Size = UDim2.new(0, 160, 0, 16)
+        dinv.Position = UDim2.new(0.5, 0, 0, 296)
         dinv.BackgroundTransparency = 1
         dinv.Font = Enum.Font.GothamBold
-        dinv.TextSize = 12
+        dinv.TextSize = 11
         dinv.TextColor3 = Color3.fromRGB(168, 85, 247)
         dinv.TextXAlignment = Enum.TextXAlignment.Left
         dinv.Text = "discord.gg/UHyqnW2cE7"
