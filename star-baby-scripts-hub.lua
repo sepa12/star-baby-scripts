@@ -1722,82 +1722,87 @@ scriptsList.adminCountdownText = function()
     end
 end
 
--- Cuenta al proximo Admin Abuse: va en el hueco a la derecha de los
--- datos del usuario. TEMPORAL: actualizar o quitar despues del 12 dic.
--- Sin "❄": ese glifo puede salir como cuadro en Roblox; solo "★" es seguro.
--- Diseno de invierno: azul noche con acento azul hielo (el look
--- de nieve que Brandon aprobo para el evento). Sin rojo/verde.
--- Va en un bloque do para no gastar locales del chunk (limite 200).
+-- Juego actual (Brandon 2026-12-16): reemplaza la caja del evento.
+-- Muestra el juego donde esta, si ya hay script en el hub y un boton
+-- abajo: Ver script si ya hay, Pedir script si no hay (manda el pedido
+-- a hub-api script_request, igual que #anadir-script).
 do
-    local eventBox = Instance.new("Frame")
-    eventBox.Size = UDim2.new(0, 140, 0, 76)
-    eventBox.Position = UDim2.new(0, 250, 0, 40)
-    eventBox.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
-    eventBox.BorderSizePixel = 0
-    eventBox.Parent = homePanel
-
-    local eventBoxCorner = Instance.new("UICorner")
-    eventBoxCorner.CornerRadius = UDim.new(0, 10)
-    eventBoxCorner.Parent = eventBox
-
-    local eventBoxStroke = Instance.new("UIStroke")
-    eventBoxStroke.Color = Color3.fromRGB(60, 140, 255)
-    eventBoxStroke.Thickness = 1
-    eventBoxStroke.Transparency = 0.6
-    eventBoxStroke.Parent = eventBox
-
-    local eventTag = Instance.new("TextLabel")
-    eventTag.TextStrokeTransparency = 1
-    eventTag.Size = UDim2.new(1, -16, 0, 12)
-    eventTag.Position = UDim2.new(0, 8, 0, 8)
-    eventTag.BackgroundTransparency = 1
-    eventTag.Font = Enum.Font.GothamBold
-    eventTag.TextSize = 10
-    eventTag.TextColor3 = Color3.fromRGB(150, 200, 255)
-    eventTag.TextXAlignment = Enum.TextXAlignment.Left
-    eventTag.Text = T("admin_tag")
-    eventTag.Parent = eventBox
-
-    local eventTitle = Instance.new("TextLabel")
-    eventTitle.TextStrokeTransparency = 1
-    eventTitle.Size = UDim2.new(1, -16, 0, 16)
-    eventTitle.Position = UDim2.new(0, 8, 0, 24)
-    eventTitle.BackgroundTransparency = 1
-    eventTitle.Font = Enum.Font.GothamBold
-    eventTitle.TextSize = 13
-    eventTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-    eventTitle.TextXAlignment = Enum.TextXAlignment.Left
-    eventTitle.Text = "Trading + Krampus Castle"
-    eventTitle.Parent = eventBox
-
-    local eventDate = Instance.new("TextLabel")
-    eventDate.TextStrokeTransparency = 1
-    eventDate.Size = UDim2.new(1, -16, 0, 14)
-    eventDate.Position = UDim2.new(0, 8, 0, 42)
-    eventDate.BackgroundTransparency = 1
-    eventDate.Font = Enum.Font.Gotham
-    eventDate.TextSize = 11
-    eventDate.TextColor3 = Color3.fromRGB(255, 255, 255)
-    eventDate.TextXAlignment = Enum.TextXAlignment.Left
-    eventDate.Text = T("admin_date")
-    eventDate.Parent = eventBox
-
-    local eventCount = Instance.new("TextLabel")
-    eventCount.TextStrokeTransparency = 1
-    eventCount.Size = UDim2.new(1, -16, 0, 12)
-    eventCount.Position = UDim2.new(0, 8, 0, 58)
-    eventCount.BackgroundTransparency = 1
-    eventCount.Font = Enum.Font.GothamBold
-    eventCount.TextSize = 10
-    eventCount.TextColor3 = Color3.fromRGB(255, 255, 255)
-    eventCount.TextXAlignment = Enum.TextXAlignment.Left
-    eventCount.Text = scriptsList.adminCountdownText()
-    eventCount.Parent = eventBox
-
-    -- Referencias para que applyLang las actualice al cambiar de idioma.
-    scriptsList.eventTag = eventTag
-    scriptsList.eventDate = eventDate
-    scriptsList.eventCount = eventCount
+    local box = Instance.new("Frame")
+    box.Size = UDim2.new(0, 140, 0, 76)
+    box.Position = UDim2.new(0, 250, 0, 40)
+    box.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
+    box.BorderSizePixel = 0
+    box.Parent = homePanel
+    local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 10); bc.Parent = box
+    local bs = Instance.new("UIStroke"); bs.Color = Color3.fromRGB(60, 140, 255); bs.Thickness = 1; bs.Transparency = 0.6; bs.Parent = box
+    local tag = Instance.new("TextLabel")
+    tag.TextStrokeTransparency = 1; tag.Size = UDim2.new(1, -16, 0, 12); tag.Position = UDim2.new(0, 8, 0, 6)
+    tag.BackgroundTransparency = 1; tag.Font = Enum.Font.GothamBold; tag.TextSize = 10
+    tag.TextColor3 = Color3.fromRGB(150, 200, 255); tag.TextXAlignment = Enum.TextXAlignment.Left
+    tag.Text = "★ JUEGO ACTUAL"; tag.Parent = box
+    local title = Instance.new("TextLabel")
+    title.TextStrokeTransparency = 1; title.Size = UDim2.new(1, -16, 0, 16); title.Position = UDim2.new(0, 8, 0, 20)
+    title.BackgroundTransparency = 1; title.Font = Enum.Font.GothamBold; title.TextSize = 12
+    title.TextColor3 = Color3.fromRGB(255, 255, 255); title.TextXAlignment = Enum.TextXAlignment.Left
+    title.TextTruncate = Enum.TextTruncate.AtEnd; title.Text = "Roblox"; title.Parent = box
+    local status = Instance.new("TextLabel")
+    status.TextStrokeTransparency = 1; status.Size = UDim2.new(1, -16, 0, 12); status.Position = UDim2.new(0, 8, 0, 37)
+    status.BackgroundTransparency = 1; status.Font = Enum.Font.Gotham; status.TextSize = 10
+    status.TextColor3 = Color3.fromRGB(200, 220, 255); status.TextXAlignment = Enum.TextXAlignment.Left
+    status.Text = "..."; status.Parent = box
+    local btn = Instance.new("TextButton")
+    btn.TextStrokeTransparency = 1; btn.Size = UDim2.new(1, -16, 0, 20); btn.Position = UDim2.new(0, 8, 0, 51)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 140, 255); btn.BorderSizePixel = 0
+    btn.Font = Enum.Font.GothamBold; btn.TextSize = 11; btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Text = "Pedir script"; btn.Parent = box
+    local btnc = Instance.new("UICorner"); btnc.CornerRadius = UDim.new(0, 6); btnc.Parent = btn
+    local gname = "Roblox"
+    pcall(function()
+        local info = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
+        if info and type(info.Name) == "string" and info.Name ~= "" then gname = info.Name end
+    end)
+    title.Text = gname
+    local pid = game.PlaceId or 0
+    local known = {[104715542330896]=true,[109983668079237]=true,[116495829188952]=true,[120413462077800]=true,[121821824337864]=true,[12355337193]=true,[127888232241302]=true,[6516141723]=true,[6872265039]=true,[71600459831333]=true,[72216813649086]=true,[87702110422798]=true,[89490838554710]=true,[99066225512279]=true,[107778070777162]=true}
+    local has = known[pid] == true
+    local targetView = "Juegos"
+    if pid == 107778070777162 then targetView = "Scripts" end
+    if not has then
+        for _, g in ipairs(scriptsList.games) do
+            if g.name and string.lower(g.name) == string.lower(gname) then has = true; break end
+        end
+        if string.find(string.lower(gname), "steal an egg", 1, true) then has = true; targetView = "Scripts" end
+    end
+    if has then
+        status.Text = "Ya hay script en el hub"
+        btn.Text = "Ver script"
+    else
+        status.Text = "Todavia no hay script"
+        btn.Text = "Pedir script"
+    end
+    local sent = false
+    btn.MouseButton1Click:Connect(function()
+        if has then
+            if scriptsList.setView then scriptsList.setView(targetView) end
+        elseif not sent then
+            sent = true
+            btn.Text = "Enviando..."
+            task.spawn(function()
+                local data = nil
+                if scriptsList.hubApi then
+                    data = scriptsList.hubApi("script_request", {username = player.Name, game = gname})
+                end
+                if data and data.ok then
+                    btn.Text = "Pedido enviado"
+                    status.Text = "Lo revisamos pronto"
+                else
+                    sent = false
+                    btn.Text = "Pedir script"
+                    status.Text = "No se pudo, prueba otra vez"
+                end
+            end)
+        end
+    end)
 end
 
 -- Linea divisoria
@@ -3237,6 +3242,7 @@ end
 
 -- Encabezados de cada vista: ahora salen de LANGS (T("view_" .. view .. "_t") / T("view_" .. view .. "_s")).
 local function setView(view)
+    scriptsList.setView = setView
     currentView = view
     for n, b in pairs(navBtns) do
         if n == view then
@@ -4303,9 +4309,6 @@ scriptsList.applyLang = function()
     searchBox.PlaceholderText = T("search_ph")
     homeTitle.Text = T("home_title")
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
-    if scriptsList.eventTag then scriptsList.eventTag.Text = T("admin_tag") end
-    if scriptsList.eventDate then scriptsList.eventDate.Text = T("admin_date") end
-    if scriptsList.eventCount then scriptsList.eventCount.Text = scriptsList.adminCountdownText() end
     local execCap = homeExecuted.Parent:FindFirstChild("Caption")
     if execCap then execCap.Text = T("home_exec") end
     local favCap = homeFavs.Parent:FindFirstChild("Caption")
