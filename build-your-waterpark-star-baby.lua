@@ -250,7 +250,7 @@ do
         if root and sp then root.CFrame = sp.CFrame + Vector3.new(0, 4, 0) end
     end)
     local guia = row(p, 330)
-    local gl = label(guia, "★ QUE HACER\n\n1. Prende Anti-AFK y Auto recompensas en Auto.\n2. Canjea el codigo RELEASE.\n3. Junta dinero dejando el juego abierto: los invitados pagan solos.\n4. Parate en un lugar vacio y usa el Parque en L primero.\n5. Cuando tengas mas dinero usa un parque mas grande.\n6. Pon restaurante a la salida de la piscina para ganar mas.\n7. No hagas tobogan gigante al principio: la ambulancia te quita dinero.",
+    local gl = label(guia, "★ QUE HACER\n\n1. Prende Anti-AFK y Auto recompensas en Auto.\n2. Canjea el codigo RELEASE.\n3. Junta dinero dejando el juego abierto: los invitados pagan solos.\n4. En Auto mira tu dinero: los parques en verde te alcanzan.\n5. Usa PARQUE SEGUN TU DINERO o el mas grande que te alcance.\n6. Pon restaurante a la salida de la piscina para ganar mas.\n7. No hagas tobogan gigante al principio: la ambulancia te quita dinero.",
         UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 18,
         Color3.fromRGB(220, 235, 255))
     gl.TextWrapped = true; gl.TextYAlignment = Enum.TextYAlignment.Top
@@ -259,6 +259,9 @@ end
 -- ===== Auto: Anti-AFK + AUTO BUILD real =====
 do
     local p = page("Auto")
+    local moneyRow = row(p, 76)
+    local moneyLabel = label(moneyRow, "Tu dinero: $—", UDim2.new(1, -20, 1, 0),
+        UDim2.new(0, 14, 0, 0), Enum.Font.GothamBold, 30, Color3.fromRGB(120, 255, 160))
     local top = row(p, 92)
     label(top, "★ El dinero es pasivo: los invitados pagan solos. Deja el Anti-AFK prendido y construye con los botones de abajo.",
         UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 17,
@@ -347,6 +350,80 @@ do
     end
     -- ===== DISENOS: tarjetas con foto (vista de arriba) y dinero aprox =====
     -- Cada diseno: piezas {item, offsetX, offsetZ, ancho, alto} desde tu cuadricula.
+
+    -- Generador de parques grandes: llena W x H sin traslapes.
+    -- Borde jardin, anillo piscina, isla pasto, ninos, caminos en cruz, escaleras.
+    local function parkParts(W, H)
+        local parts = {}
+        local function add(item, x, z, w, h)
+            if w > 0 and h > 0 then parts[#parts + 1] = { item, x, z, w, h } end
+        end
+        local border = W >= 60 and 2 or 1
+        local ring = W >= 60 and 4 or 2
+        local path = W >= 60 and 2 or 1
+        add("TallGrass", 0, 0, W, border)
+        add("TallGrass", 0, H - border, W, border)
+        add("TallGrass", 0, border, border, H - 2 * border)
+        add("TallGrass", W - border, border, border, H - 2 * border)
+        local rx, rz = border, border
+        local rw, rh = W - 2 * border, H - 2 * border
+        add("PoolTile", rx, rz, rw, ring)
+        add("PoolTile", rx, rz + rh - ring, rw, ring)
+        -- lados del anillo: piscina + fila de escaleras
+        add("PoolTile", rx, rz + ring, ring - 1, rh - 2 * ring)
+        add("TrussLadder", rx + ring - 1, rz + ring, 1, rh - 2 * ring)
+        add("TrussLadder", rx + rw - ring, rz + ring, 1, rh - 2 * ring)
+        add("PoolTile", rx + rw - ring + 1, rz + ring, ring - 1, rh - 2 * ring)
+        local ix, iz = rx + ring, rz + ring
+        local iw, ih = rw - 2 * ring, rh - 2 * ring
+        if iw < 8 or ih < 7 then
+            -- Parque chico: una sola fila adentro.
+            local c1 = math.max(1, math.floor((iw - 2 * path) * 0.3))
+            local c2 = math.max(1, math.floor((iw - 2 * path) * 0.4))
+            local c3 = iw - 2 * path - c1 - c2
+            add("KiddiePool", ix, iz, c1, ih)
+            add("TilePath", ix + c1, iz, path, ih)
+            add("PoolTile", ix + c1 + path, iz, c2, ih)
+            add("TilePath", ix + c1 + path + c2, iz, path, ih)
+            add("TallGrass", ix + c1 + path + c2 + path, iz, c3, ih)
+            return parts
+        end
+        local c1 = math.max(1, math.floor((iw - 2 * path) * 0.28))
+        local c2 = math.max(1, math.floor((iw - 2 * path) * 0.44))
+        local c3 = iw - 2 * path - c1 - c2
+        local r1 = math.max(1, math.floor((ih - 2 * path) * 0.30))
+        local r2 = math.max(1, math.floor((ih - 2 * path) * 0.40))
+        local r3 = ih - 2 * path - r1 - r2
+        local cols = { { ix, c1 }, { ix + c1 + path, c2 }, { ix + c1 + path + c2 + path, c3 } }
+        local rows = { { iz, r1 }, { iz + r1 + path, r2 }, { iz + r1 + path + r2 + path, r3 } }
+        local items = {
+            { "KiddiePool", "PoolTile", "KiddiePool" },
+            { "PoolTile", "TallGrass", "PoolTile" },
+            { "KiddiePool", "PoolTile", "KiddiePool" },
+        }
+        for ri = 1, 3 do
+            for ci = 1, 3 do
+                add(items[ri][ci], cols[ci][1], rows[ri][1], cols[ci][2], rows[ri][2])
+            end
+        end
+        add("TilePath", ix + c1, iz, path, ih)
+        add("TilePath", ix + c1 + path + c2, iz, path, ih)
+        for ci = 1, 3 do
+            add("TilePath", cols[ci][1], iz + r1, cols[ci][2], path)
+            add("TilePath", cols[ci][1], iz + r1 + path + r2, cols[ci][2], path)
+        end
+        return parts
+    end
+    local function fmtMoney(n)
+        local str = tostring(math.floor(n))
+        local out = str:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+        return (out:gsub("^,", ""))
+    end
+    local function myMoney()
+        local ls = player:FindFirstChild("leaderstats")
+        local m = ls and ls:FindFirstChild("Money")
+        return m and m.Value or 0
+    end
     local DESIGNS = {
         { name = "★ PARQUE MILLONARIO 200K", money = "200,000+", wait = 0.05,
           desc = "EL MAS PERRON: anillo gigante con isla, ninos, jardines y caminos en cruz. Ocupa terreno vacio enorme, tarda varios minutos construyendo, ten 200k o mas.",
@@ -372,6 +449,12 @@ do
           parts = { {"PoolTile",0,0,7,5}, {"KiddiePool",11,0,5,4}, {"TallGrass",0,7,7,5}, {"TallGrass",11,7,5,5}, {"TilePath",7,0,4,12}, {"TilePath",0,5,7,2}, {"TilePath",11,4,5,3}, {"TrussLadder",-1,0,1,5} } },
         { name = "★ Parque de lujo", desc = "Enorme: anillo con isla, ninos, jardin y caminos. Para mucho dinero.",
           parts = { {"PoolTile",0,0,14,2}, {"PoolTile",0,9,14,2}, {"PoolTile",0,2,2,7}, {"PoolTile",12,2,2,7}, {"TallGrass",5,4,4,3}, {"KiddiePool",2,3,3,5}, {"PoolTile",9,3,3,5}, {"TilePath",0,-1,24,1}, {"TilePath",14,0,2,11}, {"KiddiePool",16,0,7,5}, {"TallGrass",16,6,7,4}, {"TrussLadder",-1,3,1,5}, {"TallGrass",0,11,14,2} } },
+        { name = "★ PARQUE 500K", money = "500,000+", wait = 0.04,
+          desc = "MEGA: anillo gigante, isla de pasto, ninos y caminos en cruz. Ocupa terreno vacio enorme y tarda mucho construyendo. Ten 500k o mas.",
+          parts = parkParts(90, 56) },
+        { name = "★ PARQUE 1M", money = "1,000,000+", wait = 0.03,
+          desc = "EL DE UN MILLON: parque gigante completo. Ocupa casi todo el terreno vacio y tarda muchisimo construyendo. Ten 1M o mas.",
+          parts = parkParts(118, 85) },
     }
     local PREVIEW_COLORS = {
         PoolTile = Color3.fromRGB(40, 130, 255),
@@ -397,6 +480,7 @@ do
         for _, part in ipairs(design.parts) do n = n + part[4] * part[5] end
         return n
     end
+    table.sort(DESIGNS, function(a, b) return designPieces(a) < designPieces(b) end)
     -- Foto del diseno: cuadritos de colores vistos desde arriba.
     local function preview(parent, design)
         local box = Instance.new("Frame")
@@ -440,8 +524,10 @@ do
         UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 2), Enum.Font.GothamBold, 17,
         Color3.fromRGB(140, 195, 255))
     ll.TextWrapped = true
-    for _, design in ipairs(DESIGNS) do
+    local cards = {}
+    local function addCard(design, dynamic)
         local pieces = designPieces(design)
+        local cost = pieces * 100
         local f = row(p, 160)
         preview(f, design)
         label(f, design.name, UDim2.new(1, -252, 0, 30), UDim2.new(0, 242, 0, 10),
@@ -449,15 +535,62 @@ do
         local dl = label(f, design.desc, UDim2.new(1, -252, 0, 54), UDim2.new(0, 242, 0, 44),
             Enum.Font.Gotham, 17, Color3.fromRGB(170, 190, 225))
         dl.TextWrapped = true; dl.TextYAlignment = Enum.TextYAlignment.Top
-        label(f, pieces .. " piezas  |  Dinero aprox: $" .. (design.money or (pieces * 25)),
+        local costLabel = label(f, pieces .. " piezas  |  Dinero aprox: $" .. (design.money or fmtMoney(cost)),
             UDim2.new(1, -392, 0, 26), UDim2.new(0, 242, 0, 122),
             Enum.Font.GothamBold, 18, Color3.fromRGB(255, 220, 150))
         local b = button(f, "Construir", UDim2.new(0, 132, 0, 50), UDim2.new(1, -144, 0, 100),
-            Color3.fromRGB(60, 140, 255))
+            Color3.fromRGB(60, 190, 90))
+        b.TextSize = 17
+        local card = { design = design, button = b, cost = cost, pieces = pieces,
+            costLabel = costLabel, descLabel = dl, dynamic = dynamic }
+        cards[#cards + 1] = card
         b.MouseButton1Click:Connect(function()
-            build(design.name, designItems(design), design.wait)
+            local money = myMoney()
+            if money < card.cost then
+                status.Text = "Te falta $" .. fmtMoney(card.cost - money) .. " para " .. design.name .. ". Junta mas dinero."
+                return
+            end
+            local d = design
+            if dynamic then
+                local target = math.clamp(math.floor(money / 100 * 0.9), 50, 10000)
+                local W = math.max(12, math.floor(math.sqrt(target * 1.45)))
+                local H = math.max(9, math.floor(target / W))
+                d = { name = design.name, parts = parkParts(W, H) }
+            end
+            local wait = design.wait or (card.pieces > 2000 and 0.04 or 0.15)
+            build(design.name, designItems(d), wait)
         end)
+        return card
     end
+    -- Parque segun tu dinero: se ajusta solo a lo que tienes.
+    local dynCard = addCard({ name = "★ PARQUE SEGUN TU DINERO", wait = 0.04,
+        desc = "Se hace del tamano de tu dinero: usa casi todo lo que tienes en un parque completo.",
+        parts = parkParts(60, 40) }, true)
+    for _, design in ipairs(DESIGNS) do addCard(design) end
+    task.spawn(function()
+        while gui.Parent do
+            local money = myMoney()
+            moneyLabel.Text = "Tu dinero: $" .. fmtMoney(money)
+            local target = math.clamp(math.floor(money / 100 * 0.9), 50, 10000)
+            local W = math.max(12, math.floor(math.sqrt(target * 1.45)))
+            local H = math.max(9, math.floor(target / W))
+            dynCard.pieces = W * H
+            dynCard.cost = dynCard.pieces * 100
+            dynCard.costLabel.Text = dynCard.pieces .. " piezas  |  Dinero aprox: $" .. fmtMoney(dynCard.cost)
+            dynCard.descLabel.Text = "Con tus $" .. fmtMoney(money) .. " te alcanza un parque de "
+                .. dynCard.pieces .. " piezas. Se ajusta solo cuando juntas mas."
+            for _, card in ipairs(cards) do
+                if money >= card.cost then
+                    card.button.Text = "Construir"
+                    card.button.BackgroundColor3 = Color3.fromRGB(60, 190, 90)
+                else
+                    card.button.Text = "Te falta $" .. fmtMoney(card.cost - money)
+                    card.button.BackgroundColor3 = Color3.fromRGB(90, 90, 100)
+                end
+            end
+            task.wait(1)
+        end
+    end)
 
     local stopRow = row(p, 68)
     label(stopRow, "Parar construccion", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0),
@@ -604,7 +737,7 @@ end
 do
     local p = page("Info")
     local f = row(p, 520)
-    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con el Parque en L para ver que quede donde quieres.\n\n★ Los parques se construyen completos de una: parate en un lugar vacio.\n\n★ AUTO RECOMPENSAS reclama solo las recompensas por tiempo jugado cuando esten listas.",
+    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Los botones en verde te alcanzan con tu dinero; si dice Te falta, junta mas. PARQUE SEGUN TU DINERO se ajusta solo a lo que tienes.\n\n★ Los parques se construyen completos de una: parate en un lugar vacio.\n\n★ AUTO RECOMPENSAS reclama solo las recompensas por tiempo jugado cuando esten listas.",
         UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 18,
         Color3.fromRGB(220, 235, 255))
     l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Top
