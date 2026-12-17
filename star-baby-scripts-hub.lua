@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v48 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v49 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 48
+local HUB_VERSION = 49
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,17 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Build Your WaterPark", desc = "#1 NUEVO | STAR BABY | Anti-AFK, volar, noclip y guia de construccion.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/build-your-waterpark-star-baby.lua"}, -- PlaceId 121405506891190; script propio Brandon 2026-12-16, sin probar, NO anunciar en Discord hasta que le convenza
-    {name = "Anime Pixel Legends", desc = "#2 NUEVO | Mystrix Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Anime-Pixel-Legends-Auto-Battle-or-Auto-Story-or-Auto-Boss-or-Auto-Gear-or-And-More-240502"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
-    {name = "Dead Rails", desc = "#3 NUEVO | Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
+    {name = "Throw An Egg Into Space", desc = "#1 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
+    {name = "Melt & Steal an Egg", desc = "#2 NUEVO | Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
+    {name = "Grow Wings!", desc = "#3 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135213262003668; SenaHub supported 2026-12-17 Brandon
+    {name = "Melt Ice for Dinos", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135771443416012; SenaHub supported 2026-12-17 Brandon
+    {name = "Throw a Friend for Monsters", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135753683017288; SenaHub supported 2026-12-17 Brandon
+    {name = "Slay and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 72981495076369; SenaHub supported 2026-12-17 Brandon
+    {name = "Chop a Tree and Grow an Egg", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 86473586185495; SenaHub supported 2026-12-17 Brandon
+    {name = "Giftsplosion", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 132335197074703; SenaHub supported 2026-12-17 Brandon
+    {name = "Build Your WaterPark", desc = "STAR BABY | Anti-AFK, volar, noclip y guia de construccion.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/build-your-waterpark-star-baby.lua"}, -- PlaceId 121405506891190; script propio Brandon 2026-12-16, sin probar, NO anunciar en Discord hasta que le convenza
+    {name = "Anime Pixel Legends", desc = "Sena Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
+    {name = "Dead Rails", desc = "Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
     {name = "DOORS", desc = "Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
     {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
     {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
@@ -104,10 +112,10 @@ scriptsList.games = {
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
     {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
-    {name = "Steal with Spider Arms", desc = "Roba huevos de criaturas dormidas y escapa trepando paredes con tus brazos de araña.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/StealwithSpiderArms"}, -- PlaceId 120413462077800, Myth Records
-    {name = "Snipe For Animals", desc = "Mystrix Hub | Instant Snipe, Auto Farm, Auto Train y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
+    {name = "Steal with Spider Arms", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 120413462077800, Myth Records
+    {name = "Snipe For Animals", desc = "Sena Hub | Auto Snipe, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "RIVALS", desc = "EGFS AIMBOT.", icon = "★", key = "SIN KEY", url = "https://obfuscatorhub.lol/api/egfs-aimbot"},
-    {name = "Throw Food For Animals", desc = "Perfect Auto Throw.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/small/refs/heads/main/tffa"},
+    {name = "Throw Food For Animals", desc = "Sena Hub | Auto Throw, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "Jujutsu Shenanigans", desc = "Moondiety | Auto Farm, Combat y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Anime Crusaders X", desc = "Rift | Auto Farm, Match Bot, ESP y mas.", icon = "★", key = "SIN KEY", url = "https://rifton.top/loader.lua"},
     {name = "Fisch", desc = "VIXIE | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/FischEVENT-VIXIE-FREE-OP-FISH-AUTOFARM-KEYLESS-32193"},
@@ -128,7 +136,7 @@ scriptsList.games = {
     {name = "Murder Mystery 2", desc = "rattex.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/mm2/refs/heads/main/rattex"},
     {name = "Pet Simulator 99", desc = "6FootScripts | Auto Rank y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/SlamminPig/6FootScripts/main/Scripts/PetSimulator99.lua"},
     {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
-    {name = "Sena Hub - Break Steal An Egg", desc = "Sena Hub para Break Steal An Egg.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
+    {name = "Break and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
 }
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -537,6 +545,13 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Throw An Egg Into Space"] = {es = "Lanza un Huevo al Espacio", pt = "Jogue um Ovo no Espaço"},
+    ["Melt & Steal an Egg"] = {es = "Derrite y Roba un Huevo", pt = "Derreta e Roube um Ovo"},
+    ["Grow Wings!"] = {es = "¡Haz Crecer Alas!", pt = "Faça Crescer Asas!"},
+    ["Melt Ice for Dinos"] = {es = "Derrite Hielo para Dinos", pt = "Derreta Gelo para Dinos"},
+    ["Throw a Friend for Monsters"] = {es = "Lanza un Amigo a los Monstruos", pt = "Jogue um Amigo para os Monstros"},
+    ["Slay and Steal an Egg"] = {es = "Mata y Roba un Huevo", pt = "Mate e Roube um Ovo"},
+    ["Chop a Tree and Grow an Egg"] = {es = "Tala un Arbol y Cria un Huevo", pt = "Corte uma Arvore e Crie um Ovo"},
     ["Steal with Spider Arms"] = {es = "Robar con brazos de araña", pt = "Roubar com braços de aranha"},
     ["Snipe For Animals"] = {es = "Francotirador de Animales", pt = "Atirador de Animais"},
     ["RIVALS"] = {es = "RIVALES", pt = "RIVAIS"},
@@ -558,7 +573,7 @@ scriptsList.GAME_NAMES = {
     ["Murder Mystery 2"] = {es = "Misterio de Asesinato 2", pt = "Mistério de Assassinato 2"},
     ["Pet Simulator 99"] = {es = "Simulador de Mascotas 99", pt = "Simulador de Pets 99"},
     ["Grow a Garden"] = {es = "Cultiva un Jardín", pt = "Cultive um Jardim"},
-    ["Sena Hub - Break Steal An Egg"] = {es = "Sena Hub - Break Roba un Huevo", pt = "Sena Hub - Break Roube um Ovo"},
+    ["Break and Steal an Egg"] = {es = "Rompe y Roba un Huevo", pt = "Quebre e Roube um Ovo"},
     ["Street Life Remastered"] = {es = "Vida de Calle Remasterizada", pt = "Vida na Rua Remasterizada"},
     ["Wheelie District"] = {es = "Distrito de Wheelie", pt = "Distrito de Wheelie"},
     ["Murderers VS Sheriffs DUELS"] = {es = "Asesinos VS Sheriffs DUELOS", pt = "Assassinos VS Xerifes DUELOS"},
@@ -4378,4 +4393,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v48 cargado.")
+print("STAR BABY SCRIPTS Hub v49 cargado.")
