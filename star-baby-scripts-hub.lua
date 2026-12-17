@@ -934,23 +934,34 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(0.78, 0, 1, 0)
-    bg.Position = UDim2.new(0.22, 0, 0, 0)
+    bg.Size = UDim2.new(0.78, 14, 1, 0)
+    bg.Position = UDim2.new(0.22, -14, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
     bg.ScaleType = Enum.ScaleType.Crop
     bg.ZIndex = 0
+    bg.ClipsDescendants = true
     bg.Parent = main
+    -- Esquinas derechas redondas (ClipsDescendants no recorta al UICorner
+    -- del padre): UICorner propio; el borde izquierdo va 14px bajo la
+    -- sidebar (ZIndex mayor) para esconder ese redondeo.
+    local bgCorner = Instance.new("UICorner")
+    bgCorner.CornerRadius = UDim.new(0, 14)
+    bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(0.78, 0, 1, 0)
-    veil.Position = UDim2.new(0.22, 0, 0, 0)
+    veil.Size = UDim2.new(0.78, 14, 1, 0)
+    veil.Position = UDim2.new(0.22, -14, 0, 0)
     veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     veil.BackgroundTransparency = 0.25
     veil.BorderSizePixel = 0
     veil.ZIndex = 0
+    veil.ClipsDescendants = true
     veil.Parent = main
+    local veilCorner = Instance.new("UICorner")
+    veilCorner.CornerRadius = UDim.new(0, 14)
+    veilCorner.Parent = veil
 end
 
 -- La ventana se centra con escala 0.5: en celulares con viewport de alto
@@ -1000,25 +1011,40 @@ local sideCorner = Instance.new("UICorner")
 sideCorner.CornerRadius = UDim.new(0, 14)
 sideCorner.Parent = sidebar
 
+-- Relleno cuadrado en el borde derecho: el UICorner redondea las 4
+-- esquinas, pero solo las izquierdas deben verse redondas (como Sena);
+-- este relleno del mismo color tapa el redondeo derecho.
+do
+    local fill = Instance.new("Frame")
+    fill.Name = "SidebarRightFill"
+    fill.Size = UDim2.new(0, 14, 1, 0)
+    fill.Position = UDim2.new(1, -14, 0, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
+    fill.BackgroundTransparency = 0
+    fill.BorderSizePixel = 0
+    fill.ZIndex = 0
+    fill.Parent = sidebar
+end
+
 -- Estrellas que se mueven en el fondo de la barra lateral (pocas)
 -- sidebar solida sin estrellas (estilo Sena)
 
--- Logo: estrella + STAR BABY SCRIPTS
--- (REDISENO azul 2026-12-11: estrella azul claro, "SCRIPTS" azul.)
-local logoStar = Instance.new("TextLabel")
-logoStar.TextStrokeTransparency = 1
-logoStar.Size = UDim2.new(0, 34, 0, 34)
-logoStar.Position = UDim2.new(0, 14, 0, 14)
-logoStar.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
-logoStar.BackgroundTransparency = 0
-logoStar.Font = Enum.Font.GothamBold
-logoStar.TextSize = 22
-logoStar.TextColor3 = Color3.fromRGB(150, 200, 255)
-logoStar.Text = "★"
-logoStar.Parent = sidebar
+-- Logo: foto de Brandon en miniatura + STAR BABY SCRIPTS
+-- (2026-12-17: Brandon pidio quitar la estrella y poner su foto.)
+local logoThumb = Instance.new("ImageLabel")
+logoThumb.Name = "LogoPhoto"
+logoThumb.Size = UDim2.new(0, 34, 0, 34)
+logoThumb.Position = UDim2.new(0, 14, 0, 14)
+logoThumb.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
+logoThumb.BackgroundTransparency = 0
+logoThumb.BorderSizePixel = 0
+logoThumb.Image = "rbxassetid://112005693878234"
+logoThumb.ScaleType = Enum.ScaleType.Crop
+logoThumb.Parent = sidebar
 
-local logoStarTween = TweenService:Create(logoStar, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {TextTransparency = 0.6})
-logoStarTween:Play()
+local logoThumbCorner = Instance.new("UICorner")
+logoThumbCorner.CornerRadius = UDim.new(0, 8)
+logoThumbCorner.Parent = logoThumb
 
 local logoName = Instance.new("TextLabel")
 logoName.TextStrokeTransparency = 1
@@ -4170,6 +4196,9 @@ if not isKeyValid() then
         bg.ScaleType = Enum.ScaleType.Crop
         bg.ZIndex = 0
         bg.Parent = keyBox
+        local bgCorner = Instance.new("UICorner")
+        bgCorner.CornerRadius = UDim.new(0, 12)
+        bgCorner.Parent = bg
         local veil = Instance.new("Frame")
         veil.Size = UDim2.new(1, 0, 1, 0)
         veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
@@ -4177,6 +4206,9 @@ if not isKeyValid() then
         veil.BorderSizePixel = 0
         veil.ZIndex = 0
         veil.Parent = keyBox
+        local veilCorner = Instance.new("UICorner")
+        veilCorner.CornerRadius = UDim.new(0, 12)
+        veilCorner.Parent = veil
     end
     -- Pixeles enteros (ver ventana main): con escala 0.5 y viewport impar
     -- el centro cae en medio pixel y el texto se ve borroso.
