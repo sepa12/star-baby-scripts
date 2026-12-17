@@ -910,8 +910,8 @@ end
 -- ---------- Ventana principal (ancha, como la foto) ----------
 local main = Instance.new("Frame")
 main.Name = "Main"
-main.Size = UDim2.new(0, 560, 0, 300)
-main.Position = UDim2.new(0.5, -280, 0.5, -150)
+main.Size = UDim2.new(0, 820, 0, 460)
+main.Position = UDim2.new(0.5, -410, 0.5, -230)
 main.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
 main.BorderSizePixel = 0
 main.ClipsDescendants = true
@@ -934,7 +934,8 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(1, 0, 1, 0)
+    bg.Size = UDim2.new(0.78, 0, 1, 0)
+    bg.Position = UDim2.new(0.22, 0, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
@@ -943,9 +944,10 @@ do
     bg.Parent = main
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(1, 0, 1, 0)
+    veil.Size = UDim2.new(0.78, 0, 1, 0)
+    veil.Position = UDim2.new(0.22, 0, 0, 0)
     veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-    veil.BackgroundTransparency = 0.42
+    veil.BackgroundTransparency = 0.25
     veil.BorderSizePixel = 0
     veil.ZIndex = 0
     veil.Parent = main
@@ -957,17 +959,22 @@ end
 -- pantalla y se vuelve a ajustar al girar el celular o al soltar un
 -- arrastre (sin re-centrar: conserva donde la dejo el usuario).
 do
-    local function snapMain()
+    local function snapMain(center)
         if not workspace then return end
         local cam = workspace.CurrentCamera
         if not cam then return end
         local vp = cam.ViewportSize
+        local w = math.floor(math.min(vp.X * 0.88, 820) + 0.5)
+        local h = math.floor(math.min(vp.Y * 0.84, 460) + 0.5)
+        main.Size = UDim2.new(0, w, 0, h)
         local p = main.Position
-        local x = math.floor(p.X.Scale * vp.X + p.X.Offset + 0.5)
-        local y = math.floor(p.Y.Scale * vp.Y + p.Y.Offset + 0.5)
+        local x = center and math.floor((vp.X - w) / 2 + 0.5) or math.floor(p.X.Scale * vp.X + p.X.Offset + 0.5)
+        local y = center and math.floor((vp.Y - h) / 2 + 0.5) or math.floor(p.Y.Scale * vp.Y + p.Y.Offset + 0.5)
+        x = math.max(0, math.min(x, math.max(0, vp.X - w)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - h)))
         main.Position = UDim2.new(0, x, 0, y)
     end
-    snapMain()
+    snapMain(true)
     local cam = workspace and workspace.CurrentCamera
     if cam then
         cam:GetPropertyChangedSignal("ViewportSize"):Connect(snapMain)
@@ -982,9 +989,9 @@ end
 
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0, 140, 1, 0)
-sidebar.BackgroundColor3 = Color3.fromRGB(8, 8, 10)
-sidebar.BackgroundTransparency = 0.22
+sidebar.Size = UDim2.new(0.22, 0, 1, 0)
+sidebar.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
+sidebar.BackgroundTransparency = 0
 sidebar.BorderSizePixel = 0
 sidebar.ClipsDescendants = true
 sidebar.Parent = main
@@ -994,15 +1001,16 @@ sideCorner.CornerRadius = UDim.new(0, 14)
 sideCorner.Parent = sidebar
 
 -- Estrellas que se mueven en el fondo de la barra lateral (pocas)
-makeStars(sidebar, 4)
+-- sidebar solida sin estrellas (estilo Sena)
 
 -- Logo: estrella + STAR BABY SCRIPTS
 -- (REDISENO azul 2026-12-11: estrella azul claro, "SCRIPTS" azul.)
 local logoStar = Instance.new("TextLabel")
 logoStar.TextStrokeTransparency = 1
-logoStar.Size = UDim2.new(0, 36, 0, 36)
-logoStar.Position = UDim2.new(0, 8, 0, 10)
-logoStar.BackgroundTransparency = 1
+logoStar.Size = UDim2.new(0, 34, 0, 34)
+logoStar.Position = UDim2.new(0, 14, 0, 14)
+logoStar.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
+logoStar.BackgroundTransparency = 0
 logoStar.Font = Enum.Font.GothamBold
 logoStar.TextSize = 22
 logoStar.TextColor3 = Color3.fromRGB(150, 200, 255)
@@ -1015,11 +1023,11 @@ logoStarTween:Play()
 local logoName = Instance.new("TextLabel")
 logoName.TextStrokeTransparency = 1
 logoName.Size = UDim2.new(1, -52, 0, 18)
-logoName.Position = UDim2.new(0, 48, 0, 12)
+logoName.Position = UDim2.new(0, 56, 0, 14)
 logoName.TextXAlignment = Enum.TextXAlignment.Left
 logoName.BackgroundTransparency = 1
 logoName.Font = Enum.Font.GothamBold
-logoName.TextSize = 14
+logoName.TextSize = 15
 logoName.TextColor3 = Color3.fromRGB(255, 255, 255)
 logoName.Text = "STAR BABY"
 logoName.Parent = sidebar
@@ -1027,11 +1035,11 @@ logoName.Parent = sidebar
 local logoSub = Instance.new("TextLabel")
 logoSub.TextStrokeTransparency = 1
 logoSub.Size = UDim2.new(1, -52, 0, 14)
-logoSub.Position = UDim2.new(0, 48, 0, 30)
+logoSub.Position = UDim2.new(0, 56, 0, 32)
 logoSub.TextXAlignment = Enum.TextXAlignment.Left
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
-logoSub.TextSize = 12
+logoSub.TextSize = 11
 logoSub.TextColor3 = Color3.fromRGB(190, 190, 190)
 logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
@@ -1040,8 +1048,8 @@ logoSub.Parent = sidebar
 do
     local g = Instance.new("TextLabel")
     g.TextStrokeTransparency = 1
-    g.Size = UDim2.new(1, -20, 0, 14)
-    g.Position = UDim2.new(0, 12, 0, 52)
+    g.Size = UDim2.new(1, -66, 0, 14)
+    g.Position = UDim2.new(0, 56, 0, 46)
     g.BackgroundTransparency = 1
     g.Font = Enum.Font.Gotham
     g.TextSize = 11
@@ -1069,14 +1077,34 @@ scriptsList.navIcons = {Inicio = "⌂", Scripts = "★", Juegos = "◆", Favorit
 -- borde azul fino. Texto 13 para que se lea bien en el telefono.
 local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Chat", "Info"}
 local navBtns = {}
-local navY = 74
+do
+    local div = Instance.new("Frame")
+    div.Size = UDim2.new(1, -28, 0, 1)
+    div.Position = UDim2.new(0, 14, 0, 64)
+    div.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    div.BackgroundTransparency = 0.88
+    div.BorderSizePixel = 0
+    div.Parent = sidebar
+    local ml = Instance.new("TextLabel")
+    ml.TextStrokeTransparency = 1
+    ml.Size = UDim2.new(1, -28, 0, 14)
+    ml.Position = UDim2.new(0, 16, 0, 74)
+    ml.BackgroundTransparency = 1
+    ml.Font = Enum.Font.GothamBold
+    ml.TextSize = 10
+    ml.TextColor3 = Color3.fromRGB(120, 120, 125)
+    ml.TextXAlignment = Enum.TextXAlignment.Left
+    ml.Text = "MAIN"
+    ml.Parent = sidebar
+end
+local navY = 94
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -16, 0, 23)
-    b.Position = UDim2.new(0, 8, 0, navY)
+    b.Size = UDim2.new(1, -20, 0, 34)
+    b.Position = UDim2.new(0, 10, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
-b.BackgroundTransparency = 0.35
+b.BackgroundTransparency = 1
     b.BorderSizePixel = 0
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
@@ -1092,8 +1120,16 @@ b.BackgroundTransparency = 0.35
     s.Thickness = 1
     s.Transparency = 0.85
     s.Parent = b
+    local accent = Instance.new("Frame")
+    accent.Name = "Accent"
+    accent.Size = UDim2.new(0, 3, 0, 18)
+    accent.Position = UDim2.new(0, 0, 0.5, -9)
+    accent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    accent.BorderSizePixel = 0
+    accent.Visible = false
+    accent.Parent = b
     navBtns[n] = b
-    navY = navY + 24
+    navY = navY + 38
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -1112,43 +1148,67 @@ commStar.Parent = sidebar
 local commName = Instance.new("TextLabel")
 commName.TextStrokeTransparency = 1
 commName.Size = UDim2.new(1, 0, 0, 14)
-commName.Position = UDim2.new(0, 0, 1, -36)
+commName.Position = UDim2.new(0, 58, 1, -48)
+commName.TextXAlignment = Enum.TextXAlignment.Left
+commName.Text = player.Name
 commName.BackgroundTransparency = 1
 commName.Font = Enum.Font.GothamBold
 commName.TextSize = 11
 commName.TextColor3 = Color3.fromRGB(255, 255, 255)
-commName.Text = "STAR BABY"
 commName.Parent = sidebar
 
 local commSub = Instance.new("TextLabel")
 commSub.TextStrokeTransparency = 1
 commSub.Size = UDim2.new(1, 0, 0, 14)
-commSub.Position = UDim2.new(0, 0, 1, -20)
+commSub.Position = UDim2.new(0, 58, 1, -30)
+commSub.TextXAlignment = Enum.TextXAlignment.Left
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
 commSub.TextSize = 9
 commSub.TextColor3 = Color3.fromRGB(150, 190, 255)
-commSub.Text = T("comm_sub")
+commSub.Text = "Free"
 commSub.Parent = sidebar
+
+do
+    local av = Instance.new("ImageLabel")
+    av.Size = UDim2.new(0, 34, 0, 34)
+    av.Position = UDim2.new(0, 14, 1, -50)
+    av.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+    av.BorderSizePixel = 0
+    av.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(player.UserId) .. "&w=150&h=150"
+    av.Parent = sidebar
+    local ac = Instance.new("UICorner")
+    ac.CornerRadius = UDim.new(1, 0)
+    ac.Parent = av
+    local frames = 0
+    RunService.Heartbeat:Connect(function() frames = frames + 1 end)
+    task.spawn(function()
+        while commSub.Parent do
+            frames = 0
+            task.wait(1)
+            commSub.Text = "Free - " .. tostring(frames) .. " FPS"
+        end
+    end)
+end
 
 -- ---------- Area de contenido (derecha) ----------
 local content = Instance.new("Frame")
-content.Size = UDim2.new(1, -140, 1, 0)
-content.Position = UDim2.new(0, 140, 0, 0)
+content.Size = UDim2.new(0.78, 0, 1, 0)
+content.Position = UDim2.new(0.22, 0, 0, 0)
 content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
 
 -- Estrellas que se mueven en el fondo del area de contenido (pocas)
-makeStars(content, 6)
+-- foto visible, sin estrellas encima
 
 -- Botones minimizar / cerrar (arriba a la derecha)
 local minBtn = Instance.new("TextButton")
 minBtn.TextStrokeTransparency = 1
 minBtn.Size = UDim2.new(0, 24, 0, 24)
-minBtn.Position = UDim2.new(1, -56, 0, 6)
+minBtn.Position = UDim2.new(1, -64, 0, 10)
 minBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
-minBtn.BackgroundTransparency = 0.2
+minBtn.BackgroundTransparency = 1
 minBtn.BorderSizePixel = 0
 minBtn.Font = Enum.Font.GothamBold
 minBtn.TextSize = 14
@@ -1170,9 +1230,9 @@ minStroke.Parent = minBtn
 local closeBtn = Instance.new("TextButton")
 closeBtn.TextStrokeTransparency = 1
 closeBtn.Size = UDim2.new(0, 24, 0, 24)
-closeBtn.Position = UDim2.new(1, -30, 0, 6)
+closeBtn.Position = UDim2.new(1, -36, 0, 10)
 closeBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
-closeBtn.BackgroundTransparency = 0.2
+closeBtn.BackgroundTransparency = 1
 closeBtn.BorderSizePixel = 0
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 14
@@ -1245,11 +1305,11 @@ floatBtn.MouseButton1Click:Connect(showHub)
 -- Encabezado (titulo y subtitulo cambian en cada vista)
 local headerTitle = Instance.new("TextLabel")
 headerTitle.TextStrokeTransparency = 1
-headerTitle.Size = UDim2.new(1, -230, 0, 26)
-headerTitle.Position = UDim2.new(0, 14, 0, 6)
+headerTitle.Size = UDim2.new(0, 180, 0, 22)
+headerTitle.Position = UDim2.new(0, 18, 0, 14)
 headerTitle.BackgroundTransparency = 1
 headerTitle.Font = Enum.Font.GothamBold
-headerTitle.TextSize = 20
+headerTitle.TextSize = 16
 headerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 headerTitle.TextXAlignment = Enum.TextXAlignment.Left
 headerTitle.Text = T("view_Inicio_t")
@@ -1271,7 +1331,8 @@ headerShineTween:Play()
 local headerSub = Instance.new("TextLabel")
 headerSub.TextStrokeTransparency = 1
 headerSub.Size = UDim2.new(1, -20, 0, 14)
-headerSub.Position = UDim2.new(0, 14, 0, 32)
+headerSub.Position = UDim2.new(0, 18, 0, 36)
+headerSub.Visible = false
 headerSub.BackgroundTransparency = 1
 headerSub.Font = Enum.Font.Gotham
 headerSub.TextSize = 12
@@ -1309,15 +1370,15 @@ scriptsList.saeLabel.Parent = content
 -- se vea por encima.
 scriptsList.langBtn = Instance.new("TextButton")
 scriptsList.langBtn.TextStrokeTransparency = 1
-scriptsList.langBtn.Size = UDim2.new(0, 60, 0, 22)
-scriptsList.langBtn.Position = UDim2.new(1, -200, 0, 28)
-scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
-scriptsList.langBtn.BackgroundTransparency = 0.15
+scriptsList.langBtn.Size = UDim2.new(0, 64, 0, 30)
+scriptsList.langBtn.Position = UDim2.new(1, -330, 0, 10)
+scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+scriptsList.langBtn.BackgroundTransparency = 0
 scriptsList.langBtn.BorderSizePixel = 0
 scriptsList.langBtn.Font = Enum.Font.GothamBold
 scriptsList.langBtn.TextSize = 12
 scriptsList.langBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-scriptsList.langBtn.Text = string.upper(userData.lang or "es")
+scriptsList.langBtn.Text = "◎ " .. string.upper(userData.lang or "es")
 scriptsList.langBtn.Parent = content
 
 do
@@ -1329,7 +1390,7 @@ end
 -- Menu desplegable con los 3 idiomas (nombres en su propio idioma).
 scriptsList.langDrop = Instance.new("Frame")
 scriptsList.langDrop.Size = UDim2.new(0, 110, 0, 78)
-scriptsList.langDrop.Position = UDim2.new(1, -200, 0, 52)
+scriptsList.langDrop.Position = UDim2.new(1, -330, 0, 44)
 scriptsList.langDrop.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 scriptsList.langDrop.BorderSizePixel = 0
 scriptsList.langDrop.ZIndex = 10
@@ -1356,7 +1417,7 @@ do
         opt.MouseButton1Click:Connect(function()
             userData.lang = pair[1]
             saveUserData()
-            scriptsList.langBtn.Text = string.upper(pair[1])
+            scriptsList.langBtn.Text = "◎ " .. string.upper(pair[1])
             scriptsList.langDrop.Visible = false
             scriptsList.applyLang()
         end)
@@ -1397,13 +1458,13 @@ do
     local lbl = Instance.new("TextLabel")
     lbl.TextStrokeTransparency = 1
     lbl.Name = "KeyTimeLabel"
-    lbl.Size = UDim2.new(0, 120, 0, 24)
-    lbl.Position = UDim2.new(1, -182, 0, 6)
+    lbl.Size = UDim2.new(0, 110, 0, 30)
+    lbl.Position = UDim2.new(0, 18, 0, 34)
     lbl.BackgroundTransparency = 1
     lbl.Font = Enum.Font.GothamBold
-    lbl.TextSize = 13
-    lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-    lbl.TextXAlignment = Enum.TextXAlignment.Right
+    lbl.TextSize = 11
+    lbl.TextColor3 = Color3.fromRGB(220, 220, 220)
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Text = fmtKeyLeft()
     lbl.Parent = content
 
@@ -1436,14 +1497,15 @@ do
     local lbl = Instance.new("TextLabel")
     lbl.TextStrokeTransparency = 1
     lbl.Name = "OnlineLabel"
-    lbl.Size = UDim2.new(0, 100, 0, 24)
-    lbl.Position = UDim2.new(1, -290, 0, 6)
-    lbl.BackgroundTransparency = 1
+    lbl.Size = UDim2.new(0, 92, 0, 30)
+    lbl.Position = UDim2.new(1, -430, 0, 10)
+    lbl.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+    lbl.BackgroundTransparency = 0.25
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 13
     lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
     lbl.TextXAlignment = Enum.TextXAlignment.Right
-    lbl.Text = T("online") .. ": --"
+    lbl.Text = "● -- " .. T("online")
     lbl.Parent = content
     -- Ultimo numero de gente en linea (para refrescar el texto al
     -- instante al cambiar de idioma, sin esperar al heartbeat de 30s).
@@ -1489,7 +1551,7 @@ do
         local data = hubApi("heartbeat", {userId = player.UserId})
         if data and data.ok and type(data.online) == "number" then
             lastOnline = data.online
-            lbl.Text = T("online") .. ": " .. tostring(data.online)
+            lbl.Text = "● " .. tostring(data.online) .. " " .. T("online")
         end
     end
 
@@ -1497,9 +1559,9 @@ do
     -- loop de 30s solo lo actualiza en cada heartbeat).
     scriptsList.refreshOnline = function()
         if lastOnline then
-            lbl.Text = T("online") .. ": " .. tostring(lastOnline)
+            lbl.Text = "● " .. tostring(lastOnline) .. " " .. T("online")
         else
-            lbl.Text = T("online") .. ": --"
+            lbl.Text = "● -- " .. T("online")
         end
     end
 
@@ -1582,10 +1644,10 @@ end
 -- Marco visible + caja de texto adentro con relleno a la izquierda,
 -- para que el texto no toque el borde ni tenga contorno raro.
 local searchFrame = Instance.new("Frame")
-searchFrame.Size = UDim2.new(0, 140, 0, 26)
-searchFrame.Position = UDim2.new(1, -154, 0, 52)
+searchFrame.Size = UDim2.new(0, 150, 0, 30)
+searchFrame.Position = UDim2.new(1, -258, 0, 10)
 searchFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
-searchFrame.BackgroundTransparency = 0.15
+searchFrame.BackgroundTransparency = 0.25
 searchFrame.BorderSizePixel = 0
 searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts y Juegos)
 searchFrame.Parent = content
@@ -1601,8 +1663,8 @@ searchStroke.Transparency = 0.4
 searchStroke.Parent = searchFrame
 
 local searchBox = Instance.new("TextBox")
-searchBox.Size = UDim2.new(1, -16, 1, 0)
-searchBox.Position = UDim2.new(0, 8, 0, 0)
+searchBox.Size = UDim2.new(1, -34, 1, 0)
+searchBox.Position = UDim2.new(0, 26, 0, 0)
 searchBox.BackgroundTransparency = 1
 searchBox.BorderSizePixel = 0
 searchBox.Font = Enum.Font.Gotham
@@ -1615,11 +1677,40 @@ searchBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
 searchBox.Text = ""
 searchBox.ClearTextOnFocus = false
 searchBox.Parent = searchFrame
+do
+    local mag = Instance.new("TextLabel")
+    mag.TextStrokeTransparency = 1
+    mag.Size = UDim2.new(0, 22, 1, 0)
+    mag.Position = UDim2.new(0, 6, 0, 0)
+    mag.BackgroundTransparency = 1
+    mag.Font = Enum.Font.Gotham
+    mag.TextSize = 14
+    mag.TextColor3 = Color3.fromRGB(190, 190, 190)
+    mag.Text = "⌕"
+    mag.Parent = searchFrame
+    local bell = Instance.new("TextLabel")
+    bell.TextStrokeTransparency = 1
+    bell.Size = UDim2.new(0, 24, 0, 30)
+    bell.Position = UDim2.new(1, -100, 0, 10)
+    bell.BackgroundTransparency = 1
+    bell.Font = Enum.Font.Gotham
+    bell.TextSize = 16
+    bell.TextColor3 = Color3.fromRGB(255, 255, 255)
+    bell.Text = "♩"
+    bell.Parent = content
+    local div = Instance.new("Frame")
+    div.Size = UDim2.new(1, -36, 0, 1)
+    div.Position = UDim2.new(0, 18, 0, 50)
+    div.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    div.BackgroundTransparency = 0.88
+    div.BorderSizePixel = 0
+    div.Parent = content
+end
 
 -- Lista de scripts (scroll)
 local listScroll = Instance.new("ScrollingFrame")
-listScroll.Size = UDim2.new(1, -28, 0, 170)
-listScroll.Position = UDim2.new(0, 14, 0, 82)
+listScroll.Size = UDim2.new(1, -36, 1, -104)
+listScroll.Position = UDim2.new(0, 18, 0, 60)
 listScroll.BackgroundTransparency = 1
 listScroll.BorderSizePixel = 0
 listScroll.ScrollBarThickness = 5
@@ -1652,10 +1743,10 @@ emptyLabel.Parent = listScroll
 
 -- Panel de INICIO: INFORMACION DEL USUARIO (se muestra en vez de la lista)
 local homePanel = Instance.new("Frame")
-homePanel.Size = UDim2.new(1, -28, 0, 200)
-homePanel.Position = UDim2.new(0, 14, 0, 52)
+homePanel.Size = UDim2.new(1, -36, 1, -104)
+homePanel.Position = UDim2.new(0, 18, 0, 60)
 homePanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
-homePanel.BackgroundTransparency = 0.18
+homePanel.BackgroundTransparency = 0.35
 homePanel.BorderSizePixel = 0
 homePanel.Visible = false
 homePanel.Parent = content
@@ -1807,7 +1898,7 @@ do
     box.Size = UDim2.new(0, 140, 0, 76)
     box.Position = UDim2.new(0, 250, 0, 40)
     box.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-    box.BackgroundTransparency = 0.18
+    box.BackgroundTransparency = 0.35
     box.BorderSizePixel = 0
     box.Parent = homePanel
     local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 10); bc.Parent = box
@@ -1983,7 +2074,7 @@ local function makeStatBox(x, captionText)
     box.Size = UDim2.new(0, 182, 0, 52)
     box.Position = UDim2.new(0, x, 0, 132)
     box.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-    box.BackgroundTransparency = 0.18
+    box.BackgroundTransparency = 0.35
     box.BorderSizePixel = 0
     box.Parent = homePanel
     local bc = Instance.new("UICorner")
@@ -2054,10 +2145,10 @@ end
 
 -- Panel de SUGERENCIAS: formulario + mis sugerencias + ayuda corta.
 local suggPanel = Instance.new("ScrollingFrame")
-suggPanel.Size = UDim2.new(1, -28, 0, 200)
-suggPanel.Position = UDim2.new(0, 14, 0, 52)
+suggPanel.Size = UDim2.new(1, -36, 1, -104)
+suggPanel.Position = UDim2.new(0, 18, 0, 60)
 suggPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
-suggPanel.BackgroundTransparency = 0.18
+suggPanel.BackgroundTransparency = 0.35
 suggPanel.BorderSizePixel = 0
 suggPanel.ScrollBarThickness = 5
 suggPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -2380,7 +2471,7 @@ local function refreshMySuggestions()
             row.Size = UDim2.new(1, 0, 0, 28)
             row.Position = UDim2.new(0, 0, 0, y)
             row.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
-            row.BackgroundTransparency = 0.15
+            row.BackgroundTransparency = 0.35
             row.BorderSizePixel = 0
             row.Parent = suggListFrame
             local rc = Instance.new("UICorner")
@@ -2492,10 +2583,10 @@ end)
 
 -- Panel de INFO: filas ordenadas + enlace de la pagina + copiar
 local infoPanel = Instance.new("Frame")
-infoPanel.Size = UDim2.new(1, -28, 0, 200)
-infoPanel.Position = UDim2.new(0, 14, 0, 52)
+infoPanel.Size = UDim2.new(1, -36, 1, -104)
+infoPanel.Position = UDim2.new(0, 18, 0, 60)
 infoPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
-infoPanel.BackgroundTransparency = 0.18
+infoPanel.BackgroundTransparency = 0.35
 infoPanel.BorderSizePixel = 0
 infoPanel.Visible = false
 infoPanel.Parent = content
@@ -2709,7 +2800,7 @@ local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
 statusBar.Position = UDim2.new(0, 14, 1, -40)
 statusBar.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
-statusBar.BackgroundTransparency = 0.18
+statusBar.BackgroundTransparency = 0.35
 statusBar.BorderSizePixel = 0
 statusBar.Parent = content
 
@@ -2767,8 +2858,8 @@ statusBrand.Parent = statusBar
 -- del propietario) y con la contrasena correcta. La contrasena NUNCA
 -- se guarda en el codigo: solo su huella (hash) en TU archivo local.
 local ownerPanel = Instance.new("Frame")
-ownerPanel.Size = UDim2.new(1, -28, 0, 200)
-ownerPanel.Position = UDim2.new(0, 14, 0, 52)
+ownerPanel.Size = UDim2.new(1, -36, 1, -104)
+ownerPanel.Position = UDim2.new(0, 18, 0, 60)
 ownerPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 ownerPanel.BorderSizePixel = 0
 ownerPanel.Visible = false
@@ -2890,8 +2981,8 @@ ownerBackStroke.Parent = ownerBackBtn
 
 -- Ventana de la contrasena (se muestra encima del contenido)
 local ownerLockFrame = Instance.new("Frame")
-ownerLockFrame.Size = UDim2.new(1, -28, 0, 200)
-ownerLockFrame.Position = UDim2.new(0, 14, 0, 52)
+ownerLockFrame.Size = UDim2.new(1, -36, 1, -104)
+ownerLockFrame.Position = UDim2.new(0, 18, 0, 60)
 ownerLockFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 ownerLockFrame.BorderSizePixel = 0
 ownerLockFrame.Visible = false
@@ -3207,8 +3298,8 @@ do
 
     -- Panel del chat (misma posicion y tamano que los demas paneles).
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(1, -28, 0, 200)
-    panel.Position = UDim2.new(0, 14, 0, 52)
+    panel.Size = UDim2.new(1, -36, 1, -104)
+    panel.Position = UDim2.new(0, 18, 0, 60)
     panel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
     panel.BorderSizePixel = 0
     panel.Visible = false
@@ -3435,12 +3526,14 @@ local function setView(view)
     for n, b in pairs(navBtns) do
         if n == view then
             b.BackgroundColor3 = Color3.fromRGB(52, 52, 58)
-            b.BackgroundTransparency = 0.1
+            b.BackgroundTransparency = 0
+            if b:FindFirstChild("Accent") then b.Accent.Visible = true end
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
         else
             b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
-            b.BackgroundTransparency = 0.55
+            b.BackgroundTransparency = 1
+            if b:FindFirstChild("Accent") then b.Accent.Visible = false end
             b.TextColor3 = Color3.fromRGB(210, 210, 210)
             b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
         end
@@ -3540,7 +3633,7 @@ scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 100)
     row.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
-    row.BackgroundTransparency = 0.15
+    row.BackgroundTransparency = 0.35
     row.BorderSizePixel = 0
     row.Parent = listScroll
 
@@ -4533,7 +4626,7 @@ scriptsList.applyLang = function()
         b.Text = (scriptsList.navIcons[n] or "★") .. "  " .. T("nav_" .. string.lower(n))
     end
     commSub.Text = T("comm_sub")
-    scriptsList.langBtn.Text = string.upper(userData.lang or "es")
+    scriptsList.langBtn.Text = "◎ " .. string.upper(userData.lang or "es")
     searchBox.PlaceholderText = T("search_ph")
     homeTitle.Text = T("home_title")
     homeSince.Text = T("home_since") .. os.date("%d/%m/%Y", userData.firstUse)
