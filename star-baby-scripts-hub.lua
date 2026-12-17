@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v47 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v48 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 47
+local HUB_VERSION = 48
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Anime Pixel Legends", desc = "#1 NUEVO | Mystrix Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Anime-Pixel-Legends-Auto-Battle-or-Auto-Story-or-Auto-Boss-or-Auto-Gear-or-And-More-240502"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
-    {name = "Dead Rails", desc = "#2 NUEVO | Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
-    {name = "DOORS", desc = "#3 NUEVO | Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
+    {name = "Build Your WaterPark", desc = "#1 NUEVO | STAR BABY | Anti-AFK, volar, noclip y guia de construccion.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/build-your-waterpark-star-baby.lua"}, -- PlaceId 121405506891190; script propio Brandon 2026-12-16, sin probar, NO anunciar en Discord hasta que le convenza
+    {name = "Anime Pixel Legends", desc = "#2 NUEVO | Mystrix Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Anime-Pixel-Legends-Auto-Battle-or-Auto-Story-or-Auto-Boss-or-Auto-Gear-or-And-More-240502"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
+    {name = "Dead Rails", desc = "#3 NUEVO | Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
+    {name = "DOORS", desc = "Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
     {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
     {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
     {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
@@ -4377,4 +4378,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v47 cargado.")
+print("STAR BABY SCRIPTS Hub v48 cargado.")
