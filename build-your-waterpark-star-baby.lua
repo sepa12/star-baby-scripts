@@ -248,6 +248,11 @@ do
         local sp = workspace:FindFirstChildOfClass("SpawnLocation")
         if root and sp then root.CFrame = sp.CFrame + Vector3.new(0, 4, 0) end
     end)
+    local guia = row(p, 196)
+    local gl = label(guia, "★ QUE HACER\n\n1. Prende Anti-AFK y Auto recompensas en Auto.\n2. Canjea el codigo RELEASE.\n3. Junta dinero dejando el juego abierto: los invitados pagan solos.\n4. Parate en un lugar vacio y usa Parque barato primero.\n5. Cuando tengas mas dinero usa Parque automatico.\n6. Pon restaurante a la salida de la piscina para ganar mas.\n7. No hagas tobogan gigante al principio: la ambulancia te quita dinero.",
+        UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 12,
+        Color3.fromRGB(220, 235, 255))
+    gl.TextWrapped = true; gl.TextYAlignment = Enum.TextYAlignment.Top
 end
 
 -- ===== Auto: Anti-AFK + AUTO BUILD real =====
@@ -306,15 +311,20 @@ do
         S.building = true; S.stopBuild = false
         task.spawn(function()
             local done, total = 0, #items
+            local sinDinero = false
             for _, it in ipairs(items) do
                 if S.stopBuild then break end
+                local ls = player:FindFirstChild("leaderstats")
+                local money = ls and ls:FindFirstChild("Money")
+                if money and money.Value < 30 then sinDinero = true; break end
                 place(it[1], it[2], it[3])
                 done = done + 1
                 status.Text = nombre .. ": " .. done .. "/" .. total .. " (gasta dinero del juego)"
                 task.wait(0.15)
             end
-            status.Text = S.stopBuild and (nombre .. " parado en " .. done .. "/" .. total .. ".")
-                or (nombre .. " listo: " .. done .. "/" .. total .. ". Si no se ve, revisa tu dinero.")
+            status.Text = sinDinero and ("Se acabo el dinero, junta mas y sigue. (" .. done .. "/" .. total .. ")")
+                or (S.stopBuild and (nombre .. " parado en " .. done .. "/" .. total .. ".")
+                or (nombre .. " listo: " .. done .. "/" .. total .. ". Si no se ve, revisa tu dinero."))
             S.building = false
         end)
     end
@@ -359,9 +369,35 @@ do
         addRect("TrussLadder", 10, 0, 1, 5)   -- escaleras junto a la piscina
         return items
     end
+    local function parqueBaratoItems()
+        local gx, gz = gridHere(); if not gx then return {} end
+        local items = {}
+        local function addRect(item, ox, oz, w, h)
+            for dx = 0, w - 1 do
+                for dz = 0, h - 1 do
+                    items[#items + 1] = { item, gx + ox + dx, gz + oz + dz }
+                end
+            end
+        end
+        addRect("PoolTile", 0, 0, 5, 3)
+        addRect("TilePath", 0, -1, 6, 1)
+        addRect("TallGrass", 0, 3, 5, 1)
+        return items
+    end
     do
         local f = row(p, 70)
-        local l = label(f, "★ PARQUE AUTOMATICO\nPiscina + ninos + camino + pasto + escaleras. Parate en un lugar vacio, gasta dinero del juego.",
+        local l = label(f, "★ PARQUE BARATO\nPiscina chica + camino + pasto (26 piezas). Empieza con este si tienes poco dinero.",
+            UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 12,
+            Color3.fromRGB(140, 195, 255))
+        l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
+        local b = button(f, "Construir", UDim2.new(0, 96, 0, 44), UDim2.new(1, -106, 0, 13),
+            Color3.fromRGB(60, 140, 255))
+        b.TextSize = 15
+        b.MouseButton1Click:Connect(function() build("Parque barato", parqueBaratoItems()) end)
+    end
+    do
+        local f = row(p, 70)
+        local l = label(f, "★ PARQUE AUTOMATICO (cuando tengas dinero)\nPiscina + ninos + camino + pasto + escaleras. Parate en un lugar vacio, gasta dinero del juego.",
             UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 12,
             Color3.fromRGB(140, 195, 255))
         l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
