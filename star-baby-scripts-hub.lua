@@ -1741,7 +1741,7 @@ end
 
 -- Juego actual (Brandon 2026-12-16): reemplaza la caja del evento.
 -- Muestra el juego donde esta, si ya hay script en el hub y un boton
--- abajo: Ver script si ya hay, Pedir script si no hay (manda el pedido
+-- abajo: Ejecutar si ya hay script, Pedir script si no hay (manda el pedido
 -- a hub-api script_request, igual que #anadir-script).
 do
     local box = Instance.new("Frame")
@@ -1780,27 +1780,112 @@ do
     end)
     title.Text = gname
     local pid = game.PlaceId or 0
-    local known = {[104715542330896]=true,[109983668079237]=true,[116495829188952]=true,[120413462077800]=true,[121821824337864]=true,[12355337193]=true,[127888232241302]=true,[6516141723]=true,[6872265039]=true,[71600459831333]=true,[72216813649086]=true,[87702110422798]=true,[89490838554710]=true,[99066225512279]=true,[107778070777162]=true}
-    local has = known[pid] == true
-    local targetView = "Juegos"
-    if pid == 107778070777162 then targetView = "Scripts" end
-    if not has then
-        for _, g in ipairs(scriptsList.games) do
-            if g.name and string.lower(g.name) == string.lower(gname) then has = true; break end
-        end
-        if string.find(string.lower(gname), "steal an egg", 1, true) then has = true; targetView = "Scripts" end
+    -- PlaceId -> nombre de la fila en Juegos (o Scripts para Steal
+    -- an Egg). Incluye los juegos Sena agregados en v49: sin esto,
+    -- Chop a Tree salia "Todavia no hay script" (Brandon 2026-12-17).
+    local byPlace = {
+        [128516664027669] = "Throw An Egg Into Space",
+        [111605641107400] = "Melt & Steal an Egg",
+        [135213262003668] = "Grow Wings!",
+        [135771443416012] = "Melt Ice for Dinos",
+        [135753683017288] = "Throw a Friend for Monsters",
+        [72981495076369] = "Slay and Steal an Egg",
+        [86473586185495] = "Chop a Tree and Grow an Egg",
+        [132335197074703] = "Giftsplosion",
+        [121405506891190] = "Build Your WaterPark",
+        [127888232241302] = "Anime Pixel Legends",
+        [116495829188952] = "Dead Rails",
+        [6516141723] = "DOORS",
+        [87702110422798] = "Evolve A Pet",
+        [99066225512279] = "Name Them All",
+        [104715542330896] = "BlockSpin",
+        [6872265039] = "BedWars",
+        [121821824337864] = "Hoodside",
+        [109983668079237] = "Steal a Brainrot",
+        [72216813649086] = "The Fortress",
+        [71600459831333] = "Street Life Remastered",
+        [89490838554710] = "Wheelie District",
+        [12355337193] = "Murderers VS Sheriffs DUELS",
+        [120413462077800] = "Steal with Spider Arms",
+        [107778070777162] = "Sena Hub",
+    }
+    -- Normaliza nombres para comparar: minusculas, fuera emojis,
+    -- corchetes y signos, y fuera and/the/a/an (el juego se llama
+    -- "Chop a Tree and Grow an Egg [arbol]" y la fila igual sin
+    -- emoji; "Break Steal An Egg" debe pegar con "Break and...").
+    local function normName(x)
+        local t = string.lower(tostring(x or ""))
+        t = t:gsub("[^%a%d]+", " ")
+        t = " " .. t .. " "
+        t = t:gsub(" and ", " "):gsub(" the ", " "):gsub(" a ", " "):gsub(" an ", " ")
+        t = t:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+        return t
     end
+    local function findRow(rowName)
+        for _, g in ipairs(scriptsList.games) do
+            if g.name == rowName then return g end
+        end
+        for _, g in ipairs(scriptsList) do
+            if g.name == rowName then return g end
+        end
+        return nil
+    end
+    local info = nil
+    if byPlace[pid] then info = findRow(byPlace[pid]) end
+    if not info then
+        local gn = normName(gname)
+        if gn == "steal egg" then
+            info = findRow("Sena Hub")
+        else
+            -- Primero nombre exacto ya normalizado; si no, el nombre
+            -- de fila mas largo contenido en el nombre del juego
+            -- (cubre etiquetas tipo [W4] +1 o [PETS] al principio).
+            local best, bestLen = nil, 0
+            for _, g in ipairs(scriptsList.games) do
+                local rn = normName(g.name)
+                if rn == gn then
+                    best = g
+                    break
+                elseif rn ~= "" and #rn > bestLen
+                    and string.find(" " .. gn .. " ", " " .. rn .. " ", 1, true) then
+                    best, bestLen = g, #rn
+                end
+            end
+            info = best
+        end
+    end
+    local has = info ~= nil
     if has then
         status.Text = "Ya hay script en el hub"
-        btn.Text = "Ver script"
+        btn.Text = T("btn_run")
     else
         status.Text = "Todavia no hay script"
         btn.Text = "Pedir script"
     end
     local sent = false
+    local runningNow = false
     btn.MouseButton1Click:Connect(function()
         if has then
-            if scriptsList.setView then scriptsList.setView(targetView) end
+            -- Idea de Brandon 2026-12-17: si ya hay script para el
+            -- juego actual, el boton lo ejecuta directo (ya no dice
+            -- Ver script ni Pedir script).
+            if runningNow then return end
+            runningNow = true
+            btn.Text = "Ejecutando..."
+            task.spawn(function()
+                local ok = false
+                if scriptsList.executeInfo then
+                    ok = scriptsList.executeInfo(info)
+                end
+                runningNow = false
+                if ok then
+                    btn.Text = T("btn_open")
+                    status.Text = "Script ejecutado"
+                else
+                    btn.Text = T("btn_run")
+                    status.Text = "No se pudo, prueba otra vez"
+                end
+            end)
         elseif not sent then
             sent = true
             btn.Text = "Enviando..."
@@ -1971,6 +2056,27 @@ scriptsList.ALLOWED_SCRIPT_HOSTS = {
 scriptsList.isAllowedScriptUrl = function(u)
     local host = tostring(u or ""):match("^https://([^/]+)")
     return host ~= nil and scriptsList.ALLOWED_SCRIPT_HOSTS[host] == true
+end
+-- Ejecuta el script de una fila (url) con la misma seguridad y
+-- contador que el boton Ejecutar de las filas. Lo usan las filas y
+-- el boton Ejecutar de la caja JUEGO ACTUAL en Inicio (Brandon
+-- 2026-12-17). Devuelve true si el script corrio.
+scriptsList.executeInfo = function(info)
+    if not info or not info.url then return false end
+    local ok = false
+    if scriptsList.isAllowedScriptUrl(info.url) then
+        local bodyOk, body = pcall(function() return game:HttpGet(info.url) end)
+        if bodyOk and type(body) == "string" and body ~= "" then
+            local fn = loadstring(body)
+            if fn then
+                ok = pcall(fn)
+            end
+        end
+    end
+    if ok then
+        onScriptExecuted(info.name)
+    end
+    return ok
 end
 local selectedCategory = "Nueva idea"
 
@@ -3643,25 +3749,9 @@ scriptsList.makeRow = function(info)
 
     runBtn.MouseButton1Click:Connect(function()
         if info.url then
-            -- Script externo (Chilli Hub, Zeroin Hub, etc.): corre su
-            -- loadstring y abre su propio menu. No se apaga con Detener
-            -- porque ya abrio su hub. El boton muestra "Abierto" para
-            -- que se vea que ya se ejecuto.
-            -- Seguridad (auditoria 2026-12-04): solo se ejecuta si la URL
-            -- es de un host autorizado Y el codigo descargado compila
-            -- como Lua. Si no, no se ejecuta nada y el boton no cambia.
-            local ok = false
-            if scriptsList.isAllowedScriptUrl(info.url) then
-                local bodyOk, body = pcall(function() return game:HttpGet(info.url) end)
-                if bodyOk and type(body) == "string" and body ~= "" then
-                    local fn = loadstring(body)
-                    if fn then
-                        ok = pcall(fn)
-                    end
-                end
-            end
-            if ok then
-                onScriptExecuted(info.name)
+            -- Script externo: corre su loadstring y abre su propio menu
+            -- (scriptsList.executeInfo, con host autorizado + compila).
+            if scriptsList.executeInfo(info) then
                 runBtn.Text = T("btn_open")
                 runBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
             end
