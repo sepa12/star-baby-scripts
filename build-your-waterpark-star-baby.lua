@@ -344,75 +344,108 @@ do
         for dx = 0, n - 1 do items[#items + 1] = { item, gx + dx, gz } end
         return items
     end
-    local function buildBtn(text, make)
-        local f = row(p, 44)
-        label(f, text, UDim2.new(1, -110, 1, 0), UDim2.new(0, 12, 0, 0), Enum.Font.GothamBold, 13)
-        local b = button(f, "Construir", UDim2.new(0, 90, 0, 30), UDim2.new(1, -100, 0, 7),
-            Color3.fromRGB(60, 140, 255))
-        b.MouseButton1Click:Connect(function() build(text, make()) end)
-    end
-    -- PARQUE AUTOMATICO: layout completo desde tu cuadricula.
-    local function parqueItems()
+    -- ===== DISENOS: tarjetas con foto (vista de arriba) y dinero aprox =====
+    -- Cada diseno: piezas {item, offsetX, offsetZ, ancho, alto} desde tu cuadricula.
+    local DESIGNS = {
+        { name = "★ Parque barato", desc = "Empieza con este si tienes poco dinero.",
+          parts = { {"PoolTile",0,0,5,3}, {"TilePath",0,-1,6,1}, {"TallGrass",0,3,5,1} } },
+        { name = "★ Parque automatico", desc = "Todo junto, cuando tengas dinero. Parate en lugar vacio.",
+          parts = { {"PoolTile",0,0,10,5}, {"KiddiePool",12,0,3,3}, {"TilePath",0,-1,12,1},
+                    {"TallGrass",0,6,10,2}, {"TrussLadder",10,0,1,5} } },
+        { name = "Piscina chica 5x5", desc = "Para probar que construya donde quieres.",
+          parts = { {"PoolTile",0,0,5,5} } },
+        { name = "Piscina grande 15x8", desc = "Piscina enorme para muchos invitados.",
+          parts = { {"PoolTile",0,0,15,8} } },
+        { name = "Zona de ninos", desc = "Piscina de ninos con pasto alrededor.",
+          parts = { {"KiddiePool",0,0,5,5}, {"TallGrass",0,-1,5,1}, {"TallGrass",0,5,5,1} } },
+        { name = "Camino largo x20", desc = "Camino para que entren los invitados.",
+          parts = { {"TilePath",0,0,20,1} } },
+        { name = "Jardin", desc = "Pasto bonito con camino enfrente.",
+          parts = { {"TallGrass",0,0,8,4}, {"TilePath",0,-1,8,1} } },
+        { name = "Escaleras x5", desc = "Para subir a la piscina o al tobogan.",
+          parts = { {"TrussLadder",0,0,5,1} } },
+        { name = "Piscina con camino", desc = "Piscina, camino enfrente y escaleras al lado.",
+          parts = { {"PoolTile",0,0,8,4}, {"TilePath",0,-1,10,1}, {"TrussLadder",8,0,1,4} } },
+        { name = "Parque mediano", desc = "Piscina + ninos + camino + pasto.",
+          parts = { {"PoolTile",0,0,8,5}, {"KiddiePool",10,0,3,3}, {"TilePath",0,-1,10,1},
+                    {"TallGrass",0,5,8,2} } },
+    }
+    local PREVIEW_COLORS = {
+        PoolTile = Color3.fromRGB(40, 130, 255),
+        KiddiePool = Color3.fromRGB(130, 210, 255),
+        TilePath = Color3.fromRGB(160, 160, 170),
+        TallGrass = Color3.fromRGB(60, 190, 90),
+        TrussLadder = Color3.fromRGB(255, 210, 60),
+    }
+    local function designItems(design)
         local gx, gz = gridHere(); if not gx then return {} end
         local items = {}
-        local function addRect(item, ox, oz, w, h)
-            for dx = 0, w - 1 do
-                for dz = 0, h - 1 do
-                    items[#items + 1] = { item, gx + ox + dx, gz + oz + dz }
+        for _, part in ipairs(design.parts) do
+            for dx = 0, part[4] - 1 do
+                for dz = 0, part[5] - 1 do
+                    items[#items + 1] = { part[1], gx + part[2] + dx, gz + part[3] + dz }
                 end
             end
         end
-        addRect("PoolTile", 0, 0, 10, 5)      -- piscina principal 10x5
-        addRect("KiddiePool", 12, 0, 3, 3)    -- piscina de ninos al lado
-        addRect("TilePath", 0, -1, 12, 1)     -- camino enfrente
-        addRect("TallGrass", 0, 6, 10, 2)     -- pasto atras
-        addRect("TrussLadder", 10, 0, 1, 5)   -- escaleras junto a la piscina
         return items
     end
-    local function parqueBaratoItems()
-        local gx, gz = gridHere(); if not gx then return {} end
-        local items = {}
-        local function addRect(item, ox, oz, w, h)
-            for dx = 0, w - 1 do
-                for dz = 0, h - 1 do
-                    items[#items + 1] = { item, gx + ox + dx, gz + oz + dz }
+    local function designPieces(design)
+        local n = 0
+        for _, part in ipairs(design.parts) do n = n + part[4] * part[5] end
+        return n
+    end
+    -- Foto del diseno: cuadritos de colores vistos desde arriba.
+    local function preview(parent, design)
+        local box = Instance.new("Frame")
+        box.Size = UDim2.new(0, 118, 0, 80); box.Position = UDim2.new(0, 8, 0, 8)
+        box.BackgroundColor3 = Color3.fromRGB(8, 18, 40); box.BorderSizePixel = 0
+        box.Parent = parent; corner(box, 8); stroke(box)
+        local minX, minZ, maxX, maxZ = math.huge, math.huge, -math.huge, -math.huge
+        for _, part in ipairs(design.parts) do
+            minX = math.min(minX, part[2]); minZ = math.min(minZ, part[3])
+            maxX = math.max(maxX, part[2] + part[4] - 1)
+            maxZ = math.max(maxZ, part[3] + part[5] - 1)
+        end
+        local cols, rows = maxX - minX + 1, maxZ - minZ + 1
+        local cell = math.min(110 / cols, 72 / rows)
+        local ox = (118 - cell * cols) / 2
+        local oz = (80 - cell * rows) / 2
+        for _, part in ipairs(design.parts) do
+            for dx = 0, part[4] - 1 do
+                for dz = 0, part[5] - 1 do
+                    local c = Instance.new("Frame")
+                    c.Size = UDim2.new(0, math.max(cell - 1, 1), 0, math.max(cell - 1, 1))
+                    c.Position = UDim2.new(0, ox + (part[2] + dx - minX) * cell,
+                        0, oz + (part[3] + dz - minZ) * cell)
+                    c.BackgroundColor3 = PREVIEW_COLORS[part[1]]
+                    c.BorderSizePixel = 0; c.Parent = box
                 end
             end
         end
-        addRect("PoolTile", 0, 0, 5, 3)
-        addRect("TilePath", 0, -1, 6, 1)
-        addRect("TallGrass", 0, 3, 5, 1)
-        return items
     end
-    do
-        local f = row(p, 70)
-        local l = label(f, "★ PARQUE BARATO\nPiscina chica + camino + pasto (26 piezas). Empieza con este si tienes poco dinero.",
-            UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 12,
-            Color3.fromRGB(140, 195, 255))
-        l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
-        local b = button(f, "Construir", UDim2.new(0, 96, 0, 44), UDim2.new(1, -106, 0, 13),
+    local leyenda = row(p, 44)
+    local ll = label(leyenda, "★ DISENOS: la foto es como va a quedar visto desde arriba.\nAzul piscina, celeste ninos, gris camino, verde pasto, amarillo escaleras.",
+        UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 2), Enum.Font.GothamBold, 11,
+        Color3.fromRGB(140, 195, 255))
+    ll.TextWrapped = true
+    for _, design in ipairs(DESIGNS) do
+        local pieces = designPieces(design)
+        local f = row(p, 96)
+        preview(f, design)
+        label(f, design.name, UDim2.new(1, -142, 0, 20), UDim2.new(0, 134, 0, 6),
+            Enum.Font.GothamBold, 14, Color3.fromRGB(255, 255, 255))
+        local dl = label(f, design.desc, UDim2.new(1, -142, 0, 28), UDim2.new(0, 134, 0, 26),
+            Enum.Font.Gotham, 11, Color3.fromRGB(170, 190, 225))
+        dl.TextWrapped = true; dl.TextYAlignment = Enum.TextYAlignment.Top
+        label(f, pieces .. " piezas  |  Dinero aprox: $" .. (pieces * 25),
+            UDim2.new(1, -242, 0, 18), UDim2.new(0, 134, 0, 66),
+            Enum.Font.GothamBold, 12, Color3.fromRGB(255, 220, 150))
+        local b = button(f, "Construir", UDim2.new(0, 92, 0, 34), UDim2.new(1, -100, 0, 54),
             Color3.fromRGB(60, 140, 255))
-        b.TextSize = 15
-        b.MouseButton1Click:Connect(function() build("Parque barato", parqueBaratoItems()) end)
+        b.MouseButton1Click:Connect(function()
+            build(design.name, designItems(design))
+        end)
     end
-    do
-        local f = row(p, 70)
-        local l = label(f, "★ PARQUE AUTOMATICO (cuando tengas dinero)\nPiscina + ninos + camino + pasto + escaleras. Parate en un lugar vacio, gasta dinero del juego.",
-            UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 12,
-            Color3.fromRGB(140, 195, 255))
-        l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
-        local b = button(f, "Construir", UDim2.new(0, 96, 0, 44), UDim2.new(1, -106, 0, 13),
-            Color3.fromRGB(60, 140, 255))
-        b.TextSize = 15
-        b.MouseButton1Click:Connect(function() build("Parque automatico", parqueItems()) end)
-    end
-    buildBtn("Piscina grande 15x8", function() return rect("PoolTile", 15, 8) end)
-    buildBtn("Piscina 5x5", function() return rect("PoolTile", 5, 5) end)
-    buildBtn("Piscina 10x3", function() return rect("PoolTile", 10, 3) end)
-    buildBtn("Camino x10", function() return line("TilePath", 10) end)
-    buildBtn("Camino x20", function() return line("TilePath", 20) end)
-    buildBtn("Pasto 5x5", function() return rect("TallGrass", 5, 5) end)
-    buildBtn("Escaleras x5", function() return line("TrussLadder", 5) end)
 
     local stopRow = row(p, 44)
     label(stopRow, "Parar construccion", UDim2.new(1, -110, 1, 0), UDim2.new(0, 12, 0, 0),
