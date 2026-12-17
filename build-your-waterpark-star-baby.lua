@@ -37,7 +37,7 @@ local function label(parent, text, size, pos, font, ts, col, align)
     local l = Instance.new("TextLabel")
     l.TextStrokeTransparency = 1; l.Size = size; l.Position = pos
     l.BackgroundTransparency = 1; l.Font = font or Enum.Font.Gotham
-    l.TextSize = ts or 16; l.TextColor3 = col or Color3.fromRGB(255, 255, 255)
+    l.TextSize = ts or 18; l.TextColor3 = col or Color3.fromRGB(255, 255, 255)
     l.TextXAlignment = align or Enum.TextXAlignment.Left; l.Text = text; l.Parent = parent
     return l
 end
@@ -45,23 +45,15 @@ local function button(parent, text, size, pos, bg)
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1; b.Size = size; b.Position = pos
     b.BackgroundColor3 = bg or Color3.fromRGB(18, 32, 64); b.BorderSizePixel = 0
-    b.Font = Enum.Font.GothamBold; b.TextSize = 16
+    b.Font = Enum.Font.GothamBold; b.TextSize = 19
     b.TextColor3 = Color3.fromRGB(220, 235, 255); b.Text = text; b.Parent = parent
     corner(b, 8); stroke(b)
     return b
 end
 
 local main = Instance.new("Frame")
-local function fitMain()
-    local cam = workspace.CurrentCamera
-    local vp = cam and cam.ViewportSize or Vector2.new(760, 520)
-    main.Size = UDim2.new(0, math.min(760, math.max(320, vp.X - 16)),
-        0, math.min(520, math.max(280, vp.Y - 16)))
-end
-fitMain()
-if workspace.CurrentCamera then
-    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitMain)
-end
+-- Casi pantalla completa por escala (telefono acostado): sin limite en pixeles.
+main.Size = UDim2.new(0.96, 0, 0.92, 0)
 main.AnchorPoint = Vector2.new(0.5, 0.5); main.Position = UDim2.new(0.5, 0, 0.5, 0)
 main.BackgroundColor3 = Color3.fromRGB(10, 14, 26); main.BorderSizePixel = 0
 main.Active = true; main.Draggable = true; main.Parent = gui
@@ -70,13 +62,13 @@ corner(main, 14); stroke(main, Color3.fromRGB(60, 140, 255), 0.3)
 -- Barra lateral
 do
     local side = Instance.new("Frame")
-    side.Size = UDim2.new(0, 170, 1, 0); side.BackgroundColor3 = Color3.fromRGB(8, 18, 40)
+    side.Size = UDim2.new(0, 210, 1, 0); side.BackgroundColor3 = Color3.fromRGB(8, 18, 40)
     side.BorderSizePixel = 0; side.Parent = main; corner(side, 14)
-    label(side, "★", UDim2.new(1, 0, 0, 34), UDim2.new(0, 0, 0, 12), Enum.Font.GothamBold, 30,
+    label(side, "★", UDim2.new(1, 0, 0, 42), UDim2.new(0, 0, 0, 14), Enum.Font.GothamBold, 38,
         Color3.fromRGB(120, 180, 255), Enum.TextXAlignment.Center)
-    label(side, "STAR BABY", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 0, 50), Enum.Font.GothamBold, 20,
+    label(side, "STAR BABY", UDim2.new(1, 0, 0, 32), UDim2.new(0, 0, 0, 60), Enum.Font.GothamBold, 25,
         Color3.fromRGB(255, 255, 255), Enum.TextXAlignment.Center)
-    label(side, "WATERPARK", UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 0, 78), Enum.Font.GothamBold, 14,
+    label(side, "WATERPARK", UDim2.new(1, 0, 0, 24), UDim2.new(0, 0, 0, 94), Enum.Font.GothamBold, 17,
         Color3.fromRGB(90, 160, 255), Enum.TextXAlignment.Center)
     label(side, "STAR BABY", UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -52), Enum.Font.GothamBold, 15,
         Color3.fromRGB(255, 255, 255), Enum.TextXAlignment.Center)
@@ -85,13 +77,13 @@ do
 end
 
 local content = Instance.new("Frame")
-content.Size = UDim2.new(1, -182, 1, -12); content.Position = UDim2.new(0, 176, 0, 6)
+content.Size = UDim2.new(1, -222, 1, -12); content.Position = UDim2.new(0, 216, 0, 6)
 content.BackgroundTransparency = 1; content.Parent = main
 
-local header = label(content, "INICIO", UDim2.new(0, 280, 0, 38), UDim2.new(0, 10, 0, 4),
-    Enum.Font.GothamBold, 30, Color3.fromRGB(255, 255, 255))
-local sub = label(content, "Build Your WaterPark", UDim2.new(0, 320, 0, 20), UDim2.new(0, 10, 0, 44),
-    Enum.Font.Gotham, 15, Color3.fromRGB(170, 190, 225))
+local header = label(content, "INICIO", UDim2.new(0, 340, 0, 46), UDim2.new(0, 12, 0, 4),
+    Enum.Font.GothamBold, 34, Color3.fromRGB(255, 255, 255))
+local sub = label(content, "Build Your WaterPark", UDim2.new(0, 380, 0, 24), UDim2.new(0, 12, 0, 52),
+    Enum.Font.Gotham, 18, Color3.fromRGB(170, 190, 225))
 
 -- Boton flotante (logo) + X cierra todo, — minimiza
 local floatBtn = Instance.new("TextButton")
@@ -107,11 +99,11 @@ do
     img.ScaleType = Enum.ScaleType.Fit; img.Parent = floatBtn
 end
 do
-    local minBtn = button(content, "—", UDim2.new(0, 38, 0, 38), UDim2.new(1, -88, 0, 8),
+    local minBtn = button(content, "—", UDim2.new(0, 52, 0, 52), UDim2.new(1, -118, 0, 8),
         Color3.fromRGB(50, 50, 50))
-    local closeBtn = button(content, "X", UDim2.new(0, 38, 0, 38), UDim2.new(1, -44, 0, 8),
+    local closeBtn = button(content, "X", UDim2.new(0, 52, 0, 52), UDim2.new(1, -58, 0, 8),
         Color3.fromRGB(255, 255, 255))
-    closeBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    closeBtn.TextColor3 = Color3.fromRGB(0, 0, 0); closeBtn.TextSize = 24; minBtn.TextSize = 24
     minBtn.MouseButton1Click:Connect(function() main.Visible = false; floatBtn.Visible = true end)
     closeBtn.MouseButton1Click:Connect(function()
         if S.fullbright then applyFullbright(false) end
@@ -124,24 +116,24 @@ end
 local pages = {}
 local function page(name)
     local p = Instance.new("ScrollingFrame")
-    p.Size = UDim2.new(1, -20, 1, -84); p.Position = UDim2.new(0, 10, 0, 74)
-    p.BackgroundTransparency = 1; p.BorderSizePixel = 0; p.ScrollBarThickness = 4
+    p.Size = UDim2.new(1, -20, 1, -94); p.Position = UDim2.new(0, 10, 0, 84)
+    p.BackgroundTransparency = 1; p.BorderSizePixel = 0; p.ScrollBarThickness = 8
     p.CanvasSize = UDim2.new(0, 0, 0, 0); p.AutomaticCanvasSize = Enum.AutomaticSize.Y
     p.Visible = false; p.Parent = content
-    local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 10); lay.Parent = p
+    local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 12); lay.Parent = p
     pages[name] = p
     return p
 end
 local function row(parent, h)
     local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, -8, 0, h or 58); f.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
+    f.Size = UDim2.new(1, -8, 0, h or 68); f.BackgroundColor3 = Color3.fromRGB(16, 28, 52)
     f.BorderSizePixel = 0; f.Parent = parent; corner(f, 10); stroke(f)
     return f
 end
 local function toggle(parent, text, key, onChange)
-    local f = row(parent, 58)
-    label(f, text, UDim2.new(1, -112, 1, 0), UDim2.new(0, 14, 0, 0), Enum.Font.GothamBold, 16)
-    local b = button(f, S[key] and "ON" or "OFF", UDim2.new(0, 80, 0, 42), UDim2.new(1, -92, 0, 8),
+    local f = row(parent, 68)
+    label(f, text, UDim2.new(1, -130, 1, 0), UDim2.new(0, 16, 0, 0), Enum.Font.GothamBold, 19)
+    local b = button(f, S[key] and "ON" or "OFF", UDim2.new(0, 96, 0, 50), UDim2.new(1, -108, 0, 9),
         S[key] and Color3.fromRGB(60, 140, 255) or Color3.fromRGB(45, 45, 55))
     b.MouseButton1Click:Connect(function()
         S[key] = not S[key]
@@ -152,12 +144,12 @@ local function toggle(parent, text, key, onChange)
     return b
 end
 local function stepper(parent, text, key, step, minv, maxv, onChange)
-    local f = row(parent, 58)
-    label(f, text, UDim2.new(0, 190, 1, 0), UDim2.new(0, 14, 0, 0), Enum.Font.GothamBold, 16)
+    local f = row(parent, 68)
+    label(f, text, UDim2.new(0, 230, 1, 0), UDim2.new(0, 16, 0, 0), Enum.Font.GothamBold, 19)
     local val = label(f, tostring(S[key]), UDim2.new(0, 60, 1, 0), UDim2.new(1, -196, 0, 0),
-        Enum.Font.GothamBold, 17, Color3.fromRGB(140, 195, 255), Enum.TextXAlignment.Center)
-    local minus = button(f, "-", UDim2.new(0, 52, 0, 42), UDim2.new(1, -128, 0, 8))
-    local plus = button(f, "+", UDim2.new(0, 52, 0, 42), UDim2.new(1, -64, 0, 8),
+        Enum.Font.GothamBold, 20, Color3.fromRGB(140, 195, 255), Enum.TextXAlignment.Center)
+    local minus = button(f, "-", UDim2.new(0, 60, 0, 50), UDim2.new(1, -144, 0, 9))
+    local plus = button(f, "+", UDim2.new(0, 60, 0, 50), UDim2.new(1, -72, 0, 9),
         Color3.fromRGB(60, 140, 255))
     local function set(d)
         S[key] = math.clamp(S[key] + d, minv, maxv); val.Text = tostring(S[key])
@@ -216,13 +208,13 @@ end
 -- ===== Inicio =====
 do
     local p = page("Inicio")
-    local f = row(p, 98)
-    label(f, "★ BUILD YOUR WATERPARK", UDim2.new(1, -20, 0, 20), UDim2.new(0, 12, 0, 8),
-        Enum.Font.GothamBold, 15, Color3.fromRGB(140, 195, 255))
-    local money = label(f, "Dinero: —", UDim2.new(1, -20, 0, 18), UDim2.new(0, 12, 0, 32),
-        Enum.Font.GothamBold, 14)
+    local f = row(p, 118)
+    label(f, "★ BUILD YOUR WATERPARK", UDim2.new(1, -20, 0, 26), UDim2.new(0, 14, 0, 10),
+        Enum.Font.GothamBold, 19, Color3.fromRGB(140, 195, 255))
+    local money = label(f, "Dinero: —", UDim2.new(1, -20, 0, 24), UDim2.new(0, 14, 0, 42),
+        Enum.Font.GothamBold, 18)
     label(f, "El dinero llega solo con los invitados: deja el Anti-AFK y construye bien.", UDim2.new(1, -20, 0, 16),
-        UDim2.new(0, 12, 0, 52), Enum.Font.Gotham, 14, Color3.fromRGB(170, 190, 225))
+        UDim2.new(0, 14, 0, 74), Enum.Font.Gotham, 17, Color3.fromRGB(170, 190, 225))
     task.spawn(function()
         while gui.Parent do
             local ls = player:FindFirstChild("leaderstats")
@@ -240,26 +232,26 @@ do
             task.wait(2)
         end
     end)
-    local f2 = row(p, 58)
-    label(f2, "Código del juego: RELEASE", UDim2.new(1, -132, 1, 0), UDim2.new(0, 12, 0, 0),
-        Enum.Font.GothamBold, 16)
-    local cp = button(f2, "Copiar", UDim2.new(0, 104, 0, 42), UDim2.new(1, -114, 0, 8),
+    local f2 = row(p, 68)
+    label(f2, "Código del juego: RELEASE", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 19)
+    local cp = button(f2, "Copiar", UDim2.new(0, 120, 0, 50), UDim2.new(1, -130, 0, 9),
         Color3.fromRGB(60, 140, 255))
     cp.MouseButton1Click:Connect(function()
         if setclipboard then setclipboard("RELEASE") end
         cp.Text = "Copiado"
     end)
-    local go = row(p, 58)
-    label(go, "Ir al spawn", UDim2.new(1, -132, 1, 0), UDim2.new(0, 12, 0, 0), Enum.Font.GothamBold, 16)
-    local gb = button(go, "Ir", UDim2.new(0, 104, 0, 42), UDim2.new(1, -114, 0, 8))
+    local go = row(p, 68)
+    label(go, "Ir al spawn", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0), Enum.Font.GothamBold, 19)
+    local gb = button(go, "Ir", UDim2.new(0, 120, 0, 50), UDim2.new(1, -130, 0, 9))
     gb.MouseButton1Click:Connect(function()
         local _, root = hum()
         local sp = workspace:FindFirstChildOfClass("SpawnLocation")
         if root and sp then root.CFrame = sp.CFrame + Vector3.new(0, 4, 0) end
     end)
-    local guia = row(p, 270)
+    local guia = row(p, 330)
     local gl = label(guia, "★ QUE HACER\n\n1. Prende Anti-AFK y Auto recompensas en Auto.\n2. Canjea el codigo RELEASE.\n3. Junta dinero dejando el juego abierto: los invitados pagan solos.\n4. Parate en un lugar vacio y usa Parque barato primero.\n5. Cuando tengas mas dinero usa Parque automatico.\n6. Pon restaurante a la salida de la piscina para ganar mas.\n7. No hagas tobogan gigante al principio: la ambulancia te quita dinero.",
-        UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 15,
+        UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 18,
         Color3.fromRGB(220, 235, 255))
     gl.TextWrapped = true; gl.TextYAlignment = Enum.TextYAlignment.Top
 end
@@ -267,9 +259,9 @@ end
 -- ===== Auto: Anti-AFK + AUTO BUILD real =====
 do
     local p = page("Auto")
-    local top = row(p, 76)
+    local top = row(p, 92)
     label(top, "★ El dinero es pasivo: los invitados pagan solos. Deja el Anti-AFK prendido y construye con los botones de abajo.",
-        UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 14,
+        UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 17,
         Color3.fromRGB(140, 195, 255)).TextWrapped = true
     toggle(p, "Anti-AFK (ganar sin tocar nada)", "antiAfk")
 
@@ -289,11 +281,11 @@ do
         return gx, gz, center
     end
 
-    local infoRow = row(p, 76)
-    local coord = label(infoRow, "Tu cuadricula: —", UDim2.new(1, -20, 0, 18),
-        UDim2.new(0, 12, 0, 6), Enum.Font.GothamBold, 16, Color3.fromRGB(140, 195, 255))
+    local infoRow = row(p, 92)
+    local coord = label(infoRow, "Tu cuadricula: —", UDim2.new(1, -20, 0, 24),
+        UDim2.new(0, 14, 0, 8), Enum.Font.GothamBold, 19, Color3.fromRGB(140, 195, 255))
     local status = label(infoRow, "Parate donde quieres construir y toca un boton. Gasta dinero del juego.",
-        UDim2.new(1, -20, 0, 28), UDim2.new(0, 12, 0, 26), Enum.Font.Gotham, 14,
+        UDim2.new(1, -20, 0, 44), UDim2.new(0, 14, 0, 38), Enum.Font.Gotham, 17,
         Color3.fromRGB(255, 220, 150))
     status.TextWrapped = true
     task.spawn(function()
@@ -408,7 +400,7 @@ do
     -- Foto del diseno: cuadritos de colores vistos desde arriba.
     local function preview(parent, design)
         local box = Instance.new("Frame")
-        box.Size = UDim2.new(0, 210, 0, 140); box.Position = UDim2.new(0, 10, 0, 10)
+        box.Size = UDim2.new(0, 260, 0, 170); box.Position = UDim2.new(0, 10, 0, 10)
         box.BackgroundColor3 = Color3.fromRGB(8, 18, 40); box.BorderSizePixel = 0
         box.Parent = parent; corner(box, 8); stroke(box)
         local minX, minZ, maxX, maxZ = math.huge, math.huge, -math.huge, -math.huge
@@ -418,9 +410,9 @@ do
             maxZ = math.max(maxZ, part[3] + part[5] - 1)
         end
         local cols, rows = maxX - minX + 1, maxZ - minZ + 1
-        local cell = math.min(198 / cols, 128 / rows)
-        local ox = (210 - cell * cols) / 2
-        local oz = (140 - cell * rows) / 2
+        local cell = math.min(248 / cols, 158 / rows)
+        local ox = (260 - cell * cols) / 2
+        local oz = (170 - cell * rows) / 2
         for _, part in ipairs(design.parts) do
             for dx = 0, part[4] - 1 do
                 for dz = 0, part[5] - 1 do
@@ -434,45 +426,45 @@ do
             end
         end
     end
-    local leyenda = row(p, 66)
+    local leyenda = row(p, 80)
     local ll = label(leyenda, "★ DISENOS: la foto es como va a quedar visto desde arriba.\nAzul piscina, celeste ninos, gris camino, verde pasto, amarillo escaleras.",
-        UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 2), Enum.Font.GothamBold, 14,
+        UDim2.new(1, -20, 1, 0), UDim2.new(0, 12, 0, 2), Enum.Font.GothamBold, 17,
         Color3.fromRGB(140, 195, 255))
     ll.TextWrapped = true
     for _, design in ipairs(DESIGNS) do
         local pieces = designPieces(design)
-        local f = row(p, 160)
+        local f = row(p, 190)
         preview(f, design)
-        label(f, design.name, UDim2.new(1, -240, 0, 28), UDim2.new(0, 232, 0, 10),
-            Enum.Font.GothamBold, 19, Color3.fromRGB(255, 255, 255))
-        local dl = label(f, design.desc, UDim2.new(1, -240, 0, 48), UDim2.new(0, 232, 0, 42),
-            Enum.Font.Gotham, 14, Color3.fromRGB(170, 190, 225))
+        label(f, design.name, UDim2.new(1, -292, 0, 34), UDim2.new(0, 282, 0, 12),
+            Enum.Font.GothamBold, 23, Color3.fromRGB(255, 255, 255))
+        local dl = label(f, design.desc, UDim2.new(1, -292, 0, 62), UDim2.new(0, 282, 0, 52),
+            Enum.Font.Gotham, 17, Color3.fromRGB(170, 190, 225))
         dl.TextWrapped = true; dl.TextYAlignment = Enum.TextYAlignment.Top
         label(f, pieces .. " piezas  |  Dinero aprox: $" .. (pieces * 25),
-            UDim2.new(1, -380, 0, 24), UDim2.new(0, 232, 0, 118),
-            Enum.Font.GothamBold, 15, Color3.fromRGB(255, 220, 150))
-        local b = button(f, "Construir", UDim2.new(0, 128, 0, 50), UDim2.new(1, -140, 0, 98),
+            UDim2.new(1, -452, 0, 28), UDim2.new(0, 282, 0, 150),
+            Enum.Font.GothamBold, 18, Color3.fromRGB(255, 220, 150))
+        local b = button(f, "Construir", UDim2.new(0, 152, 0, 58), UDim2.new(1, -164, 0, 122),
             Color3.fromRGB(60, 140, 255))
         b.MouseButton1Click:Connect(function()
             build(design.name, designItems(design))
         end)
     end
 
-    local stopRow = row(p, 58)
-    label(stopRow, "Parar construccion", UDim2.new(1, -132, 1, 0), UDim2.new(0, 12, 0, 0),
-        Enum.Font.GothamBold, 16)
-    local stopBtn = button(stopRow, "Parar", UDim2.new(0, 112, 0, 42), UDim2.new(1, -122, 0, 8),
+    local stopRow = row(p, 68)
+    label(stopRow, "Parar construccion", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 19)
+    local stopBtn = button(stopRow, "Parar", UDim2.new(0, 128, 0, 50), UDim2.new(1, -138, 0, 9),
         Color3.fromRGB(150, 60, 60))
     stopBtn.MouseButton1Click:Connect(function() S.stopBuild = true end)
 
     -- BORRAR TODO: remote verificado BuildAction("deleteMany", {instancias}).
     do
-        local f = row(p, 92)
+        local f = row(p, 108)
         local l = label(f, "BORRAR TODO MI PARQUE\nBorra todas tus piezas. No se puede deshacer.",
-            UDim2.new(1, -120, 1, 0), UDim2.new(0, 12, 0, 4), Enum.Font.GothamBold, 15,
+            UDim2.new(1, -156, 1, 0), UDim2.new(0, 14, 0, 4), Enum.Font.GothamBold, 18,
             Color3.fromRGB(255, 150, 150))
         l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Center
-        local b = button(f, "Borrar todo", UDim2.new(0, 96, 0, 44), UDim2.new(1, -106, 0, 13),
+        local b = button(f, "Borrar todo", UDim2.new(0, 128, 0, 56), UDim2.new(1, -140, 0, 26),
             Color3.fromRGB(180, 50, 50))
         b.TextSize = 17
         local armedAt = 0
@@ -525,10 +517,10 @@ do
         end)
     end
 
-    local codeRow = row(p, 58)
-    label(codeRow, "Canjear codigo RELEASE", UDim2.new(1, -132, 1, 0), UDim2.new(0, 12, 0, 0),
-        Enum.Font.GothamBold, 16)
-    local codeBtn = button(codeRow, "Canjear", UDim2.new(0, 112, 0, 42), UDim2.new(1, -122, 0, 8),
+    local codeRow = row(p, 68)
+    label(codeRow, "Canjear codigo RELEASE", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 19)
+    local codeBtn = button(codeRow, "Canjear", UDim2.new(0, 128, 0, 50), UDim2.new(1, -138, 0, 9),
         Color3.fromRGB(60, 140, 255))
     codeBtn.MouseButton1Click:Connect(function()
         status.Text = "Canjeando RELEASE..."
@@ -574,18 +566,18 @@ do
     toggle(p, "Atravesar paredes (noclip)", "noclip")
     toggle(p, "Fullbright (sin sombras oscuras)", "fullbright", function(on) applyFullbright(on) end)
     toggle(p, "FPS boost (menos graficos)", "fpsBoost", function(on) applyFps(on) end)
-    local sf = row(p, 58)
-    label(sf, "Ir al spawn", UDim2.new(1, -132, 1, 0), UDim2.new(0, 12, 0, 0), Enum.Font.GothamBold, 16)
-    local sb = button(sf, "Ir", UDim2.new(0, 104, 0, 42), UDim2.new(1, -114, 0, 8))
+    local sf = row(p, 68)
+    label(sf, "Ir al spawn", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0), Enum.Font.GothamBold, 19)
+    local sb = button(sf, "Ir", UDim2.new(0, 120, 0, 50), UDim2.new(1, -130, 0, 9))
     sb.MouseButton1Click:Connect(function()
         local _, root = hum()
         local sp = workspace:FindFirstChildOfClass("SpawnLocation")
         if root and sp then root.CFrame = sp.CFrame + Vector3.new(0, 4, 0) end
     end)
-    local f = row(p, 58)
-    label(f, "Ir al jugador más cercano", UDim2.new(1, -132, 1, 0), UDim2.new(0, 12, 0, 0),
-        Enum.Font.GothamBold, 16)
-    local b = button(f, "Ir", UDim2.new(0, 104, 0, 42), UDim2.new(1, -114, 0, 8))
+    local f = row(p, 68)
+    label(f, "Ir al jugador más cercano", UDim2.new(1, -150, 1, 0), UDim2.new(0, 12, 0, 0),
+        Enum.Font.GothamBold, 19)
+    local b = button(f, "Ir", UDim2.new(0, 120, 0, 50), UDim2.new(1, -130, 0, 9))
     b.MouseButton1Click:Connect(function()
         local _, root = hum(); if not root then return end
         local best, bd = nil, math.huge
@@ -604,7 +596,7 @@ do
     local p = page("Info")
     local f = row(p, 520)
     local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con la Piscina 5x5 para ver que quede donde quieres.\n\n★ PARQUE AUTOMATICO construye todo junto: parate en un lugar vacio.\n\n★ AUTO RECOMPENSAS reclama solo las recompensas por tiempo jugado cuando esten listas.",
-        UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 15,
+        UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 18,
         Color3.fromRGB(220, 235, 255))
     l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Top
 end
@@ -614,7 +606,8 @@ do
     local names = { "Inicio", "Auto", "Jugador", "Info" }
     local btns = {}
     for i, n in ipairs(names) do
-        local b = button(main, n, UDim2.new(0, 150, 0, 52), UDim2.new(0, 10, 0, 112 + (i - 1) * 62))
+        local b = button(main, n, UDim2.new(0, 186, 0.12, 0), UDim2.new(0, 12, 0.28 + (i - 1) * 0.145, 0))
+        b.TextSize = 21
         btns[n] = b
         b.MouseButton1Click:Connect(function()
             S.tab = n
