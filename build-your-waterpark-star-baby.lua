@@ -52,8 +52,8 @@ local function button(parent, text, size, pos, bg)
 end
 
 local main = Instance.new("Frame")
--- Casi pantalla completa por escala (telefono acostado): sin limite en pixeles.
-main.Size = UDim2.new(0.96, 0, 0.92, 0)
+-- Ventana mediana por escala: mas grande que la original, sin tapar todo.
+main.Size = UDim2.new(0.78, 0, 0.82, 0)
 main.AnchorPoint = Vector2.new(0.5, 0.5); main.Position = UDim2.new(0.5, 0, 0.5, 0)
 main.BackgroundColor3 = Color3.fromRGB(10, 14, 26); main.BorderSizePixel = 0
 main.Active = true; main.Draggable = true; main.Parent = gui
@@ -62,7 +62,7 @@ corner(main, 14); stroke(main, Color3.fromRGB(60, 140, 255), 0.3)
 -- Barra lateral
 do
     local side = Instance.new("Frame")
-    side.Size = UDim2.new(0, 210, 1, 0); side.BackgroundColor3 = Color3.fromRGB(8, 18, 40)
+    side.Size = UDim2.new(0, 180, 1, 0); side.BackgroundColor3 = Color3.fromRGB(8, 18, 40)
     side.BorderSizePixel = 0; side.Parent = main; corner(side, 14)
     label(side, "★", UDim2.new(1, 0, 0, 42), UDim2.new(0, 0, 0, 14), Enum.Font.GothamBold, 38,
         Color3.fromRGB(120, 180, 255), Enum.TextXAlignment.Center)
@@ -77,11 +77,11 @@ do
 end
 
 local content = Instance.new("Frame")
-content.Size = UDim2.new(1, -222, 1, -12); content.Position = UDim2.new(0, 216, 0, 6)
+content.Size = UDim2.new(1, -192, 1, -12); content.Position = UDim2.new(0, 186, 0, 6)
 content.BackgroundTransparency = 1; content.Parent = main
 
 local header = label(content, "INICIO", UDim2.new(0, 340, 0, 46), UDim2.new(0, 12, 0, 4),
-    Enum.Font.GothamBold, 34, Color3.fromRGB(255, 255, 255))
+    Enum.Font.GothamBold, 28, Color3.fromRGB(255, 255, 255))
 local sub = label(content, "Build Your WaterPark", UDim2.new(0, 380, 0, 24), UDim2.new(0, 12, 0, 52),
     Enum.Font.Gotham, 18, Color3.fromRGB(170, 190, 225))
 
@@ -99,11 +99,11 @@ do
     img.ScaleType = Enum.ScaleType.Fit; img.Parent = floatBtn
 end
 do
-    local minBtn = button(content, "—", UDim2.new(0, 52, 0, 52), UDim2.new(1, -118, 0, 8),
+    local minBtn = button(content, "—", UDim2.new(0, 44, 0, 44), UDim2.new(1, -100, 0, 8),
         Color3.fromRGB(50, 50, 50))
-    local closeBtn = button(content, "X", UDim2.new(0, 52, 0, 52), UDim2.new(1, -58, 0, 8),
+    local closeBtn = button(content, "X", UDim2.new(0, 44, 0, 44), UDim2.new(1, -50, 0, 8),
         Color3.fromRGB(255, 255, 255))
-    closeBtn.TextColor3 = Color3.fromRGB(0, 0, 0); closeBtn.TextSize = 24; minBtn.TextSize = 24
+    closeBtn.TextColor3 = Color3.fromRGB(0, 0, 0); closeBtn.TextSize = 20; minBtn.TextSize = 20
     minBtn.MouseButton1Click:Connect(function() main.Visible = false; floatBtn.Visible = true end)
     closeBtn.MouseButton1Click:Connect(function()
         if S.fullbright then applyFullbright(false) end
@@ -250,7 +250,7 @@ do
         if root and sp then root.CFrame = sp.CFrame + Vector3.new(0, 4, 0) end
     end)
     local guia = row(p, 330)
-    local gl = label(guia, "★ QUE HACER\n\n1. Prende Anti-AFK y Auto recompensas en Auto.\n2. Canjea el codigo RELEASE.\n3. Junta dinero dejando el juego abierto: los invitados pagan solos.\n4. Parate en un lugar vacio y usa Parque barato primero.\n5. Cuando tengas mas dinero usa Parque automatico.\n6. Pon restaurante a la salida de la piscina para ganar mas.\n7. No hagas tobogan gigante al principio: la ambulancia te quita dinero.",
+    local gl = label(guia, "★ QUE HACER\n\n1. Prende Anti-AFK y Auto recompensas en Auto.\n2. Canjea el codigo RELEASE.\n3. Junta dinero dejando el juego abierto: los invitados pagan solos.\n4. Parate en un lugar vacio y usa el Parque en L primero.\n5. Cuando tengas mas dinero usa un parque mas grande.\n6. Pon restaurante a la salida de la piscina para ganar mas.\n7. No hagas tobogan gigante al principio: la ambulancia te quita dinero.",
         UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 18,
         Color3.fromRGB(220, 235, 255))
     gl.TextWrapped = true; gl.TextYAlignment = Enum.TextYAlignment.Top
@@ -348,30 +348,22 @@ do
     -- ===== DISENOS: tarjetas con foto (vista de arriba) y dinero aprox =====
     -- Cada diseno: piezas {item, offsetX, offsetZ, ancho, alto} desde tu cuadricula.
     local DESIGNS = {
-        { name = "★ Parque barato", desc = "Parque completo y barato para empezar.",
-          parts = { {"PoolTile",0,0,4,3}, {"KiddiePool",5,0,2,2}, {"TilePath",0,-1,5,1},
-                    {"TallGrass",0,3,3,1}, {"TrussLadder",4,0,1,2} } },
-        { name = "★ Parque chico", desc = "Piscina, ninos, camino, pasto y escaleras.",
-          parts = { {"PoolTile",0,0,5,4}, {"KiddiePool",6,0,3,3}, {"TilePath",0,-1,8,1},
-                    {"TallGrass",0,4,5,2}, {"TrussLadder",5,0,1,4} } },
-        { name = "★ Parque mediano", desc = "Mas grande, para cuando ya ganas bien.",
-          parts = { {"PoolTile",0,0,8,5}, {"KiddiePool",10,0,3,3}, {"TilePath",0,-1,10,1},
-                    {"TallGrass",0,5,8,2}, {"TrussLadder",8,0,1,5} } },
-        { name = "★ Parque automatico", desc = "Todo junto, cuando tengas dinero. Parate en lugar vacio.",
-          parts = { {"PoolTile",0,0,10,5}, {"KiddiePool",12,0,3,3}, {"TilePath",0,-1,12,1},
-                    {"TallGrass",0,6,10,2}, {"TrussLadder",10,0,1,5} } },
-        { name = "★ Parque grande", desc = "Piscina grande y zona de ninos amplia.",
-          parts = { {"PoolTile",0,0,12,6}, {"KiddiePool",14,0,4,4}, {"TilePath",0,-1,14,1},
-                    {"TallGrass",0,6,12,2}, {"TrussLadder",12,0,1,6} } },
-        { name = "★ Parque familiar", desc = "Zona de ninos enorme para familias.",
-          parts = { {"PoolTile",0,0,8,5}, {"KiddiePool",10,0,6,5}, {"TilePath",0,-1,14,1},
-                    {"TallGrass",0,5,10,2}, {"TrussLadder",8,0,1,5} } },
-        { name = "★ Parque con jardin", desc = "Mucho pasto bonito alrededor del parque.",
-          parts = { {"PoolTile",0,0,8,5}, {"KiddiePool",10,0,3,3}, {"TilePath",0,-1,12,1},
-                    {"TallGrass",0,5,12,4}, {"TrussLadder",8,0,1,5} } },
-        { name = "★ Parque de lujo", desc = "El mas grande de todos, para cuando tengas mucho dinero.",
-          parts = { {"PoolTile",0,0,15,8}, {"KiddiePool",17,0,6,5}, {"TilePath",0,-1,18,1},
-                    {"TallGrass",0,8,15,3}, {"TrussLadder",15,0,1,8} } },
+        { name = "★ Parque en L", desc = "Piscina en forma de L con ninos en la esquina y pasto atras.",
+          parts = { {"PoolTile",0,0,3,8}, {"PoolTile",3,5,6,3}, {"KiddiePool",5,0,3,3}, {"TilePath",0,-1,9,1}, {"TallGrass",0,8,6,2}, {"TrussLadder",3,0,1,3} } },
+        { name = "★ Parque borde de pasto", desc = "Piscina con borde de pasto completo alrededor, como parque de verdad.",
+          parts = { {"TallGrass",0,0,12,1}, {"TallGrass",0,7,12,1}, {"TallGrass",0,1,1,6}, {"TallGrass",11,1,1,6}, {"PoolTile",2,2,8,4}, {"KiddiePool",2,6,3,1}, {"TilePath",0,-1,12,1}, {"TrussLadder",10,2,1,4} } },
+        { name = "★ Parque anillo", desc = "Anillo de piscina con isla de pasto en medio y ninos adentro.",
+          parts = { {"PoolTile",0,0,12,2}, {"PoolTile",0,7,12,2}, {"PoolTile",0,2,2,5}, {"PoolTile",10,2,2,5}, {"TallGrass",4,3,4,3}, {"KiddiePool",2,3,2,3}, {"TilePath",0,-1,12,1}, {"TrussLadder",-1,2,1,4} } },
+        { name = "★ Dos piscinas en cruz", desc = "Dos piscinas unidas por un camino en cruz.",
+          parts = { {"PoolTile",0,0,6,5}, {"PoolTile",10,0,6,5}, {"TilePath",6,2,1,1}, {"TilePath",9,2,1,1}, {"TilePath",7,-2,2,9}, {"KiddiePool",0,6,4,3}, {"TallGrass",10,6,6,2}, {"TrussLadder",6,0,1,2}, {"TrussLadder",9,3,1,2} } },
+        { name = "★ Parque familiar", desc = "Zona de ninos separada por camino, cada quien su zona.",
+          parts = { {"PoolTile",0,0,9,6}, {"TilePath",9,0,2,9}, {"KiddiePool",11,0,6,5}, {"TilePath",0,-1,9,1}, {"TilePath",11,-1,6,1}, {"TallGrass",0,6,9,2}, {"TallGrass",11,5,6,2}, {"TrussLadder",-1,1,1,4} } },
+        { name = "★ Parque triple piscina", desc = "Tres piscinas de tamanos diferentes con caminos y jardin.",
+          parts = { {"PoolTile",0,0,10,6}, {"PoolTile",12,0,6,4}, {"KiddiePool",12,6,6,4}, {"TilePath",0,-1,18,1}, {"TilePath",10,0,2,10}, {"TallGrass",0,6,10,3}, {"TrussLadder",-1,1,1,5} } },
+        { name = "★ Parque jardin en cruz", desc = "Jardin grande con caminos en cruz y piscinas en las esquinas.",
+          parts = { {"PoolTile",0,0,7,5}, {"KiddiePool",11,0,5,4}, {"TallGrass",0,7,7,5}, {"TallGrass",11,7,5,5}, {"TilePath",7,0,4,12}, {"TilePath",0,5,7,2}, {"TilePath",11,4,5,3}, {"TrussLadder",-1,0,1,5} } },
+        { name = "★ Parque de lujo", desc = "Enorme: anillo con isla, ninos, jardin y caminos. Para mucho dinero.",
+          parts = { {"PoolTile",0,0,14,2}, {"PoolTile",0,9,14,2}, {"PoolTile",0,2,2,7}, {"PoolTile",12,2,2,7}, {"TallGrass",5,4,4,3}, {"KiddiePool",2,3,3,5}, {"PoolTile",9,3,3,5}, {"TilePath",0,-1,24,1}, {"TilePath",14,0,2,11}, {"KiddiePool",16,0,7,5}, {"TallGrass",16,6,7,4}, {"TrussLadder",-1,3,1,5}, {"TallGrass",0,11,14,2} } },
     }
     local PREVIEW_COLORS = {
         PoolTile = Color3.fromRGB(40, 130, 255),
@@ -400,7 +392,7 @@ do
     -- Foto del diseno: cuadritos de colores vistos desde arriba.
     local function preview(parent, design)
         local box = Instance.new("Frame")
-        box.Size = UDim2.new(0, 260, 0, 170); box.Position = UDim2.new(0, 10, 0, 10)
+        box.Size = UDim2.new(0, 220, 0, 140); box.Position = UDim2.new(0, 10, 0, 10)
         box.BackgroundColor3 = Color3.fromRGB(8, 18, 40); box.BorderSizePixel = 0
         box.Parent = parent; corner(box, 8); stroke(box)
         local minX, minZ, maxX, maxZ = math.huge, math.huge, -math.huge, -math.huge
@@ -410,9 +402,9 @@ do
             maxZ = math.max(maxZ, part[3] + part[5] - 1)
         end
         local cols, rows = maxX - minX + 1, maxZ - minZ + 1
-        local cell = math.min(248 / cols, 158 / rows)
-        local ox = (260 - cell * cols) / 2
-        local oz = (170 - cell * rows) / 2
+        local cell = math.min(208 / cols, 128 / rows)
+        local ox = (220 - cell * cols) / 2
+        local oz = (140 - cell * rows) / 2
         for _, part in ipairs(design.parts) do
             for dx = 0, part[4] - 1 do
                 for dz = 0, part[5] - 1 do
@@ -433,17 +425,17 @@ do
     ll.TextWrapped = true
     for _, design in ipairs(DESIGNS) do
         local pieces = designPieces(design)
-        local f = row(p, 190)
+        local f = row(p, 160)
         preview(f, design)
-        label(f, design.name, UDim2.new(1, -292, 0, 34), UDim2.new(0, 282, 0, 12),
-            Enum.Font.GothamBold, 23, Color3.fromRGB(255, 255, 255))
-        local dl = label(f, design.desc, UDim2.new(1, -292, 0, 62), UDim2.new(0, 282, 0, 52),
+        label(f, design.name, UDim2.new(1, -252, 0, 30), UDim2.new(0, 242, 0, 10),
+            Enum.Font.GothamBold, 20, Color3.fromRGB(255, 255, 255))
+        local dl = label(f, design.desc, UDim2.new(1, -252, 0, 54), UDim2.new(0, 242, 0, 44),
             Enum.Font.Gotham, 17, Color3.fromRGB(170, 190, 225))
         dl.TextWrapped = true; dl.TextYAlignment = Enum.TextYAlignment.Top
         label(f, pieces .. " piezas  |  Dinero aprox: $" .. (pieces * 25),
-            UDim2.new(1, -452, 0, 28), UDim2.new(0, 282, 0, 150),
+            UDim2.new(1, -392, 0, 26), UDim2.new(0, 242, 0, 122),
             Enum.Font.GothamBold, 18, Color3.fromRGB(255, 220, 150))
-        local b = button(f, "Construir", UDim2.new(0, 152, 0, 58), UDim2.new(1, -164, 0, 122),
+        local b = button(f, "Construir", UDim2.new(0, 132, 0, 50), UDim2.new(1, -144, 0, 100),
             Color3.fromRGB(60, 140, 255))
         b.MouseButton1Click:Connect(function()
             build(design.name, designItems(design))
@@ -595,7 +587,7 @@ end
 do
     local p = page("Info")
     local f = row(p, 520)
-    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con la Piscina 5x5 para ver que quede donde quieres.\n\n★ PARQUE AUTOMATICO construye todo junto: parate en un lugar vacio.\n\n★ AUTO RECOMPENSAS reclama solo las recompensas por tiempo jugado cuando esten listas.",
+    local l = label(f, "★ ORDEN PARA CONSTRUIR\n\n1. Tobogán corto y seguro primero.\n2. Piscina en la salida del tobogán.\n3. Restaurante en la salida: ahí gastan los invitados.\n4. Tobogán intermedio más grande.\n5. Lazy river.\n6. Turbo.\n7. GIANT hasta el final.\n\n★ Si el tobogán es muy loco viene la ambulancia y pierdes dinero: pruébalo tú primero.\n\nCódigo: RELEASE (boton en Auto). El dinero llega solo con los invitados, deja el Anti-AFK prendido.\n\n★ AUTO BUILD: parate donde quieres la piscina y toca el boton en Auto. Construye desde tu cuadricula y gasta dinero del juego. Prueba primero con el Parque en L para ver que quede donde quieres.\n\n★ Los parques se construyen completos de una: parate en un lugar vacio.\n\n★ AUTO RECOMPENSAS reclama solo las recompensas por tiempo jugado cuando esten listas.",
         UDim2.new(1, -24, 1, -12), UDim2.new(0, 12, 0, 8), Enum.Font.Gotham, 18,
         Color3.fromRGB(220, 235, 255))
     l.TextWrapped = true; l.TextYAlignment = Enum.TextYAlignment.Top
@@ -606,8 +598,8 @@ do
     local names = { "Inicio", "Auto", "Jugador", "Info" }
     local btns = {}
     for i, n in ipairs(names) do
-        local b = button(main, n, UDim2.new(0, 186, 0.12, 0), UDim2.new(0, 12, 0.28 + (i - 1) * 0.145, 0))
-        b.TextSize = 21
+        local b = button(main, n, UDim2.new(0, 156, 0.12, 0), UDim2.new(0, 12, 0.28 + (i - 1) * 0.145, 0))
+        b.TextSize = 18
         btns[n] = b
         b.MouseButton1Click:Connect(function()
             S.tab = n
