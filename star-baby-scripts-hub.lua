@@ -1999,6 +1999,12 @@ do
         [71600459831333] = "Street Life Remastered",
         [89490838554710] = "Wheelie District",
         [12355337193] = "Murderers VS Sheriffs DUELS",
+        [13771457545] = "Murderers VS Sheriffs DUELS",
+        [14195703130] = "Murderers VS Sheriffs DUELS",
+        [15385224902] = "Murderers VS Sheriffs DUELS",
+        [87333519612415] = "Murderers VS Sheriffs DUELS",
+        [89998471604139] = "Murderers VS Sheriffs DUELS",
+        [115422257980204] = "Murderers VS Sheriffs DUELS",
         [120413462077800] = "Steal with Spider Arms",
         [17625359962] = "RIVALS",
         [134649509355224] = "Snipe For Animals",
@@ -2053,8 +2059,19 @@ do
         local gn = normName(gname)
         -- Alias: el juego en espanol se llama "[trofeo] Rivales" y
         -- la fila "RIVALS"; sin esto salia Pedir script (2026-12-17).
-        local alias = { rivales = "RIVALS", rivals = "RIVALS" }
-        if alias[gn] then
+        local alias = { rivales = "RIVALS", rivals = "RIVALS",
+            duels = "Murderers VS Sheriffs DUELS",
+            ["murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
+            ["murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
+            ["duels murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
+            ["mvsd murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS" }
+        if string.find(gn, "murderers", 1, true)
+            and string.find(gn, "sheriffs", 1, true) then
+            -- El juego se llama "[DUELS] Murderers VS Sheriffs" o
+            -- "MVSD | Murderers VS Sheriffs Duels": el orden cambia
+            -- y la fila no queda contenida tal cual (2026-12-18).
+            info = findRow("Murderers VS Sheriffs DUELS")
+        elseif alias[gn] then
             info = findRow(alias[gn])
         elseif gn == "steal egg" then
             info = findRow("Sena Hub")
@@ -4566,6 +4583,12 @@ if not isKeyValid() then
                     [120413462077800] = true,
                     [121821824337864] = true,
                     [12355337193] = true,
+                    [13771457545] = true,
+                    [14195703130] = true,
+                    [15385224902] = true,
+                    [87333519612415] = true,
+                    [89998471604139] = true,
+                    [115422257980204] = true,
                     [71600459831333] = true,
                     [72216813649086] = true,
                     [89490838554710] = true,
