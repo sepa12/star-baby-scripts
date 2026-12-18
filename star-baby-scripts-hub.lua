@@ -2080,8 +2080,10 @@ do
             -- "[UPD] Bed Battles" y "Match - Bed Battles": la
             -- etiqueta/modo cambia el nombre (2026-12-18).
             info = findRow("Bed Battles")
-        elseif string.find(gn, "murderers", 1, true)
-            and string.find(gn, "sheriffs", 1, true) then
+        elseif (string.find(gn, "murderers", 1, true)
+            and string.find(gn, "sheriffs", 1, true))
+            or (string.find(gn, "asesinos", 1, true)
+            and string.find(gn, "oficiales", 1, true)) then
             -- El juego se llama "[DUELS] Murderers VS Sheriffs" o
             -- "MVSD | Murderers VS Sheriffs Duels": el orden cambia
             -- y la fila no queda contenida tal cual (2026-12-18).
