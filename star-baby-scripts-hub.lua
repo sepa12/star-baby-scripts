@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v55 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v56 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 55
+local HUB_VERSION = 56
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -92,7 +92,7 @@ local scriptsList = {
 scriptsList.games = {
     {name = "Keyboard Wars", desc = "#1 NUEVO | Auto Word Farm: completa palabras solo.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Keyboard-Wars-Auto-Word-Farm-232162"}, -- PlaceId 119355263204054; TheAuraFarmer, payload legible sin key verificado 2026-12-17, sin probar en juego; script propio STAR BABY borrado del hub por orden de Brandon 2026-12-17
     {name = "The Fortress", desc = "#2 NUEVO | Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
-    {name = "Pixel Blade", desc = "#3 NUEVO | SP Hub | Auto Farm, Kill Aura y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/as6cd0/SP_Hub/refs/heads/main/PixelBlade"}, -- PlaceId 18172550962; SP Hub verificado SIN KEY ScriptBlox, payload 200 2026-12-17; Bac0nHck anterior no abria: su libreria UI Airflow daba 404
+    {name = "Pixel Blade", desc = "#3 NUEVO | Generic Hub | Auto Farm, Kill Aura, Auto Dodge, Pesca y Quests.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/adnwack-hue/scripts/refs/heads/main/GPBHub.lua"}, -- PlaceId 18172550962; Generic Hub World 5 verificado SIN KEY ScriptBlox, payload 200 2026-12-17, obfuscado 2.8MB sin probar en juego; SP Hub anterior reemplazado a pedido de Brandon por uno mas completo
     {name = "Blade Ball", desc = "SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
     {name = "Throw An Egg Into Space", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
     {name = "Melt & Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
@@ -4759,4 +4759,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v55 cargado.")
+print("STAR BABY SCRIPTS Hub v56 cargado.")
