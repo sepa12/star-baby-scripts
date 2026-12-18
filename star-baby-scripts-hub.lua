@@ -1120,54 +1120,83 @@ do
     div.BackgroundTransparency = 0.88
     div.BorderSizePixel = 0
     div.Parent = sidebar
-    local ml = Instance.new("TextLabel")
-    ml.TextStrokeTransparency = 1
-    ml.Size = UDim2.new(1, -36, 0, 14)
-    ml.Position = UDim2.new(0, 20, 0, 74)
-    ml.BackgroundTransparency = 1
-    ml.Font = Enum.Font.GothamBold
-    ml.TextSize = 10
-    ml.TextColor3 = Color3.fromRGB(120, 120, 125)
-    ml.TextXAlignment = Enum.TextXAlignment.Left
-    ml.Text = "MAIN"
-    ml.Parent = sidebar
 end
-local navY = 82
-for _, n in ipairs(navNames) do
-    local b = Instance.new("TextButton")
-    b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -20, 0, 21)
-    b.Position = UDim2.new(0, 10, 0, navY)
-    b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
-b.BackgroundTransparency = 1
-    b.BorderSizePixel = 0
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 13
-    b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Text = T("nav_" .. string.lower(n))
-    b.TextXAlignment = Enum.TextXAlignment.Left
-    b.Parent = sidebar
-    local pad = Instance.new("UIPadding")
-    pad.PaddingLeft = UDim.new(0, 12)
-    pad.Parent = b
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 8)
-    c.Parent = b
-    local s = Instance.new("UIStroke")
-    s.Color = Color3.fromRGB(255, 255, 255)
-    s.Thickness = 1
-    s.Transparency = 0.85
-    s.Parent = b
-    local accent = Instance.new("Frame")
-    accent.Name = "Accent"
-    accent.Size = UDim2.new(0, 3, 0, 18)
-    accent.Position = UDim2.new(0, 2, 0.5, -9)
-    accent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    accent.BorderSizePixel = 0
-    accent.Visible = false
-    accent.Parent = b
-    navBtns[n] = b
-    navY = navY + 22
+-- Navegacion desplazable como Sena (Brandon 2026-12-18): botones anchos
+-- en un ScrollingFrame, secciones MAIN/COMUNIDAD/EXTRA, rayita fina a la
+-- derecha SIN tapar el texto (los botones dejan 12px libres a la derecha
+-- y la barra mide 3px pegada al borde). Usuario fijo abajo.
+local navScroll = Instance.new("ScrollingFrame")
+navScroll.Name = "NavScroll"
+navScroll.Size = UDim2.new(1, 0, 1, -112)
+navScroll.Position = UDim2.new(0, 0, 0, 68)
+navScroll.BackgroundTransparency = 1
+navScroll.BorderSizePixel = 0
+navScroll.ScrollBarThickness = 3
+navScroll.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+navScroll.ScrollBarImageTransparency = 0.35
+navScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+navScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+navScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+navScroll.Parent = sidebar
+do
+    local sections = {
+        {"MAIN", {"Inicio", "Scripts", "Juegos", "Favoritos"}},
+        {"COMUNIDAD", {"Sugerencias", "Chat"}},
+        {"EXTRA", {"Info", "Canciones"}},
+    }
+    local navY = 4
+    for _, sec in ipairs(sections) do
+        local ml = Instance.new("TextLabel")
+        ml.TextStrokeTransparency = 1
+        ml.Size = UDim2.new(1, -28, 0, 14)
+        ml.Position = UDim2.new(0, 14, 0, navY)
+        ml.BackgroundTransparency = 1
+        ml.Font = Enum.Font.GothamBold
+        ml.TextSize = 10
+        ml.TextColor3 = Color3.fromRGB(120, 120, 125)
+        ml.TextXAlignment = Enum.TextXAlignment.Left
+        ml.Text = sec[1]
+        ml.Parent = navScroll
+        navY = navY + 18
+        for _, n in ipairs(sec[2]) do
+            local b = Instance.new("TextButton")
+            b.TextStrokeTransparency = 1
+            b.Size = UDim2.new(1, -20, 0, 30)
+            b.Position = UDim2.new(0, 8, 0, navY)
+            b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+            b.BackgroundTransparency = 1
+            b.BorderSizePixel = 0
+            b.Font = Enum.Font.GothamBold
+            b.TextSize = 13
+            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.Text = T("nav_" .. string.lower(n))
+            b.TextXAlignment = Enum.TextXAlignment.Left
+            b.Parent = navScroll
+            local pad = Instance.new("UIPadding")
+            pad.PaddingLeft = UDim.new(0, 12)
+            pad.Parent = b
+            local c = Instance.new("UICorner")
+            c.CornerRadius = UDim.new(0, 8)
+            c.Parent = b
+            local st = Instance.new("UIStroke")
+            st.Color = Color3.fromRGB(255, 255, 255)
+            st.Thickness = 1
+            st.Transparency = 0.85
+            st.Parent = b
+            local accent = Instance.new("Frame")
+            accent.Name = "Accent"
+            accent.Size = UDim2.new(0, 3, 0, 22)
+            accent.Position = UDim2.new(0, 2, 0.5, -11)
+            accent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            accent.BorderSizePixel = 0
+            accent.Visible = false
+            accent.Parent = b
+            navBtns[n] = b
+            navY = navY + 34
+        end
+        navY = navY + 6
+    end
+    navScroll.CanvasSize = UDim2.new(0, 0, 0, navY + 4)
 end
 
 -- Parte baja de la barra lateral: comunidad
