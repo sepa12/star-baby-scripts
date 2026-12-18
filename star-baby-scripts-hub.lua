@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v57 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v58 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -257,7 +257,8 @@ loadUserData()
 scriptsList.LANGS = {
     es = {
         nav_inicio = "Inicio", nav_scripts = "Scripts", nav_juegos = "Juegos",
-        nav_favoritos = "Favoritos", nav_sugerencias = "Sugerencias", nav_chat = "Chat", nav_info = "Info",
+        nav_favoritos = "Favoritos", nav_sugerencias = "Sugerencias", nav_chat = "Chat", nav_info = "Info", nav_canciones = "Canciones",
+        view_Canciones_t = "CANCIONES", view_Canciones_s = "Musica belica y alucin",
         view_Inicio_t = "INICIO", view_Inicio_s = "Información del usuario",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponibles",
         sae_only = "Solo para Steal an Egg",
@@ -371,7 +372,8 @@ scriptsList.LANGS = {
     },
     pt = {
         nav_inicio = "Início", nav_scripts = "Scripts", nav_juegos = "Jogos",
-        nav_favoritos = "Favoritos", nav_sugerencias = "Sugestões", nav_chat = "Chat", nav_info = "Info",
+        nav_favoritos = "Favoritos", nav_sugerencias = "Sugestões", nav_chat = "Chat", nav_info = "Info", nav_canciones = "Musicas",
+        view_Canciones_t = "MUSICAS", view_Canciones_s = "Player de musica",
         view_Inicio_t = "INÍCIO", view_Inicio_s = "Informações do usuário",
         view_Scripts_t = "SCRIPTS", view_Scripts_s = "Scripts disponíveis",
         sae_only = "Somente para Steal an Egg",
@@ -1108,7 +1110,7 @@ end
 -- El ultimo termina en 244 y el bloque de abajo (★ STAR BABY) empieza en
 -- 248: quedan 4px libres. Azul oscuro (REDISENO azul 2026-12-11), con
 -- borde azul fino. Texto 13 para que se lea bien en el telefono.
-local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Chat", "Info"}
+local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Chat", "Info", "Canciones"}
 local navBtns = {}
 do
     local div = Instance.new("Frame")
@@ -3568,6 +3570,147 @@ do
     end)
 end
 
+
+-- Panel CANCIONES (Brandon 2026-12-18): reproductor dentro del hub,
+-- misma plantilla/tamano, foto de referencia solo de idea.
+do
+    local M={}
+    M.panel = Instance.new("Frame")
+    M.panel.Size = UDim2.new(1, -36, 1, -124); M.panel.Position = UDim2.new(0, 18, 0, 80)
+    M.panel.BackgroundColor3 = Color3.fromRGB(16,16,19); M.panel.BackgroundTransparency = 0.35
+    M.panel.BorderSizePixel = 0; M.panel.Visible = false; M.panel.Parent = content
+    M.pc = Instance.new("UICorner"); M.pc.CornerRadius = UDim.new(0,12); M.pc.Parent = M.panel
+    M.ps = Instance.new("UIStroke"); M.ps.Color = Color3.fromRGB(255,255,255); M.ps.Transparency = 0.85; M.ps.Parent = M.panel
+    scriptsList.musicPanel = M.panel
+    M.songs = {
+        {name="Peso Pluma Corridos", id="72538646855770"},{name="SALMO 5 Corrido Tumbado", id="139420302652345"},
+        {name="A Mi No Me Da Miedo Belico", id="73497890080763"},{name="EL F150 Y EL PLOMO", id="71677306230556"},
+        {name="MANADA DE UNO Belico", id="127053107000790"},{name="50 Por Los Radios", id="114876298302622"},
+        {name="Nadie Creia En Mi Tumbado", id="108797659765707"},{name="Doble Vida Tumbado", id="107557865132607"},
+        {name="Desde Abajo y Sin Miedo", id="138684633911210"},{name="Corrido Del 18", id="87709332877745"},
+        {name="El Corrido De Los Perez", id="106825867703341"},{name="Trofeo en la vitrina", id="109603300337880"},
+        {name="Maleante", id="126337801814401"},{name="Maleante Bendecido", id="105941434636776"},
+        {name="PACAS Y VERDES", id="122963950880930"},{name="Olimpo", id="89046302107348"},
+        {name="Gigachad Phonk", id="134366188285514"},{name="Metamorphosis Phonk", id="15689451063"},
+        {name="Brazilian Phonk Fiesta", id="125498129824026"},
+    }
+    M.sound = Instance.new("Sound"); M.sound.Volume = 0.7; M.sound.Parent = M.panel
+    M.cur, M.shuffle, M.repeatOne = 0, false, false
+    local function lbl(txt,x,y,w,h,size,bold,align)
+        local l=Instance.new("TextLabel"); l.TextStrokeTransparency=1; l.Size=UDim2.new(0,w,0,h); l.Position=UDim2.new(0,x,0,y)
+        l.BackgroundTransparency=1; l.Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham; l.TextSize=size
+        l.TextColor3=Color3.fromRGB(255,255,255); l.Text=txt; l.TextXAlignment=align or Enum.TextXAlignment.Left; l.TextTruncate=Enum.TextTruncate.AtEnd; l.Parent=M.panel; return l
+    end
+    local function btn(txt,x,y,w,h,parent)
+        local b=Instance.new("TextButton"); b.TextStrokeTransparency=1; b.Size=UDim2.new(0,w,0,h); b.Position=UDim2.new(0,x,0,y)
+        b.BackgroundColor3=Color3.fromRGB(38,38,42); b.BackgroundTransparency=0.25; b.BorderSizePixel=0
+        b.Font=Enum.Font.GothamBold; b.TextSize=12; b.TextColor3=Color3.fromRGB(255,255,255); b.Text=txt; b.Parent=parent or M.panel
+        local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,8); c.Parent=b; return b
+    end
+    lbl("Reproduciendo:",16,10,300,16,11,false)
+    M.nowName = lbl("Elige una cancion",16,26,420,24,17,true)
+    M.barBg = Instance.new("Frame"); M.barBg.Size=UDim2.new(1,-32,0,6); M.barBg.Position=UDim2.new(0,16,0,58)
+    M.barBg.BackgroundColor3=Color3.fromRGB(60,60,66); M.barBg.BorderSizePixel=0; M.barBg.Parent=M.panel
+    M.bc=Instance.new("UICorner"); M.bc.CornerRadius=UDim.new(0,3); M.bc.Parent=M.barBg
+    M.bar = Instance.new("Frame"); M.bar.Size=UDim2.new(0,0,1,0); M.bar.BackgroundColor3=Color3.fromRGB(255,255,255); M.bar.BorderSizePixel=0; M.bar.Parent=M.barBg
+    M.bc2=Instance.new("UICorner"); M.bc2.CornerRadius=UDim.new(0,3); M.bc2.Parent=M.bar
+    M.timeL = lbl("0:00",16,66,60,14,11,false)
+    M.timeR = lbl("0:00",0,66,60,14,11,false,Enum.TextXAlignment.Right); M.timeR.Position=UDim2.new(1,-76,0,66)
+    M.shBtn=btn("Aleatorio",16,84,86,28); M.prevBtn=btn("|<",110,84,44,28)
+    M.playBtn=btn("Play",162,84,70,28); M.nextBtn=btn(">|",240,84,44,28)
+    M.repBtn=btn("Repetir",292,84,76,28); M.volBtn=btn("Vol 70%",376,84,76,28)
+    M.search=Instance.new("TextBox"); M.search.Size=UDim2.new(0.55,-8,0,28); M.search.Position=UDim2.new(0,16,0,120)
+    M.search.BackgroundColor3=Color3.fromRGB(38,38,42); M.search.BackgroundTransparency=0.25; M.search.BorderSizePixel=0
+    M.search.Font=Enum.Font.Gotham; M.search.TextSize=12; M.search.TextColor3=Color3.fromRGB(255,255,255); M.search.Text=""
+    M.search.PlaceholderText="Cantante o cancion + Enter"; M.search.ClearTextOnFocus=false; M.search.Parent=M.panel
+    M.sc=Instance.new("UICorner"); M.sc.CornerRadius=UDim.new(0,8); M.sc.Parent=M.search
+    M.idBox=Instance.new("TextBox"); M.idBox.Size=UDim2.new(0.30,-8,0,28); M.idBox.Position=UDim2.new(0.55,8,0,120)
+    M.idBox.BackgroundColor3=Color3.fromRGB(38,38,42); M.idBox.BackgroundTransparency=0.25; M.idBox.BorderSizePixel=0
+    M.idBox.Font=Enum.Font.Gotham; M.idBox.TextSize=12; M.idBox.TextColor3=Color3.fromRGB(255,255,255); M.idBox.Text=""
+    M.idBox.PlaceholderText="Pega ID"; M.idBox.ClearTextOnFocus=false; M.idBox.Parent=M.panel
+    M.ic=Instance.new("UICorner"); M.ic.CornerRadius=UDim.new(0,8); M.ic.Parent=M.idBox
+    M.addBtn=btn("+",0,120,40,28); M.addBtn.Position=UDim2.new(1,-56,0,120)
+    M.list=Instance.new("ScrollingFrame"); M.list.Size=UDim2.new(1,-32,1,-168); M.list.Position=UDim2.new(0,16,0,156)
+    M.list.BackgroundTransparency=1; M.list.BorderSizePixel=0; M.list.ScrollBarThickness=5; M.list.CanvasSize=UDim2.new(0,0,0,0)
+    M.list.AutomaticCanvasSize=Enum.AutomaticSize.Y; M.list.Parent=M.panel
+    M.lay=Instance.new("UIListLayout"); M.lay.Padding=UDim.new(0,6); M.lay.Parent=M.list
+    local function fmt(t) t=math.max(0,math.floor(t or 0)); return string.format("%d:%02d",math.floor(t/60),t%60) end
+    local playSong
+    local function addRow(name,id,idx)
+        local row=Instance.new("Frame"); row.Size=UDim2.new(1,-8,0,34); row.BackgroundColor3=Color3.fromRGB(38,38,42)
+        row.BackgroundTransparency=0.35; row.BorderSizePixel=0; row.Parent=M.list
+        local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,8); c.Parent=row
+        local l=Instance.new("TextLabel"); l.TextStrokeTransparency=1; l.Size=UDim2.new(1,-110,1,0); l.Position=UDim2.new(0,12,0,0)
+        l.BackgroundTransparency=1; l.Font=Enum.Font.GothamBold; l.TextSize=12; l.TextColor3=Color3.fromRGB(255,255,255)
+        l.Text=name; l.TextXAlignment=Enum.TextXAlignment.Left; l.TextTruncate=Enum.TextTruncate.AtEnd; l.Parent=row
+        local b=btn("Play",0,4,76,26,row); b.Position=UDim2.new(1,-88,0,4)
+        b.MouseButton1Click:Connect(function() playSong(name,id,idx) end)
+        return row
+    end
+    playSong=function(name,id,idx)
+        M.cur=idx or 0; M.sound.SoundId="rbxassetid://"..tostring(id); M.sound.TimePosition=0; M.sound:Play()
+        M.nowName.Text=name; M.playBtn.Text="Pausa"
+    end
+    for i,song in ipairs(M.songs) do addRow(song.name,song.id,i) end
+    local function step(dir)
+        if #M.songs==0 then return end
+        local n
+        if M.shuffle then n=math.random(1,#M.songs) else n=((M.cur-1+dir)%#M.songs)+1 end
+        playSong(songs[n].name,songs[n].id,n)
+    end
+    M.playBtn.MouseButton1Click:Connect(function()
+        if M.sound.SoundId=="" then step(1)
+        elseif M.sound.IsPlaying then M.sound:Pause(); M.playBtn.Text="Play"
+        else M.sound:Resume(); M.playBtn.Text="Pausa" end
+    end)
+    M.prevBtn.MouseButton1Click:Connect(function() step(-1) end)
+    M.nextBtn.MouseButton1Click:Connect(function() step(1) end)
+    M.shBtn.MouseButton1Click:Connect(function() M.shuffle=not shuffle; M.shBtn.Text=M.shuffle and "Aleatorio ON" or "Aleatorio" end)
+    M.repBtn.MouseButton1Click:Connect(function() M.repeatOne=not repeatOne; M.repBtn.Text=M.repeatOne and "Repetir ON" or "Repetir" end)
+    M.volBtn.MouseButton1Click:Connect(function()
+        local v=M.sound.Volume+0.15; if v>1.01 then v=0.1 end; M.sound.Volume=v; M.volBtn.Text="Vol "..math.floor(v*100).."%"
+    end)
+    M.sound.Ended:Connect(function()
+        if M.repeatOne then M.sound.TimePosition=0; M.sound:Play() else step(1) end
+    end)
+    M.addBtn.MouseButton1Click:Connect(function()
+        local id=M.idBox.Text:gsub("%D",""); if id=="" then return end
+        table.insert(M.songs,{name="Cancion "..id,id=id}); addRow("Cancion "..id,id,#M.songs); playSong("Cancion "..id,id,#M.songs)
+    end)
+    M.search.FocusLost:Connect(function(enter)
+        if not enter or M.search.Text=="" then return end
+        local q=M.search.Text; M.nowName.Text="Buscando: "..q
+        task.spawn(function()
+            local ok,err=pcall(function()
+                local HttpService=game:GetService("HttpService")
+                local enc=HttpService:UrlEncode(q)
+                local data=HttpService:JSONDecode(game:HttpGet("https://catalog.roblox.com/v1/search/items?category=Audio&limit=12&keyword="..enc))
+                local found=0
+                for _,item in ipairs(data.data or {}) do
+                    local id=tostring(item.id); local name="Audio "..id
+                    pcall(function()
+                        local d=HttpService:JSONDecode(game:HttpGet("https://economy.roblox.com/v2/assets/"..id.."/details"))
+                        if d.Name then name=d.Name end
+                    end)
+                    found=found+1; addRow(name,id,0)
+                end
+                M.nowName.Text=found>0 and (found.." resultados: "..q) or "Sin resultados: "..q
+            end)
+            if not ok then M.nowName.Text="No se pudo buscar" end
+        end)
+    end)
+    task.spawn(function()
+        while M.panel.Parent do
+            if M.panel.Visible then
+                local len=M.sound.TimeLength or 0; local pos=M.sound.TimePosition or 0
+                M.timeL.Text=fmt(pos); M.timeR.Text=fmt(len)
+                M.bar.Size=UDim2.new(len>0 and math.min(1,pos/len) or 0,0,1,0)
+            end
+            task.wait(0.5)
+        end
+    end)
+end
+
 -- Encabezados de cada vista: ahora salen de LANGS (T("view_" .. view .. "_t") / T("view_" .. view .. "_s")).
 local function setView(view)
     scriptsList.setView = setView
@@ -3604,6 +3747,7 @@ local function setView(view)
     -- siempre que se cambia de vista)
     ownerPanel.Visible = false
     ownerLockFrame.Visible = false
+    if scriptsList.musicPanel then scriptsList.musicPanel.Visible = (view == "Canciones") end
     if view == "Inicio" then
         listScroll.Visible = false
         searchFrame.Visible = false
@@ -3645,6 +3789,13 @@ local function setView(view)
         infoPanel.Visible = true
         scriptsList.chatPanel.Visible = false
         infoScriptsValue.Text = tostring(#scriptsList)
+    elseif view == "Canciones" then
+        listScroll.Visible = false
+        searchFrame.Visible = false
+        homePanel.Visible = false
+        suggPanel.Visible = false
+        infoPanel.Visible = false
+        scriptsList.chatPanel.Visible = false
     elseif view == "Chat" then
         listScroll.Visible = false
         searchFrame.Visible = false
@@ -4790,4 +4941,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v57 cargado.")
+print("STAR BABY SCRIPTS Hub v58 cargado.")
