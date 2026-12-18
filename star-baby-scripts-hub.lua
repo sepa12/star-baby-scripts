@@ -943,8 +943,8 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(0.78, 14, 1, 0)
-    bg.Position = UDim2.new(0.22, -14, 0, 0)
+    bg.Size = UDim2.new(0.76, 14, 1, 0)
+    bg.Position = UDim2.new(0.24, -14, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
@@ -960,8 +960,8 @@ do
     bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(0.78, 14, 1, 0)
-    veil.Position = UDim2.new(0.22, -14, 0, 0)
+    veil.Size = UDim2.new(0.76, 14, 1, 0)
+    veil.Position = UDim2.new(0.24, -14, 0, 0)
     veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     veil.BackgroundTransparency = 0.25
     veil.BorderSizePixel = 0
@@ -1009,7 +1009,7 @@ end
 
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0.22, 0, 1, 0)
+sidebar.Size = UDim2.new(0.24, 0, 1, 0)
 sidebar.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
 sidebar.BackgroundTransparency = 0
 sidebar.BorderSizePixel = 0
@@ -1132,12 +1132,12 @@ do
     ml.Text = "MAIN"
     ml.Parent = sidebar
 end
-local navY = 86
+local navY = 82
 for _, n in ipairs(navNames) do
     local b = Instance.new("TextButton")
     b.TextStrokeTransparency = 1
-    b.Size = UDim2.new(1, -32, 0, 23)
-    b.Position = UDim2.new(0, 16, 0, navY)
+    b.Size = UDim2.new(1, -20, 0, 21)
+    b.Position = UDim2.new(0, 10, 0, navY)
     b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 b.BackgroundTransparency = 1
     b.BorderSizePixel = 0
@@ -1167,7 +1167,7 @@ b.BackgroundTransparency = 1
     accent.Visible = false
     accent.Parent = b
     navBtns[n] = b
-    navY = navY + 25
+    navY = navY + 22
 end
 
 -- Parte baja de la barra lateral: comunidad
@@ -1221,8 +1221,8 @@ end
 
 -- ---------- Area de contenido (derecha) ----------
 local content = Instance.new("Frame")
-content.Size = UDim2.new(0.78, 0, 1, 0)
-content.Position = UDim2.new(0.22, 0, 0, 0)
+content.Size = UDim2.new(0.76, 0, 1, 0)
+content.Position = UDim2.new(0.24, 0, 0, 0)
 content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
