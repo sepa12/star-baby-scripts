@@ -943,8 +943,8 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(0.76, 14, 1, 0)
-    bg.Position = UDim2.new(0.24, -14, 0, 0)
+    bg.Size = UDim2.new(0.74, 14, 1, 0)
+    bg.Position = UDim2.new(0.26, -14, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
@@ -960,8 +960,8 @@ do
     bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(0.76, 14, 1, 0)
-    veil.Position = UDim2.new(0.24, -14, 0, 0)
+    veil.Size = UDim2.new(0.74, 14, 1, 0)
+    veil.Position = UDim2.new(0.26, -14, 0, 0)
     veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     veil.BackgroundTransparency = 0.25
     veil.BorderSizePixel = 0
@@ -1009,7 +1009,7 @@ end
 
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0.24, 0, 1, 0)
+sidebar.Size = UDim2.new(0.26, 0, 1, 0)
 sidebar.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
 sidebar.BackgroundTransparency = 0
 sidebar.BorderSizePixel = 0
@@ -1161,13 +1161,13 @@ do
         for _, n in ipairs(sec[2]) do
             local b = Instance.new("TextButton")
             b.TextStrokeTransparency = 1
-            b.Size = UDim2.new(1, -20, 0, 30)
+            b.Size = UDim2.new(1, -20, 0, 36)
             b.Position = UDim2.new(0, 8, 0, navY)
             b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
             b.BackgroundTransparency = 1
             b.BorderSizePixel = 0
             b.Font = Enum.Font.GothamBold
-            b.TextSize = 13
+            b.TextSize = 16
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = T("nav_" .. string.lower(n))
             b.TextXAlignment = Enum.TextXAlignment.Left
@@ -1185,14 +1185,14 @@ do
             st.Parent = b
             local accent = Instance.new("Frame")
             accent.Name = "Accent"
-            accent.Size = UDim2.new(0, 3, 0, 22)
-            accent.Position = UDim2.new(0, 2, 0.5, -11)
+            accent.Size = UDim2.new(0, 3, 0, 26)
+            accent.Position = UDim2.new(0, 2, 0.5, -13)
             accent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
             accent.BorderSizePixel = 0
             accent.Visible = false
             accent.Parent = b
             navBtns[n] = b
-            navY = navY + 34
+            navY = navY + 40
         end
         navY = navY + 6
     end
@@ -1250,8 +1250,8 @@ end
 
 -- ---------- Area de contenido (derecha) ----------
 local content = Instance.new("Frame")
-content.Size = UDim2.new(0.76, 0, 1, 0)
-content.Position = UDim2.new(0.24, 0, 0, 0)
+content.Size = UDim2.new(0.74, 0, 1, 0)
+content.Position = UDim2.new(0.26, 0, 0, 0)
 content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
@@ -3605,7 +3605,7 @@ end
 do
     local M={}
     M.panel = Instance.new("Frame")
-    M.panel.Size = UDim2.new(1, -36, 1, -124); M.panel.Position = UDim2.new(0, 18, 0, 80)
+    M.panel.Size = UDim2.new(1, -36, 1, -108); M.panel.Position = UDim2.new(0, 18, 0, 64)
     M.panel.BackgroundColor3 = Color3.fromRGB(16,16,19); M.panel.BackgroundTransparency = 0.35
     M.panel.BorderSizePixel = 0; M.panel.Visible = false; M.panel.Parent = content
     M.pc = Instance.new("UICorner"); M.pc.CornerRadius = UDim.new(0,12); M.pc.Parent = M.panel
@@ -3636,37 +3636,37 @@ do
         b.Font=Enum.Font.GothamBold; b.TextSize=12; b.TextColor3=Color3.fromRGB(255,255,255); b.Text=txt; b.Parent=parent or M.panel
         local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,8); c.Parent=b; return b
     end
-    lbl("Reproduciendo:",16,10,300,16,11,false)
-    M.nowName = lbl("Elige una cancion",16,26,420,24,17,true)
-    M.barBg = Instance.new("Frame"); M.barBg.Size=UDim2.new(1,-32,0,6); M.barBg.Position=UDim2.new(0,16,0,58)
+    lbl("Reproduciendo:",16,6,300,14,11,false)
+    M.nowName = lbl("Elige una cancion",16,20,420,22,17,true)
+    M.barBg = Instance.new("Frame"); M.barBg.Size=UDim2.new(1,-32,0,6); M.barBg.Position=UDim2.new(0,16,0,46)
     M.barBg.BackgroundColor3=Color3.fromRGB(60,60,66); M.barBg.BorderSizePixel=0; M.barBg.Parent=M.panel
     M.bc=Instance.new("UICorner"); M.bc.CornerRadius=UDim.new(0,3); M.bc.Parent=M.barBg
     M.bar = Instance.new("Frame"); M.bar.Size=UDim2.new(0,0,1,0); M.bar.BackgroundColor3=Color3.fromRGB(255,255,255); M.bar.BorderSizePixel=0; M.bar.Parent=M.barBg
     M.bc2=Instance.new("UICorner"); M.bc2.CornerRadius=UDim.new(0,3); M.bc2.Parent=M.bar
-    M.timeL = lbl("0:00",16,66,60,14,11,false)
-    M.timeR = lbl("0:00",0,66,60,14,11,false,Enum.TextXAlignment.Right); M.timeR.Position=UDim2.new(1,-76,0,66)
-    M.shBtn=btn("Aleatorio",16,84,86,28); M.prevBtn=btn("|<",110,84,44,28)
-    M.playBtn=btn("Play",162,84,70,28); M.nextBtn=btn(">|",240,84,44,28)
-    M.repBtn=btn("Repetir",292,84,76,28); M.volBtn=btn("Vol 70%",376,84,76,28)
-    M.search=Instance.new("TextBox"); M.search.Size=UDim2.new(0.55,-8,0,28); M.search.Position=UDim2.new(0,16,0,120)
+    M.timeL = lbl("0:00",16,54,60,14,11,false)
+    M.timeR = lbl("0:00",0,54,60,14,11,false,Enum.TextXAlignment.Right); M.timeR.Position=UDim2.new(1,-76,0,54)
+    M.shBtn=btn("Aleatorio",16,70,76,26); M.prevBtn=btn("|<",98,70,36,26)
+    M.playBtn=btn("Play",140,70,62,26); M.nextBtn=btn(">|",208,70,36,26)
+    M.repBtn=btn("Repetir",250,70,68,26); M.volBtn=btn("Vol 70%",324,70,68,26)
+    M.search=Instance.new("TextBox"); M.search.Size=UDim2.new(0.55,-8,0,28); M.search.Position=UDim2.new(0,16,0,102)
     M.search.BackgroundColor3=Color3.fromRGB(38,38,42); M.search.BackgroundTransparency=0.25; M.search.BorderSizePixel=0
     M.search.Font=Enum.Font.Gotham; M.search.TextSize=12; M.search.TextColor3=Color3.fromRGB(255,255,255); M.search.Text=""
     M.search.PlaceholderText="Cantante o cancion + Enter"; M.search.ClearTextOnFocus=false; M.search.Parent=M.panel
     M.sc=Instance.new("UICorner"); M.sc.CornerRadius=UDim.new(0,8); M.sc.Parent=M.search
-    M.idBox=Instance.new("TextBox"); M.idBox.Size=UDim2.new(0.30,-8,0,28); M.idBox.Position=UDim2.new(0.55,8,0,120)
+    M.idBox=Instance.new("TextBox"); M.idBox.Size=UDim2.new(0.30,-8,0,28); M.idBox.Position=UDim2.new(0.55,8,0,102)
     M.idBox.BackgroundColor3=Color3.fromRGB(38,38,42); M.idBox.BackgroundTransparency=0.25; M.idBox.BorderSizePixel=0
     M.idBox.Font=Enum.Font.Gotham; M.idBox.TextSize=12; M.idBox.TextColor3=Color3.fromRGB(255,255,255); M.idBox.Text=""
     M.idBox.PlaceholderText="Pega ID"; M.idBox.ClearTextOnFocus=false; M.idBox.Parent=M.panel
     M.ic=Instance.new("UICorner"); M.ic.CornerRadius=UDim.new(0,8); M.ic.Parent=M.idBox
-    M.addBtn=btn("+",0,120,40,28); M.addBtn.Position=UDim2.new(1,-56,0,120)
-    M.list=Instance.new("ScrollingFrame"); M.list.Size=UDim2.new(1,-32,1,-168); M.list.Position=UDim2.new(0,16,0,156)
+    M.addBtn=btn("+",0,102,40,28); M.addBtn.Position=UDim2.new(1,-56,0,102)
+    M.list=Instance.new("ScrollingFrame"); M.list.Size=UDim2.new(1,-32,1,-144); M.list.Position=UDim2.new(0,16,0,136)
     M.list.BackgroundTransparency=1; M.list.BorderSizePixel=0; M.list.ScrollBarThickness=5; M.list.CanvasSize=UDim2.new(0,0,0,0)
     M.list.AutomaticCanvasSize=Enum.AutomaticSize.Y; M.list.Parent=M.panel
-    M.lay=Instance.new("UIListLayout"); M.lay.Padding=UDim.new(0,6); M.lay.Parent=M.list
+    M.lay=Instance.new("UIListLayout"); M.lay.Padding=UDim.new(0,4); M.lay.Parent=M.list
     local function fmt(t) t=math.max(0,math.floor(t or 0)); return string.format("%d:%02d",math.floor(t/60),t%60) end
     local playSong
     local function addRow(name,id,idx)
-        local row=Instance.new("Frame"); row.Size=UDim2.new(1,-8,0,34); row.BackgroundColor3=Color3.fromRGB(38,38,42)
+        local row=Instance.new("Frame"); row.Size=UDim2.new(1,-8,0,30); row.BackgroundColor3=Color3.fromRGB(38,38,42)
         row.BackgroundTransparency=0.35; row.BorderSizePixel=0; row.Parent=M.list
         local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,8); c.Parent=row
         local l=Instance.new("TextLabel"); l.TextStrokeTransparency=1; l.Size=UDim2.new(1,-110,1,0); l.Position=UDim2.new(0,12,0,0)
