@@ -1976,6 +1976,7 @@ do
         [89490838554710] = "Wheelie District",
         [12355337193] = "Murderers VS Sheriffs DUELS",
         [120413462077800] = "Steal with Spider Arms",
+        [17625359962] = "RIVALS",
         [107778070777162] = "Sena Hub",
     }
     -- Normaliza nombres para comparar: minusculas, fuera emojis,
@@ -2003,7 +2004,12 @@ do
     if byPlace[pid] then info = findRow(byPlace[pid]) end
     if not info then
         local gn = normName(gname)
-        if gn == "steal egg" then
+        -- Alias: el juego en espanol se llama "[trofeo] Rivales" y
+        -- la fila "RIVALS"; sin esto salia Pedir script (2026-12-17).
+        local alias = { rivales = "RIVALS", rivals = "RIVALS" }
+        if alias[gn] then
+            info = findRow(alias[gn])
+        elseif gn == "steal egg" then
             info = findRow("Sena Hub")
         else
             -- Primero nombre exacto ya normalizado; si no, el nombre
