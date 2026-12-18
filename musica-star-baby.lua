@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
 local player = Players.LocalPlayer
 local guiParent = player:WaitForChild("PlayerGui")
 if guiParent:FindFirstChild("StarBabyMusica") then guiParent.StarBabyMusica:Destroy() end
@@ -297,7 +298,7 @@ searchBox.TextSize = 12
 searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 searchBox.TextXAlignment = Enum.TextXAlignment.Left
 searchBox.TextStrokeTransparency = 1
-searchBox.PlaceholderText = "Buscar cancion"
+searchBox.PlaceholderText = "Cantante o cancion + Enter"
 searchBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
 searchBox.Text = ""
 searchBox.ClearTextOnFocus = false
@@ -486,7 +487,7 @@ local favEmpty = label(favList, "Todavia no tienes favoritos. Toca FAVORITO en I
 favEmpty.TextXAlignment = Enum.TextXAlignment.Center
 
 local songCards = {}
-local function addSongCard(list, name, id, track)
+local function addSongCard(list, name, id, track, subtitle)
     local row = card(list, UDim2.new(0, 0, 0, 0), UDim2.new(1, -8, 0, 52))
     local thumb = Instance.new("ImageLabel")
     thumb.Size = UDim2.new(0, 38, 0, 38)
@@ -498,7 +499,7 @@ local function addSongCard(list, name, id, track)
     thumb.Parent = row
     corner(thumb, 8)
     label(row, name, UDim2.new(0, 56, 0, 7), UDim2.new(1, -190, 0, 20), 14, nil, true)
-    label(row, "Belica / Alucin | Sin key", UDim2.new(0, 56, 0, 28), UDim2.new(1, -190, 0, 16), 11, Color3.fromRGB(195, 195, 195))
+    label(row, subtitle or "Belica / Alucin | Sin key", UDim2.new(0, 56, 0, 28), UDim2.new(1, -190, 0, 16), 11, Color3.fromRGB(195, 195, 195))
     local run = button(row, "REPRODUCIR", UDim2.new(1, -122, 0, 12), UDim2.new(0, 110, 0, 28), Color3.fromRGB(255, 255, 255), 0)
     run.TextColor3 = Color3.fromRGB(0, 0, 0)
     run.TextSize = 11
@@ -533,13 +534,65 @@ playBtn.MouseButton1Click:Connect(function()
     lastClick = now
 end)
 
--- Buscador: filtra canciones y lleva a la lista.
+-- Buscador: filtra la lista local y con Enter busca por cantante/cancion en Roblox.
+local resultRows = {}
+local searching = false
+local function urlEncode(text)
+    return (string.gsub(text, "([^%w%-_%.~])", function(c) return string.format("%%%02X", string.byte(c)) end))
+end
+local function onlineSearch(query)
+    if searching or query == "" then return end
+    searching = true
+    setView("Canciones")
+    status.Text = "Buscando: " .. query .. " ..."
+    for _, row in ipairs(resultRows) do row:Destroy() end
+    resultRows = {}
+    task.spawn(function()
+        local ok, ids = pcall(function()
+            local url = "https://catalog.roblox.com/v1/search/items?category=Audio&limit=12&keyword=" .. urlEncode(query)
+            local data = HttpService:JSONDecode(game:HttpGet(url))
+            local out = {}
+            for _, item in ipairs(data.data or {}) do
+                if item.id then table.insert(out, tostring(item.id)) end
+            end
+            return out
+        end)
+        if not ok or not ids or #ids == 0 then
+            status.Text = "No encontre resultados, prueba otro nombre"
+            searching = false
+            return
+        end
+        local found = 0
+        for _, id in ipairs(ids) do
+            local name, creator = "Cancion " .. id, "Roblox"
+            pcall(function()
+                local d = HttpService:JSONDecode(game:HttpGet("https://economy.roblox.com/v2/assets/" .. id .. "/details"))
+                if d.Name then name = d.Name end
+                if d.Creator and d.Creator.Name then creator = d.Creator.Name end
+            end)
+            local row = addSongCard(songList, name, id, false, creator .. " | Resultado de busqueda")
+            row.LayoutOrder = -100 + found
+            table.insert(resultRows, row)
+            found = found + 1
+        end
+        for _, item in ipairs(songCards) do item.row.Visible = false end
+        status.Text = found .. " resultados para: " .. query
+        searching = false
+    end)
+end
 searchBox:GetPropertyChangedSignal("Text"):Connect(function()
     local q = string.lower(searchBox.Text)
     if q ~= "" then setView("Canciones") end
     for _, item in ipairs(songCards) do
         item.row.Visible = (q == "" or string.find(item.name, q, 1, true) ~= nil)
     end
+    if q == "" then
+        for _, row in ipairs(resultRows) do row:Destroy() end
+        resultRows = {}
+    end
+end)
+searchBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then onlineSearch(searchBox.Text) end
 end)
 
 -- Info.
