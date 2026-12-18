@@ -1973,7 +1973,12 @@ do
     -- an Egg). Incluye los juegos Sena agregados en v49: sin esto,
     -- Chop a Tree salia "Todavia no hay script" (Brandon 2026-12-17).
     local byPlace = {
+        -- Bed Battles (universe 10777878094): lobby, Match y el
+        -- tercer lugar del universo; sin Match salia Pedir script
+        -- dentro de la partida (Brandon 2026-12-18).
         [98809730960814] = "Bed Battles",
+        [96669866022819] = "Bed Battles",
+        [92979036683393] = "Bed Battles",
         [93898234979111] = "Net a Fish!",
         [119355263204054] = "Keyboard Wars",
         [18172550962] = "Pixel Blade",
@@ -2061,12 +2066,21 @@ do
         -- Alias: el juego en espanol se llama "[trofeo] Rivales" y
         -- la fila "RIVALS"; sin esto salia Pedir script (2026-12-17).
         local alias = { rivales = "RIVALS", rivals = "RIVALS",
+            ["bed battles"] = "Bed Battles",
+            ["upd bed battles"] = "Bed Battles",
+            ["match bed battles"] = "Bed Battles",
+            ["bed battle"] = "Bed Battles",
             duels = "Murderers VS Sheriffs DUELS",
             ["murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
             ["murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
             ["duels murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
             ["mvsd murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS" }
-        if string.find(gn, "murderers", 1, true)
+        if string.find(gn, "bed battles", 1, true)
+            or string.find(gn, "bed battle", 1, true) then
+            -- "[UPD] Bed Battles" y "Match - Bed Battles": la
+            -- etiqueta/modo cambia el nombre (2026-12-18).
+            info = findRow("Bed Battles")
+        elseif string.find(gn, "murderers", 1, true)
             and string.find(gn, "sheriffs", 1, true) then
             -- El juego se llama "[DUELS] Murderers VS Sheriffs" o
             -- "MVSD | Murderers VS Sheriffs Duels": el orden cambia
@@ -4581,6 +4595,9 @@ if not isKeyValid() then
                 supported = true
             else
                 local known = {
+                    [98809730960814] = true,
+                    [96669866022819] = true,
+                    [92979036683393] = true,
                     [109983668079237] = true,
                     [120413462077800] = true,
                     [121821824337864] = true,
@@ -4595,7 +4612,9 @@ if not isKeyValid() then
                     [72216813649086] = true,
                     [89490838554710] = true,
                 }
-                if known[pid] then
+                if known[pid]
+                    or string.find(string.lower(gname), "bed battles", 1, true)
+                    or string.find(string.lower(gname), "bed battle", 1, true) then
                     supported = true
                 else
                     for _, g in ipairs(scriptsList.games) do
