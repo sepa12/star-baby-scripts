@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v58 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v59 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 58
+local HUB_VERSION = 59
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -115,7 +115,7 @@ scriptsList.games = {
     {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
-    {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
+    {name = "Murderers VS Sheriffs DUELS", desc = "Melon Hub | Aimbot, Silent Aim, Triggerbot, ESP, Auto Shoot y Auto Stab.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/officialmelon/Melon-Hub/main/mvsd.lua"}, -- PlaceId 12355337193, Red21 Games | Melon Hub open source verificado SIN KEY ScriptBlox, codigo legible 582,252 B sin sistema de key 2026-12-18, sin probar en juego; reemplaza rysted-rbx (loader a api.jnkie, host no autorizado, Brandon reporto que no jala)
     {name = "Steal with Spider Arms", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 120413462077800, Myth Records
     {name = "Snipe For Animals", desc = "Sena Hub | Auto Snipe, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "RIVALS", desc = "Axonic | Wallbang y ESP.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/RIVALS-Axonic-or-WallBang-and-Esp-Open-Source-238889"}, -- PlaceId 17625359962 | EGFS murio 404 2026-12-17; Axonic verificado SIN KEY ScriptBlox, payload legible 42,733 B PlayerGui, sin key signs, sin probar
@@ -488,7 +488,7 @@ scriptsList.translateDesc = function(desc)
     if lang == "en" then
         desc = string.gsub(desc, "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos%.", "Street life: rob banks, fight for turf and buy exotic cars.")
         desc = string.gsub(desc, "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash%.", "Pull wheelies on bikes around the city and chain combos to earn cash.")
-        desc = string.gsub(desc, "Duelos de cuchillo contra pistola, 1v1 a 4v4%. Elimina al otro equipo para ganar%.", "Knife vs revolver duels, 1v1 to 4v4. Eliminate the other team to win.")
+        desc = string.gsub(desc, "Melon Hub | Aimbot, Silent Aim, Triggerbot, ESP, Auto Shoot y Auto Stab%.", "Melon Hub | Aimbot, Silent Aim, Triggerbot, ESP, Auto Shoot and Auto Stab.")
         desc = string.gsub(desc, "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E %(Gold, Diamond, Rainbow%)%.", "Auto Farm: collects pets on its own, walks to them and picks them up with E (Gold, Diamond, Rainbow).")
         desc = string.gsub(desc, "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas%.", "Auto Steal: steals the best brainrots on its own, locks your base and avoids traps.")
         desc = string.gsub(desc, "Silent Aim, Auto Farm, ESP y desbloquea todos los carros%.", "Silent Aim, Auto Farm, ESP and unlocks all cars.")
@@ -4834,4 +4834,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v58 cargado.")
+print("STAR BABY SCRIPTS Hub v59 cargado.")
