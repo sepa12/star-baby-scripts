@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v56 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v57 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 56
+local HUB_VERSION = 57
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -117,7 +117,7 @@ scriptsList.games = {
     {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
     {name = "Steal with Spider Arms", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 120413462077800, Myth Records
     {name = "Snipe For Animals", desc = "Sena Hub | Auto Snipe, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
-    {name = "RIVALS", desc = "EGFS AIMBOT.", icon = "★", key = "SIN KEY", url = "https://obfuscatorhub.lol/api/egfs-aimbot"},
+    {name = "RIVALS", desc = "Axonic | Wallbang y ESP.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/RIVALS-Axonic-or-WallBang-and-Esp-Open-Source-238889"}, -- PlaceId 17625359962 | EGFS murio 404 2026-12-17; Axonic verificado SIN KEY ScriptBlox, payload legible 42,733 B PlayerGui, sin key signs, sin probar
     {name = "Throw Food For Animals", desc = "Sena Hub | Auto Throw, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "Jujutsu Shenanigans", desc = "Moondiety | Auto Farm, Combat y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Anime Crusaders X", desc = "Rift | Auto Farm, Match Bot, ESP y mas.", icon = "★", key = "SIN KEY", url = "https://rifton.top/loader.lua"},
@@ -1977,6 +1977,29 @@ do
         [12355337193] = "Murderers VS Sheriffs DUELS",
         [120413462077800] = "Steal with Spider Arms",
         [17625359962] = "RIVALS",
+        [134649509355224] = "Snipe For Animals",
+        [120219252362013] = "Throw Food For Animals",
+        [9391468976] = "Jujutsu Shenanigans",
+        [107573139811370] = "Anime Crusaders X",
+        [16732694052] = "Fisch",
+        [16116270224] = "Dandy's World",
+        [8304191830] = "Anime Adventures",
+        [10449761463] = "The Strongest Battlegrounds",
+        [1537690962] = "Bee Swarm Simulator",
+        [9872472334] = "Evade",
+        [18687417158] = "Forsaken",
+        [4520749081] = "King Legacy",
+        [1962086868] = "Tower of Hell",
+        [3351674303] = "Driving Empire",
+        [15101393044] = "Dress To Impress",
+        [2753915549] = "Blox Fruits",
+        [920587237] = "Adopt Me",
+        [4924922222] = "Brookhaven RP",
+        [79546208627805] = "99 Nights in the Forest",
+        [142823291] = "Murder Mystery 2",
+        [8737899170] = "Pet Simulator 99",
+        [126884695634066] = "Grow a Garden",
+        [114326934417838] = "Break and Steal an Egg",
         [107778070777162] = "Sena Hub",
     }
     -- Normaliza nombres para comparar: minusculas, fuera emojis,
@@ -4765,4 +4788,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v56 cargado.")
+print("STAR BABY SCRIPTS Hub v57 cargado.")
