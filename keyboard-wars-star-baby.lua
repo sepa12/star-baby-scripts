@@ -165,7 +165,7 @@ local function autoLoop()
 				end
 			end)
 		end
-		status.Text = "Auto palabras activo | envios: " .. state.enviadas .. " | velocidad x" .. state.velocidad
+		if not state.ganar and not state.cazar then status.Text = "Auto palabras activo | envios: " .. state.enviadas .. " | velocidad x" .. state.velocidad end
 		task.wait(0.15)
 	end
 end
@@ -266,84 +266,19 @@ local function setAutoPalabras(on)
 	if on and not state.auto then autoBtn.MouseButton1Click:Fire() end
 end
 
-local ganarBtn = button("AUTO GANAR (todo solo): OFF", Color3.fromRGB(0, 90, 50))
-conns[#conns + 1] = ganarBtn.MouseButton1Click:Connect(function()
-	state.ganar = not state.ganar
-	ganarBtn.Text = state.ganar and "AUTO GANAR (todo solo): ON" or "AUTO GANAR (todo solo): OFF"
-	if not state.ganar then status.Text = "Auto ganar detenido." return end
-	setAutoPalabras(true)
-	task.spawn(function()
-		local size = 30
-		while state.ganar do
-			local root, h = rootPart(), humanoid()
-			if not root or not h or h.Health <= 0 then
-				task.wait(1)
-			else
-			h.WalkSpeed = 32
-			local home = root.Position
-			local enemy, dist = nearestEnemy(45)
-			if enemy then
-				status.Text = "Enemigo cerca (" .. math.floor(dist) .. "): expandiendo corto y seguro."
-				size = 22
-			else
-				size = math.min(size + 6, 70)
-			end
-			-- rectangulo: salir, cruzar, regresar y cerrar en casa
-			local dirs = { Vector3.new(size,0,0), Vector3.new(size,0,size), Vector3.new(0,0,size), Vector3.new(0,0,0) }
-			for _, d in ipairs(dirs) do
-				if not state.ganar then break end
-				local _, nearDist = nearestEnemy(18)
-				if nearDist < 18 then
-					status.Text = "Enemigo muy cerca: regreso a cerrar territorio."
-					moveTo(home, 5)
-					break
-				end
-				moveTo(home + d, 8)
-			end
-			status.Text = "Auto ganar: territorio +" .. size .. " | envios palabras: " .. state.enviadas
-			end
-			task.wait(0.3)
-		end
-	end)
-end)
-label("AUTO GANAR: palabras solo + se mueve en rectangulos para encerrar territorio y regresa a cerrar. Si un enemigo se acerca, regresa antes.")
 
-local cazarBtn = button("CAZAR / CORTAR LINEAS: OFF", Color3.fromRGB(110, 40, 40))
-conns[#conns + 1] = cazarBtn.MouseButton1Click:Connect(function()
-	state.cazar = not state.cazar
-	cazarBtn.Text = state.cazar and "CAZAR / CORTAR LINEAS: ON" or "CAZAR / CORTAR LINEAS: OFF"
-	if not state.cazar then status.Text = "Cazar detenido." return end
-	task.spawn(function()
-		while state.cazar do
-			local enemy, dist = nearestEnemy()
-			local h = humanoid()
-			if enemy and h then
-				h.WalkSpeed = 50
-				local hrp = enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart")
-				if hrp then
-					status.Text = "Cazando a " .. enemy.Name .. " (" .. math.floor(dist) .. ") para cortarle la linea."
-					moveTo(hrp.Position, 2.5)
-				end
-			else
-				status.Text = "Cazar: no hay enemigos vivos."
-				task.wait(1)
-			end
-			task.wait(0.2)
-		end
-	end)
-end)
-label("CAZAR va al jugador mas cercano para cruzarse en su linea. Ojo: tu linea tambien queda expuesta.")
-
+-- ESP primero: AUTO GANAR lo prende solo
 local espBtn = button("ESP JUGADORES: OFF")
 local espObjects = {}
 local function clearEsp()
 	for _, o in pairs(espObjects) do pcall(function() o:Destroy() end) end
 	table.clear(espObjects)
 end
-conns[#conns + 1] = espBtn.MouseButton1Click:Connect(function()
-	state.esp = not state.esp
-	espBtn.Text = state.esp and "ESP JUGADORES: ON" or "ESP JUGADORES: OFF"
-	if not state.esp then clearEsp() return end
+local function setEsp(on)
+	if state.esp == on then return end
+	state.esp = on
+	espBtn.Text = on and "ESP JUGADORES: ON" or "ESP JUGADORES: OFF"
+	if not on then clearEsp() return end
 	task.spawn(function()
 		while state.esp do
 			clearEsp()
@@ -357,7 +292,7 @@ conns[#conns + 1] = espBtn.MouseButton1Click:Connect(function()
 					hl.Parent = other.Character
 					espObjects[#espObjects + 1] = hl
 					local bb = Instance.new("BillboardGui")
-					bb.Size = UDim2.new(0, 140, 0, 30)
+					bb.Size = UDim2.new(0, 160, 0, 30)
 					bb.StudsOffset = Vector3.new(0, 3.5, 0)
 					bb.AlwaysOnTop = true
 					bb.Adornee = other.Character.HumanoidRootPart
@@ -375,11 +310,86 @@ conns[#conns + 1] = espBtn.MouseButton1Click:Connect(function()
 					espObjects[#espObjects + 1] = bb
 				end
 			end
-			task.wait(1)
+			task.wait(0.5)
 		end
 		clearEsp()
 	end)
+end
+conns[#conns + 1] = espBtn.MouseButton1Click:Connect(function() setEsp(not state.esp) end)
+
+-- Persecucion directa: sin rectangulos locos.
+-- Lejos: corre directo al mas cercano. Cerca (<14): lo rodea en circulo
+-- para cruzarse en su linea. Sin gente: cuadradito seguro de 15 y a casa.
+local function huntStep(activeKey, speed)
+	local enemy, dist = nearestEnemy()
+	local h, root = humanoid(), rootPart()
+	if not h or not root or h.Health <= 0 then task.wait(1) return end
+	h.WalkSpeed = speed
+	if enemy and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
+		local hrp = enemy.Character.HumanoidRootPart
+		if dist > 14 then
+			status.Text = "Objetivo: " .. enemy.Name .. " | distancia " .. math.floor(dist) .. " | yendo directo a el"
+			h:MoveTo(hrp.Position)
+			task.wait(0.35)
+		else
+			status.Text = "Objetivo: " .. enemy.Name .. " | distancia " .. math.floor(dist) .. " | rodeandolo para cortarle la linea"
+			local angle = os.clock() * 2.2
+			local orbit = hrp.Position + Vector3.new(math.cos(angle) * 10, 0, math.sin(angle) * 10)
+			h:MoveTo(orbit)
+			task.wait(0.25)
+		end
+	else
+		status.Text = "Sin jugadores: cuadradito seguro de 15 y regreso a casa."
+		local home = root.Position
+		local pts = { Vector3.new(15,0,0), Vector3.new(15,0,15), Vector3.new(0,0,15), Vector3.new(0,0,0) }
+		for _, d in ipairs(pts) do
+			if not state[activeKey] then break end
+			local e = nearestEnemy()
+			if e then break end
+			moveTo(home + d, 4)
+		end
+		task.wait(0.3)
+	end
+end
+
+local ganarBtn = button("AUTO GANAR (todo solo): OFF", Color3.fromRGB(0, 90, 50))
+conns[#conns + 1] = ganarBtn.MouseButton1Click:Connect(function()
+	state.ganar = not state.ganar
+	ganarBtn.Text = state.ganar and "AUTO GANAR (todo solo): ON" or "AUTO GANAR (todo solo): OFF"
+	if not state.ganar then status.Text = "Auto ganar detenido." return end
+	setEsp(true)
+	setAutoPalabras(true)
+	task.spawn(function()
+		while state.ganar do huntStep("ganar", 40) end
+	end)
 end)
+label("AUTO GANAR: prende ESP solo, busca al jugador mas cercano y va directo a el. De cerca lo rodea para cortarle la linea. Sin gente, cuadradito seguro de 15.")
+
+local irBtn = button("IR AL MAS CERCANO", Color3.fromRGB(110, 40, 40))
+conns[#conns + 1] = irBtn.MouseButton1Click:Connect(function()
+	setEsp(true)
+	local enemy, dist = nearestEnemy()
+	local h = humanoid()
+	if enemy and h and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
+		h.WalkSpeed = 50
+		status.Text = "Yendo a " .. enemy.Name .. " | distancia " .. math.floor(dist)
+		h:MoveTo(enemy.Character.HumanoidRootPart.Position)
+	else
+		status.Text = "No hay jugadores para ir."
+	end
+end)
+
+local cazarBtn = button("CAZAR / CORTAR LINEAS: OFF", Color3.fromRGB(110, 40, 40))
+conns[#conns + 1] = cazarBtn.MouseButton1Click:Connect(function()
+	state.cazar = not state.cazar
+	cazarBtn.Text = state.cazar and "CAZAR / CORTAR LINEAS: ON" or "CAZAR / CORTAR LINEAS: OFF"
+	if not state.cazar then status.Text = "Cazar detenido." return end
+	setEsp(true)
+	task.spawn(function()
+		while state.cazar do huntStep("cazar", 50) end
+	end)
+end)
+label("CAZAR: mismo objetivo, el mas cercano. Lejos va directo, de cerca lo rodea. Tu linea tambien queda expuesta.")
 
 local function findBombTool()
 	local containers = { player:FindFirstChild("Backpack"), player.Character }
