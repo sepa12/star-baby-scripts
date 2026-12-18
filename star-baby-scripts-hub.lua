@@ -943,8 +943,8 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(0.74, 14, 1, 0)
-    bg.Position = UDim2.new(0.26, -14, 0, 0)
+    bg.Size = UDim2.new(0.81, 14, 1, 0)
+    bg.Position = UDim2.new(0.19, -14, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
@@ -960,8 +960,8 @@ do
     bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(0.74, 14, 1, 0)
-    veil.Position = UDim2.new(0.26, -14, 0, 0)
+    veil.Size = UDim2.new(0.81, 14, 1, 0)
+    veil.Position = UDim2.new(0.19, -14, 0, 0)
     veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     veil.BackgroundTransparency = 0.25
     veil.BorderSizePixel = 0
@@ -1009,7 +1009,7 @@ end
 
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0.26, 0, 1, 0)
+sidebar.Size = UDim2.new(0.19, 0, 1, 0)
 sidebar.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
 sidebar.BackgroundTransparency = 0
 sidebar.BorderSizePixel = 0
@@ -1042,8 +1042,8 @@ end
 -- (2026-12-17: Brandon pidio quitar la estrella y poner su foto.)
 local logoThumb = Instance.new("ImageLabel")
 logoThumb.Name = "LogoPhoto"
-logoThumb.Size = UDim2.new(0, 34, 0, 34)
-logoThumb.Position = UDim2.new(0, 18, 0, 14)
+logoThumb.Size = UDim2.new(0, 28, 0, 28)
+logoThumb.Position = UDim2.new(0, 10, 0, 14)
 logoThumb.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
 logoThumb.BackgroundTransparency = 0
 logoThumb.BorderSizePixel = 0
@@ -1057,20 +1057,20 @@ logoThumbCorner.Parent = logoThumb
 
 local logoName = Instance.new("TextLabel")
 logoName.TextStrokeTransparency = 1
-logoName.Size = UDim2.new(1, -52, 0, 18)
-logoName.Position = UDim2.new(0, 60, 0, 14)
+logoName.Size = UDim2.new(1, -46, 0, 18)
+logoName.Position = UDim2.new(0, 44, 0, 14)
 logoName.TextXAlignment = Enum.TextXAlignment.Left
 logoName.BackgroundTransparency = 1
 logoName.Font = Enum.Font.GothamBold
-logoName.TextSize = 15
+logoName.TextSize = 13
 logoName.TextColor3 = Color3.fromRGB(255, 255, 255)
 logoName.Text = "STAR BABY"
 logoName.Parent = sidebar
 
 local logoSub = Instance.new("TextLabel")
 logoSub.TextStrokeTransparency = 1
-logoSub.Size = UDim2.new(1, -52, 0, 14)
-logoSub.Position = UDim2.new(0, 60, 0, 32)
+logoSub.Size = UDim2.new(1, -46, 0, 14)
+logoSub.Position = UDim2.new(0, 44, 0, 32)
 logoSub.TextXAlignment = Enum.TextXAlignment.Left
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
@@ -1083,8 +1083,8 @@ logoSub.Parent = sidebar
 do
     local g = Instance.new("TextLabel")
     g.TextStrokeTransparency = 1
-    g.Size = UDim2.new(1, -66, 0, 14)
-    g.Position = UDim2.new(0, 60, 0, 46)
+    g.Size = UDim2.new(1, -50, 0, 14)
+    g.Position = UDim2.new(0, 44, 0, 46)
     g.BackgroundTransparency = 1
     g.Font = Enum.Font.Gotham
     g.TextSize = 11
@@ -1114,17 +1114,18 @@ local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Ch
 local navBtns = {}
 do
     local div = Instance.new("Frame")
-    div.Size = UDim2.new(1, -36, 0, 1)
-    div.Position = UDim2.new(0, 18, 0, 64)
+    div.Size = UDim2.new(1, -20, 0, 1)
+    div.Position = UDim2.new(0, 10, 0, 64)
     div.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     div.BackgroundTransparency = 0.88
     div.BorderSizePixel = 0
     div.Parent = sidebar
 end
--- Navegacion desplazable como Sena (Brandon 2026-12-18): botones anchos
--- en un ScrollingFrame, secciones MAIN/COMUNIDAD/EXTRA, rayita fina a la
--- derecha SIN tapar el texto (los botones dejan 12px libres a la derecha
--- y la barra mide 3px pegada al borde). Usuario fijo abajo.
+-- Navegacion desplazable como Sena (Brandon 2026-12-18): sidebar
+-- angosta (19%, donde marco la raya verde), botones en ScrollingFrame,
+-- secciones MAIN/COMUNIDAD/EXTRA, rayita fina de 3px pegada al borde
+-- derecho SIN tapar letras; seleccionado = solo fondo pill, sin raya
+-- izquierda sobre el texto. Usuario fijo abajo.
 local navScroll = Instance.new("ScrollingFrame")
 navScroll.Name = "NavScroll"
 navScroll.Size = UDim2.new(1, 0, 1, -112)
@@ -1148,8 +1149,8 @@ do
     for _, sec in ipairs(sections) do
         local ml = Instance.new("TextLabel")
         ml.TextStrokeTransparency = 1
-        ml.Size = UDim2.new(1, -28, 0, 14)
-        ml.Position = UDim2.new(0, 14, 0, navY)
+        ml.Size = UDim2.new(1, -22, 0, 14)
+        ml.Position = UDim2.new(0, 12, 0, navY)
         ml.BackgroundTransparency = 1
         ml.Font = Enum.Font.GothamBold
         ml.TextSize = 10
@@ -1161,19 +1162,19 @@ do
         for _, n in ipairs(sec[2]) do
             local b = Instance.new("TextButton")
             b.TextStrokeTransparency = 1
-            b.Size = UDim2.new(1, -20, 0, 36)
-            b.Position = UDim2.new(0, 8, 0, navY)
+            b.Size = UDim2.new(1, -16, 0, 36)
+            b.Position = UDim2.new(0, 6, 0, navY)
             b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
             b.BackgroundTransparency = 1
             b.BorderSizePixel = 0
             b.Font = Enum.Font.GothamBold
-            b.TextSize = 16
+            b.TextSize = 14
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = T("nav_" .. string.lower(n))
             b.TextXAlignment = Enum.TextXAlignment.Left
             b.Parent = navScroll
             local pad = Instance.new("UIPadding")
-            pad.PaddingLeft = UDim.new(0, 12)
+            pad.PaddingLeft = UDim.new(0, 8)
             pad.Parent = b
             local c = Instance.new("UICorner")
             c.CornerRadius = UDim.new(0, 8)
@@ -1183,14 +1184,6 @@ do
             st.Thickness = 1
             st.Transparency = 0.85
             st.Parent = b
-            local accent = Instance.new("Frame")
-            accent.Name = "Accent"
-            accent.Size = UDim2.new(0, 3, 0, 26)
-            accent.Position = UDim2.new(0, 2, 0.5, -13)
-            accent.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            accent.BorderSizePixel = 0
-            accent.Visible = false
-            accent.Parent = b
             navBtns[n] = b
             navY = navY + 40
         end
@@ -1215,7 +1208,7 @@ commStar.Parent = sidebar
 local commName = Instance.new("TextLabel")
 commName.TextStrokeTransparency = 1
 commName.Size = UDim2.new(1, 0, 0, 14)
-commName.Position = UDim2.new(0, 20, 1, -36)
+commName.Position = UDim2.new(0, 12, 1, -36)
 commName.TextXAlignment = Enum.TextXAlignment.Left
 commName.Text = player.Name
 commName.BackgroundTransparency = 1
@@ -1227,7 +1220,7 @@ commName.Parent = sidebar
 local commSub = Instance.new("TextLabel")
 commSub.TextStrokeTransparency = 1
 commSub.Size = UDim2.new(1, 0, 0, 14)
-commSub.Position = UDim2.new(0, 20, 1, -20)
+commSub.Position = UDim2.new(0, 12, 1, -20)
 commSub.TextXAlignment = Enum.TextXAlignment.Left
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
@@ -1250,8 +1243,8 @@ end
 
 -- ---------- Area de contenido (derecha) ----------
 local content = Instance.new("Frame")
-content.Size = UDim2.new(0.74, 0, 1, 0)
-content.Position = UDim2.new(0.26, 0, 0, 0)
+content.Size = UDim2.new(0.81, 0, 1, 0)
+content.Position = UDim2.new(0.19, 0, 0, 0)
 content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
@@ -3748,13 +3741,11 @@ local function setView(view)
         if n == view then
             b.BackgroundColor3 = Color3.fromRGB(52, 52, 58)
             b.BackgroundTransparency = 0
-            if b:FindFirstChild("Accent") then b.Accent.Visible = true end
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = T("nav_" .. string.lower(n))
         else
             b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
             b.BackgroundTransparency = 1
-            if b:FindFirstChild("Accent") then b.Accent.Visible = false end
             b.TextColor3 = Color3.fromRGB(210, 210, 210)
             b.Text = T("nav_" .. string.lower(n))
         end
