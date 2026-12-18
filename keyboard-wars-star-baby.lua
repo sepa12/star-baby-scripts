@@ -12,10 +12,15 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 if getgenv().STARBABY_KW_CLEAN then pcall(getgenv().STARBABY_KW_CLEAN) end
 local conns = {}
-local state = { auto = false, antiAfk = false, velocidad = 2, enviadas = 0 }
+local state = { auto = false, antiAfk = false, velocidad = 2, enviadas = 0, ganar = false, cazar = false, esp = false, bombas = false, espia = false, espiaLog = {} }
 getgenv().STARBABY_KW_CLEAN = function()
 	state.auto = false
 	state.antiAfk = false
+	state.ganar = false
+	state.cazar = false
+	state.esp = false
+	state.bombas = false
+	state.espia = false
 	for _, c in pairs(conns) do pcall(function() c:Disconnect() end) end
 	table.clear(conns)
 end
@@ -142,7 +147,7 @@ for i = 97, 122 do LETTERS[#LETTERS + 1] = string.char(i) end
 local function fire(...)
 	if not wordEvent then status.Text = "Sin WordEvent: no se puede enviar." return false end
 	local ok = pcall(function(...) wordEvent:FireServer(...) end, ...)
-	if ok then state.enviadas += 1 end
+	if ok then state.enviadas = state.enviadas + 1 end
 	return ok
 end
 
@@ -222,6 +227,199 @@ conns[#conns + 1] = speedPlayerBtn.MouseButton1Click:Connect(function()
 	speedPlayerBtn.Text = "VELOCIDAD JUGADOR: " .. speeds[speedIdx]
 end)
 
+
+-- ===== AUTO GANAR / CAZAR / ESP / BOMBAS =====
+local function rootPart()
+	local char = player.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
+end
+local function nearestEnemy(maxDist)
+	local root = rootPart()
+	if not root then return nil, math.huge end
+	local best, bestDist = nil, maxDist or math.huge
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= player and other.Character then
+			local hrp = other.Character:FindFirstChild("HumanoidRootPart")
+			local hum = other.Character:FindFirstChildOfClass("Humanoid")
+			if hrp and hum and hum.Health > 0 then
+				local d = (hrp.Position - root.Position).Magnitude
+				if d < bestDist then best, bestDist = other, d end
+			end
+		end
+	end
+	return best, bestDist
+end
+local function moveTo(pos, timeout)
+	local h, root = humanoid(), rootPart()
+	if not h or not root then return false end
+	h:MoveTo(pos)
+	local start = os.clock()
+	while os.clock() - start < (timeout or 6) do
+		if not rootPart() then return false end
+		local flat = Vector3.new(rootPart().Position.X - pos.X, 0, rootPart().Position.Z - pos.Z)
+		if flat.Magnitude < 4 then return true end
+		task.wait(0.1)
+	end
+	return false
+end
+local function setAutoPalabras(on)
+	if on and not state.auto then autoBtn.MouseButton1Click:Fire() end
+end
+
+local ganarBtn = button("AUTO GANAR (todo solo): OFF", Color3.fromRGB(0, 90, 50))
+conns[#conns + 1] = ganarBtn.MouseButton1Click:Connect(function()
+	state.ganar = not state.ganar
+	ganarBtn.Text = state.ganar and "AUTO GANAR (todo solo): ON" or "AUTO GANAR (todo solo): OFF"
+	if not state.ganar then status.Text = "Auto ganar detenido." return end
+	setAutoPalabras(true)
+	task.spawn(function()
+		local size = 30
+		while state.ganar do
+			local root, h = rootPart(), humanoid()
+			if not root or not h or h.Health <= 0 then
+				task.wait(1)
+			else
+			h.WalkSpeed = 32
+			local home = root.Position
+			local enemy, dist = nearestEnemy(45)
+			if enemy then
+				status.Text = "Enemigo cerca (" .. math.floor(dist) .. "): expandiendo corto y seguro."
+				size = 22
+			else
+				size = math.min(size + 6, 70)
+			end
+			-- rectangulo: salir, cruzar, regresar y cerrar en casa
+			local dirs = { Vector3.new(size,0,0), Vector3.new(size,0,size), Vector3.new(0,0,size), Vector3.new(0,0,0) }
+			for _, d in ipairs(dirs) do
+				if not state.ganar then break end
+				local _, nearDist = nearestEnemy(18)
+				if nearDist < 18 then
+					status.Text = "Enemigo muy cerca: regreso a cerrar territorio."
+					moveTo(home, 5)
+					break
+				end
+				moveTo(home + d, 8)
+			end
+			status.Text = "Auto ganar: territorio +" .. size .. " | envios palabras: " .. state.enviadas
+			end
+			task.wait(0.3)
+		end
+	end)
+end)
+label("AUTO GANAR: palabras solo + se mueve en rectangulos para encerrar territorio y regresa a cerrar. Si un enemigo se acerca, regresa antes.")
+
+local cazarBtn = button("CAZAR / CORTAR LINEAS: OFF", Color3.fromRGB(110, 40, 40))
+conns[#conns + 1] = cazarBtn.MouseButton1Click:Connect(function()
+	state.cazar = not state.cazar
+	cazarBtn.Text = state.cazar and "CAZAR / CORTAR LINEAS: ON" or "CAZAR / CORTAR LINEAS: OFF"
+	if not state.cazar then status.Text = "Cazar detenido." return end
+	task.spawn(function()
+		while state.cazar do
+			local enemy, dist = nearestEnemy()
+			local h = humanoid()
+			if enemy and h then
+				h.WalkSpeed = 50
+				local hrp = enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart")
+				if hrp then
+					status.Text = "Cazando a " .. enemy.Name .. " (" .. math.floor(dist) .. ") para cortarle la linea."
+					moveTo(hrp.Position, 2.5)
+				end
+			else
+				status.Text = "Cazar: no hay enemigos vivos."
+				task.wait(1)
+			end
+			task.wait(0.2)
+		end
+	end)
+end)
+label("CAZAR va al jugador mas cercano para cruzarse en su linea. Ojo: tu linea tambien queda expuesta.")
+
+local espBtn = button("ESP JUGADORES: OFF")
+local espObjects = {}
+local function clearEsp()
+	for _, o in pairs(espObjects) do pcall(function() o:Destroy() end) end
+	table.clear(espObjects)
+end
+conns[#conns + 1] = espBtn.MouseButton1Click:Connect(function()
+	state.esp = not state.esp
+	espBtn.Text = state.esp and "ESP JUGADORES: ON" or "ESP JUGADORES: OFF"
+	if not state.esp then clearEsp() return end
+	task.spawn(function()
+		while state.esp do
+			clearEsp()
+			local root = rootPart()
+			for _, other in ipairs(Players:GetPlayers()) do
+				if other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart") then
+					local hl = Instance.new("Highlight")
+					hl.FillColor = Color3.fromRGB(255, 60, 60)
+					hl.OutlineColor = WHITE
+					hl.FillTransparency = 0.5
+					hl.Parent = other.Character
+					espObjects[#espObjects + 1] = hl
+					local bb = Instance.new("BillboardGui")
+					bb.Size = UDim2.new(0, 140, 0, 30)
+					bb.StudsOffset = Vector3.new(0, 3.5, 0)
+					bb.AlwaysOnTop = true
+					bb.Adornee = other.Character.HumanoidRootPart
+					bb.Parent = gui
+					local dist = root and math.floor((other.Character.HumanoidRootPart.Position - root.Position).Magnitude) or 0
+					local tl = Instance.new("TextLabel")
+					tl.Size = UDim2.new(1, 0, 1, 0)
+					tl.BackgroundTransparency = 1
+					tl.Text = other.Name .. " | " .. dist
+					tl.TextColor3 = WHITE
+					tl.TextStrokeTransparency = 0
+					tl.Font = Enum.Font.GothamBold
+					tl.TextSize = 14
+					tl.Parent = bb
+					espObjects[#espObjects + 1] = bb
+				end
+			end
+			task.wait(1)
+		end
+		clearEsp()
+	end)
+end)
+
+local function findBombTool()
+	local containers = { player:FindFirstChild("Backpack"), player.Character }
+	for _, c in ipairs(containers) do
+		if c then
+			for _, item in ipairs(c:GetChildren()) do
+				if item:IsA("Tool") then
+					local n = string.lower(item.Name)
+					if string.find(n, "bomb") or string.find(n, "bomba") or string.find(n, "tnt") or string.find(n, "explos") or string.find(n, "nuke") then
+						return item
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+local bombasBtn = button("AUTO BOMBAS: OFF")
+conns[#conns + 1] = bombasBtn.MouseButton1Click:Connect(function()
+	state.bombas = not state.bombas
+	bombasBtn.Text = state.bombas and "AUTO BOMBAS: ON" or "AUTO BOMBAS: OFF"
+	if not state.bombas then return end
+	task.spawn(function()
+		while state.bombas do
+			local tool = findBombTool()
+			local h = humanoid()
+			if tool and h then
+				if tool.Parent ~= player.Character then pcall(function() h:EquipTool(tool) end) task.wait(0.3) end
+				pcall(function() tool:Activate() end)
+				status.Text = "Bomba usada: " .. tool.Name
+				task.wait(1)
+			else
+				status.Text = "No tienes bomba en mochila. Si el juego te da una, la uso solo. Toca ESPIA y manda el reporte."
+				task.wait(2)
+			end
+		end
+	end)
+end)
+label("BOMBAS: si traes bomba/TNT en la mochila, la equipa y la echa sola. No se encontro remoto publico de bombas.")
+
 -- Diagnostico / espia: copia reporte para pasarselo a Brandon/Muse
 local diagBtn = button("COPIAR DIAGNOSTICO", Color3.fromRGB(60, 40, 110))
 conns[#conns + 1] = diagBtn.MouseButton1Click:Connect(function()
@@ -242,6 +440,21 @@ conns[#conns + 1] = diagBtn.MouseButton1Click:Connect(function()
 	end
 	lines[#lines + 1] = "-- PlayerGui --"
 	for _, g in ipairs(playerGui:GetChildren()) do lines[#lines + 1] = g.ClassName .. " " .. g.Name end
+	local backpack = player:FindFirstChild("Backpack")
+	lines[#lines + 1] = "-- Backpack tools --"
+	if backpack then for _, i in ipairs(backpack:GetChildren()) do lines[#lines + 1] = i.ClassName .. " " .. i.Name end end
+	lines[#lines + 1] = "-- Character tools --"
+	if player.Character then for _, i in ipairs(player.Character:GetChildren()) do if i:IsA("Tool") then lines[#lines + 1] = i.ClassName .. " " .. i.Name end end end
+	lines[#lines + 1] = "-- Workspace bomb/trail/territory --"
+	for _, i in ipairs(workspace:GetDescendants()) do
+		local n = string.lower(i.Name)
+		if string.find(n, "bomb") or string.find(n, "tnt") or string.find(n, "trail") or string.find(n, "territor") or string.find(n, "line") then
+			lines[#lines + 1] = i.ClassName .. " " .. i:GetFullName()
+			if #lines > 250 then break end
+		end
+	end
+	lines[#lines + 1] = "-- Espia log --"
+	for _, l in ipairs(state.espiaLog) do lines[#lines + 1] = l end
 	lines[#lines + 1] = "Envios auto: " .. state.enviadas
 	local report = table.concat(lines, "\n")
 	if setclipboard then
@@ -250,6 +463,31 @@ conns[#conns + 1] = diagBtn.MouseButton1Click:Connect(function()
 	else
 		status.Text = "Tu executor no deja copiar. Revisa la consola."
 		print(report)
+	end
+end)
+
+
+local espiaBtn = button("ESPIA REMOTOS: OFF", Color3.fromRGB(60, 40, 110))
+conns[#conns + 1] = espiaBtn.MouseButton1Click:Connect(function()
+	state.espia = not state.espia
+	espiaBtn.Text = state.espia and "ESPIA REMOTOS: ON (juega y echa bomba)" or "ESPIA REMOTOS: OFF"
+	if state.espia and hookmetamethod and getnamecallmethod then
+		pcall(function()
+			local oldNamecall
+			oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+				local method = getnamecallmethod()
+				if state.espia and (method == "FireServer" or method == "InvokeServer") then
+					local args = {}
+					for _, a in ipairs({ ... }) do args[#args + 1] = tostring(a) end
+					table.insert(state.espiaLog, self:GetFullName() .. ":" .. method .. "(" .. table.concat(args, ", ") .. ")")
+					if #state.espiaLog > 80 then table.remove(state.espiaLog, 1) end
+				end
+				return oldNamecall(self, ...)
+			end)
+		end)
+		status.Text = "Espia activo: juega normal, echa una bomba y luego COPIAR DIAGNOSTICO."
+	elseif state.espia then
+		status.Text = "Tu executor no deja espiar remotos. Usa COPIAR DIAGNOSTICO."
 	end
 end)
 
