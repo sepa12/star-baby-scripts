@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v51 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v52 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 51
+local HUB_VERSION = 52
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -82,7 +82,7 @@ local scriptsList = {
 -- (name, desc, icon, key, url). Vive como campo de scriptsList para no
 -- gastar un local del chunk principal (limite 200 de Lua, el hub ya
 -- esta al limite: este cambio suma 0 locales netos). El isNew la lleva
--- solo UN script a la vez y es el mas nuevo (ahora: The Fortress). Cada
+-- solo UN script a la vez y es el mas nuevo (ahora: Keyboard Wars). Cada
 -- fila lleva EL NOMBRE DEL JUEGO (Brandon 2026-12-04: no un solo boton
 -- generico que detecte el juego solo) y un script sin key verificado
 -- en ScriptBlox para ese juego. Steal an Egg NO esta aqui: ya esta en
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "The Fortress", desc = "#1 NUEVO | Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
-    {name = "Pixel Blade", desc = "#2 NUEVO | Bac0nHck | Kill Aura, Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/SPOOKY-Pixel-Blade-keyless-kill-aura-auto-parry-auto-fishing-233799"}, -- PlaceId 18172550962; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
-    {name = "Blade Ball", desc = "#3 NUEVO | SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
+    {name = "Keyboard Wars", desc = "#1 NUEVO | TheAuraFarmer | Auto Word Farm: completa palabras solo.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Keyboard-Wars-Auto-Word-Farm-232162"}, -- PlaceId 119355263204054; pedido id13 2026-12-17, payload legible sin key, sin probar en juego
+    {name = "The Fortress", desc = "#2 NUEVO | Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
+    {name = "Pixel Blade", desc = "#3 NUEVO | Bac0nHck | Kill Aura, Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/SPOOKY-Pixel-Blade-keyless-kill-aura-auto-parry-auto-fishing-233799"}, -- PlaceId 18172550962; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
+    {name = "Blade Ball", desc = "SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
     {name = "Throw An Egg Into Space", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
     {name = "Melt & Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
     {name = "Grow Wings!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135213262003668; SenaHub supported 2026-12-17 Brandon
@@ -547,6 +548,7 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Keyboard Wars"] = {es = "Guerras de Teclado", pt = "Guerras de Teclado"},
     ["Pixel Blade"] = {es = "Hoja de Pixeles", pt = "Lâmina de Pixels"},
     ["Blade Ball"] = {es = "Bola de Cuchilla", pt = "Bola de Lâmina"},
     ["Throw An Egg Into Space"] = {es = "Lanza un Huevo al Espacio", pt = "Jogue um Ovo no Espaço"},
@@ -1948,6 +1950,7 @@ do
     -- an Egg). Incluye los juegos Sena agregados en v49: sin esto,
     -- Chop a Tree salia "Todavia no hay script" (Brandon 2026-12-17).
     local byPlace = {
+        [119355263204054] = "Keyboard Wars",
         [18172550962] = "Pixel Blade",
         [13772394625] = "Blade Ball",
         [128516664027669] = "Throw An Egg Into Space",
@@ -3645,6 +3648,7 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Keyboard Wars"] = 10310563053,
     ["Pixel Blade"] = 6161049307,
     ["Blade Ball"] = 4777817887,
     ["Throw An Egg Into Space"] = 10775691788,
@@ -4755,4 +4759,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v51 cargado.")
+print("STAR BABY SCRIPTS Hub v52 cargado.")
