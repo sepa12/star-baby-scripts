@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v50 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v51 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 50
+local HUB_VERSION = 51
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Pixel Blade", desc = "#1 NUEVO | Bac0nHck | Kill Aura, Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/SPOOKY-Pixel-Blade-keyless-kill-aura-auto-parry-auto-fishing-233799"}, -- PlaceId 18172550962; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
-    {name = "Blade Ball", desc = "#2 NUEVO | SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
-    {name = "Throw An Egg Into Space", desc = "#3 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
+    {name = "The Fortress", desc = "#1 NUEVO | Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
+    {name = "Pixel Blade", desc = "#2 NUEVO | Bac0nHck | Kill Aura, Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/SPOOKY-Pixel-Blade-keyless-kill-aura-auto-parry-auto-fishing-233799"}, -- PlaceId 18172550962; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
+    {name = "Blade Ball", desc = "#3 NUEVO | SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
+    {name = "Throw An Egg Into Space", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
     {name = "Melt & Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
     {name = "Grow Wings!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135213262003668; SenaHub supported 2026-12-17 Brandon
     {name = "Melt Ice for Dinos", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135771443416012; SenaHub supported 2026-12-17 Brandon
@@ -110,7 +111,6 @@ scriptsList.games = {
     {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts/GameGeekFusion PERO Brandon confirmo con foto 2026-12-11 que SI pide key (KEY SYSTEM, free key sin ads); etiqueta corregida a CON KEY, sin subir version; payload 291,185 B ofuscado
     {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/hoodside-loader.lua"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key') y dijo 'Ponle Todo': la fila usa TODO el codigo que paso, con la analitica de rscripts + el loader ccrrrr7/sportsclub; script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; Brandon dice que SI agarra (2026-12-11)
     {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
-    {name = "The Fortress", desc = "Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
     {name = "Murderers VS Sheriffs DUELS", desc = "Duelos de cuchillo contra pistola, 1v1 a 4v4. Elimina al otro equipo para ganar.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/rysted-rbx/free/main/dmvs"}, -- PlaceId 12355337193, Red21 Games
@@ -4755,4 +4755,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v50 cargado.")
+print("STAR BABY SCRIPTS Hub v51 cargado.")
