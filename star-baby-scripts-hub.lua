@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v70 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v71 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 70
+local HUB_VERSION = 71
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,12 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Build A Boat For Treasure", desc = "#1 NUEVO | Auto Builds, Bloques infinitos y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Build-A-Boat-For-Treasure-Ultimte-B3BFT-Script-28601"}, -- PlaceId 537413528, universe 210851291; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader luau.pro HTTP 200, sin probar en juego
-    {name = "Your Bizarre Adventure", desc = "#2 NUEVO | MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
-    {name = "Flood Escape 2", desc = "#3 NUEVO | Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
+    {name = "Mega Fun Obby", desc = "#1 NUEVO | Auto Complete: pasa las etapas solo.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Mega-Fun-Obby-2895-Stages-Auto-Complete-57756"}, -- PlaceId 12996397, universe 5215344; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 1,316 B sin sistema de key, sin probar en juego
+    {name = "Slap Battles", desc = "#2 NUEVO | Forge Hub | Godmode, Combat, Slap Farms y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/UPDATE-Slap-Battles-Forge-Hub-18488"}, -- PlaceId 6403373529, universe 2380077519; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader Luarmor HTTP 200, sin probar en juego
+    {name = "Westbound", desc = "#3 NUEVO | Silent Aim, Animal ESP, Rob Aura y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Westbound-pro-7125"}, -- PlaceId 2474168535, universe 873703865; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 54,761 B, sin probar en juego
+    {name = "Build A Boat For Treasure", desc = "Auto Builds, Bloques infinitos y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Build-A-Boat-For-Treasure-Ultimte-B3BFT-Script-28601"}, -- PlaceId 537413528, universe 210851291; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader luau.pro HTTP 200, sin probar en juego
+    {name = "Your Bizarre Adventure", desc = "MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
+    {name = "Flood Escape 2", desc = "Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
     {name = "FIGHT 999999 NOOBS", desc = "Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
     {name = "Huss For Eggs", desc = "ValueHat Hub | Auto Huss, Auto Steal y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/HussForEggs.lua"}, -- PlaceId 116567001489742, universe 10777966915, Natrix Games; pedido id29 huevito_KR8 2026-12-19 (Huss para huevos); ValueHat Hub listado SIN KEY, codigo legible 13,238 B sin sistema de key, sin probar en juego
     {name = "Fish for Secret Animals!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
@@ -165,6 +168,79 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [12996397] = "Mega Fun Obby",
+    [6403373529] = "Slap Battles",
+    [7234087065] = "Slap Battles",
+    [9015014224] = "Slap Battles",
+    [9020359053] = "Slap Battles",
+    [9068206286] = "Slap Battles",
+    [9426795465] = "Slap Battles",
+    [9431156611] = "Slap Battles",
+    [11359765900] = "Slap Battles",
+    [11367956190] = "Slap Battles",
+    [11520107397] = "Slap Battles",
+    [11828384869] = "Slap Battles",
+    [12432152490] = "Slap Battles",
+    [12712288037] = "Slap Battles",
+    [12845859004] = "Slap Battles",
+    [13833961666] = "Slap Battles",
+    [14422118326] = "Slap Battles",
+    [15228348051] = "Slap Battles",
+    [15507333474] = "Slap Battles",
+    [16034567693] = "Slap Battles",
+    [17290438723] = "Slap Battles",
+    [18550498098] = "Slap Battles",
+    [18698003301] = "Slap Battles",
+    [74169485398268] = "Slap Battles",
+    [75803343514634] = "Slap Battles",
+    [77283826005207] = "Slap Battles",
+    [77963332815593] = "Slap Battles",
+    [78262906459073] = "Slap Battles",
+    [78804514423551] = "Slap Battles",
+    [78881944976773] = "Slap Battles",
+    [79885102123162] = "Slap Battles",
+    [80420091630966] = "Slap Battles",
+    [82340649038345] = "Slap Battles",
+    [84036228662234] = "Slap Battles",
+    [84245222894009] = "Slap Battles",
+    [86045914443715] = "Slap Battles",
+    [86643839793301] = "Slap Battles",
+    [89837553336708] = "Slap Battles",
+    [90553746175288] = "Slap Battles",
+    [92483185275059] = "Slap Battles",
+    [92516899071319] = "Slap Battles",
+    [93981091811742] = "Slap Battles",
+    [94481828238038] = "Slap Battles",
+    [95356852680586] = "Slap Battles",
+    [95706409702231] = "Slap Battles",
+    [97220865182663] = "Slap Battles",
+    [98726100529621] = "Slap Battles",
+    [98871361390239] = "Slap Battles",
+    [101113181694564] = "Slap Battles",
+    [101960002094215] = "Slap Battles",
+    [102908326578005] = "Slap Battles",
+    [103505724406848] = "Slap Battles",
+    [106620300132058] = "Slap Battles",
+    [109531711255421] = "Slap Battles",
+    [112289147222584] = "Slap Battles",
+    [113228834069218] = "Slap Battles",
+    [115782629143468] = "Slap Battles",
+    [117232463555132] = "Slap Battles",
+    [117549528393007] = "Slap Battles",
+    [118650724506449] = "Slap Battles",
+    [122901288403496] = "Slap Battles",
+    [122902713960550] = "Slap Battles",
+    [124596094333302] = "Slap Battles",
+    [125845699717230] = "Slap Battles",
+    [127174121130060] = "Slap Battles",
+    [128229958211947] = "Slap Battles",
+    [132277598079047] = "Slap Battles",
+    [133668037883089] = "Slap Battles",
+    [136005148166028] = "Slap Battles",
+    [136690395520488] = "Slap Battles",
+    [136802962479827] = "Slap Battles",
+    [138102496057858] = "Slap Battles",
+    [2474168535] = "Westbound",
     [537413528] = "Build A Boat For Treasure",
     [1930665568] = "Build A Boat For Treasure",
     [1930863474] = "Build A Boat For Treasure",
@@ -461,6 +537,12 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["mega fun obby"] = "Mega Fun Obby",
+    ["obby diversion mega"] = "Mega Fun Obby",
+    ["slap battles"] = "Slap Battles",
+    ["batallas bofetadas"] = "Slap Battles",
+    ["westbound"] = "Westbound",
+    ["direccion oeste"] = "Westbound",
     ["build boat treasure"] = "Build A Boat For Treasure",
     ["construye barco tesoro"] = "Build A Boat For Treasure",
     ["your bizarre adventure"] = "Your Bizarre Adventure",
@@ -1096,6 +1178,9 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Mega Fun Obby"] = {es = "Obby de diversion mega", pt = "Obby de Mega Diversao"},
+    ["Slap Battles"] = {es = "Slap Battles", pt = "Batalhas de Bofetadas"},
+    ["Westbound"] = {es = "En direccion oeste", pt = "Sentido Oeste"},
     ["Build A Boat For Treasure"] = {es = "Construye un barco para el tesoro", pt = "Construa um barco para o tesouro"},
     ["Your Bizarre Adventure"] = {es = "Tu aventura bizarra", pt = "Sua aventura bizarra"},
     ["Flood Escape 2"] = {es = "Escape de la inundacion 2", pt = "Fuga da inundacao 2"},
@@ -4201,6 +4286,9 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Mega Fun Obby"] = 5215344,
+    ["Slap Battles"] = 2380077519,
+    ["Westbound"] = 873703865,
     ["Build A Boat For Treasure"] = 210851291,
     ["Your Bizarre Adventure"] = 1016936714,
     ["Flood Escape 2"] = 323675642,
@@ -5304,4 +5392,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v70 cargado.")
+print("STAR BABY SCRIPTS Hub v71 cargado.")
