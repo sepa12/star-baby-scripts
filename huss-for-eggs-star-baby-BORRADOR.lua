@@ -17,9 +17,16 @@
 --   Del diagnostico real de Brandon: leaderstats Cash/Speed/Huss.
 --   Genericos del cliente: ESP (Highlight), WalkSpeed/JumpPower,
 --   Anti-AFK. El juego puede regresar la velocidad.
--- QUITADO por inventado/no comprobado: Smart Farm, mejor huevo por
--- Appeal, bate automatico, candy canes, reclamar todo, auto entrenar,
--- comprar Speed +5/+10, teleports por nombre y FPS Boost.
+-- CICLO AUTO ROBAR (orden Brandon 2026-12-19): entrena Huss
+-- (BattleTap fuerte + X2 si aparece) -> va al huevo -> prompt ->
+-- pelea fuerte 17s -> prompt de recogida -> regresa a SafeStrip
+-- (corral/base) -> prompts cercanos de entrega en Lobby ->
+-- EquipBest -> repite. PlaceEgg/OpenEgg/PlacePet NO se llaman:
+-- existen en el diagnostico pero sus argumentos no estan
+-- verificados y llamarlos a ciegas podria perder mascotas.
+-- QUITADO por inventado/no comprobado: mejor huevo por Appeal,
+-- bate automatico, candy canes, reclamar todo, comprar Speed
+-- +5/+10, teleports por nombre y FPS Boost.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -35,6 +42,7 @@ local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 local state = {
     zone = 1,
     autoWin = false,      -- Auto Ganar Huevos (BattleTap fuerte)
+    autoHuss = false,     -- Auto Huss (BattleTap fuerte + X2)
     autoSteal = false,    -- Auto Robar en la zona elegida
     esp = false,
     equipBest = false,
@@ -171,6 +179,39 @@ local function triggerPromptsNear(model, radius)
     return count
 end
 
+-- Prompts de entrega cerca del jugador al llegar a la base/corral.
+-- Solo busca en Map (Lobby/SafeStrip), no en todo el Workspace.
+local function triggerBasePrompts(radius)
+    local _, _, root = characterParts()
+    local map = Workspace:FindFirstChild("Map")
+    if not root or not map then return 0 end
+    local count = 0
+    for _, desc in ipairs(map:GetDescendants()) do
+        if desc:IsA("ProximityPrompt") and desc.Enabled then
+            local parent = desc.Parent
+            local pos = nil
+            if parent and parent:IsA("BasePart") then
+                pos = parent.Position
+            elseif parent and parent:IsA("Attachment") then
+                pos = parent.WorldPosition
+            end
+            if pos and (pos - root.Position).Magnitude <= radius then
+                count = count + 1
+                pcall(function()
+                    if type(fireproximityprompt) == "function" then
+                        fireproximityprompt(desc)
+                    else
+                        desc:InputHoldBegin()
+                        task.wait(math.max(desc.HoldDuration, 0.05))
+                        desc:InputHoldEnd()
+                    end
+                end)
+            end
+        end
+    end
+    return count
+end
+
 local function waitWhile(seconds, key)
     local start = os.clock()
     while os.clock() - start < seconds do
@@ -188,6 +229,10 @@ local function leaderText(name)
 end
 
 -- ---------- loops (solo lo verificado) ----------
+local statusCallback = nil
+local function setCycleStatus(text)
+    if statusCallback then pcall(statusCallback, text) end
+end
 local loops = {}
 
 local function startLoop(key, fn)
@@ -203,6 +248,7 @@ end
 -- BattleTap fuerte: golpe maximo para ganarle el huevo al guardia o
 -- al jugador que dispute el mismo huevo (Brandon: 'que les gane yo
 -- los huevos'). Argumento verificado en el script legible del hub.
+local trainBonusOnce -- definido abajo, usado en el ciclo
 local function fireBattleTapStrong()
     return callRemote("BattleTap", math.huge)
 end
@@ -214,8 +260,32 @@ local function loopAutoWin()
     end
 end
 
+local function loopAutoHuss()
+    while state.autoHuss do
+        fireBattleTapStrong()
+        if trainBonusOnce then trainBonusOnce() end
+        task.wait(0.1)
+    end
+end
+
+-- Fase Auto Huss dentro del ciclo: BattleTap fuerte (asi es el
+-- Auto Huss verificado del script legible) + boton X2 de la
+-- cancha si esta visible. Dura unos segundos entre robos.
+local function trainPhase(seconds)
+    setCycleStatus("Auto Huss: entrenando...")
+    local start = os.clock()
+    while state.autoSteal and os.clock() - start < seconds do
+        fireBattleTapStrong()
+        if trainBonusOnce then trainBonusOnce() end
+        task.wait(0.1)
+    end
+end
+
 local function loopAutoSteal()
     while state.autoSteal do
+        -- 1) Auto Huss antes de robar
+        trainPhase(3)
+        if not state.autoSteal then break end
         local models = eggModels(state.zone)
         local _, _, root = characterParts()
         if #models > 0 and root then
@@ -224,6 +294,8 @@ local function loopAutoSteal()
             if cf then
                 local fallback = root.CFrame
                 local dest = cf * CFrame.new(0, 3, 4)
+                -- 2) Ir al huevo y agarrarlo
+                setCycleStatus("Auto Robar: yendo al huevo Zone" .. state.zone)
                 teleport(dest)
                 local hold = RunService.Heartbeat:Connect(function()
                     local _, _, r = characterParts()
@@ -235,29 +307,43 @@ local function loopAutoSteal()
                 end)
                 task.wait(0.2)
                 triggerPromptsNear(model, 5)
-                -- espera del agarre peleando fuerte; si apaga el
-                -- toggle, igual regresa a la base
+                -- 3) Ganar la pelea fuerte mientras lo agarra
+                setCycleStatus("Auto Robar: ganando la pelea...")
                 local start = os.clock()
                 while state.autoSteal and os.clock() - start < 17 do
                     fireBattleTapStrong()
                     task.wait(0.05)
                 end
                 if state.autoSteal then
+                    -- prompt de recogida del huevo/mascota
                     triggerPromptsNear(model, 5)
                     task.wait(0.4)
                 end
                 hold:Disconnect()
+                -- 4) Llevarlo al corral/base (SafeStrip)
+                setCycleStatus("Auto Robar: llevando al corral...")
                 teleport(safeStripCFrame(fallback))
-                task.wait(0.5)
+                task.wait(1)
+                if state.autoSteal then
+                    -- prompts de entrega cercanos en la base
+                    triggerBasePrompts(12)
+                    task.wait(0.8)
+                    -- 5) Equipar lo mejor ya entregado
+                    callRemote("EquipBest")
+                    setCycleStatus("Auto Robar: entregado, repitiendo")
+                    task.wait(0.5)
+                end
             end
         else
+            setCycleStatus("Auto Robar: sin huevos en Zone" .. state.zone)
             task.wait(1)
         end
         task.wait(0.25)
     end
+    setCycleStatus("Auto Robar desactivado")
 end
 
-local function trainBonusOnce()
+trainBonusOnce = function()
     local gui = playerGui:FindFirstChild("HussCourtX2")
     if not gui then return end
     local rootFrame = gui:FindFirstChild("Root")
@@ -562,6 +648,7 @@ status.Position = UDim2.new(0, 18, 0, 36)
 status.Size = UDim2.new(1, -90, 0, 14)
 
 local function setStatus(text) status.Text = text end
+statusCallback = setStatus
 
 local minBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
@@ -855,6 +942,9 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
     "COPIAR", diagnostic)
 
 -- ---------- Huevos ----------
+toggle(pages.Huevos, "Auto Huss",
+    "BattleTap fuerte solo y boton X2 de la cancha si aparece.",
+    "autoHuss", function() startLoop("autoHuss", loopAutoHuss) end)
 toggle(pages.Huevos, "Auto Ganar Huevos",
     "Golpe maximo solo: le ganas el huevo al guardia o al jugador.",
     "autoWin", function() startLoop("autoWin", loopAutoWin) end)
@@ -904,8 +994,8 @@ for n = 1, 12 do
     end)
 end
 
-toggle(pages.Huevos, "Auto Robar",
-    "Va al huevo de tu zona, pelea fuerte y regresa a la base.",
+toggle(pages.Huevos, "Auto Robar (ciclo completo)",
+    "Auto Huss, roba, gana la pelea, lo lleva al corral, equipa y repite.",
     "autoSteal", function() startLoop("autoSteal", loopAutoSteal) end)
 action(pages.Huevos, "Ir a un huevo de la zona",
     "Teleport a un huevo de la zona elegida.", "IR",
