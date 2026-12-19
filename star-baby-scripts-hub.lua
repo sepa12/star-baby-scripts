@@ -2039,7 +2039,14 @@ do
         [8737899170] = "Pet Simulator 99",
         [126884695634066] = "Grow a Garden",
         [114326934417838] = "Break and Steal an Egg",
+        -- Steal an Egg (universe 10563114921): root y los otros
+        -- 3 lugares del universo; sin ellos, con el nombre en
+        -- espanol "Roba un huevo" salia Pedir script (pedido
+        -- id22, 2026-12-18).
         [107778070777162] = "Sena Hub",
+        [80978566387592] = "Sena Hub",
+        [119319574401111] = "Sena Hub",
+        [133470009013038] = "Sena Hub",
     }
     -- Normaliza nombres para comparar: minusculas, fuera emojis,
     -- corchetes y signos, y fuera and/the/a/an (el juego se llama
@@ -2079,7 +2086,9 @@ do
             ["murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
             ["murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
             ["duels murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
-            ["mvsd murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS" }
+            ["mvsd murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
+            ["roba un huevo"] = "Sena Hub",
+            ["roba huevo"] = "Sena Hub" }
         if string.find(gn, "chasing memes", 1, true)
             or string.find(gn, "persiguiendo memes", 1, true) then
             info = findRow("CHASING MEMES!")
@@ -2098,7 +2107,13 @@ do
             info = findRow("Murderers VS Sheriffs DUELS")
         elseif alias[gn] then
             info = findRow(alias[gn])
-        elseif gn == "steal egg" then
+        elseif gn == "steal egg" or gn == "roba un huevo"
+            or gn == "roba huevo"
+            or gn == "steal egg new players"
+            or gn == "creator steal egg" then
+            -- Steal an Egg en espanol es "Roba un huevo" (pedido
+            -- id22); exacto, para no robarle el match a Derrite/
+            -- Mata/Rompe y Roba un Huevo de Juegos.
             info = findRow("Sena Hub")
         else
             -- Primero nombre exacto ya normalizado; si no, el nombre
@@ -4602,7 +4617,11 @@ if not isKeyValid() then
         local supported = false
         do
             local pid = game.PlaceId or 0
-            if pid == 107778070777162 then
+            if pid == 107778070777162 or pid == 80978566387592
+                or pid == 119319574401111 or pid == 133470009013038
+                or string.find(string.lower(gname), "roba un huevo", 1, true) then
+                -- Steal an Egg: root + otros lugares del universo,
+                -- y su nombre en espanol (pedido id22).
                 supported = true
             else
                 local known = {
