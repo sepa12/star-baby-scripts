@@ -2118,7 +2118,19 @@ do
     -- al servidor (hub-api heartbeat): el servidor actualiza mi fila y
     -- devuelve cuantos avisaron en los ultimos 90s.
     local function refreshOnline()
-        local data = hubApi("heartbeat", {userId = player.UserId})
+        -- Juego actual para el panel #player-active (presence_by_game):
+        -- nombre EXACTO de la fila del hub segun detectPlaces; Steal an
+        -- Egg se detecta como "Sena Hub" y se manda como juego. Si el
+        -- juego no esta en el hub, gameName va vacio y solo cuenta en
+        -- el total EN LINEA, nunca con un nombre inventado.
+        local rowName = scriptsList.detectPlaces and scriptsList.detectPlaces[game.PlaceId or 0]
+        local gameName = rowName
+        if gameName == "Sena Hub" then gameName = "Steal an Egg" end
+        local data = hubApi("heartbeat", {
+            userId = player.UserId,
+            gameName = gameName or "",
+            placeId = game.PlaceId or 0,
+        })
         if data and data.ok and type(data.online) == "number" then
             lastOnline = data.online
             lbl.Text = "● " .. tostring(data.online) .. " " .. T("online")
