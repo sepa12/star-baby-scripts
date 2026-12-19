@@ -145,6 +145,476 @@ scriptsList.games = {
     {name = "Break and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
 }
 
+-- DETECCION DE JUEGO ACTUAL (auditoria completa 2026-12-18, Brandon:
+-- "Arregla todos los de espanol, ingles"). Una sola tabla para Inicio
+-- y para la pantalla de key: TODOS los lugares de cada universo
+-- (lobby, partida, trade hub, mundos, etc., verificados en la API
+-- de Roblox) + nombres oficiales en ingles y espanol. Sin esto, en
+-- un sub-lugar o con el juego en espanol salia "Pedir script"
+-- aunque el script ya estuviera en el hub. Solo deteccion: no
+-- sube la version (la version sube solo si cambia un script).
+scriptsList.detectPlaces = {
+    [116893785160448] = "CHASING MEMES!",
+    [92979036683393] = "Bed Battles",
+    [96669866022819] = "Bed Battles",
+    [98809730960814] = "Bed Battles",
+    [93898234979111] = "Net a Fish!",
+    [119355263204054] = "Keyboard Wars",
+    [72216813649086] = "The Fortress",
+    [18172550962] = "Pixel Blade",
+    [120978039705269] = "Pixel Blade",
+    [13772394625] = "Blade Ball",
+    [14368557094] = "Blade Ball",
+    [14732610803] = "Blade Ball",
+    [14915220621] = "Blade Ball",
+    [15131065025] = "Blade Ball",
+    [15144787112] = "Blade Ball",
+    [15185247558] = "Blade Ball",
+    [15234596844] = "Blade Ball",
+    [15264892126] = "Blade Ball",
+    [15509350986] = "Blade Ball",
+    [15517169103] = "Blade Ball",
+    [15552588346] = "Blade Ball",
+    [15582821022] = "Blade Ball",
+    [15582823307] = "Blade Ball",
+    [16044264830] = "Blade Ball",
+    [16281300371] = "Blade Ball",
+    [16331595046] = "Blade Ball",
+    [16331596518] = "Blade Ball",
+    [16331598816] = "Blade Ball",
+    [16331600459] = "Blade Ball",
+    [16456370330] = "Blade Ball",
+    [16581637217] = "Blade Ball",
+    [16581648071] = "Blade Ball",
+    [17757592456] = "Blade Ball",
+    [71039363739363] = "Blade Ball",
+    [92458008626219] = "Blade Ball",
+    [97204747083036] = "Blade Ball",
+    [111661204337143] = "Blade Ball",
+    [118889133905297] = "Blade Ball",
+    [128516664027669] = "Throw An Egg Into Space",
+    [111605641107400] = "Melt & Steal an Egg",
+    [135213262003668] = "Grow Wings!",
+    [103616684756668] = "Melt Ice for Dinos",
+    [120751138505220] = "Melt Ice for Dinos",
+    [122502677465466] = "Melt Ice for Dinos",
+    [135771443416012] = "Melt Ice for Dinos",
+    [85701692006898] = "Throw a Friend for Monsters",
+    [135753683017288] = "Throw a Friend for Monsters",
+    [72981495076369] = "Slay and Steal an Egg",
+    [86473586185495] = "Chop a Tree and Grow an Egg",
+    [132335197074703] = "Giftsplosion",
+    [121405506891190] = "Build Your WaterPark",
+    [127888232241302] = "Anime Pixel Legends",
+    [70876832253163] = "Dead Rails",
+    [74106709399219] = "Dead Rails",
+    [96831577561553] = "Dead Rails",
+    [98018823628597] = "Dead Rails",
+    [110282088381749] = "Dead Rails",
+    [111285651581407] = "Dead Rails",
+    [116495829188952] = "Dead Rails",
+    [125359649563800] = "Dead Rails",
+    [133377094302868] = "Dead Rails",
+    [136023390055175] = "Dead Rails",
+    [6516141723] = "DOORS",
+    [6839171747] = "DOORS",
+    [10549820578] = "DOORS",
+    [12308344607] = "DOORS",
+    [87716067947993] = "DOORS",
+    [110258689672367] = "DOORS",
+    [87702110422798] = "Evolve A Pet",
+    [86832427169750] = "Name Them All",
+    [99066225512279] = "Name Them All",
+    [95898900045000] = "BlockSpin",
+    [97556409405464] = "BlockSpin",
+    [102036043572089] = "BlockSpin",
+    [104715542330896] = "BlockSpin",
+    [113269916962108] = "BlockSpin",
+    [132247642420063] = "BlockSpin",
+    [6872265039] = "BedWars",
+    [6872274481] = "BedWars",
+    [8444591321] = "BedWars",
+    [8560631822] = "BedWars",
+    [16008862571] = "BedWars",
+    [121821824337864] = "Hoodside",
+    [78906538690694] = "Steal a Brainrot",
+    [85621847059032] = "Steal a Brainrot",
+    [96342491571673] = "Steal a Brainrot",
+    [99392882090073] = "Steal a Brainrot",
+    [99606176102979] = "Steal a Brainrot",
+    [109983668079237] = "Steal a Brainrot",
+    [119594317142884] = "Steal a Brainrot",
+    [123923334828954] = "Steal a Brainrot",
+    [128762245270197] = "Steal a Brainrot",
+    [128855408206367] = "Steal a Brainrot",
+    [71600459831333] = "Street Life Remastered",
+    [89490838554710] = "Wheelie District",
+    [12355337193] = "Murderers VS Sheriffs DUELS",
+    [13771457545] = "Murderers VS Sheriffs DUELS",
+    [14195703130] = "Murderers VS Sheriffs DUELS",
+    [15385224902] = "Murderers VS Sheriffs DUELS",
+    [87333519612415] = "Murderers VS Sheriffs DUELS",
+    [89998471604139] = "Murderers VS Sheriffs DUELS",
+    [115422257980204] = "Murderers VS Sheriffs DUELS",
+    [120413462077800] = "Steal with Spider Arms",
+    [134649509355224] = "Snipe For Animals",
+    [17625359962] = "RIVALS",
+    [18126510175] = "RIVALS",
+    [71874690745115] = "RIVALS",
+    [117398147513099] = "RIVALS",
+    [129604661913557] = "RIVALS",
+    [133215910299950] = "RIVALS",
+    [114712519580290] = "Throw Food For Animals",
+    [120219252362013] = "Throw Food For Animals",
+    [9391468976] = "Jujutsu Shenanigans",
+    [17016840407] = "Jujutsu Shenanigans",
+    [72115712027203] = "Anime Crusaders X",
+    [82961470083571] = "Anime Crusaders X",
+    [107573139811370] = "Anime Crusaders X",
+    [16732694052] = "Fisch",
+    [17800150007] = "Fisch",
+    [70451556031302] = "Fisch",
+    [72907489978215] = "Fisch",
+    [85537329004957] = "Fisch",
+    [99519129453387] = "Fisch",
+    [105044186406168] = "Fisch",
+    [106011698424775] = "Fisch",
+    [112780263016678] = "Fisch",
+    [131716211654599] = "Fisch",
+    [16116270224] = "Dandy's World",
+    [16552821455] = "Dandy's World",
+    [18984416148] = "Dandy's World",
+    [128362090926296] = "Dandy's World",
+    [8304191830] = "Anime Adventures",
+    [8349889591] = "Anime Adventures",
+    [10098525303] = "Anime Adventures",
+    [14229762361] = "Anime Adventures",
+    [14229839966] = "Anime Adventures",
+    [14918509670] = "Anime Adventures",
+    [10449761463] = "The Strongest Battlegrounds",
+    [12360882630] = "The Strongest Battlegrounds",
+    [130818724007978] = "The Strongest Battlegrounds",
+    [131048399685555] = "The Strongest Battlegrounds",
+    [1537690962] = "Bee Swarm Simulator",
+    [15579077077] = "Bee Swarm Simulator",
+    [17579225831] = "Bee Swarm Simulator",
+    [17579226768] = "Bee Swarm Simulator",
+    [137594107439804] = "Bee Swarm Simulator",
+    [9872472334] = "Evade",
+    [10324346056] = "Evade",
+    [10324347967] = "Evade",
+    [10662542523] = "Evade",
+    [10808838353] = "Evade",
+    [11353528705] = "Evade",
+    [96537472072550] = "Evade",
+    [99214917572799] = "Evade",
+    [18687417158] = "Forsaken",
+    [83645629621104] = "Forsaken",
+    [86454545238517] = "Forsaken",
+    [94626476208514] = "Forsaken",
+    [106560117662077] = "Forsaken",
+    [121734482848047] = "Forsaken",
+    [4520749081] = "King Legacy",
+    [5931540094] = "King Legacy",
+    [6381829480] = "King Legacy",
+    [15759515082] = "King Legacy",
+    [1962086868] = "Tower of Hell",
+    [3582763398] = "Tower of Hell",
+    [5253186791] = "Tower of Hell",
+    [7227293156] = "Tower of Hell",
+    [7237794334] = "Tower of Hell",
+    [7237795212] = "Tower of Hell",
+    [94971861814985] = "Tower of Hell",
+    [3351674303] = "Driving Empire",
+    [5918142776] = "Driving Empire",
+    [12633767856] = "Driving Empire",
+    [12633809000] = "Driving Empire",
+    [15547586975] = "Driving Empire",
+    [71775212858107] = "Driving Empire",
+    [99421106727783] = "Driving Empire",
+    [126851911577827] = "Driving Empire",
+    [15101393044] = "Dress To Impress",
+    [15642262165] = "Dress To Impress",
+    [15642275269] = "Dress To Impress",
+    [17481176031] = "Dress To Impress",
+    [75162152842511] = "Dress To Impress",
+    [75652884473137] = "Dress To Impress",
+    [76735507908705] = "Dress To Impress",
+    [85362299150334] = "Dress To Impress",
+    [89606894431558] = "Dress To Impress",
+    [91776555715931] = "Dress To Impress",
+    [91871924599325] = "Dress To Impress",
+    [93577264377184] = "Dress To Impress",
+    [93992691003401] = "Dress To Impress",
+    [97593129117094] = "Dress To Impress",
+    [101385542053286] = "Dress To Impress",
+    [110125451314286] = "Dress To Impress",
+    [110326291691920] = "Dress To Impress",
+    [112689131371607] = "Dress To Impress",
+    [114053697102355] = "Dress To Impress",
+    [115557972852282] = "Dress To Impress",
+    [127076465038391] = "Dress To Impress",
+    [129371234022752] = "Dress To Impress",
+    [131051956752171] = "Dress To Impress",
+    [133076638292461] = "Dress To Impress",
+    [137041148301025] = "Dress To Impress",
+    [2753915549] = "Blox Fruits",
+    [4442272183] = "Blox Fruits",
+    [7449423635] = "Blox Fruits",
+    [73902483975735] = "Blox Fruits",
+    [76401440271920] = "Blox Fruits",
+    [79091703265657] = "Blox Fruits",
+    [85211729168715] = "Blox Fruits",
+    [92968389658553] = "Blox Fruits",
+    [95165932064349] = "Blox Fruits",
+    [100117331123089] = "Blox Fruits",
+    [101151419317285] = "Blox Fruits",
+    [113741252407134] = "Blox Fruits",
+    [114279672983750] = "Blox Fruits",
+    [117896981438898] = "Blox Fruits",
+    [122478697296975] = "Blox Fruits",
+    [920587237] = "Adopt Me",
+    [101395111990323] = "Adopt Me",
+    [132388544979740] = "Adopt Me",
+    [4924922222] = "Brookhaven RP",
+    [92106543276146] = "Brookhaven RP",
+    [93138165643153] = "Brookhaven RP",
+    [79546208627805] = "99 Nights in the Forest",
+    [126371807511901] = "99 Nights in the Forest",
+    [126509999114328] = "99 Nights in the Forest",
+    [142823291] = "Murder Mystery 2",
+    [335132309] = "Murder Mystery 2",
+    [636649648] = "Murder Mystery 2",
+    [80469437126309] = "Murder Mystery 2",
+    [8737899170] = "Pet Simulator 99",
+    [13764885284] = "Pet Simulator 99",
+    [15502339080] = "Pet Simulator 99",
+    [15588442388] = "Pet Simulator 99",
+    [16498369169] = "Pet Simulator 99",
+    [17503543197] = "Pet Simulator 99",
+    [85920622393590] = "Pet Simulator 99",
+    [95635359880599] = "Pet Simulator 99",
+    [119454325063278] = "Pet Simulator 99",
+    [130404940988186] = "Pet Simulator 99",
+    [140403681187145] = "Pet Simulator 99",
+    [87227267199968] = "Grow a Garden",
+    [91867617264223] = "Grow a Garden",
+    [124977557560410] = "Grow a Garden",
+    [126884695634066] = "Grow a Garden",
+    [129954712878723] = "Grow a Garden",
+    [140380064106600] = "Grow a Garden",
+    [114326934417838] = "Break and Steal an Egg",
+    [80978566387592] = "Sena Hub",
+    [107778070777162] = "Sena Hub",
+    [119319574401111] = "Sena Hub",
+    [133470009013038] = "Sena Hub",
+}
+scriptsList.detectAliases = {
+    ["1 hielo derretido dinosaurios"] = "Melt Ice for Dinos",
+    ["1 melt ice for dinos"] = "Melt Ice for Dinos",
+    ["99 nights forest"] = "99 Nights in the Forest",
+    ["99 nights in forest"] = "99 Nights in the Forest",
+    ["99 noches bosque"] = "99 Nights in the Forest",
+    ["abandonado"] = "Forsaken",
+    ["actualizacion 11 parte 1 legado rey"] = "King Legacy",
+    ["actualizacion abandonado"] = "Forsaken",
+    ["actualizacion aventuras anime"] = "Anime Adventures",
+    ["actualizacion batallas cama"] = "Bed Battles",
+    ["adopt me"] = "Adopt Me",
+    ["adoptame"] = "Adopt Me",
+    ["anime adventures"] = "Anime Adventures",
+    ["anime crusaders x"] = "Anime Crusaders X",
+    ["anime pixel legends"] = "Anime Pixel Legends",
+    ["asesinos oficiales"] = "Murderers VS Sheriffs DUELS",
+    ["asesinos vs oficiales policia"] = "Murderers VS Sheriffs DUELS",
+    ["atrapa pez"] = "Net a Fish!",
+    ["aventuras anime"] = "Anime Adventures",
+    ["batalla cama"] = "Bed Battles",
+    ["batallas cama"] = "Bed Battles",
+    ["bed battle"] = "Bed Battles",
+    ["bed battles"] = "Bed Battles",
+    ["bedwars"] = "BedWars",
+    ["bee swarm"] = "Bee Swarm Simulator",
+    ["bee swarm simulator"] = "Bee Swarm Simulator",
+    ["big upd wheelie district"] = "Wheelie District",
+    ["blade ball"] = "Blade Ball",
+    ["blockspin"] = "BlockSpin",
+    ["blox fruits"] = "Blox Fruits",
+    ["bola hoja"] = "Blade Ball",
+    ["break steal egg"] = "Break and Steal an Egg",
+    ["brookhaven rp"] = "Brookhaven RP",
+    ["build your waterpark"] = "Build Your WaterPark",
+    ["campos batalla mas fuertes"] = "The Strongest Battlegrounds",
+    ["celestial explosion regalos hoja pixeles"] = "Pixel Blade",
+    ["celestial giftsplosion pixel blade"] = "Pixel Blade",
+    ["chasing memes"] = "CHASING MEMES!",
+    ["chop tree grow egg"] = "Chop a Tree and Grow an Egg",
+    ["christmas anime crusaders x"] = "Anime Crusaders X",
+    ["construye tu parque acuatico"] = "Build Your WaterPark",
+    ["corta arbol haz crecer huevo"] = "Chop a Tree and Grow an Egg",
+    ["crea jardin"] = "Grow a Garden",
+    ["creator steal egg"] = "Sena Hub",
+    ["cruzados anime x"] = "Anime Crusaders X",
+    ["cultiva jardin"] = "Grow a Garden",
+    ["dandy s world"] = "Dandy's World",
+    ["dandy s world christmas"] = "Dandy's World",
+    ["dandys world"] = "Dandy's World",
+    ["day 18 adopt me"] = "Adopt Me",
+    ["day 7 dress to impress"] = "Dress To Impress",
+    ["dead rails"] = "Dead Rails",
+    ["derretir robar huevo"] = "Melt & Steal an Egg",
+    ["disparo animales"] = "Snipe For Animals",
+    ["distrito wheelie"] = "Wheelie District",
+    ["doors"] = "DOORS",
+    ["dress to impress"] = "Dress To Impress",
+    ["driving empire"] = "Driving Empire",
+    ["driving empire winterfest event"] = "Driving Empire",
+    ["duelos asesinos sheriffs"] = "Murderers VS Sheriffs DUELS",
+    ["duels"] = "Murderers VS Sheriffs DUELS",
+    ["evade"] = "Evade",
+    ["evolucionar mascota"] = "Evolve A Pet",
+    ["evolve pet"] = "Evolve A Pet",
+    ["fisch"] = "Fisch",
+    ["fisch fischmas"] = "Fisch",
+    ["forsaken"] = "Forsaken",
+    ["fortaleza"] = "The Fortress",
+    ["fortaleza roba colecciona mascotas"] = "The Fortress",
+    ["fortress"] = "The Fortress",
+    ["fortress steal collect pets"] = "The Fortress",
+    ["giftsplosion"] = "Giftsplosion",
+    ["giro bloques"] = "BlockSpin",
+    ["gran actualizacion distrito wheelie"] = "Wheelie District",
+    ["grow garden"] = "Grow a Garden",
+    ["grow wings"] = "Grow Wings!",
+    ["guerra teclado"] = "Keyboard Wars",
+    ["guerras teclado"] = "Keyboard Wars",
+    ["haz crecer alas"] = "Grow Wings!",
+    ["hoja pixeles"] = "Pixel Blade",
+    ["hoodside"] = "Hoodside",
+    ["imperio conduccion"] = "Driving Empire",
+    ["jujutsu shenanigans"] = "Jujutsu Shenanigans",
+    ["keyboard wars"] = "Keyboard Wars",
+    ["king legacy"] = "King Legacy",
+    ["lanza amigo monstruos"] = "Throw a Friend for Monsters",
+    ["lanza huevo espacio"] = "Throw An Egg Into Space",
+    ["lanzar comida animales"] = "Throw Food For Animals",
+    ["legado rey"] = "King Legacy",
+    ["leyendas pixeles anime"] = "Anime Pixel Legends",
+    ["mascotas lanza amigo monstruos"] = "Throw a Friend for Monsters",
+    ["mata roba huevo"] = "Slay and Steal an Egg",
+    ["match bed battles"] = "Bed Battles",
+    ["melt ice for dinos"] = "Melt Ice for Dinos",
+    ["melt steal egg"] = "Melt & Steal an Egg",
+    ["misterio asesinato 2"] = "Murder Mystery 2",
+    ["mundo dandy"] = "Dandy's World",
+    ["mundo dandy navidad"] = "Dandy's World",
+    ["murder mystery 2"] = "Murder Mystery 2",
+    ["murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
+    ["murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
+    ["mvsd"] = "Murderers VS Sheriffs DUELS",
+    ["mvsd duelos asesinos sheriffs"] = "Murderers VS Sheriffs DUELS",
+    ["mvsd murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
+    ["name them all"] = "Name Them All",
+    ["navidad cruzados anime x"] = "Anime Crusaders X",
+    ["net fish"] = "Net a Fish!",
+    ["nombralos todos"] = "Name Them All",
+    ["nuevos coches imperio conduccion"] = "Driving Empire",
+    ["persiguiendo memes"] = "CHASING MEMES!",
+    ["pet sim 99"] = "Pet Simulator 99",
+    ["pet simulator 99"] = "Pet Simulator 99",
+    ["pet simulator 99 espanol"] = "Pet Simulator 99",
+    ["pets throw friend for monsters"] = "Throw a Friend for Monsters",
+    ["pez narvales"] = "Fisch",
+    ["pixel blade"] = "Pixel Blade",
+    ["rieles muertos"] = "Dead Rails",
+    ["rieles muertos alfa"] = "Dead Rails",
+    ["rivales"] = "RIVALS",
+    ["rivals"] = "RIVALS",
+    ["rng pet simulator 99"] = "Pet Simulator 99",
+    ["roba brainrot"] = "Steal a Brainrot",
+    ["roba colecciona mascotas"] = "The Fortress",
+    ["roba huevo"] = "Sena Hub",
+    ["robar brainrot"] = "Steal a Brainrot",
+    ["robar brazos arana"] = "Steal with Spider Arms",
+    ["robar huevo"] = "Sena Hub",
+    ["romper robar huevo"] = "Break and Steal an Egg",
+    ["s18 bedwars"] = "BedWars",
+    ["sena hub"] = "Sena Hub",
+    ["simulador enjambre abejas"] = "Bee Swarm Simulator",
+    ["simulador mascotas 99"] = "Pet Simulator 99",
+    ["slay steal egg"] = "Slay and Steal an Egg",
+    ["snipe for animals"] = "Snipe For Animals",
+    ["steal brainrot"] = "Steal a Brainrot",
+    ["steal collect pets"] = "The Fortress",
+    ["steal egg"] = "Sena Hub",
+    ["steal egg new players"] = "Sena Hub",
+    ["steal with spider arms"] = "Steal with Spider Arms",
+    ["street life remastered"] = "Street Life Remastered",
+    ["strongest battlegrounds"] = "The Strongest Battlegrounds",
+    ["throw egg into space"] = "Throw An Egg Into Space",
+    ["throw food for animals"] = "Throw Food For Animals",
+    ["throw friend for monsters"] = "Throw a Friend for Monsters",
+    ["torre infierno"] = "Tower of Hell",
+    ["tower of hell"] = "Tower of Hell",
+    ["travesuras jujutsu"] = "Jujutsu Shenanigans",
+    ["upd 11 part 1 king legacy"] = "King Legacy",
+    ["upd bed battles"] = "Bed Battles",
+    ["upd forsaken"] = "Forsaken",
+    ["update anime adventures"] = "Anime Adventures",
+    ["vestirse impresionar"] = "Dress To Impress",
+    ["vida callejera remasterizada"] = "Street Life Remastered",
+    ["vistete impresionar"] = "Dress To Impress",
+    ["wheelie district"] = "Wheelie District",
+}
+-- Normaliza nombres para comparar: fuera acentos (la n con tilde
+-- y las vocales acentuadas llegan en UTF-8 y sin esto se parten
+-- en dos pedazos), minusculas, fuera emojis/corchetes/signos y
+-- fuera palabras vacias en ingles y espanol (and/the/a/an,
+-- de/la/el/un/una/y/en/para/con...). Asi "Robar un huevo",
+-- "Roba un huevo" y "Steal an Egg" caen en la misma fila.
+scriptsList.normDetectName = function(x)
+    local t = tostring(x or "")
+    t = t:gsub("\195\161", "a")
+    t = t:gsub("\195\169", "e")
+    t = t:gsub("\195\173", "i")
+    t = t:gsub("\195\179", "o")
+    t = t:gsub("\195\186", "u")
+    t = t:gsub("\195\188", "u")
+    t = t:gsub("\195\177", "n")
+    t = t:gsub("\195\129", "A")
+    t = t:gsub("\195\137", "E")
+    t = t:gsub("\195\141", "I")
+    t = t:gsub("\195\147", "O")
+    t = t:gsub("\195\154", "U")
+    t = t:gsub("\195\156", "U")
+    t = t:gsub("\195\145", "N")
+    t = string.lower(t)
+    t = t:gsub("[^%a%d]+", " ")
+    t = " " .. t .. " "
+    for _, w in ipairs({"and","the","a","an","de","la","el","los","las","un","una","unos","unas","y","en","del","al","contra","para","por","con"}) do
+        t = t:gsub(" " .. w .. " ", " ")
+    end
+    t = t:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    return t
+end
+-- Nombre de juego (ingles o espanol, con etiqueta tipo [UPD] o
+-- [ACTUALIZACION] adelante) -> nombre de la fila, o nil. Gana el
+-- alias mas largo contenido: "Mata y roba un huevo" pega con su
+-- fila y no con "roba huevo" de Steal an Egg.
+scriptsList.detectRowByName = function(gname)
+    local gn = scriptsList.normDetectName(gname)
+    if gn == "" then return nil end
+    if scriptsList.detectAliases[gn] then return scriptsList.detectAliases[gn] end
+    local best, bestLen = nil, 0
+    local padded = " " .. gn .. " "
+    for alias, rowName in pairs(scriptsList.detectAliases) do
+        if #alias > bestLen and string.find(padded, " " .. alias .. " ", 1, true) then
+            best, bestLen = rowName, #alias
+        end
+    end
+    return best
+end
+
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
 -- tienen "url" arriba)
 local scriptFuncs = {}
@@ -1971,95 +2441,11 @@ do
     end)
     title.Text = gname
     local pid = game.PlaceId or 0
-    -- PlaceId -> nombre de la fila en Juegos (o Scripts para Steal
-    -- an Egg). Incluye los juegos Sena agregados en v49: sin esto,
-    -- Chop a Tree salia "Todavia no hay script" (Brandon 2026-12-17).
-    local byPlace = {
-        [116893785160448] = "CHASING MEMES!",
-        -- Bed Battles (universe 10777878094): lobby, Match y el
-        -- tercer lugar del universo; sin Match salia Pedir script
-        -- dentro de la partida (Brandon 2026-12-18).
-        [98809730960814] = "Bed Battles",
-        [96669866022819] = "Bed Battles",
-        [92979036683393] = "Bed Battles",
-        [93898234979111] = "Net a Fish!",
-        [119355263204054] = "Keyboard Wars",
-        [18172550962] = "Pixel Blade",
-        [13772394625] = "Blade Ball",
-        [128516664027669] = "Throw An Egg Into Space",
-        [111605641107400] = "Melt & Steal an Egg",
-        [135213262003668] = "Grow Wings!",
-        [135771443416012] = "Melt Ice for Dinos",
-        [135753683017288] = "Throw a Friend for Monsters",
-        [72981495076369] = "Slay and Steal an Egg",
-        [86473586185495] = "Chop a Tree and Grow an Egg",
-        [132335197074703] = "Giftsplosion",
-        [121405506891190] = "Build Your WaterPark",
-        [127888232241302] = "Anime Pixel Legends",
-        [116495829188952] = "Dead Rails",
-        [6516141723] = "DOORS",
-        [87702110422798] = "Evolve A Pet",
-        [99066225512279] = "Name Them All",
-        [104715542330896] = "BlockSpin",
-        [6872265039] = "BedWars",
-        [121821824337864] = "Hoodside",
-        [109983668079237] = "Steal a Brainrot",
-        [72216813649086] = "The Fortress",
-        [71600459831333] = "Street Life Remastered",
-        [89490838554710] = "Wheelie District",
-        [12355337193] = "Murderers VS Sheriffs DUELS",
-        [13771457545] = "Murderers VS Sheriffs DUELS",
-        [14195703130] = "Murderers VS Sheriffs DUELS",
-        [15385224902] = "Murderers VS Sheriffs DUELS",
-        [87333519612415] = "Murderers VS Sheriffs DUELS",
-        [89998471604139] = "Murderers VS Sheriffs DUELS",
-        [115422257980204] = "Murderers VS Sheriffs DUELS",
-        [120413462077800] = "Steal with Spider Arms",
-        [17625359962] = "RIVALS",
-        [134649509355224] = "Snipe For Animals",
-        [120219252362013] = "Throw Food For Animals",
-        [9391468976] = "Jujutsu Shenanigans",
-        [107573139811370] = "Anime Crusaders X",
-        [16732694052] = "Fisch",
-        [16116270224] = "Dandy's World",
-        [8304191830] = "Anime Adventures",
-        [10449761463] = "The Strongest Battlegrounds",
-        [1537690962] = "Bee Swarm Simulator",
-        [9872472334] = "Evade",
-        [18687417158] = "Forsaken",
-        [4520749081] = "King Legacy",
-        [1962086868] = "Tower of Hell",
-        [3351674303] = "Driving Empire",
-        [15101393044] = "Dress To Impress",
-        [2753915549] = "Blox Fruits",
-        [920587237] = "Adopt Me",
-        [4924922222] = "Brookhaven RP",
-        [79546208627805] = "99 Nights in the Forest",
-        [142823291] = "Murder Mystery 2",
-        [8737899170] = "Pet Simulator 99",
-        [126884695634066] = "Grow a Garden",
-        [114326934417838] = "Break and Steal an Egg",
-        -- Steal an Egg (universe 10563114921): root y los otros
-        -- 3 lugares del universo; sin ellos, con el nombre en
-        -- espanol "Roba un huevo" salia Pedir script (pedido
-        -- id22, 2026-12-18).
-        [107778070777162] = "Sena Hub",
-        [80978566387592] = "Sena Hub",
-        [119319574401111] = "Sena Hub",
-        [133470009013038] = "Sena Hub",
-    }
-    -- Normaliza nombres para comparar: minusculas, fuera emojis,
-    -- corchetes y signos, y fuera and/the/a/an (el juego se llama
-    -- "Chop a Tree and Grow an Egg [arbol]" y la fila igual sin
-    -- emoji; "Break Steal An Egg" debe pegar con "Break and...").
-    local function normName(x)
-        local t = string.lower(tostring(x or ""))
-        t = t:gsub("[^%a%d]+", " ")
-        t = " " .. t .. " "
-        t = t:gsub(" and ", " "):gsub(" the ", " "):gsub(" a ", " "):gsub(" an ", " ")
-        t = t:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
-        return t
-    end
+    -- PlaceId -> fila: TODOS los lugares de cada universo estan en
+    -- scriptsList.detectPlaces (auditoria 2026-12-18); si el PlaceId
+    -- no esta (lugar nuevo), se busca por nombre en ingles/espanol.
+    local byPlace = scriptsList.detectPlaces
+    local normName = scriptsList.normDetectName
     local function findRow(rowName)
         for _, g in ipairs(scriptsList.games) do
             if g.name == rowName then return g end
@@ -2072,66 +2458,25 @@ do
     local info = nil
     if byPlace[pid] then info = findRow(byPlace[pid]) end
     if not info then
+        local rowName = scriptsList.detectRowByName(gname)
+        if rowName then info = findRow(rowName) end
+    end
+    if not info then
+        -- Respaldo: nombre de fila contenido en el nombre del juego
+        -- (cubre etiquetas nuevas tipo [W4] +1 al principio).
         local gn = normName(gname)
-        -- Alias: el juego en espanol se llama "[trofeo] Rivales" y
-        -- la fila "RIVALS"; sin esto salia Pedir script (2026-12-17).
-        local alias = { rivales = "RIVALS", rivals = "RIVALS",
-            ["chasing memes"] = "CHASING MEMES!",
-            ["persiguiendo memes"] = "CHASING MEMES!",
-            ["bed battles"] = "Bed Battles",
-            ["upd bed battles"] = "Bed Battles",
-            ["match bed battles"] = "Bed Battles",
-            ["bed battle"] = "Bed Battles",
-            duels = "Murderers VS Sheriffs DUELS",
-            ["murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
-            ["murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
-            ["duels murderers vs sheriffs"] = "Murderers VS Sheriffs DUELS",
-            ["mvsd murderers vs sheriffs duels"] = "Murderers VS Sheriffs DUELS",
-            ["roba un huevo"] = "Sena Hub",
-            ["roba huevo"] = "Sena Hub" }
-        if string.find(gn, "chasing memes", 1, true)
-            or string.find(gn, "persiguiendo memes", 1, true) then
-            info = findRow("CHASING MEMES!")
-        elseif string.find(gn, "bed battles", 1, true)
-            or string.find(gn, "bed battle", 1, true) then
-            -- "[UPD] Bed Battles" y "Match - Bed Battles": la
-            -- etiqueta/modo cambia el nombre (2026-12-18).
-            info = findRow("Bed Battles")
-        elseif (string.find(gn, "murderers", 1, true)
-            and string.find(gn, "sheriffs", 1, true))
-            or (string.find(gn, "asesinos", 1, true)
-            and string.find(gn, "oficiales", 1, true)) then
-            -- El juego se llama "[DUELS] Murderers VS Sheriffs" o
-            -- "MVSD | Murderers VS Sheriffs Duels": el orden cambia
-            -- y la fila no queda contenida tal cual (2026-12-18).
-            info = findRow("Murderers VS Sheriffs DUELS")
-        elseif alias[gn] then
-            info = findRow(alias[gn])
-        elseif gn == "steal egg" or gn == "roba un huevo"
-            or gn == "roba huevo"
-            or gn == "steal egg new players"
-            or gn == "creator steal egg" then
-            -- Steal an Egg en espanol es "Roba un huevo" (pedido
-            -- id22); exacto, para no robarle el match a Derrite/
-            -- Mata/Rompe y Roba un Huevo de Juegos.
-            info = findRow("Sena Hub")
-        else
-            -- Primero nombre exacto ya normalizado; si no, el nombre
-            -- de fila mas largo contenido en el nombre del juego
-            -- (cubre etiquetas tipo [W4] +1 o [PETS] al principio).
-            local best, bestLen = nil, 0
-            for _, g in ipairs(scriptsList.games) do
-                local rn = normName(g.name)
-                if rn == gn then
-                    best = g
-                    break
-                elseif rn ~= "" and #rn > bestLen
-                    and string.find(" " .. gn .. " ", " " .. rn .. " ", 1, true) then
-                    best, bestLen = g, #rn
-                end
+        local best, bestLen = nil, 0
+        for _, g in ipairs(scriptsList.games) do
+            local rn = normName(g.name)
+            if rn == gn then
+                best = g
+                break
+            elseif rn ~= "" and #rn > bestLen
+                and string.find(" " .. gn .. " ", " " .. rn .. " ", 1, true) then
+                best, bestLen = g, #rn
             end
-            info = best
         end
+        info = best
     end
     local has = info ~= nil
     if has then
@@ -3759,6 +4104,7 @@ end
 scriptsList.gameIcons = {
     ["CHASING MEMES!"] = 10778289939,
     ["Bed Battles"] = 10777878094,
+    ["Net a Fish!"] = 10771053183,
     ["Keyboard Wars"] = 10310563053,
     ["Pixel Blade"] = 6161049307,
     ["Blade Ball"] = 4777817887,
@@ -4614,49 +4960,11 @@ if not isKeyValid() then
         gname = string.gsub(gname, "[%z\1-\31\127-\255]", "")
         gname = string.gsub(gname, "%[%s*%]", "")
         gname = string.gsub(gname, "%s+", " ")
-        local supported = false
-        do
-            local pid = game.PlaceId or 0
-            if pid == 107778070777162 or pid == 80978566387592
-                or pid == 119319574401111 or pid == 133470009013038
-                or string.find(string.lower(gname), "roba un huevo", 1, true) then
-                -- Steal an Egg: root + otros lugares del universo,
-                -- y su nombre en espanol (pedido id22).
-                supported = true
-            else
-                local known = {
-                    [116893785160448] = true,
-                    [98809730960814] = true,
-                    [96669866022819] = true,
-                    [92979036683393] = true,
-                    [109983668079237] = true,
-                    [120413462077800] = true,
-                    [121821824337864] = true,
-                    [12355337193] = true,
-                    [13771457545] = true,
-                    [14195703130] = true,
-                    [15385224902] = true,
-                    [87333519612415] = true,
-                    [89998471604139] = true,
-                    [115422257980204] = true,
-                    [71600459831333] = true,
-                    [72216813649086] = true,
-                    [89490838554710] = true,
-                }
-                if known[pid]
-                    or string.find(string.lower(gname), "bed battles", 1, true)
-                    or string.find(string.lower(gname), "bed battle", 1, true) then
-                    supported = true
-                else
-                    for _, g in ipairs(scriptsList.games) do
-                        if g.name and type(g.name) == "string" and string.lower(g.name) == string.lower(gname) then
-                            supported = true
-                            break
-                        end
-                    end
-                end
-            end
-        end
+        -- Soportado = el PlaceId esta en la tabla completa de
+        -- deteccion (todos los sub-lugares) o el nombre en
+        -- ingles/espanol pega con una fila (auditoria 2026-12-18).
+        local supported = scriptsList.detectPlaces[game.PlaceId or 0] ~= nil
+            or scriptsList.detectRowByName(gname) ~= nil
         local gtitle = Instance.new("TextLabel")
         gtitle.TextStrokeTransparency = 1
         gtitle.Size = UDim2.new(1, -52, 0, 18)
