@@ -1,69 +1,49 @@
--- STAR BABY | Huss For Eggs (BORRADOR LOCAL, SIN PUBLICAR)
--- Plantilla principal STAR BABY (sidebar + foto de fondo + tarjetas).
--- NO anunciar ni subir al hub hasta que Brandon lo pruebe y le guste.
+-- STAR BABY | Huss For Eggs (BORRADOR, SIN ANUNCIAR)
+-- Plantilla principal STAR BABY (sidebar 19% + foto de fondo + tarjetas B/N).
+-- NO anunciar ni meter al hub hasta que Brandon lo pruebe y le guste.
 -- PlaceId 116567001489742 | universe 10777966915 | Natrix Games
--- Mecanicas verificadas 2026-12-19 (descripcion oficial + script publico
--- legible de terceros ya en el hub, solo como referencia de nombres):
---   Workspace.Game.Eggs.Zone1..Zone12 (modelos con ProximityPrompt)
---   Workspace.Map.Lobby.SafeStrip (regreso seguro)
---   ReplicatedStorage.Remotes: BattleTap, EquipBest, SignBuy, Rebirth
---   PlayerGui.HussCourtX2.Root.X2 (bonus de entrenamiento)
--- Todo SIN PROBAR en juego. El boton Diagnostico copia la estructura
--- real para ajustar lo que no jale.
--- 2026-12-19 fase 2 (diagnostico real de Brandon, PlaceId
--- 116567001489742, Cash $988 / Speed 1 / Huss 436, Zone1-6 con
--- huevos y Zone7-12 vacias en su servidor): remotes confirmados
--- OfflineClaim, DailyClaim, FreeGiftClaim, IndexClaimAll,
--- ClaimFreeAnimal, BattleClaim, Train, BuySpeed. Solo se llaman
--- SIN argumentos (o BuySpeed(1) en boton manual) porque los
--- argumentos de PlaceEgg/OpenEgg/PlacePet/SellPets/Mutate/Fuse
--- NO se conocen: vender/fusionar/mutar a ciegas podria perder
--- mascotas, eso espera el Diagnostico 2.
--- 2026-12-19 (Brandon: 'mira otros scrips y casi que les copeas
--- para que agarre perron'): funciones tipo Voidex/Doran/Dendrite/
--- Arsenic (Smart Farm, mejor huevo, bate, canes, Speed +5/+10,
--- teleports, stats, FPS boost) con implementacion PROPIA, sin
--- copiar codigo de nadie. Auto vender/eclosionar/mutar/fusionar
--- siguen esperando Diagnostico 2 (argumentos desconocidos).
--- 2026-12-19 (Brandon: 'que les gane yo los huevos'): Auto Ganar
--- Huevos = BattleTap FUERTE (math.huge, cada frame) para ganarle el
--- huevo al guardia o al jugador que lo dispute; Auto Robar tambien
--- dispara BattleTap fuerte mientras agarra el huevo.
+--
+-- SOLO opciones reales/verificadas (2026-12-19, correccion de Brandon:
+-- 'pon cosas que ayuden tampoco no inventes cosas que no se puedan'):
+--   Del script publico legible que ya esta en el hub (solo referencia
+--   de nombres/argumentos, implementacion propia):
+--     BattleTap(math.huge)          = ganar la pelea del huevo
+--     Workspace.Game.Eggs.Zone1..12 = huevos con ProximityPrompt
+--     Workspace.Map.Lobby.SafeStrip = regreso a la zona segura
+--     EquipBest()                   = equipar mejores mascotas
+--     SignBuy("Court")/("Pen")      = mejorar cancha y corral
+--     Rebirth()                     = rebirth (reinicia progreso)
+--     PlayerGui.HussCourtX2.Root.X2 = boton bonus x2 de la cancha
+--   Del diagnostico real de Brandon: leaderstats Cash/Speed/Huss.
+--   Genericos del cliente: ESP (Highlight), WalkSpeed/JumpPower,
+--   Anti-AFK. El juego puede regresar la velocidad.
+-- QUITADO por inventado/no comprobado: Smart Farm, mejor huevo por
+-- Appeal, bate automatico, candy canes, reclamar todo, auto entrenar,
+-- comprar Speed +5/+10, teleports por nombre y FPS Boost.
+-- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local VirtualUser = game:GetService("VirtualUser")
+local UserInputService = game:GetService("UserInputService")
 
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local state = {
     zone = 1,
-    autoHuss = false,
-    autoWin = false,
-    autoSteal = false,
+    autoWin = false,      -- Auto Ganar Huevos (BattleTap fuerte)
+    autoSteal = false,    -- Auto Robar en la zona elegida
+    esp = false,
     equipBest = false,
     upgradeAll = false,
-    autoRebirth = false,
     trainBonus = false,
-    esp = false,
+    autoRebirth = false,
     speedOn = false,
     jumpOn = false,
     antiAfk = false,
-    autoClaim = false,
-    autoTrain = false,
-    autoBattleClaim = false,
-    smartFarm = false,
-    autoHit = false,
-    autoCanes = false,
-    autoBuySpeed = false,
-    fpsBoost = false,
-    targetMode = 1, -- 1 mejor que puedo ganar, 2 mejor appeal, 3 zona elegida
-    buyAmount = 1,
-    fights = 0,
-    delivered = 0,
     speed = 32,
     jump = 75,
 }
@@ -130,14 +110,17 @@ local function eggModels(n)
 end
 
 local function safeStripCFrame(fallback)
-    local strip = Workspace:FindFirstChild("SafeStrip", true)
+    local map = Workspace:FindFirstChild("Map")
+    local lobby = map and map:FindFirstChild("Lobby")
+    local strip = (lobby and lobby:FindFirstChild("SafeStrip"))
+        or Workspace:FindFirstChild("SafeStrip", true)
     local cf = strip and objectCFrame(strip)
     if cf then return cf * CFrame.new(0, 4, 0) end
     return fallback
 end
 
 local function teleport(cf)
-    local char, hum, root = characterParts()
+    local _, hum, root = characterParts()
     if not cf or not root then return false end
     pcall(function()
         hum.Sit = false
@@ -197,89 +180,14 @@ local function waitWhile(seconds, key)
     return true
 end
 
--- ---------- smart farm helpers (implementacion propia) ----------
--- Ideas de funciones vistas en otros scripts publicos del juego
--- (Smart Farm / mejor huevo / bate / canes / teleports / stats),
--- pero todo el codigo de aqui es propio de STAR BABY.
-local function leaderNumber(name)
+local function leaderText(name)
     local stats = LocalPlayer:FindFirstChild("leaderstats")
     local v = stats and stats:FindFirstChild(name)
-    if not v then return 0 end
-    if type(v.Value) == "number" then return v.Value end
-    local n = tostring(v.Value):gsub("[^%d%.%-]", "")
-    return tonumber(n) or 0
+    if not v then return "0" end
+    return tostring(v.Value)
 end
 
-local function eggPower(model)
-    -- Busca Appeal/Power/Huss requerido en atributos y valores del
-    -- modelo. Si el juego no lo expone, regresa nil y se usa la zona.
-    local best = nil
-    local function consider(key, value)
-        local k = tostring(key):lower()
-        if (k:find("appeal") or k:find("power") or k:find("huss")
-            or k:find("strength") or k:find("required")) and type(value) == "number" then
-            if not best or value > best then best = value end
-        end
-    end
-    for k, v in pairs(model:GetAttributes()) do consider(k, v) end
-    for _, desc in ipairs(model:GetDescendants()) do
-        if desc:IsA("ValueBase") then consider(desc.Name, desc.Value) end
-        for k, v in pairs(desc:GetAttributes()) do consider(k, v) end
-    end
-    return best
-end
-
-local function bestEgg()
-    local myHuss = leaderNumber("Huss")
-    local best, bestZone, bestScore = nil, nil, -1
-    local zones = {}
-    if state.targetMode == 3 then
-        zones = { state.zone }
-    else
-        for n = 1, 12 do zones[#zones + 1] = n end
-    end
-    for _, n in ipairs(zones) do
-        for _, model in ipairs(eggModels(n)) do
-            local power = eggPower(model)
-            local score
-            if state.targetMode == 1 and power and myHuss > 0 then
-                -- el mas fuerte que SI puedo ganar; si ninguno, el mas debil
-                score = power <= myHuss and (1000000 + power) or -power
-            elseif power then
-                score = power
-            else
-                score = n * 1000 -- sin datos: zona mas lejos = mejor
-            end
-            if score > bestScore then
-                best, bestZone, bestScore = model, n, score
-            end
-        end
-    end
-    return best, bestZone
-end
-
-local function findNamedObject(words)
-    for _, desc in ipairs(Workspace:GetDescendants()) do
-        local name = desc.Name:lower()
-        for _, w in ipairs(words) do
-            if name:find(w, 1, true) and objectCFrame(desc) then
-                return desc
-            end
-        end
-    end
-    return nil
-end
-
-local function teleportToNamed(words, labelText)
-    local obj = findNamedObject(words)
-    local cf = obj and objectCFrame(obj)
-    if cf and teleport(cf * CFrame.new(0, 4, 6)) then
-        return "En " .. labelText
-    end
-    return "No encontre " .. labelText
-end
-
--- ---------- loops ----------
+-- ---------- loops (solo lo verificado) ----------
 local loops = {}
 
 local function startLoop(key, fn)
@@ -292,199 +200,72 @@ local function startLoop(key, fn)
     end)
 end
 
--- BattleTap FUERTE: un solo toque con valor enorme (math.huge) para
--- ganar la batalla del huevo de una, contra el guardia o contra el
--- jugador que este disputando el mismo huevo. Si el servidor rechaza
--- math.huge, se reintenta con un numero gigante normal.
+-- BattleTap fuerte: golpe maximo para ganarle el huevo al guardia o
+-- al jugador que dispute el mismo huevo (Brandon: 'que les gane yo
+-- los huevos'). Argumento verificado en el script legible del hub.
 local function fireBattleTapStrong()
-    if callRemote("BattleTap", math.huge) then return true end
-    return callRemote("BattleTap", 1e12)
+    return callRemote("BattleTap", math.huge)
 end
 
 local function loopAutoWin()
-    -- Auto Ganar Huevos: BattleTap fuerte cada frame mientras este ON.
-    -- Sirve parado junto al huevo disputado o corriendo con el: cada
-    -- toque cuenta como golpe maximo, asi Brandon se queda el huevo.
     while state.autoWin do
         fireBattleTapStrong()
         task.wait()
     end
 end
 
-local function loopAutoHuss()
-    -- Auto Huss fuerte: mismo BattleTap con math.huge cada frame
-    -- (entrenamiento/batalla), ya no el toque debil de 1.
-    while state.autoHuss do
-        fireBattleTapStrong()
-        task.wait()
-    end
-end
-
-local function stealOne(model, zone, key)
-    local _, _, root = characterParts()
-    if not model or not root then return false end
-    local cf = objectCFrame(model)
-    if not cf then return false end
-    local fallback = root.CFrame
-    local oldZone = state.zone
-    state.zone = zone or state.zone
-    local dest = cf * CFrame.new(0, 3, 4)
-    teleport(dest)
-    local hold = RunService.Heartbeat:Connect(function()
-        local _, _, r = characterParts()
-        if r then
-            r.CFrame = CFrame.new(dest.Position) * r.CFrame.Rotation
-            r.AssemblyLinearVelocity = Vector3.zero
-            r.AssemblyAngularVelocity = Vector3.zero
-        end
-    end)
-    task.wait(0.2)
-    fireBattleTapStrong()
-    triggerPromptsNear(model, 8)
-    state.fights = state.fights + 1
-    local stealStart = os.clock()
-    while state[key] and os.clock() - stealStart < 17 do
-        fireBattleTapStrong()
-        if math.floor(os.clock() - stealStart) % 3 == 0 then
-            triggerPromptsNear(model, 8)
-        end
-        task.wait(0.05)
-    end
-    if state[key] then
-        fireBattleTapStrong()
-        triggerPromptsNear(model, 10)
-        task.wait(0.4)
-        callRemote("BattleClaim")
-    end
-    hold:Disconnect()
-    teleport(safeStripCFrame(fallback))
-    task.wait(0.5)
-    callRemote("EquipBest")
-    state.delivered = state.delivered + 1
-    state.zone = oldZone
-    return true
-end
-
 local function loopAutoSteal()
     while state.autoSteal do
-        if state.targetMode == 3 then
-            local models = eggModels(state.zone)
-            if #models > 0 then
-                stealOne(models[math.random(1, #models)], state.zone, "autoSteal")
+        local models = eggModels(state.zone)
+        local _, _, root = characterParts()
+        if #models > 0 and root then
+            local model = models[math.random(1, #models)]
+            local cf = objectCFrame(model)
+            if cf then
+                local fallback = root.CFrame
+                local dest = cf * CFrame.new(0, 3, 4)
+                teleport(dest)
+                local hold = RunService.Heartbeat:Connect(function()
+                    local _, _, r = characterParts()
+                    if r then
+                        r.CFrame = CFrame.new(dest.Position) * r.CFrame.Rotation
+                        r.AssemblyLinearVelocity = Vector3.zero
+                        r.AssemblyAngularVelocity = Vector3.zero
+                    end
+                end)
+                task.wait(0.2)
+                triggerPromptsNear(model, 5)
+                -- espera del agarre peleando fuerte; si apaga el
+                -- toggle, igual regresa a la base
+                local start = os.clock()
+                while state.autoSteal and os.clock() - start < 17 do
+                    fireBattleTapStrong()
+                    task.wait(0.05)
+                end
+                if state.autoSteal then
+                    triggerPromptsNear(model, 5)
+                    task.wait(0.4)
+                end
+                hold:Disconnect()
+                teleport(safeStripCFrame(fallback))
+                task.wait(0.5)
             end
-        else
-            local model, zone = bestEgg()
-            if model then stealOne(model, zone, "autoSteal") end
-        end
-        task.wait(0.3)
-    end
-end
-
-local trainBonusOnce
-local function loopSmartFarm()
-    -- Ciclo completo: entrenar -> mejor huevo -> ganar -> regresar
-    -- -> equipar -> reclamar -> repetir.
-    while state.smartFarm do
-        for _ = 1, 10 do
-            if not state.smartFarm then break end
-            callRemote("Train")
-            callRemote("Bounce")
-            trainBonusOnce()
-            task.wait(0.2)
-        end
-        if not state.smartFarm then break end
-        local model, zone = bestEgg()
-        if model then
-            stealOne(model, zone, "smartFarm")
         else
             task.wait(1)
-        end
-        callRemote("BattleClaim")
-        callRemote("EquipBest")
-        task.wait(0.3)
-    end
-end
-
-local function loopAutoHit()
-    while state.autoHit do
-        local char, hum, root = characterParts()
-        if char and root then
-            -- equipar el bate si esta en la mochila
-            local backpack = LocalPlayer:FindFirstChild("Backpack")
-            if backpack then
-                for _, tool in ipairs(backpack:GetChildren()) do
-                    if tool:IsA("Tool") and tool.Name:lower():find("bat") then
-                        pcall(function() hum:EquipTool(tool) end)
-                    end
-                end
-            end
-            local nearest, nearestDist = nil, 40
-            for _, plr in ipairs(Players:GetPlayers()) do
-                if plr ~= LocalPlayer and plr.Character then
-                    local r = plr.Character:FindFirstChild("HumanoidRootPart")
-                    local h = plr.Character:FindFirstChildOfClass("Humanoid")
-                    if r and h and h.Health > 0 then
-                        local d = (r.Position - root.Position).Magnitude
-                        if d < nearestDist then nearest, nearestDist = r, d end
-                    end
-                end
-            end
-            if nearest then
-                root.CFrame = CFrame.lookAt(root.Position,
-                    Vector3.new(nearest.Position.X, root.Position.Y, nearest.Position.Z))
-                if nearestDist > 8 then
-                    teleport(nearest.CFrame * CFrame.new(0, 0, 5))
-                end
-                callRemote("Swing")
-                local tool = char:FindFirstChildWhichIsA("Tool")
-                if tool then pcall(function() tool:Activate() end) end
-            end
         end
         task.wait(0.25)
     end
 end
 
-local function loopAutoCanes()
-    while state.autoCanes do
-        local found = false
-        for _, desc in ipairs(Workspace:GetDescendants()) do
-            if not state.autoCanes then break end
-            local name = desc.Name:lower()
-            if (name:find("cane") or name:find("candy"))
-                and (desc:IsA("BasePart") or desc:IsA("Model")) then
-                local cf = objectCFrame(desc)
-                if cf then
-                    found = true
-                    teleport(cf * CFrame.new(0, 3, 0))
-                    task.wait(0.25)
-                    for _, sub in ipairs(desc:GetDescendants()) do
-                        if sub:IsA("ProximityPrompt") and sub.Enabled then
-                            pcall(function()
-                                if type(fireproximityprompt) == "function" then
-                                    fireproximityprompt(sub)
-                                end
-                            end)
-                        end
-                    end
-                end
-            end
-        end
-        if not found then task.wait(3) end
-        task.wait(0.5)
-    end
-end
-
-local function loopSimple(key, delay, fn)
-    while state[key] do
-        fn()
-        if not waitWhile(delay, key) then break end
-    end
-end
-
-trainBonusOnce = function()
+local function trainBonusOnce()
     local gui = playerGui:FindFirstChild("HussCourtX2")
     if not gui then return end
-    local target = gui:FindFirstChild("X2", true)
+    local rootFrame = gui:FindFirstChild("Root")
+    if rootFrame and rootFrame:IsA("GuiObject") and not rootFrame.Visible then
+        return
+    end
+    local target = (rootFrame and rootFrame:FindFirstChild("X2"))
+        or gui:FindFirstChild("X2", true)
     if not target then return end
     local btn = target:IsA("GuiButton") and target
         or target:FindFirstChildWhichIsA("GuiButton", true)
@@ -492,6 +273,7 @@ trainBonusOnce = function()
         pcall(function()
             if type(firesignal) == "function" then
                 firesignal(btn.MouseButton1Click)
+                firesignal(btn.Activated)
             end
         end)
         pcall(function() btn:Activate() end)
@@ -528,6 +310,13 @@ local function loopEsp()
     clearEsp()
 end
 
+local function loopSimple(key, delay, fn)
+    while state[key] do
+        fn()
+        if not waitWhile(delay, key) then break end
+    end
+end
+
 local function applyMovement()
     local _, hum = characterParts()
     if not hum then return end
@@ -546,8 +335,6 @@ local function diagnostic()
         for _, child in ipairs(folder:GetChildren()) do
             lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName .. ")"
         end
-    else
-        lines[#lines + 1] = "  (sin carpeta Remotes)"
     end
     lines[#lines + 1] = "Zonas de huevos:"
     for n = 1, 12 do
@@ -558,45 +345,6 @@ local function diagnostic()
     if stats then
         for _, child in ipairs(stats:GetChildren()) do
             lines[#lines + 1] = "  " .. child.Name .. " = " .. tostring(child.Value)
-        end
-    else
-        lines[#lines + 1] = "  (sin leaderstats)"
-    end
-    lines[#lines + 1] = "PlayerGui:"
-    for _, child in ipairs(playerGui:GetChildren()) do
-        lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName .. ")"
-    end
-    -- Diagnostico 2: estructura para la fase 3 (huevos/mascotas)
-    lines[#lines + 1] = "Workspace.Game:"
-    local gf = Workspace:FindFirstChild("Game")
-    if gf then
-        for _, child in ipairs(gf:GetChildren()) do
-            lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName
-                .. ", " .. #child:GetChildren() .. " hijos)"
-        end
-    end
-    lines[#lines + 1] = "LocalPlayer:"
-    for _, child in ipairs(LocalPlayer:GetChildren()) do
-        lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName
-            .. ", " .. #child:GetChildren() .. " hijos)"
-    end
-    local backpack = LocalPlayer:FindFirstChild("Backpack")
-    if backpack then
-        lines[#lines + 1] = "Backpack:"
-        for _, child in ipairs(backpack:GetChildren()) do
-            lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName .. ")"
-        end
-    end
-    local sample = eggModels(1)[1]
-    if sample then
-        lines[#lines + 1] = "Huevo Zone1 ejemplo: " .. sample.Name
-        for k, v in pairs(sample:GetAttributes()) do
-            lines[#lines + 1] = "  attr " .. k .. " = " .. tostring(v)
-        end
-        for _, desc in ipairs(sample:GetDescendants()) do
-            if desc:IsA("ValueBase") then
-                lines[#lines + 1] = "  " .. desc:GetFullName() .. " = " .. tostring(desc.Value)
-            end
         end
     end
     local text = table.concat(lines, "\n")
@@ -638,22 +386,27 @@ local function label(parent, text, size, bold, color)
         TextColor3 = color or Color3.fromRGB(255, 255, 255),
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        ClipsDescendants = true,
     })
 end
 
+-- Ventana pensada para celular acostado: nunca mas alta que la
+-- pantalla y sin minimo grande que la saque por abajo.
 local main = mk("Frame", gui, {
     Name = "Main",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = UDim2.new(0.88, 0, 0.84, 0),
+    Size = UDim2.new(0.92, 0, 0.88, 0),
     BackgroundColor3 = Color3.fromRGB(12, 12, 12),
     BorderSizePixel = 0,
     Active = true,
+    ClipsDescendants = true,
 })
 corner(main, 14)
 mk("UISizeConstraint", main, {
-    MinSize = Vector2.new(340, 300),
-    MaxSize = Vector2.new(820, 460),
+    MinSize = Vector2.new(320, 240),
+    MaxSize = Vector2.new(760, 420),
 })
 
 local bg = mk("ImageLabel", main, {
@@ -679,6 +432,7 @@ local sidebar = mk("Frame", main, {
     Size = UDim2.new(0.19, 0, 1, 0),
     BackgroundColor3 = Color3.fromRGB(10, 10, 12),
     BorderSizePixel = 0,
+    ClipsDescendants = true,
 })
 corner(sidebar, 14)
 mk("Frame", sidebar, {
@@ -688,46 +442,61 @@ mk("Frame", sidebar, {
     BorderSizePixel = 0,
 })
 
+-- Encabezado compacto: deja espacio real para el menu en celular.
 local thumb = mk("ImageLabel", sidebar, {
-    Position = UDim2.new(0, 12, 0, 12),
-    Size = UDim2.new(1, -24, 0, 64),
+    Position = UDim2.new(0, 10, 0, 10),
+    Size = UDim2.new(1, -20, 0, 44),
     BackgroundTransparency = 1,
     Image = "rbxassetid://112005693878234",
     ScaleType = Enum.ScaleType.Crop,
     BorderSizePixel = 0,
 })
 corner(thumb, 10)
-local nameLbl = label(sidebar, "STAR BABY", 15, true)
-nameLbl.Position = UDim2.new(0, 12, 0, 82)
-nameLbl.Size = UDim2.new(1, -24, 0, 20)
-local subLbl = label(sidebar, "HUSS FOR EGGS", 10, true, Color3.fromRGB(170, 170, 170))
-subLbl.Position = UDim2.new(0, 12, 0, 102)
-subLbl.Size = UDim2.new(1, -24, 0, 16)
+local nameLbl = label(sidebar, "STAR BABY", 14, true)
+nameLbl.Position = UDim2.new(0, 10, 0, 58)
+nameLbl.Size = UDim2.new(1, -20, 0, 18)
+local subLbl = label(sidebar, "HUSS FOR EGGS", 9, true, Color3.fromRGB(170, 170, 170))
+subLbl.Position = UDim2.new(0, 10, 0, 76)
+subLbl.Size = UDim2.new(1, -20, 0, 14)
 
 local pages = {}
 local navButtons = {}
-local navNames = { "Inicio", "Huss", "Robar", "Mejoras", "Extras", "Jugador" }
+-- 4 paginas nomas: el menu cabe completo sin salirse por abajo.
+local navNames = { "Inicio", "Huevos", "Mejoras", "Jugador" }
+
+-- Menu en escala: se reparte el alto que haya, nunca se sale.
+local nav = mk("Frame", sidebar, {
+    Position = UDim2.new(0, 8, 0, 96),
+    Size = UDim2.new(1, -16, 1, -104),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+})
+mk("UIListLayout", nav, {
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+})
 
 local content = mk("Frame", main, {
     Position = UDim2.new(0.19, 0, 0, 0),
     Size = UDim2.new(0.81, 0, 1, 0),
     BackgroundTransparency = 1,
     BorderSizePixel = 0,
+    ClipsDescendants = true,
 })
 
-local title = label(content, "Huss For Eggs", 20, true)
-title.Position = UDim2.new(0, 18, 0, 10)
-title.Size = UDim2.new(1, -120, 0, 26)
-local status = label(content, "Borrador sin publicar - prueba y dime que jala", 11, false,
+local title = label(content, "Huss For Eggs", 19, true)
+title.Position = UDim2.new(0, 16, 0, 8)
+title.Size = UDim2.new(1, -112, 0, 24)
+local status = label(content, "Borrador - sin anunciar", 11, false,
     Color3.fromRGB(200, 200, 200))
-status.Position = UDim2.new(0, 18, 0, 36)
-status.Size = UDim2.new(1, -120, 0, 16)
+status.Position = UDim2.new(0, 16, 0, 32)
+status.Size = UDim2.new(1, -112, 0, 16)
 
 local function setStatus(text) status.Text = text end
 
 local minBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, -52, 0, 12),
+    Position = UDim2.new(1, -50, 0, 10),
     Size = UDim2.new(0, 36, 0, 30),
     BackgroundColor3 = Color3.fromRGB(28, 28, 32),
     Font = Enum.Font.GothamBold,
@@ -739,7 +508,7 @@ local minBtn = mk("TextButton", content, {
 corner(minBtn, 8)
 local closeBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, -10, 0, 12),
+    Position = UDim2.new(1, -10, 0, 10),
     Size = UDim2.new(0, 36, 0, 30),
     BackgroundColor3 = Color3.fromRGB(28, 28, 32),
     Font = Enum.Font.GothamBold,
@@ -783,7 +552,7 @@ main.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
         local relY = input.Position.Y - main.AbsolutePosition.Y
-        if relY >= 0 and relY <= 56 then
+        if relY >= 0 and relY <= 52 then
             dragging = true
             dragStart = input.Position
             frameStart = main.Position
@@ -796,7 +565,7 @@ main.InputEnded:Connect(function(input)
         dragging = false
     end
 end)
-game:GetService("UserInputService").InputChanged:Connect(function(input)
+UserInputService.InputChanged:Connect(function(input)
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
@@ -808,8 +577,8 @@ end)
 local function makePage(name)
     local page = mk("ScrollingFrame", content, {
         Name = name,
-        Position = UDim2.new(0, 12, 0, 58),
-        Size = UDim2.new(1, -24, 1, -70),
+        Position = UDim2.new(0, 10, 0, 54),
+        Size = UDim2.new(1, -20, 1, -62),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 3,
@@ -817,16 +586,18 @@ local function makePage(name)
         CanvasSize = UDim2.new(0, 0, 0, 0),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
+        ClipsDescendants = true,
     })
     mk("UIListLayout", page, {
         Padding = UDim.new(0, 8),
         SortOrder = Enum.SortOrder.LayoutOrder,
     })
+    -- Sin UIPadding lateral: las tarjetas usan escala 1 y antes el
+    -- padding las empujaba fuera a la derecha (texto cortado).
     mk("UIPadding", page, {
-        PaddingLeft = UDim.new(0, 4),
-        PaddingRight = UDim.new(0, 8),
-        PaddingTop = UDim.new(0, 4),
+        PaddingTop = UDim.new(0, 2),
         PaddingBottom = UDim.new(0, 8),
+        PaddingRight = UDim.new(0, 6),
     })
     pages[name] = page
     return page
@@ -844,49 +615,68 @@ local function showPage(name)
 end
 
 for i, name in ipairs(navNames) do
-    local btn = mk("TextButton", sidebar, {
-        Position = UDim2.new(0, 10, 0, 124 + (i - 1) * 37),
-        Size = UDim2.new(1, -20, 0, 32),
+    local btn = mk("TextButton", nav, {
+        LayoutOrder = i,
+        -- alto en escala: 4 botones siempre caben en el sidebar
+        Size = UDim2.new(1, 0, 0.25, -5),
         BackgroundColor3 = Color3.fromRGB(10, 10, 12),
         Font = Enum.Font.GothamBold,
         Text = name,
         TextSize = 13,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
         BorderSizePixel = 0,
     })
     corner(btn, 9)
-    mk("UIPadding", btn, { PaddingLeft = UDim.new(0, 12) })
+    mk("UIPadding", btn, { PaddingLeft = UDim.new(0, 10) })
+    mk("UISizeConstraint", btn, {
+        MinSize = Vector2.new(0, 28),
+        MaxSize = Vector2.new(10000, 40),
+    })
     navButtons[name] = btn
     btn.MouseButton1Click:Connect(function() showPage(name) end)
     makePage(name)
 end
 
-local function card(page, heading, desc)
+-- Tarjeta: ancho escala 1 menos el hueco de la barra de scroll,
+-- texto con ancho reservado para el boton (nada se corta).
+local function card(page, heading, desc, height)
     local frame = mk("Frame", page, {
-        Size = UDim2.new(1, 0, 0, 64),
+        Size = UDim2.new(1, -6, 0, height or 66),
         BackgroundColor3 = Color3.fromRGB(16, 16, 19),
         BackgroundTransparency = 0.12,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
     })
     corner(frame, 12)
     local h = label(frame, heading, 14, true)
-    h.Position = UDim2.new(0, 14, 0, 8)
-    h.Size = UDim2.new(1, -110, 0, 20)
+    h.Position = UDim2.new(0, 12, 0, 7)
+    h.Size = UDim2.new(1, -100, 0, 20)
     local d = label(frame, desc, 11, false, Color3.fromRGB(185, 185, 185))
-    d.Position = UDim2.new(0, 14, 0, 30)
-    d.Size = UDim2.new(1, -110, 0, 26)
+    d.Position = UDim2.new(0, 12, 0, 28)
+    d.Size = UDim2.new(1, -100, 0, 32)
     d.TextWrapped = true
+    d.TextTruncate = Enum.TextTruncate.None
     d.TextYAlignment = Enum.TextYAlignment.Top
     return frame
+end
+
+local toggleButtons = {}
+local function paintToggle(btn, on)
+    btn.Text = on and "ON" or "OFF"
+    btn.BackgroundColor3 = on
+        and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(35, 35, 40)
+    btn.TextColor3 = on
+        and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
 end
 
 local function toggle(page, heading, desc, key, onEnable)
     local frame = card(page, heading, desc)
     local btn = mk("TextButton", frame, {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -12, 0.5, 0),
-        Size = UDim2.new(0, 74, 0, 32),
+        Position = UDim2.new(1, -10, 0.5, 0),
+        Size = UDim2.new(0, 64, 0, 32),
         BackgroundColor3 = Color3.fromRGB(35, 35, 40),
         Font = Enum.Font.GothamBold,
         Text = "OFF",
@@ -895,13 +685,10 @@ local function toggle(page, heading, desc, key, onEnable)
         BorderSizePixel = 0,
     })
     corner(btn, 9)
+    toggleButtons[key] = btn
     btn.MouseButton1Click:Connect(function()
         state[key] = not state[key]
-        btn.Text = state[key] and "ON" or "OFF"
-        btn.BackgroundColor3 = state[key]
-            and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(35, 35, 40)
-        btn.TextColor3 = state[key]
-            and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+        paintToggle(btn, state[key])
         setStatus(heading .. (state[key] and " activado" or " desactivado"))
         if onEnable then onEnable() end
     end)
@@ -912,13 +699,14 @@ local function action(page, heading, desc, buttonText, fn)
     local frame = card(page, heading, desc)
     local btn = mk("TextButton", frame, {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -12, 0.5, 0),
-        Size = UDim2.new(0, 86, 0, 32),
+        Position = UDim2.new(1, -10, 0.5, 0),
+        Size = UDim2.new(0, 76, 0, 32),
         BackgroundColor3 = Color3.fromRGB(255, 255, 255),
         Font = Enum.Font.GothamBold,
         Text = buttonText,
-        TextSize = 12,
+        TextSize = 11,
         TextColor3 = Color3.fromRGB(0, 0, 0),
+        TextTruncate = Enum.TextTruncate.AtEnd,
         BorderSizePixel = 0,
     })
     corner(btn, 9)
@@ -929,126 +717,95 @@ local function action(page, heading, desc, buttonText, fn)
     return btn
 end
 
--- Inicio
+-- ---------- Inicio ----------
 local gamePhoto = mk("Frame", pages.Inicio, {
-    Size = UDim2.new(1, 0, 0, 120),
+    Size = UDim2.new(1, -6, 0, 92),
     BackgroundColor3 = Color3.fromRGB(16, 16, 19),
     BackgroundTransparency = 0.12,
     BorderSizePixel = 0,
+    ClipsDescendants = true,
 })
 corner(gamePhoto, 12)
 local photo = mk("ImageLabel", gamePhoto, {
-    Position = UDim2.new(0, 12, 0, 12),
-    Size = UDim2.new(0, 96, 0, 96),
+    Position = UDim2.new(0, 10, 0, 10),
+    Size = UDim2.new(0, 72, 0, 72),
     BackgroundTransparency = 1,
     Image = "rbxthumb://type=GameIcon&id=10777966915&w=150&h=150",
     ScaleType = Enum.ScaleType.Crop,
     BorderSizePixel = 0,
 })
 corner(photo, 10)
-local gName = label(gamePhoto, "Huss For Eggs", 17, true)
-gName.Position = UDim2.new(0, 122, 0, 16)
-gName.Size = UDim2.new(1, -134, 0, 24)
+local gName = label(gamePhoto, "Huss For Eggs", 16, true)
+gName.Position = UDim2.new(0, 94, 0, 12)
+gName.Size = UDim2.new(1, -106, 0, 22)
 local gDesc = label(gamePhoto,
-    "Pelea con los guardias, roba el huevo, corre a tu base y eclosiona mascotas que dan dinero.",
+    "Roba huevos, gana la pelea y regresa a tu base.",
     12, false, Color3.fromRGB(200, 200, 200))
-gDesc.Position = UDim2.new(0, 122, 0, 44)
-gDesc.Size = UDim2.new(1, -134, 0, 52)
+gDesc.Position = UDim2.new(0, 94, 0, 38)
+gDesc.Size = UDim2.new(1, -106, 0, 40)
 gDesc.TextWrapped = true
+gDesc.TextTruncate = Enum.TextTruncate.None
 gDesc.TextYAlignment = Enum.TextYAlignment.Top
 
-local statsCard = card(pages.Inicio, "Tus stats en vivo", "Cash, Speed y Huss se actualizan solos.")
+local statsCard = card(pages.Inicio, "Tus stats", "", 66)
 local statsValue = label(statsCard, "...", 13, true)
-statsValue.Position = UDim2.new(0, 14, 0, 38)
-statsValue.Size = UDim2.new(1, -28, 0, 20)
+statsValue.Position = UDim2.new(0, 12, 0, 32)
+statsValue.Size = UDim2.new(1, -24, 0, 20)
 task.spawn(function()
     while gui.Parent do
-        statsValue.Text = "Cash $" .. tostring(leaderNumber("Cash"))
-            .. "  |  Speed " .. tostring(leaderNumber("Speed"))
-            .. "  |  Huss " .. tostring(leaderNumber("Huss"))
-            .. "  |  Peleas " .. state.fights
-            .. "  |  Entregados " .. state.delivered
+        statsValue.Text = "Cash " .. leaderText("Cash")
+            .. "  |  Speed " .. leaderText("Speed")
+            .. "  |  Huss " .. leaderText("Huss")
         task.wait(1)
     end
 end)
 
-toggle(pages.Inicio, "SMART FARM completo",
-    "Entrena, busca el mejor huevo que puedes ganar, lo gana, regresa, equipa y repite solo.",
-    "smartFarm", function() startLoop("smartFarm", loopSmartFarm) end)
 action(pages.Inicio, "Parar todo", "Apaga todos los autos de una vez.", "PARAR",
     function()
-        for key in pairs(state) do
-            if type(state[key]) == "boolean" then state[key] = false end
+        for key, btn in pairs(toggleButtons) do
+            state[key] = false
+            paintToggle(btn, false)
         end
         clearEsp()
-        return "Todo apagado (reabre el script para toggles en OFF)"
+        return "Todo apagado"
     end)
-action(pages.Inicio, "Diagnostico", "Copia remotes, zonas y stats reales para ajustar el script.",
-    "COPIAR", diagnostic)
-action(pages.Inicio, "Regresar a la base", "Teleport a la zona segura (SafeStrip).",
-    "IR", function()
+action(pages.Inicio, "Regresar a la base", "Teleport a la zona segura.", "IR",
+    function()
         local _, _, root = characterParts()
         if root and teleport(safeStripCFrame(root.CFrame)) then
             return "De regreso en la zona segura"
         end
         return "No encontre la zona segura"
     end)
+action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script.",
+    "COPIAR", diagnostic)
 
--- Huss
-toggle(pages.Huss, "Auto Huss fuerte",
-    "BattleTap con golpe maximo cada frame, solo. Para entrenar y pelear.",
-    "autoHuss", function() startLoop("autoHuss", loopAutoHuss) end)
-toggle(pages.Huss, "Bonus de entrenamiento x2",
-    "Activa solo el boton X2 de la cancha cuando aparezca.",
-    "trainBonus", function()
-        startLoop("trainBonus", function()
-            loopSimple("trainBonus", 0.5, trainBonusOnce)
-        end)
-    end)
-
-toggle(pages.Robar, "Auto Ganar Huevos",
-    "BattleTap FUERTE solo: le ganas el huevo al guardia o al jugador que te lo dispute.",
+-- ---------- Huevos ----------
+toggle(pages.Huevos, "Auto Ganar Huevos",
+    "Golpe maximo solo: le ganas el huevo al guardia o al jugador.",
     "autoWin", function() startLoop("autoWin", loopAutoWin) end)
 
-action(pages.Robar, "Objetivo del huevo",
-    "Mejor que puedo ganar / Mejor Appeal / Zona elegida. Toca para cambiar.",
-    "CAMBIAR", function()
-        state.targetMode = state.targetMode % 3 + 1
-        local names = { "Mejor que puedo ganar", "Mejor Appeal", "Zona elegida" }
-        return "Objetivo: " .. names[state.targetMode]
-    end)
-toggle(pages.Robar, "Auto Golpear con bate",
-    "Busca al jugador mas cercano, se le pega y le da con el bate (Swing) solo.",
-    "autoHit", function() startLoop("autoHit", loopAutoHit) end)
-toggle(pages.Robar, "Auto Candy Canes",
-    "Recoge solo los candy canes del evento Xmas que haya en el mapa.",
-    "autoCanes", function() startLoop("autoCanes", loopAutoCanes) end)
-action(pages.Robar, "Ir al mejor huevo",
-    "Teleport al huevo objetivo segun tu modo, sin robar solo.", "IR",
-    function()
-        local model, zone = bestEgg()
-        local cf = model and objectCFrame(model)
-        if cf and teleport(cf * CFrame.new(0, 3, 4)) then
-            return "En el mejor huevo (Zone" .. tostring(zone) .. ")"
-        end
-        return "No encontre huevos"
-    end)
-
--- Robar: selector de zona
-local zoneCard = card(pages.Robar, "Zona para robar", "Elige Zone1 a Zone12 (mas lejos = mejores huevos).")
-zoneCard.Size = UDim2.new(1, 0, 0, 112)
+local zoneCard = card(pages.Huevos, "Zona para robar",
+    "Elige la zona. Mas lejos, mejores huevos.", 118)
 local zoneValue = label(zoneCard, "Zone1", 14, true)
 zoneValue.AnchorPoint = Vector2.new(1, 0)
-zoneValue.Position = UDim2.new(1, -12, 0, 8)
-zoneValue.Size = UDim2.new(0, 70, 0, 20)
+zoneValue.Position = UDim2.new(1, -10, 0, 7)
+zoneValue.Size = UDim2.new(0, 64, 0, 20)
 zoneValue.TextXAlignment = Enum.TextXAlignment.Right
+-- Botones de zona en escala: 6 por fila siempre caben a lo ancho.
+local zoneGrid = mk("Frame", zoneCard, {
+    Position = UDim2.new(0, 10, 0, 44),
+    Size = UDim2.new(1, -20, 0, 64),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+})
 local zoneBtns = {}
 for n = 1, 12 do
     local col = (n - 1) % 6
     local row = math.floor((n - 1) / 6)
-    local btn = mk("TextButton", zoneCard, {
-        Position = UDim2.new(0, 14 + col * 52, 0, 40 + row * 34),
-        Size = UDim2.new(0, 46, 0, 28),
+    local btn = mk("TextButton", zoneGrid, {
+        Position = UDim2.new(col / 6, 3, 0, row * 34),
+        Size = UDim2.new(1 / 6, -6, 0, 28),
         BackgroundColor3 = n == 1 and Color3.fromRGB(255, 255, 255)
             or Color3.fromRGB(35, 35, 40),
         Font = Enum.Font.GothamBold,
@@ -1069,19 +826,16 @@ for n = 1, 12 do
             b.TextColor3 = i == n and Color3.fromRGB(0, 0, 0)
                 or Color3.fromRGB(255, 255, 255)
         end
-        setStatus("Zona elegida: Zone" .. n .. " (" .. #eggModels(n) .. " huevos)")
+        setStatus("Zone" .. n .. ": " .. #eggModels(n) .. " huevos")
     end)
 end
 
-toggle(pages.Robar, "Auto Robar",
-    "Teleport al huevo, BattleTap fuerte mientras lo agarra y regresa a la zona segura.",
+toggle(pages.Huevos, "Auto Robar",
+    "Va al huevo de tu zona, pelea fuerte y regresa a la base.",
     "autoSteal", function() startLoop("autoSteal", loopAutoSteal) end)
-toggle(pages.Robar, "ESP de huevos",
-    "Marca en blanco los huevos de todas las zonas, a traves de paredes.",
-    "esp", function() startLoop("esp", loopEsp) end)
-action(pages.Robar, "Ir a un huevo de la zona",
-    "Teleport a un huevo al azar de la zona elegida, sin robar solo.",
-    "IR", function()
+action(pages.Huevos, "Ir a un huevo de la zona",
+    "Teleport a un huevo de la zona elegida.", "IR",
+    function()
         local models = eggModels(state.zone)
         if #models == 0 then return "No hay huevos en Zone" .. state.zone end
         local cf = objectCFrame(models[math.random(1, #models)])
@@ -1090,17 +844,20 @@ action(pages.Robar, "Ir a un huevo de la zona",
         end
         return "No pude ir a Zone" .. state.zone
     end)
+toggle(pages.Huevos, "ESP de huevos",
+    "Marca en blanco los huevos de todas las zonas.",
+    "esp", function() startLoop("esp", loopEsp) end)
 
--- Mejoras
+-- ---------- Mejoras ----------
 toggle(pages.Mejoras, "Equipar lo mejor",
-    "EquipBest solo, cada segundo pone tus mejores mascotas.",
+    "Pone solas tus mejores mascotas cada segundo.",
     "equipBest", function()
         startLoop("equipBest", function()
             loopSimple("equipBest", 1, function() callRemote("EquipBest") end)
         end)
     end)
-toggle(pages.Mejoras, "Mejorar todo",
-    "Compra solo las mejoras de cancha (Court) y corral (Pen) con SignBuy.",
+toggle(pages.Mejoras, "Mejorar cancha y corral",
+    "Compra solas las mejoras de cancha y corral.",
     "upgradeAll", function()
         startLoop("upgradeAll", function()
             loopSimple("upgradeAll", 0.5, function()
@@ -1109,99 +866,28 @@ toggle(pages.Mejoras, "Mejorar todo",
             end)
         end)
     end)
+toggle(pages.Mejoras, "Bonus x2 de la cancha",
+    "Activa solo el boton X2 cuando aparezca en la cancha.",
+    "trainBonus", function()
+        startLoop("trainBonus", function()
+            loopSimple("trainBonus", 0.5, trainBonusOnce)
+        end)
+    end)
 toggle(pages.Mejoras, "Auto Rebirth",
-    "Rebirth solo en cuanto el juego lo permita. Ojo: reinicia tu progreso.",
+    "Ojo: reinicia tu progreso. Solo si ya quieres rebirth.",
     "autoRebirth", function()
         startLoop("autoRebirth", function()
             loopSimple("autoRebirth", 1, function() callRemote("Rebirth") end)
         end)
     end)
 
--- Extras (fase 2, remotes del diagnostico real de Brandon)
-local function claimAll()
-    local done = 0
-    for _, name in ipairs({ "OfflineClaim", "DailyClaim", "FreeGiftClaim",
-        "IndexClaimAll", "ClaimFreeAnimal" }) do
-        if callRemote(name) then done = done + 1 end
-    end
-    return done
-end
-
-action(pages.Extras, "Reclamar todo",
-    "Offline, diaria, regalo gratis, indice y animal gratis, de una vez.",
-    "RECLAMAR", function()
-        claimAll()
-        return "Reclame todo lo disponible"
-    end)
-toggle(pages.Extras, "Auto Reclamar",
-    "Reclama solo cada minuto todo lo de arriba.",
-    "autoClaim", function()
-        startLoop("autoClaim", function()
-            loopSimple("autoClaim", 60, claimAll)
-        end)
-    end)
-toggle(pages.Extras, "Auto Entrenar",
-    "Train solo en la cancha para subir Huss sin driblar a mano.",
-    "autoTrain", function()
-        startLoop("autoTrain", function()
-            loopSimple("autoTrain", 0.2, function()
-                callRemote("Train")
-                callRemote("Bounce")
-            end)
-        end)
-    end)
-toggle(pages.Extras, "Auto Reclamar Batalla",
-    "BattleClaim solo: reclama el huevo ganado en cuanto se pueda.",
-    "autoBattleClaim", function()
-        startLoop("autoBattleClaim", function()
-            loopSimple("autoBattleClaim", 0.5, function()
-                callRemote("BattleClaim")
-            end)
-        end)
-    end)
-action(pages.Extras, "Comprar Speed +1 / +5 / +10",
-    "Toca para cambiar la cantidad entre +1, +5 y +10 (gasta Cash al comprar).",
-    "CANTIDAD", function()
-        state.buyAmount = state.buyAmount == 1 and 5
-            or (state.buyAmount == 5 and 10 or 1)
-        return "Cantidad de Speed: +" .. state.buyAmount
-    end)
-action(pages.Extras, "Comprar Speed ahora",
-    "BuySpeed con la cantidad elegida, manual. Revisa si subio tu Speed.",
-    "COMPRAR", function()
-        if callRemote("BuySpeed", state.buyAmount) then
-            return "BuySpeed(+" .. state.buyAmount .. ") enviado, revisa tu Speed"
-        end
-        return "No encontre BuySpeed"
-    end)
-toggle(pages.Extras, "Auto Comprar Speed",
-    "Compra solo Speed con la cantidad elegida cada 2 segundos (gasta Cash).",
-    "autoBuySpeed", function()
-        startLoop("autoBuySpeed", function()
-            loopSimple("autoBuySpeed", 2, function()
-                callRemote("BuySpeed", state.buyAmount)
-            end)
-        end)
-    end)
-action(pages.Extras, "Teleport: Tienda Speed", "Busca el letrero/tienda de Speed en el mapa.",
-    "IR", function() return teleportToNamed({ "speedshop", "speed shop", "buyspeed" }, "tienda Speed") end)
-action(pages.Extras, "Teleport: Rebirth", "Busca el punto de Rebirth en el mapa.",
-    "IR", function() return teleportToNamed({ "rebirth" }, "Rebirth") end)
-action(pages.Extras, "Teleport: Mutate / Aura", "Busca Mutate o Aura en el mapa.",
-    "IR", function() return teleportToNamed({ "mutate", "aura" }, "Mutate/Aura") end)
-action(pages.Extras, "Teleport: Mi corral / cancha", "Busca tu Pen o tu Court en el mapa.",
-    "IR", function() return teleportToNamed({ "mypen", "mycourt", "pen", "court" }, "corral/cancha") end)
-action(pages.Extras, "Diagnostico 2",
-    "Copia huevos/mascotas/backpack reales para auto eclosionar y vender seguro.",
-    "COPIAR", diagnostic)
-
--- Jugador
+-- ---------- Jugador ----------
 local function slider(page, heading, desc, key, minValue, maxValue, step, onKey)
     local frame = card(page, heading, desc)
     local value = label(frame, tostring(state[key]), 14, true)
     value.AnchorPoint = Vector2.new(1, 0.5)
-    value.Position = UDim2.new(1, -12, 0.5, 0)
-    value.Size = UDim2.new(0, 44, 0, 24)
+    value.Position = UDim2.new(1, -10, 0.5, 0)
+    value.Size = UDim2.new(0, 40, 0, 24)
     value.TextXAlignment = Enum.TextXAlignment.Right
     local function stepBtn(text, xOffset, delta)
         local btn = mk("TextButton", frame, {
@@ -1222,26 +908,20 @@ local function slider(page, heading, desc, key, minValue, maxValue, step, onKey)
             if state[onKey] then applyMovement() end
         end)
     end
-    stepBtn("-", -96, -step)
-    stepBtn("+", -60, step)
+    stepBtn("-", -88, -step)
+    stepBtn("+", -52, step)
 end
 
-toggle(pages.Jugador, "Velocidad", "WalkSpeed a tu gusto (el juego puede regresarla).",
+toggle(pages.Jugador, "Velocidad",
+    "Corre mas rapido. El juego puede regresarla.",
     "speedOn", applyMovement)
-slider(pages.Jugador, "Valor de velocidad", "Normal del juego: 16.", "speed", 16, 200, 4, "speedOn")
-toggle(pages.Jugador, "Salto", "JumpPower a tu gusto (normal: 50).", "jumpOn", applyMovement)
-slider(pages.Jugador, "Valor de salto", "Sube o baja el salto.", "jump", 50, 300, 10, "jumpOn")
-toggle(pages.Jugador, "FPS Boost (celular)",
-    "Baja sombras y calidad para que corra mas ligero en el telefono.",
-    "fpsBoost", function()
-        pcall(function()
-            local lighting = game:GetService("Lighting")
-            lighting.GlobalShadows = not state.fpsBoost
-            settings().Rendering.QualityLevel = state.fpsBoost
-                and Enum.QualityLevel.Level01 or Enum.QualityLevel.Automatic
-        end)
-    end)
-toggle(pages.Jugador, "Anti-AFK", "No te saca por estar quieto farmeando.",
+slider(pages.Jugador, "Valor de velocidad", "Normal del juego: 16.",
+    "speed", 16, 200, 4, "speedOn")
+toggle(pages.Jugador, "Salto", "Salta mas alto (normal: 50).",
+    "jumpOn", applyMovement)
+slider(pages.Jugador, "Valor de salto", "Sube o baja el salto.",
+    "jump", 50, 300, 10, "jumpOn")
+toggle(pages.Jugador, "Anti-AFK", "No te saca por estar quieto.",
     "antiAfk", function()
         startLoop("antiAfk", function()
             while state.antiAfk do
@@ -1260,4 +940,4 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 showPage("Inicio")
-print("[STAR BABY] Huss For Eggs borrador cargado (sin publicar)")
+print("[STAR BABY] Huss For Eggs borrador cargado (sin anunciar)")
