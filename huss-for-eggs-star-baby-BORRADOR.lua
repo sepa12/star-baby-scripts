@@ -10,6 +10,15 @@
 --   PlayerGui.HussCourtX2.Root.X2 (bonus de entrenamiento)
 -- Todo SIN PROBAR en juego. El boton Diagnostico copia la estructura
 -- real para ajustar lo que no jale.
+-- 2026-12-19 fase 2 (diagnostico real de Brandon, PlaceId
+-- 116567001489742, Cash $988 / Speed 1 / Huss 436, Zone1-6 con
+-- huevos y Zone7-12 vacias en su servidor): remotes confirmados
+-- OfflineClaim, DailyClaim, FreeGiftClaim, IndexClaimAll,
+-- ClaimFreeAnimal, BattleClaim, Train, BuySpeed. Solo se llaman
+-- SIN argumentos (o BuySpeed(1) en boton manual) porque los
+-- argumentos de PlaceEgg/OpenEgg/PlacePet/SellPets/Mutate/Fuse
+-- NO se conocen: vender/fusionar/mutar a ciegas podria perder
+-- mascotas, eso espera el Diagnostico 2.
 -- 2026-12-19 (Brandon: 'que les gane yo los huevos'): Auto Ganar
 -- Huevos = BattleTap FUERTE (math.huge, cada frame) para ganarle el
 -- huevo al guardia o al jugador que lo dispute; Auto Robar tambien
@@ -37,6 +46,9 @@ local state = {
     speedOn = false,
     jumpOn = false,
     antiAfk = false,
+    autoClaim = false,
+    autoTrain = false,
+    autoBattleClaim = false,
     speed = 32,
     jump = 75,
 }
@@ -344,6 +356,39 @@ local function diagnostic()
     for _, child in ipairs(playerGui:GetChildren()) do
         lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName .. ")"
     end
+    -- Diagnostico 2: estructura para la fase 3 (huevos/mascotas)
+    lines[#lines + 1] = "Workspace.Game:"
+    local gf = Workspace:FindFirstChild("Game")
+    if gf then
+        for _, child in ipairs(gf:GetChildren()) do
+            lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName
+                .. ", " .. #child:GetChildren() .. " hijos)"
+        end
+    end
+    lines[#lines + 1] = "LocalPlayer:"
+    for _, child in ipairs(LocalPlayer:GetChildren()) do
+        lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName
+            .. ", " .. #child:GetChildren() .. " hijos)"
+    end
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if backpack then
+        lines[#lines + 1] = "Backpack:"
+        for _, child in ipairs(backpack:GetChildren()) do
+            lines[#lines + 1] = "  " .. child.Name .. " (" .. child.ClassName .. ")"
+        end
+    end
+    local sample = eggModels(1)[1]
+    if sample then
+        lines[#lines + 1] = "Huevo Zone1 ejemplo: " .. sample.Name
+        for k, v in pairs(sample:GetAttributes()) do
+            lines[#lines + 1] = "  attr " .. k .. " = " .. tostring(v)
+        end
+        for _, desc in ipairs(sample:GetDescendants()) do
+            if desc:IsA("ValueBase") then
+                lines[#lines + 1] = "  " .. desc:GetFullName() .. " = " .. tostring(desc.Value)
+            end
+        end
+    end
     local text = table.concat(lines, "\n")
     print(text)
     if type(setclipboard) == "function" then
@@ -451,7 +496,7 @@ subLbl.Size = UDim2.new(1, -24, 0, 16)
 
 local pages = {}
 local navButtons = {}
-local navNames = { "Inicio", "Huss", "Robar", "Mejoras", "Jugador" }
+local navNames = { "Inicio", "Huss", "Robar", "Mejoras", "Extras", "Jugador" }
 
 local content = mk("Frame", main, {
     Position = UDim2.new(0.19, 0, 0, 0),
@@ -590,8 +635,8 @@ end
 
 for i, name in ipairs(navNames) do
     local btn = mk("TextButton", sidebar, {
-        Position = UDim2.new(0, 10, 0, 126 + (i - 1) * 40),
-        Size = UDim2.new(1, -20, 0, 34),
+        Position = UDim2.new(0, 10, 0, 124 + (i - 1) * 37),
+        Size = UDim2.new(1, -20, 0, 32),
         BackgroundColor3 = Color3.fromRGB(10, 10, 12),
         Font = Enum.Font.GothamBold,
         Text = name,
@@ -811,6 +856,60 @@ toggle(pages.Mejoras, "Auto Rebirth",
             loopSimple("autoRebirth", 1, function() callRemote("Rebirth") end)
         end)
     end)
+
+-- Extras (fase 2, remotes del diagnostico real de Brandon)
+local function claimAll()
+    local done = 0
+    for _, name in ipairs({ "OfflineClaim", "DailyClaim", "FreeGiftClaim",
+        "IndexClaimAll", "ClaimFreeAnimal" }) do
+        if callRemote(name) then done = done + 1 end
+    end
+    return done
+end
+
+action(pages.Extras, "Reclamar todo",
+    "Offline, diaria, regalo gratis, indice y animal gratis, de una vez.",
+    "RECLAMAR", function()
+        claimAll()
+        return "Reclame todo lo disponible"
+    end)
+toggle(pages.Extras, "Auto Reclamar",
+    "Reclama solo cada minuto todo lo de arriba.",
+    "autoClaim", function()
+        startLoop("autoClaim", function()
+            loopSimple("autoClaim", 60, claimAll)
+        end)
+    end)
+toggle(pages.Extras, "Auto Entrenar",
+    "Train solo en la cancha para subir Huss sin driblar a mano.",
+    "autoTrain", function()
+        startLoop("autoTrain", function()
+            loopSimple("autoTrain", 0.2, function()
+                callRemote("Train")
+                callRemote("Bounce")
+            end)
+        end)
+    end)
+toggle(pages.Extras, "Auto Reclamar Batalla",
+    "BattleClaim solo: reclama el huevo ganado en cuanto se pueda.",
+    "autoBattleClaim", function()
+        startLoop("autoBattleClaim", function()
+            loopSimple("autoBattleClaim", 0.5, function()
+                callRemote("BattleClaim")
+            end)
+        end)
+    end)
+action(pages.Extras, "Comprar Speed +1",
+    "BuySpeed(1) manual, gasta tu Cash. Pruebalo y dime si subio tu Speed.",
+    "COMPRAR", function()
+        if callRemote("BuySpeed", 1) then
+            return "BuySpeed(1) enviado, revisa tu Speed"
+        end
+        return "No encontre BuySpeed"
+    end)
+action(pages.Extras, "Diagnostico 2",
+    "Copia huevos/mascotas/backpack reales para auto eclosionar y vender seguro.",
+    "COPIAR", diagnostic)
 
 -- Jugador
 local function slider(page, heading, desc, key, minValue, maxValue, step, onKey)
