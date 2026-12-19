@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v66 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v67 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 66
+local HUB_VERSION = 67
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -146,7 +146,7 @@ scriptsList.games = {
     {name = "Brookhaven RP", desc = "Sander XY.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/kigredns/testUIDK/refs/heads/main/panel.lua"},
     {name = "99 Nights in the Forest", desc = "VOIDWARE.", icon = "★", key = "SIN KEY", url = "https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/loader.lua"},
     {name = "Murder Mystery 2", desc = "rattex.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/imshrak/mm2/refs/heads/main/rattex"},
-    {name = "Pet Simulator 99", desc = "6FootScripts | Auto Rank y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/SlamminPig/6FootScripts/main/Scripts/PetSimulator99.lua"},
+    {name = "Pet Simulator 99", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- cambiado de 6FootScripts a Sena Hub 2026-12-18 noche por Brandon (player-active de Sena lo lista, 15o juego soportado), sin probar en juego
     {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
     {name = "Break and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
 }
@@ -5248,4 +5248,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v66 cargado.")
+print("STAR BABY SCRIPTS Hub v67 cargado.")
