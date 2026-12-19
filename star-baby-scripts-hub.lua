@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v62 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v63 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 62
+local HUB_VERSION = 63
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "CHASING MEMES!", desc = "#1 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 116893785160448; pedido id21 2026-12-18, Brandon: ponlo con key luego que haya otro lo cambias; no hay script dedicado ni con key, universal Maddura listado CON KEY ScriptBlox, payload ofuscado 157,056 B, sin probar en juego; cambiar cuando salga uno dedicado
-    {name = "Bed Battles", desc = "#2 NUEVO | COMBO_WICK | Kill Aura, Bed Breaker, Auto Bridge, No Knockback y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 98809730960814; Brandon 2026-12-18 manquesea CON KEY, COMBO_WICK key gratis 8h/premium, sin probar en juego
-    {name = "Net a Fish!", desc = "#3 NUEVO | Auto Fish, Auto Rebirth, Auto Collect y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/Yuda1na/NETAFISH/refs/heads/main/FishANET"}, -- PlaceId 93898234979111; pedido #añadir-script 2026-12-17, codigo legible 30,195 B sin sistema de key verificado, sin probar en juego
+    {name = "Find A Secret Room", desc = "#1 NUEVO | Secret Room ++ | Ve a la habitacion secreta, ESP, Fly, Noclip y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://pastebin.com/raw/qmh1UX7S"}, -- PlaceId 90797276427301, universe 10773593093, SECRET ADMIN CLUB; Brandon 2026-12-18; Secret Room ++ by retadent777, codigo legible 36,146 B, KeySystem=false verificado, sin probar en juego
+    {name = "CHASING MEMES!", desc = "#2 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 116893785160448; pedido id21 2026-12-18, Brandon: ponlo con key luego que haya otro lo cambias; no hay script dedicado ni con key, universal Maddura listado CON KEY ScriptBlox, payload ofuscado 157,056 B, sin probar en juego; cambiar cuando salga uno dedicado
+    {name = "Bed Battles", desc = "#3 NUEVO | COMBO_WICK | Kill Aura, Bed Breaker, Auto Bridge, No Knockback y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 98809730960814; Brandon 2026-12-18 manquesea CON KEY, COMBO_WICK key gratis 8h/premium, sin probar en juego
+    {name = "Net a Fish!", desc = "Auto Fish, Auto Rebirth, Auto Collect y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/Yuda1na/NETAFISH/refs/heads/main/FishANET"}, -- PlaceId 93898234979111; pedido #añadir-script 2026-12-17, codigo legible 30,195 B sin sistema de key verificado, sin probar en juego
     {name = "Keyboard Wars", desc = " Auto Word Farm: completa palabras solo.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Keyboard-Wars-Auto-Word-Farm-232162"}, -- PlaceId 119355263204054; TheAuraFarmer, payload legible sin key verificado 2026-12-17, sin probar en juego; script propio STAR BABY borrado del hub por orden de Brandon 2026-12-17
     {name = "The Fortress", desc = " Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
     {name = "Pixel Blade", desc = "Generic Hub | Auto Farm, Kill Aura, Auto Dodge, Pesca y Quests.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/adnwack-hue/scripts/refs/heads/main/GPBHub.lua"}, -- PlaceId 18172550962; Generic Hub World 5 verificado SIN KEY ScriptBlox, payload 200 2026-12-17, obfuscado 2.8MB sin probar en juego; SP Hub anterior reemplazado a pedido de Brandon por uno mas completo
@@ -154,6 +155,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [90797276427301] = "Find A Secret Room",
     [116893785160448] = "CHASING MEMES!",
     [92979036683393] = "Bed Battles",
     [96669866022819] = "Bed Battles",
@@ -471,13 +473,17 @@ scriptsList.detectAliases = {
     ["driving empire winterfest event"] = "Driving Empire",
     ["duelos asesinos sheriffs"] = "Murderers VS Sheriffs DUELS",
     ["duels"] = "Murderers VS Sheriffs DUELS",
+    ["encuentra cuarto secreto"] = "Find A Secret Room",
+    ["encuentra habitacion secreta"] = "Find A Secret Room",
     ["evade"] = "Evade",
     ["evolucionar mascota"] = "Evolve A Pet",
     ["evolve pet"] = "Evolve A Pet",
+    ["find secret room"] = "Find A Secret Room",
     ["fisch"] = "Fisch",
     ["fisch fischmas"] = "Fisch",
     ["forsaken"] = "Forsaken",
     ["fortaleza"] = "The Fortress",
+    ["habitacion secreta"] = "Find A Secret Room",
     ["fortaleza roba colecciona mascotas"] = "The Fortress",
     ["fortress"] = "The Fortress",
     ["fortress steal collect pets"] = "The Fortress",
@@ -1020,6 +1026,7 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Find A Secret Room"] = {es = "Encuentra una habitacion secreta", pt = "Encontre um quarto secreto"},
     ["CHASING MEMES!"] = {es = "¡Persiguiendo Memes!", pt = "Perseguindo Memes!"},
     ["Keyboard Wars"] = {es = "Guerras de Teclado", pt = "Guerras de Teclado"},
     ["Pixel Blade"] = {es = "Hoja de Pixeles", pt = "Lâmina de Pixels"},
@@ -4102,6 +4109,7 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Find A Secret Room"] = 10773593093,
     ["CHASING MEMES!"] = 10778289939,
     ["Bed Battles"] = 10777878094,
     ["Net a Fish!"] = 10771053183,
@@ -5194,4 +5202,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v62 cargado.")
+print("STAR BABY SCRIPTS Hub v63 cargado.")
