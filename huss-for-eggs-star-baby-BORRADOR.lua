@@ -46,9 +46,13 @@
 -- PartyGameHud, AdminKrampusHud, RedLightGreenLightUI,
 -- CaptureTheEggUI, HotBallUI), Pedir balon (RequestBall) y
 -- todo lo de eventos, manual.
--- Huevos: lista de TODOS los huevos con ROBAR (rojo si falta
--- Speed/Huss, con el requisito real que exponga el huevo/zona;
--- sin numeros inventados).
+-- Huevos: lista SOLO de los huevos que Brandon SI puede robar
+-- con su Speed y Huss actuales (orden 2026-12-19: 'que detecte
+-- los animals que puede, que no muestre todos'); los que ocupan
+-- mas Speed/Huss del que tiene se esconden, con el requisito
+-- real que exponga el huevo/zona y sin numeros inventados. Si
+-- el juego no expone el requisito de un huevo, se muestra con
+-- 'requisito no se ve' (no se puede probar que no le alcance).
 -- Correccion Brandon 2026-12-19 noche: cada huevo con precio/
 -- valor y foto, ROBAR rapido (sin espera fija de 17s: escucha
 -- BattleEnd y revisa si el huevo ya se gano), Huss Huss solo
@@ -1524,14 +1528,16 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
     "COPIAR", diagnostic)
 
 -- ---------- Huevos (solo la lista, sin botones de bot) ----------
--- ---------- Todos los huevos, uno por uno con ROBAR ----------
--- Brandon (2026-12-19): "en huevos pon todos los huevos y un
--- boton de robar, si no tienes tanta Speed para robarlos que le
--- aparezca en rojo que ocupa esta velocidad". Rojo = te falta
--- Speed/Huss real que el huevo o su zona exponen; si el juego no
--- expone el requisito, no se inventa: boton blanco normal.
-action(pages.Huevos, "Todos los huevos",
-    "Cada huevo con su boton ROBAR. En rojo el que ocupa mas Speed.",
+-- ---------- Solo los huevos que SI puede robar, con ROBAR ----------
+-- Brandon (2026-12-19): primero pidio todos en rojo si faltaba
+-- Speed, y luego corrigio: "que detecte los animals que puede,
+-- que no muestre todos". Ahora la lista esconde los huevos cuyo
+-- requisito real de Speed o de Huss (el que exponga el huevo o
+-- su zona) sea mayor que su Speed/Huss actual. Si el juego no
+-- expone el requisito, no se inventa: se muestra con
+-- "requisito no se ve" y boton blanco normal.
+action(pages.Huevos, "Huevos que puedes robar",
+    "Solo los que te alcanza tu Speed y tu Huss, con su boton ROBAR.",
     "ACTUALIZAR", function()
         if refreshEggList then refreshEggList(true) end
         return "Lista de huevos actualizada"
@@ -1575,7 +1581,21 @@ refreshEggList = function(force)
         if ra ~= rb then return ra < rb end
         return a.name < b.name
     end)
-    local signature = #entries .. "|" .. math.floor(mySpeed)
+    -- Solo los que SI puede robar: se esconden los que ocupan
+    -- mas Speed o mas Huss del que tiene ahorita. Sin requisito
+    -- expuesto no se puede probar que no le alcance: se queda.
+    local totalEggs = #entries
+    local reachable = {}
+    for _, entry in ipairs(entries) do
+        local faltaSpeed = entry.speedReq and entry.speedReq > mySpeed
+        local faltaHuss = entry.hussReq and entry.hussReq > myHuss
+        if not faltaSpeed and not faltaHuss then
+            reachable[#reachable + 1] = entry
+        end
+    end
+    entries = reachable
+    local signature = totalEggs .. "|" .. #entries
+        .. "|" .. math.floor(mySpeed)
         .. "|" .. math.floor(myHuss)
     if not force and signature == eggListSignature then return end
     eggListSignature = signature
@@ -1583,33 +1603,28 @@ refreshEggList = function(force)
         if not child:IsA("UIListLayout") then child:Destroy() end
     end
     if #entries == 0 then
-        local empty = label(eggList, "No se ven huevos ahorita.", 12, false,
+        local emptyText = totalEggs > 0
+            and "Ningun huevo te alcanza ahorita. Sube tu Speed o entrena Huss."
+            or "No se ven huevos ahorita."
+        local empty = label(eggList, emptyText, 12, false,
             Color3.fromRGB(185, 185, 185))
         empty.LayoutOrder = 1
-        empty.Size = UDim2.new(1, 0, 0, 24)
+        empty.Size = UDim2.new(1, 0, 0, 36)
+        empty.TextWrapped = true
+        empty.TextTruncate = Enum.TextTruncate.None
         return
     end
     for i, entry in ipairs(entries) do
-        local faltaSpeed = entry.speedReq and entry.speedReq > mySpeed
-        local faltaHuss = entry.hussReq
-            and entry.hussReq > math.max(myHuss * 10, 1000)
-        local rojo = faltaSpeed or faltaHuss
+        -- Ya filtrado: todo lo que se ve aqui SI le alcanza.
         local frame = mk("Frame", eggList, {
             LayoutOrder = i,
             Size = UDim2.new(1, 0, 0, 74),
-            BackgroundColor3 = rojo and Color3.fromRGB(70, 14, 14)
-                or Color3.fromRGB(16, 16, 19),
+            BackgroundColor3 = Color3.fromRGB(16, 16, 19),
             BackgroundTransparency = 0.12,
             BorderSizePixel = 0,
             ClipsDescendants = true,
         })
         corner(frame, 12)
-        if rojo then
-            mk("UIStroke", frame, {
-                Color = Color3.fromRGB(255, 60, 60),
-                Thickness = 1, Transparency = 0.25,
-            })
-        end
         if entry.image then
             local img = mk("ImageLabel", frame, {
                 Position = UDim2.new(0, 10, 0, 10),
@@ -1685,9 +1700,8 @@ refreshEggList = function(force)
         if not entry.speedReq and not entry.hussReq then
             reqText = reqText .. "  |  requisito no se ve"
         end
-        local d = label(frame, reqText, 11, rojo,
-            rojo and Color3.fromRGB(255, 110, 110)
-                or Color3.fromRGB(185, 185, 185))
+        local d = label(frame, reqText, 11, false,
+            Color3.fromRGB(185, 185, 185))
         d.Position = UDim2.new(0, 74, 0, 44)
         d.Size = UDim2.new(1, -174, 0, 26)
         d.TextWrapped = true
@@ -1697,27 +1711,17 @@ refreshEggList = function(force)
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, -10, 0.5, 0),
             Size = UDim2.new(0, 84, 0, 34),
-            BackgroundColor3 = rojo and Color3.fromRGB(200, 30, 30)
-                or Color3.fromRGB(255, 255, 255),
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
             Font = Enum.Font.GothamBold,
             Text = "ROBAR",
             TextSize = 12,
-            TextColor3 = rojo and Color3.fromRGB(255, 255, 255)
-                or Color3.fromRGB(0, 0, 0),
+            TextColor3 = Color3.fromRGB(0, 0, 0),
             BorderSizePixel = 0,
         })
         corner(btn, 9)
         local model, zoneN = entry.model, entry.zone
         btn.MouseButton1Click:Connect(function()
-            if faltaSpeed then
-                setStatus("Ocupa " .. formatReq(entry.speedReq)
-                    .. " Speed y tienes " .. formatReq(mySpeed))
-            elseif faltaHuss then
-                setStatus("Ocupa " .. formatReq(entry.hussReq)
-                    .. " Huss, entrena mas")
-            else
-                stealSpecificEgg(model, zoneN)
-            end
+            stealSpecificEgg(model, zoneN)
         end)
     end
 end
