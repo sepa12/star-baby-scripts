@@ -363,6 +363,8 @@ if old then old:Destroy() end
 local gui = Instance.new("ScreenGui")
 gui.Name = "StarBabyHuss"
 gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
@@ -391,42 +393,83 @@ local function label(parent, text, size, bold, color)
     })
 end
 
--- Ventana pensada para celular acostado: nunca mas alta que la
--- pantalla y sin minimo grande que la saque por abajo.
+-- MISMO tamano exacto que el scrip principal: 820x460 maximo,
+-- 88% x 84% de la pantalla, centrado en pixeles enteros.
 local main = mk("Frame", gui, {
     Name = "Main",
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = UDim2.new(0.92, 0, 0.88, 0),
+    Position = UDim2.new(0.5, -410, 0.5, -230),
+    Size = UDim2.new(0, 820, 0, 460),
     BackgroundColor3 = Color3.fromRGB(12, 12, 12),
     BorderSizePixel = 0,
     Active = true,
     ClipsDescendants = true,
+    ZIndex = 10,
 })
-corner(main, 14)
-mk("UISizeConstraint", main, {
-    MinSize = Vector2.new(320, 240),
-    MaxSize = Vector2.new(760, 420),
+corner(main, 18)
+mk("UIStroke", main, {
+    Color = Color3.fromRGB(255, 255, 255),
+    Thickness = 1,
+    Transparency = 0.6,
 })
 
 local bg = mk("ImageLabel", main, {
-    Name = "Background",
-    Position = UDim2.new(0.19, 0, 0, 0),
-    Size = UDim2.new(0.81, 0, 1, 0),
+    Name = "BackgroundPhoto",
+    Position = UDim2.new(0.19, -14, 0, 0),
+    Size = UDim2.new(0.81, 14, 1, 0),
     BackgroundTransparency = 1,
     Image = "rbxassetid://112005693878234",
     ScaleType = Enum.ScaleType.Crop,
     BorderSizePixel = 0,
+    ZIndex = 0,
+    ClipsDescendants = true,
 })
-corner(bg, 14)
+corner(bg, 18)
 local veil = mk("Frame", main, {
-    Position = UDim2.new(0.19, 0, 0, 0),
-    Size = UDim2.new(0.81, 0, 1, 0),
+    Name = "BackgroundVeil",
+    Position = UDim2.new(0.19, -14, 0, 0),
+    Size = UDim2.new(0.81, 14, 1, 0),
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 0.45,
+    BackgroundTransparency = 0.25,
     BorderSizePixel = 0,
+    ZIndex = 0,
+    ClipsDescendants = true,
 })
-corner(veil, 14)
+corner(veil, 18)
+
+-- Igual que el principal: ajusta al viewport, centra al abrir,
+-- conserva donde lo dejo al arrastrar y nunca sale de pantalla.
+do
+    local function snapMain(center)
+        if not workspace then return end
+        local cam = workspace.CurrentCamera
+        if not cam then return end
+        local vp = cam.ViewportSize
+        local w = math.floor(math.min(vp.X * 0.88, 820) + 0.5)
+        local h = math.floor(math.min(vp.Y * 0.84, 460) + 0.5)
+        main.Size = UDim2.new(0, w, 0, h)
+        local pos = main.Position
+        local x = center and math.floor((vp.X - w) / 2 + 0.5)
+            or math.floor(pos.X.Scale * vp.X + pos.X.Offset + 0.5)
+        local y = center and math.floor((vp.Y - h) / 2 + 0.5)
+            or math.floor(pos.Y.Scale * vp.Y + pos.Y.Offset + 0.5)
+        x = math.max(0, math.min(x, math.max(0, vp.X - w)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - h)))
+        main.Position = UDim2.new(0, x, 0, y)
+    end
+    snapMain(true)
+    local cam = workspace and workspace.CurrentCamera
+    if cam then
+        cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            snapMain()
+        end)
+    end
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            snapMain()
+        end
+    end)
+end
 
 local sidebar = mk("Frame", main, {
     Size = UDim2.new(0.19, 0, 1, 0),
@@ -434,7 +477,7 @@ local sidebar = mk("Frame", main, {
     BorderSizePixel = 0,
     ClipsDescendants = true,
 })
-corner(sidebar, 14)
+corner(sidebar, 18)
 mk("Frame", sidebar, {
     Position = UDim2.new(1, -14, 0, 0),
     Size = UDim2.new(0, 14, 1, 0),
@@ -442,39 +485,65 @@ mk("Frame", sidebar, {
     BorderSizePixel = 0,
 })
 
--- Encabezado compacto: deja espacio real para el menu en celular.
+-- Encabezado igual al principal: foto 28x28 + STAR BABY / SCRIPTS
+-- + nombre del juego debajo.
 local thumb = mk("ImageLabel", sidebar, {
-    Position = UDim2.new(0, 10, 0, 10),
-    Size = UDim2.new(1, -20, 0, 44),
-    BackgroundTransparency = 1,
+    Name = "LogoPhoto",
+    Position = UDim2.new(0, 10, 0, 14),
+    Size = UDim2.new(0, 28, 0, 28),
+    BackgroundColor3 = Color3.fromRGB(32, 32, 36),
     Image = "rbxassetid://112005693878234",
     ScaleType = Enum.ScaleType.Crop,
     BorderSizePixel = 0,
 })
-corner(thumb, 10)
-local nameLbl = label(sidebar, "STAR BABY", 14, true)
-nameLbl.Position = UDim2.new(0, 10, 0, 58)
-nameLbl.Size = UDim2.new(1, -20, 0, 18)
-local subLbl = label(sidebar, "HUSS FOR EGGS", 9, true, Color3.fromRGB(170, 170, 170))
-subLbl.Position = UDim2.new(0, 10, 0, 76)
-subLbl.Size = UDim2.new(1, -20, 0, 14)
+corner(thumb, 8)
+local nameLbl = label(sidebar, "STAR BABY", 13, true)
+nameLbl.Position = UDim2.new(0, 44, 0, 14)
+nameLbl.Size = UDim2.new(1, -46, 0, 18)
+local subLbl = label(sidebar, "SCRIPTS", 11, true, Color3.fromRGB(190, 190, 190))
+subLbl.Position = UDim2.new(0, 44, 0, 32)
+subLbl.Size = UDim2.new(1, -46, 0, 14)
+local gameLbl = label(sidebar, "Huss For Eggs", 11, false, Color3.fromRGB(170, 170, 170))
+gameLbl.Position = UDim2.new(0, 44, 0, 46)
+gameLbl.Size = UDim2.new(1, -50, 0, 14)
+mk("Frame", sidebar, {
+    Position = UDim2.new(0, 10, 0, 64),
+    Size = UDim2.new(1, -20, 0, 1),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.88,
+    BorderSizePixel = 0,
+})
 
 local pages = {}
 local navButtons = {}
 -- 4 paginas nomas: el menu cabe completo sin salirse por abajo.
 local navNames = { "Inicio", "Huevos", "Mejoras", "Jugador" }
 
--- Menu en escala: se reparte el alto que haya, nunca se sale.
-local nav = mk("Frame", sidebar, {
-    Position = UDim2.new(0, 8, 0, 96),
-    Size = UDim2.new(1, -16, 1, -104),
+-- Navegacion igual al principal: ScrollingFrame desde y=68,
+-- botones 36px adentro del sidebar, nunca se salen del panel.
+local nav = mk("ScrollingFrame", sidebar, {
+    Name = "NavScroll",
+    Position = UDim2.new(0, 0, 0, 68),
+    Size = UDim2.new(1, 0, 1, -112),
     BackgroundTransparency = 1,
     BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+    ScrollBarImageTransparency = 0.35,
+    ScrollingDirection = Enum.ScrollingDirection.Y,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ClipsDescendants = true,
 })
-mk("UIListLayout", nav, {
-    Padding = UDim.new(0, 6),
-    SortOrder = Enum.SortOrder.LayoutOrder,
-})
+local sectionLbl = label(nav, "MAIN", 10, true, Color3.fromRGB(120, 120, 125))
+sectionLbl.Position = UDim2.new(0, 12, 0, 4)
+sectionLbl.Size = UDim2.new(1, -22, 0, 14)
+local commName = label(sidebar, LocalPlayer.Name, 11, true)
+commName.Position = UDim2.new(0, 12, 1, -36)
+commName.Size = UDim2.new(1, -24, 0, 14)
+local commSub = label(sidebar, "Free", 9, true, Color3.fromRGB(150, 190, 255))
+commSub.Position = UDim2.new(0, 12, 1, -20)
+commSub.Size = UDim2.new(1, -24, 0, 14)
 
 local content = mk("Frame", main, {
     Position = UDim2.new(0.19, 0, 0, 0),
@@ -484,33 +553,35 @@ local content = mk("Frame", main, {
     ClipsDescendants = true,
 })
 
-local title = label(content, "Huss For Eggs", 19, true)
-title.Position = UDim2.new(0, 16, 0, 8)
-title.Size = UDim2.new(1, -112, 0, 24)
+local title = label(content, "Huss For Eggs", 16, true)
+title.Position = UDim2.new(0, 18, 0, 14)
+title.Size = UDim2.new(1, -90, 0, 22)
 local status = label(content, "Borrador - sin anunciar", 11, false,
     Color3.fromRGB(200, 200, 200))
-status.Position = UDim2.new(0, 16, 0, 32)
-status.Size = UDim2.new(1, -112, 0, 16)
+status.Position = UDim2.new(0, 18, 0, 36)
+status.Size = UDim2.new(1, -90, 0, 14)
 
 local function setStatus(text) status.Text = text end
 
 local minBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, -50, 0, 10),
-    Size = UDim2.new(0, 36, 0, 30),
-    BackgroundColor3 = Color3.fromRGB(28, 28, 32),
+    Position = UDim2.new(1, -64, 0, 10),
+    Size = UDim2.new(0, 24, 0, 24),
+    BackgroundColor3 = Color3.fromRGB(25, 25, 28),
+    BackgroundTransparency = 1,
     Font = Enum.Font.GothamBold,
     Text = "-",
-    TextSize = 16,
+    TextSize = 14,
     TextColor3 = Color3.fromRGB(255, 255, 255),
     BorderSizePixel = 0,
 })
 corner(minBtn, 8)
 local closeBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, -10, 0, 10),
-    Size = UDim2.new(0, 36, 0, 30),
-    BackgroundColor3 = Color3.fromRGB(28, 28, 32),
+    Position = UDim2.new(1, -36, 0, 10),
+    Size = UDim2.new(0, 24, 0, 24),
+    BackgroundColor3 = Color3.fromRGB(25, 25, 28),
+    BackgroundTransparency = 1,
     Font = Enum.Font.GothamBold,
     Text = "X",
     TextSize = 14,
@@ -520,16 +591,15 @@ local closeBtn = mk("TextButton", content, {
 corner(closeBtn, 8)
 
 local floatBtn = mk("ImageButton", gui, {
-    AnchorPoint = Vector2.new(0, 0.5),
-    Position = UDim2.new(0, 10, 0.5, 0),
-    Size = UDim2.new(0, 52, 0, 52),
+    Position = UDim2.new(0, 10, 0, 60),
+    Size = UDim2.new(0, 56, 0, 56),
     BackgroundColor3 = Color3.fromRGB(12, 12, 12),
     Image = "rbxassetid://133893797792932",
     ScaleType = Enum.ScaleType.Crop,
     Visible = false,
     BorderSizePixel = 0,
 })
-corner(floatBtn, 26)
+corner(floatBtn, 12)
 minBtn.MouseButton1Click:Connect(function()
     main.Visible = false
     floatBtn.Visible = true
@@ -569,20 +639,26 @@ UserInputService.InputChanged:Connect(function(input)
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
-        main.Position = UDim2.new(frameStart.X.Scale, frameStart.X.Offset + delta.X,
-            frameStart.Y.Scale, frameStart.Y.Offset + delta.Y)
+        local cam = workspace and workspace.CurrentCamera
+        local vp = cam and cam.ViewportSize or Vector2.new(9999, 9999)
+        local x = frameStart.X.Scale * vp.X + frameStart.X.Offset + delta.X
+        local y = frameStart.Y.Scale * vp.Y + frameStart.Y.Offset + delta.Y
+        x = math.max(0, math.min(x, math.max(0, vp.X - main.AbsoluteSize.X)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - main.AbsoluteSize.Y)))
+        main.Position = UDim2.new(0, math.floor(x + 0.5), 0, math.floor(y + 0.5))
     end
 end)
 
 local function makePage(name)
     local page = mk("ScrollingFrame", content, {
         Name = name,
-        Position = UDim2.new(0, 10, 0, 54),
-        Size = UDim2.new(1, -20, 1, -62),
+        Position = UDim2.new(0, 18, 0, 80),
+        Size = UDim2.new(1, -36, 1, -124),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = Color3.fromRGB(120, 120, 120),
+        ScrollBarThickness = 5,
+        ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+        ScrollBarImageTransparency = 0.35,
         CanvasSize = UDim2.new(0, 0, 0, 0),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
@@ -592,13 +668,7 @@ local function makePage(name)
         Padding = UDim.new(0, 8),
         SortOrder = Enum.SortOrder.LayoutOrder,
     })
-    -- Sin UIPadding lateral: las tarjetas usan escala 1 y antes el
-    -- padding las empujaba fuera a la derecha (texto cortado).
-    mk("UIPadding", page, {
-        PaddingTop = UDim.new(0, 2),
-        PaddingBottom = UDim.new(0, 8),
-        PaddingRight = UDim.new(0, 6),
-    })
+    mk("UIPadding", page, { PaddingBottom = UDim.new(0, 10) })
     pages[name] = page
     return page
 end
@@ -608,8 +678,8 @@ local function showPage(name)
         page.Visible = pageName == name
     end
     for pageName, btn in pairs(navButtons) do
-        btn.BackgroundColor3 = pageName == name
-            and Color3.fromRGB(45, 45, 52) or Color3.fromRGB(10, 10, 12)
+        btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+        btn.BackgroundTransparency = pageName == name and 0 or 1
     end
     title.Text = name == "Inicio" and "Huss For Eggs" or name
 end
@@ -617,33 +687,37 @@ end
 for i, name in ipairs(navNames) do
     local btn = mk("TextButton", nav, {
         LayoutOrder = i,
-        -- alto en escala: 4 botones siempre caben en el sidebar
-        Size = UDim2.new(1, 0, 0.25, -5),
-        BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+        Position = UDim2.new(0, 6, 0, 22 + (i - 1) * 40),
+        Size = UDim2.new(1, -16, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(38, 38, 42),
+        BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
         Text = name,
-        TextSize = 13,
+        TextSize = 14,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
     })
-    corner(btn, 9)
-    mk("UIPadding", btn, { PaddingLeft = UDim.new(0, 10) })
-    mk("UISizeConstraint", btn, {
-        MinSize = Vector2.new(0, 28),
-        MaxSize = Vector2.new(10000, 40),
+    corner(btn, 8)
+    mk("UIPadding", btn, { PaddingLeft = UDim.new(0, 8) })
+    mk("UIStroke", btn, {
+        Color = Color3.fromRGB(255, 255, 255),
+        Thickness = 1,
+        Transparency = 0.85,
     })
     navButtons[name] = btn
     btn.MouseButton1Click:Connect(function() showPage(name) end)
     makePage(name)
 end
+nav.CanvasSize = UDim2.new(0, 0, 0, 22 + #navNames * 40 + 4)
 
 -- Tarjeta: ancho escala 1 menos el hueco de la barra de scroll,
 -- texto con ancho reservado para el boton (nada se corta).
 local function card(page, heading, desc, height)
     local frame = mk("Frame", page, {
-        Size = UDim2.new(1, -6, 0, height or 66),
+        Size = UDim2.new(1, -8, 0, height or 66),
         BackgroundColor3 = Color3.fromRGB(16, 16, 19),
         BackgroundTransparency = 0.12,
         BorderSizePixel = 0,
@@ -719,7 +793,7 @@ end
 
 -- ---------- Inicio ----------
 local gamePhoto = mk("Frame", pages.Inicio, {
-    Size = UDim2.new(1, -6, 0, 92),
+    Size = UDim2.new(1, -8, 0, 92),
     BackgroundColor3 = Color3.fromRGB(16, 16, 19),
     BackgroundTransparency = 0.12,
     BorderSizePixel = 0,
