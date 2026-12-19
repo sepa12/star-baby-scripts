@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v64 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v65 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 64
+local HUB_VERSION = 65
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,10 +90,11 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Kick a Lucky Block", desc = "#1 NUEVO | Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
-    {name = "Toilet Tower Defense", desc = "#2 NUEVO | Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
-    {name = "Skibidi Astro Tower Defense", desc = "#3 NUEVO | Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 134030636172931, universe 10772478335; pedido id24 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Skibidi Astro TD), etiqueta CON KEY por listados contradictorios, payload Luraph 240,125 B, sin probar en juego
-    {name = "SAB RNG", desc = "NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 130031908619678, universe 10779357107; pedido id23 Josue0988e 2026-12-18; no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, cambiar cuando salga uno dedicado, sin probar en juego
+    {name = "Fish for Secret Animals!", desc = "#1 NUEVO | ValueHat | Equipa el mejor, mejora todo, doble entreno y pesca el mejor animal.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/FishForSecretAnimals.lua"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; ValueHat dedicado, codigo legible 6,841 B sin sistema de key, listado no key, sin probar en juego
+    {name = "Kick a Lucky Block", desc = "#2 NUEVO | Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
+    {name = "Toilet Tower Defense", desc = "#3 NUEVO | Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
+    {name = "Skibidi Astro Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 134030636172931, universe 10772478335; pedido id24 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Skibidi Astro TD), etiqueta CON KEY por listados contradictorios, payload Luraph 240,125 B, sin probar en juego
+    {name = "SAB RNG", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 130031908619678, universe 10779357107; pedido id23 Josue0988e 2026-12-18; no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, cambiar cuando salga uno dedicado, sin probar en juego
     {name = "Find A Secret Room", desc = "Secret Room ++ | Ve a la habitacion secreta, ESP, Fly, Noclip y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://pastebin.com/raw/qmh1UX7S"}, -- PlaceId 90797276427301, universe 10773593093, SECRET ADMIN CLUB; Brandon 2026-12-18; Secret Room ++ by retadent777, codigo legible 36,146 B, KeySystem=false verificado, sin probar en juego
     {name = "CHASING MEMES!", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 116893785160448; pedido id21 2026-12-18, Brandon: ponlo con key luego que haya otro lo cambias; no hay script dedicado ni con key, universal Maddura listado CON KEY ScriptBlox, payload ofuscado 157,056 B, sin probar en juego; cambiar cuando salga uno dedicado
     {name = "Bed Battles", desc = "COMBO_WICK | Kill Aura, Bed Breaker, Auto Bridge, No Knockback y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 98809730960814; Brandon 2026-12-18 manquesea CON KEY, COMBO_WICK key gratis 8h/premium, sin probar en juego
@@ -159,6 +160,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [107192230357786] = "Fish for Secret Animals!",
     [89469502395769] = "Kick a Lucky Block",
     [101156452064831] = "Kick a Lucky Block",
     [77340226777613] = "Kick a Lucky Block",
@@ -436,6 +438,9 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["fish secret animals"] = "Fish for Secret Animals!",
+    ["peces animales secretos"] = "Fish for Secret Animals!",
+    ["pesca animales secretos"] = "Fish for Secret Animals!",
     ["kick lucky block"] = "Kick a Lucky Block",
     ["patea bloque suerte"] = "Kick a Lucky Block",
     ["toilet tower defense"] = "Toilet Tower Defense",
@@ -1057,6 +1062,7 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Fish for Secret Animals!"] = {es = "Peces para animales secretos", pt = "Peixes para Animais Secretos"},
     ["Kick a Lucky Block"] = {es = "Patea un bloque de la suerte", pt = "Chute um bloco da sorte"},
     ["Toilet Tower Defense"] = {es = "Defensa de la Torre del Bano", pt = "Defesa da Torre do Banheiro"},
     ["Skibidi Astro Tower Defense"] = {es = "Defensa de la Torre de Skibidi", pt = "Defesa da Torre Skibidi"},
@@ -4144,6 +4150,7 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Fish for Secret Animals!"] = 10774303559,
     ["Kick a Lucky Block"] = 10004244222,
     ["Toilet Tower Defense"] = 4778845442,
     ["Skibidi Astro Tower Defense"] = 10772478335,
@@ -5241,4 +5248,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v64 cargado.")
+print("STAR BABY SCRIPTS Hub v65 cargado.")
