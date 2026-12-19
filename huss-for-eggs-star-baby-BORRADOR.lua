@@ -561,6 +561,31 @@ local function eggPrompts(model)
     end
     return out
 end
+-- Despues de ganar, el ANIMAL es otro modelo aparte del huevo
+-- (foto de Brandon: "[5.7KKG] Rhino / Take", "Pick me up!").
+-- El prompt que hay que mantener es ese "Take" del animal,
+-- no el prompt del huevo. Se busca en todo Workspace el
+-- prompt Take/Pick mas cercano al jugador/huevo.
+local function findTakePrompt(nearPos)
+    local best, bestDist = nil, 60
+    for _, desc in ipairs(Workspace:GetDescendants()) do
+        if desc:IsA("ProximityPrompt") and desc.Enabled then
+            local txt = (tostring(desc.ActionText or "") .. " "
+                .. tostring(desc.ObjectText or "") .. " "
+                .. desc.Name):lower()
+            if txt:find("take") or txt:find("pick") then
+                local pos = promptWorldPosition(desc)
+                if pos and nearPos then
+                    local d = (pos - nearPos).Magnitude
+                    if d < bestDist then
+                        best, bestDist = desc, d
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
 -- Mantener presionado el prompt como un dedo en el celular:
 -- InputHoldBegin, esperar HoldDuration completo, InputHoldEnd.
 -- fireproximityprompt solo, sin hold, no empezaba la pelea.
@@ -739,7 +764,36 @@ local function stealSpecificEgg(model, zoneN)
             local lastClaim = 0
             while not isCarrying()
                 and os.clock() - grabStart < 30 do
-                if model.Parent then
+                -- El animal ya salio: su prompt es "Take"
+                -- (ej. "[5.7KKG] Rhino"), aparte del huevo.
+                -- Ese es el que se mantiene presionado.
+                local _, _, rootG = characterParts()
+                local nearPos = rootG and rootG.Position
+                    or dest.Position
+                local takePrompt = findTakePrompt(nearPos)
+                if takePrompt then
+                    local pPos = promptWorldPosition(takePrompt)
+                    if pPos then
+                        local away2 = nearPos - pPos
+                        away2 = Vector3.new(away2.X, 0, away2.Z)
+                        if away2.Magnitude < 0.5 then
+                            away2 = Vector3.new(0, 0, 1)
+                        end
+                        local dp = pPos + away2.Unit * 2
+                            + Vector3.new(0, 1.5, 0)
+                        dest = CFrame.lookAt(dp, Vector3.new(
+                            pPos.X, dp.Y, pPos.Z))
+                        teleport(dest)
+                        task.wait(0.15)
+                    end
+                    setCycleStatus("Agarrando el animal (Take)...")
+                    holdPrompt(takePrompt)
+                    if not isCarrying()
+                        and type(fireproximityprompt) == "function" then
+                        pcall(fireproximityprompt, takePrompt)
+                        task.wait(0.4)
+                    end
+                elseif model.Parent then
                     local mcf = objectCFrame(model)
                     local promptsNow = eggPrompts(model)
                     local pPos = promptsNow[1]
@@ -769,7 +823,9 @@ local function stealSpecificEgg(model, zoneN)
                 fireBattleTapStrong()
                 task.wait(0.25)
             end
-            local grabbed = isCarrying() or not model.Parent
+            -- El huevo desaparece al salir el animal, eso NO
+            -- significa que ya lo trae: solo cuenta cargando.
+            local grabbed = isCarrying()
             if not grabbed then
                 hold:Disconnect()
                 setCycleStatus("No se dejo agarrar " .. eggName
