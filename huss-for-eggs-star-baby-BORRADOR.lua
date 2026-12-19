@@ -17,11 +17,14 @@
 --   Del diagnostico real de Brandon: leaderstats Cash/Speed/Huss.
 --   Genericos del cliente: ESP (Highlight), WalkSpeed/JumpPower,
 --   Anti-AFK. El juego puede regresar la velocidad.
--- CICLO AUTO ROBAR (orden Brandon 2026-12-19): entrena Huss
--- (BattleTap fuerte + X2 si aparece) -> va al huevo -> prompt ->
--- pelea fuerte 17s -> prompt de recogida -> regresa a SafeStrip
--- (corral/base) -> prompts cercanos de entrega en Lobby ->
--- EquipBest -> repite. PlaceEgg/OpenEgg/PlacePet NO se llaman:
+-- SIN BOTS (orden Brandon 2026-12-19: 'quitabas todos los
+-- botes, solamente dejas lo del eventos, lo del admin etc'):
+-- fuera AUTO FARM, Auto Robar, Auto Huss, Auto Ganar, zona
+-- automatica y los autos de Admin/Mejoras. Queda manual:
+-- lista de huevos con ROBAR (una vez: va, gana la pelea con
+-- BattleTap fuerte, lo lleva al corral y equipa lo mejor),
+-- eventos/admin, mejoras y jugador basico. PlaceEgg/OpenEgg/
+-- PlacePet NO se llaman:
 -- existen en el diagnostico pero sus argumentos no estan
 -- verificados y llamarlos a ciegas podria perder mascotas.
 -- QUITADO por inventado/no comprobado: mejor huevo por Appeal,
@@ -31,8 +34,8 @@
 -- eventos, mira otros videos'): otros scripts del juego
 -- (Voidex/Arsenic) anuncian Auto Xmas Candy Canes y Auto Claim
 -- (Daily/Index/Offline/Free Gift/Free Animal). Implementacion
--- propia y segura: busca objetos reales Candy/Cane/Present en
--- Workspace y va por ellos (prompt cercano), y reclama con los
+-- propia y segura (manual): busca objetos reales Candy/Cane/
+-- Present en Workspace, va al mas cercano, y reclama con los
 -- remotes sin argumentos del diagnostico de Brandon
 -- (OfflineClaim/DailyClaim/FreeGiftClaim/IndexClaimAll/
 -- ClaimFreeAnimal). Codigo HUSS verificado en guias de codigos
@@ -41,15 +44,11 @@
 -- acomodalo como tu quieras'): pagina Admin con detector en vivo
 -- del evento (GUIs reales de su diagnostico: HussAdminLive,
 -- PartyGameHud, AdminKrampusHud, RedLightGreenLightUI,
--- CaptureTheEggUI, HotBallUI), Auto Tap Admin (PartyTap +
--- AdminKrampusTap sin argumentos + BattleTap fuerte, remotes
--- reales), Pedir balon (RequestBall) y todo lo de eventos.
--- Inicio: AUTO FARM prende solo robar+huss+equipar+reclamar.
--- Huevos: Zona automatica ALCANZABLE (video Brandon 2026-12-19:
--- con 91 Speed el farm lo mando a Cyber 40M/Ocean 250M y no
--- entregaba). Empieza cerca, sube solo si si entrega, baja y
--- recuerda el tope si una zona no jala. Sin numeros inventados:
--- usa los requisitos reales que exponga el huevo si existen.
+-- CaptureTheEggUI, HotBallUI), Pedir balon (RequestBall) y
+-- todo lo de eventos, manual.
+-- Huevos: lista de TODOS los huevos con ROBAR (rojo si falta
+-- Speed/Huss, con el requisito real que exponga el huevo/zona;
+-- sin numeros inventados).
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -64,20 +63,8 @@ local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local state = {
     zone = 1,
-    autoWin = false,      -- Auto Ganar Huevos (BattleTap fuerte)
-    autoHuss = false,     -- Auto Huss (BattleTap fuerte + X2)
-    autoSteal = false,    -- Auto Robar en la zona elegida
     esp = false,
-    equipBest = false,
-    upgradeAll = false,
-    trainBonus = false,
-    autoRebirth = false,
-    autoCandy = false,    -- Auto Candy Canes / regalos del evento
     eventEsp = false,
-    autoClaim = false,    -- Auto Reclamar recompensas
-    autoFarm = false,     -- AUTO FARM: todo junto desde Inicio
-    autoZone = false,     -- zona mas lejos con huevos, sola
-    autoTapAdmin = false, -- Auto Tap Admin/eventos
     speedOn = false,
     jumpOn = false,
     antiAfk = false,
@@ -293,38 +280,75 @@ local function eggRequirements(model)
         if desc:IsA("NumberValue") or desc:IsA("IntValue") then
             consider(desc.Name, desc.Value)
         elseif desc:IsA("TextLabel") then
-            local num, suffix, word = desc.Text:match(
-                "([%d%.]+)([KMBT]?)%s*([Hh]uss)")
+            local mult = { K = 1e3, M = 1e6, B = 1e9, T = 1e12 }
+            local num, suffix = desc.Text:match(
+                "([%d%.]+)([KMBT]?)%s*[Hh]uss")
             if num then
-                local mult = { K = 1e3, M = 1e6, B = 1e9, T = 1e12 }
                 consider("huss", (tonumber(num) or 0) * (mult[suffix] or 1))
+            end
+            local snum, ssuffix = desc.Text:match(
+                "([%d%.]+)([KMBT]?)%s*[Ss]peed")
+            if not snum then
+                snum, ssuffix = desc.Text:match(
+                    "[Ss]peed[^%d]*([%d%.]+)([KMBT]?)")
+            end
+            if snum then
+                consider("speed", (tonumber(snum) or 0) * (mult[ssuffix] or 1))
             end
         end
     end
     return hussReq, speedReq
 end
 
--- Huevo alcanzable con los stats reales de Brandon ahorita.
--- BattleTap fuerte gana la pelea, pero la zona pide Speed para
--- llegar/regresar: si el huevo expone Speed mayor que la suya,
--- no es alcanzable. Huss expuesto muy por encima tampoco.
-local function eggReachable(model)
-    local hussReq, speedReq = eggRequirements(model)
-    if speedReq and speedReq > leaderNumber("Speed") then
-        return false
+-- Speed que pide la zona si el folder lo expone en atributos/valores.
+local function zoneSpeedRequirement(n)
+    local folder = zoneFolder(n)
+    if not folder then return nil end
+    local req = nil
+    local ok, attrs = pcall(function() return folder:GetAttributes() end)
+    if ok and attrs then
+        for k, v in pairs(attrs) do
+            if type(v) == "number" and tostring(k):lower():find("speed") then
+                req = math.max(req or 0, v)
+            end
+        end
     end
-    if hussReq and hussReq > math.max(leaderNumber("Huss") * 10, 1000) then
-        return false
+    for _, child in ipairs(folder:GetChildren()) do
+        if (child:IsA("NumberValue") or child:IsA("IntValue"))
+            and child.Name:lower():find("speed") then
+            req = math.max(req or 0, child.Value)
+        end
     end
-    return true
+    return req
 end
 
-local function reachableEggs(n)
-    local out = {}
-    for _, model in ipairs(eggModels(n)) do
-        if eggReachable(model) then out[#out + 1] = model end
+local function formatReq(value)
+    if not value then return "?" end
+    local units = { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } }
+    for _, u in ipairs(units) do
+        if value >= u[1] then
+            local text = string.format("%.1f", value / u[1])
+            text = text:gsub("%.0$", "")
+            return text .. u[2]
+        end
     end
-    return out
+    return tostring(math.floor(value))
+end
+
+-- Nombre visible del huevo: el del modelo, o el texto de su letrero.
+local function eggDisplayName(model)
+    local name = tostring(model.Name)
+    if name ~= "Model" and name ~= "Egg" and name ~= "Part" then
+        return name
+    end
+    for _, desc in ipairs(model:GetDescendants()) do
+        if desc:IsA("TextLabel") and desc.Text ~= ""
+            and not desc.Text:match("[%d%.]+[KMBT]?%s*[Hh]uss")
+            and not desc.Text:match("[Ss]peed") then
+            return desc.Text
+        end
+    end
+    return "Huevo"
 end
 
 -- ---------- loops (solo lo verificado) ----------
@@ -347,149 +371,68 @@ end
 -- BattleTap fuerte: golpe maximo para ganarle el huevo al guardia o
 -- al jugador que dispute el mismo huevo (Brandon: 'que les gane yo
 -- los huevos'). Argumento verificado en el script legible del hub.
-local trainBonusOnce -- definido abajo, usado en el ciclo
+local trainBonusOnce -- definido abajo, boton Bonus x2 en Mejoras
 local function fireBattleTapStrong()
     return callRemote("BattleTap", math.huge)
 end
 
-local function loopAutoWin()
-    while state.autoWin do
-        fireBattleTapStrong()
-        task.wait()
+-- ROBAR un huevo especifico de la lista (boton ROBAR por huevo):
+-- va, gana la pelea, lo lleva al corral y equipa lo mejor, una vez.
+local stealingOne = false
+local function stealSpecificEgg(model, zoneN)
+    if stealingOne then
+        setCycleStatus("Ya estoy robando un huevo, espera")
+        return
     end
-end
-
-local function loopAutoHuss()
-    while state.autoHuss do
-        fireBattleTapStrong()
-        if trainBonusOnce then trainBonusOnce() end
-        task.wait(0.1)
+    if not model or not model.Parent then
+        setCycleStatus("Ese huevo ya no esta, actualiza la lista")
+        return
     end
-end
-
--- Fase Auto Huss dentro del ciclo: BattleTap fuerte (asi es el
--- Auto Huss verificado del script legible) + boton X2 de la
--- cancha si esta visible. Dura unos segundos entre robos.
-local function trainPhase(seconds)
-    setCycleStatus("Auto Huss: entrenando...")
-    local start = os.clock()
-    while state.autoSteal and os.clock() - start < seconds do
-        fireBattleTapStrong()
-        if trainBonusOnce then trainBonusOnce() end
-        task.wait(0.1)
-    end
-end
-
--- Tope aprendido en la sesion: si una zona no jala (sin prompt,
--- rebote o muerte), no se vuelve a intentar mas lejos que eso.
-local zoneCap = 12
-local zoneWins = 0
-local function loopAutoSteal()
-    if state.autoZone then
-        -- Empieza cerca: la zona alcanzable mas baja con huevos,
-        -- no la mas lejos (eso lo mandaba a Cyber/Ocean sin Speed).
-        state.zone = 1
-        zoneWins = 0
-    end
-    while state.autoSteal do
-        if state.autoZone then
-            if state.zone > zoneCap then state.zone = zoneCap end
-            while state.zone > 1 and #reachableEggs(state.zone) == 0 do
-                state.zone = state.zone - 1
-            end
-        end
-        -- 1) Auto Huss antes de robar
-        trainPhase(3)
-        if not state.autoSteal then break end
-        local models = state.autoZone and reachableEggs(state.zone)
-            or eggModels(state.zone)
-        if #models == 0 then models = reachableEggs(state.zone) end
-        local _, _, root = characterParts()
-        if #models > 0 and root then
-            local model = models[math.random(1, #models)]
+    stealingOne = true
+    task.spawn(function()
+        local ok, err = pcall(function()
+            local _, _, root = characterParts()
             local cf = objectCFrame(model)
-            if cf then
-                local fallback = root.CFrame
-                local dest = cf * CFrame.new(0, 3, 4)
-                -- 2) Ir al huevo y agarrarlo
-                setCycleStatus("Auto Robar: yendo al huevo Zone" .. state.zone)
-                teleport(dest)
-                local hold = RunService.Heartbeat:Connect(function()
-                    local _, _, r = characterParts()
-                    if r then
-                        r.CFrame = CFrame.new(dest.Position) * r.CFrame.Rotation
-                        r.AssemblyLinearVelocity = Vector3.zero
-                        r.AssemblyAngularVelocity = Vector3.zero
-                    end
-                end)
-                task.wait(0.2)
-                local promptsFired = triggerPromptsNear(model, 5)
-                local _, _, rootAfter = characterParts()
-                local bounced = not rootAfter
-                    or (rootAfter.Position - dest.Position).Magnitude > 60
-                -- 3) Ganar la pelea fuerte mientras lo agarra
-                setCycleStatus("Auto Robar: ganando la pelea...")
-                local start = os.clock()
-                while state.autoSteal and os.clock() - start < 17 do
-                    fireBattleTapStrong()
-                    task.wait(0.05)
-                end
-                if state.autoSteal then
-                    -- prompt de recogida del huevo/mascota
-                    triggerPromptsNear(model, 5)
-                    task.wait(0.4)
-                end
-                hold:Disconnect()
-                -- 4) Llevarlo al corral/base (SafeStrip)
-                setCycleStatus("Auto Robar: llevando al corral...")
-                teleport(safeStripCFrame(fallback))
-                task.wait(1)
-                if state.autoSteal then
-                    -- prompts de entrega cercanos en la base
-                    triggerBasePrompts(12)
-                    task.wait(0.8)
-                    -- 5) Equipar lo mejor ya entregado
-                    callRemote("EquipBest")
-                    if state.autoZone then
-                        if promptsFired > 0 and not bounced then
-                            zoneWins = zoneWins + 1
-                            if zoneWins >= 2 and state.zone < zoneCap then
-                                state.zone = state.zone + 1
-                                zoneWins = 0
-                                setCycleStatus("Auto Robar: entregado, "
-                                    .. "subo a Zone" .. state.zone)
-                            else
-                                setCycleStatus("Auto Robar: entregado, repitiendo")
-                            end
-                        else
-                            -- Zona no alcanzable ahorita: baja y
-                            -- recuerda el tope para no repetirla.
-                            zoneCap = math.max(1, state.zone - 1)
-                            state.zone = zoneCap
-                            zoneWins = 0
-                            setCycleStatus("Auto Robar: esa zona no jala "
-                                .. "con tu Speed, bajo a Zone" .. state.zone)
-                        end
-                    else
-                        setCycleStatus("Auto Robar: entregado, repitiendo")
-                    end
-                    task.wait(0.5)
-                end
+            if not root or not cf then
+                setCycleStatus("No pude ir por ese huevo")
+                return
             end
-        else
-            if state.autoZone and state.zone > 1 then
-                zoneCap = math.max(1, state.zone - 1)
-                state.zone = zoneCap
-                setCycleStatus("Auto Robar: sin huevos alcanzables, "
-                    .. "bajo a Zone" .. state.zone)
-            else
-                setCycleStatus("Auto Robar: sin huevos en Zone" .. state.zone)
+            local fallback = root.CFrame
+            local dest = cf * CFrame.new(0, 3, 4)
+            setCycleStatus("Robando " .. eggDisplayName(model)
+                .. " (Zone" .. zoneN .. ")...")
+            teleport(dest)
+            local hold = RunService.Heartbeat:Connect(function()
+                local _, _, r = characterParts()
+                if r then
+                    r.CFrame = CFrame.new(dest.Position) * r.CFrame.Rotation
+                    r.AssemblyLinearVelocity = Vector3.zero
+                    r.AssemblyAngularVelocity = Vector3.zero
+                end
+            end)
+            task.wait(0.2)
+            triggerPromptsNear(model, 5)
+            setCycleStatus("Ganando la pelea por "
+                .. eggDisplayName(model) .. "...")
+            local start = os.clock()
+            while os.clock() - start < 17 do
+                fireBattleTapStrong()
+                task.wait(0.05)
             end
+            triggerPromptsNear(model, 5)
+            task.wait(0.4)
+            hold:Disconnect()
+            setCycleStatus("Llevandolo al corral...")
+            teleport(safeStripCFrame(fallback))
             task.wait(1)
-        end
-        task.wait(0.25)
-    end
-    setCycleStatus("Auto Robar desactivado")
+            triggerBasePrompts(12)
+            task.wait(0.8)
+            callRemote("EquipBest")
+            setCycleStatus("Huevo entregado en el corral")
+        end)
+        stealingOne = false
+        if not ok then warn("[STAR BABY Huss] " .. tostring(err)) end
+    end)
 end
 
 trainBonusOnce = function()
@@ -543,13 +486,6 @@ local function loopEsp()
         task.wait(1)
     end
     clearEsp()
-end
-
-local function loopSimple(key, delay, fn)
-    while state[key] do
-        fn()
-        if not waitWhile(delay, key) then break end
-    end
 end
 
 local function applyMovement()
@@ -611,37 +547,6 @@ local function nearestEventObject()
         if dist < bestDist then best, bestDist = item, dist end
     end
     return best
-end
-
-local candyCooldown = {}
-local function loopAutoCandy()
-    while state.autoCandy do
-        local item = nil
-        local _, _, root = characterParts()
-        local bestDist = math.huge
-        for _, candidate in ipairs(eventObjects()) do
-            local untilTime = candyCooldown[candidate.obj] or 0
-            if os.clock() >= untilTime then
-                local dist = root
-                    and (candidate.cf.Position - root.Position).Magnitude or 0
-                if dist < bestDist then
-                    item, bestDist = candidate, dist
-                end
-            end
-        end
-        if item then
-            candyCooldown[item.obj] = os.clock() + 8
-            setCycleStatus("Evento: yendo por " .. item.obj.Name)
-            teleport(item.cf * CFrame.new(0, 3, 3))
-            task.wait(0.4)
-            triggerPromptsNear(item.obj, 10)
-            triggerBasePrompts(10)
-            task.wait(0.6)
-        else
-            setCycleStatus("Evento: no hay candy canes/regalos en el mapa")
-            if not waitWhile(3, "autoCandy") then break end
-        end
-    end
 end
 
 local function clearEventEsp()
@@ -706,19 +611,6 @@ local function activeEventName()
         end
     end
     return nil
-end
-
--- Auto Tap Admin: para los minijuegos de tap del admin/evento.
--- PartyTap y AdminKrampusTap son remotes reales del diagnostico
--- (sin argumentos conocidos: se mandan vacios, el servidor decide)
--- y BattleTap fuerte ya esta verificado.
-local function loopAutoTapAdmin()
-    while state.autoTapAdmin do
-        callRemote("PartyTap")
-        callRemote("AdminKrampusTap")
-        fireBattleTapStrong()
-        task.wait(0.1)
-    end
 end
 
 local function diagnostic()
@@ -1091,6 +983,7 @@ local function makePage(name)
     return page
 end
 
+local refreshEggList = nil
 local function showPage(name)
     for pageName, page in pairs(pages) do
         page.Visible = pageName == name
@@ -1100,6 +993,7 @@ local function showPage(name)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
     title.Text = name == "Inicio" and "Huss For Eggs" or name
+    if name == "Huevos" and refreshEggList then refreshEggList() end
 end
 
 for i, name in ipairs(navNames) do
@@ -1270,26 +1164,7 @@ task.spawn(function()
     end
 end)
 
-toggle(pages.Inicio, "AUTO FARM (todo solo)",
-    "Prende robar en zona alcanzable, Huss, equipar y reclamar.",
-    "autoFarm", function()
-        local on = state.autoFarm
-        for _, key in ipairs({ "autoSteal", "autoHuss", "equipBest", "autoClaim", "autoZone" }) do
-            state[key] = on
-            if toggleButtons[key] then paintToggle(toggleButtons[key], on) end
-        end
-        if on then
-            startLoop("autoSteal", loopAutoSteal)
-            startLoop("autoHuss", loopAutoHuss)
-            startLoop("equipBest", function()
-                loopSimple("equipBest", 1, function() callRemote("EquipBest") end)
-            end)
-            startLoop("autoClaim", function()
-                loopSimple("autoClaim", 60, claimAllOnce)
-            end)
-        end
-    end)
-action(pages.Inicio, "Parar todo", "Apaga todos los autos de una vez.", "PARAR",
+action(pages.Inicio, "Apagar todo", "Apaga ESP, velocidad, salto y Anti-AFK.", "APAGAR",
     function()
         for key, btn in pairs(toggleButtons) do
             state[key] = false
@@ -1312,7 +1187,7 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 
 -- ---------- Huevos ----------
 local zoneCard = card(pages.Huevos, "Zona para robar",
-    "Elige la zona. Si no tienes Speed, usa Zona automatica.", 118)
+    "Elige la zona o roba directo de la lista de abajo.", 118)
 local zoneValue = label(zoneCard, "Zone1", 14, true)
 zoneValue.AnchorPoint = Vector2.new(1, 0)
 zoneValue.Position = UDim2.new(1, -10, 0, 7)
@@ -1356,19 +1231,6 @@ for n = 1, 12 do
     end)
 end
 
-toggle(pages.Huevos, "Zona automatica alcanzable",
-    "Empieza cerca y sube solo si si entregas. No te manda lejos sin Speed.",
-    "autoZone", nil)
-toggle(pages.Huevos, "Auto Robar (ciclo completo)",
-    "Entrena, roba, gana, lleva al corral y repite.",
-    "autoSteal", function() startLoop("autoSteal", loopAutoSteal) end)
-toggle(pages.Huevos, "Auto Huss",
-    "Entrena Huss solo y activa el X2 si aparece.",
-    "autoHuss", function() startLoop("autoHuss", loopAutoHuss) end)
-toggle(pages.Huevos, "Auto Ganar Huevos",
-    "Le ganas el huevo al guardia o al jugador.",
-    "autoWin", function() startLoop("autoWin", loopAutoWin) end)
-
 action(pages.Huevos, "Ir a un huevo de la zona",
     "Teleport a un huevo de la zona elegida.", "IR",
     function()
@@ -1384,6 +1246,146 @@ toggle(pages.Huevos, "ESP de huevos",
     "Marca en blanco los huevos de todas las zonas.",
     "esp", function() startLoop("esp", loopEsp) end)
 
+-- ---------- Todos los huevos, uno por uno con ROBAR ----------
+-- Brandon (2026-12-19): "en huevos pon todos los huevos y un
+-- boton de robar, si no tienes tanta Speed para robarlos que le
+-- aparezca en rojo que ocupa esta velocidad". Rojo = te falta
+-- Speed/Huss real que el huevo o su zona exponen; si el juego no
+-- expone el requisito, no se inventa: boton blanco normal.
+action(pages.Huevos, "Todos los huevos",
+    "Cada huevo con su boton ROBAR. En rojo el que ocupa mas Speed.",
+    "ACTUALIZAR", function()
+        if refreshEggList then refreshEggList(true) end
+        return "Lista de huevos actualizada"
+    end)
+cardOrder = cardOrder + 1
+local eggList = mk("Frame", pages.Huevos, {
+    LayoutOrder = cardOrder,
+    Size = UDim2.new(1, -8, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+})
+mk("UIListLayout", eggList, {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+})
+local eggListSignature = ""
+refreshEggList = function(force)
+    local mySpeed = leaderNumber("Speed")
+    local myHuss = leaderNumber("Huss")
+    local entries = {}
+    for n = 1, 12 do
+        local zoneSpeed = zoneSpeedRequirement(n)
+        for _, model in ipairs(eggModels(n)) do
+            local hussReq, speedReq = eggRequirements(model)
+            speedReq = speedReq or zoneSpeed
+            entries[#entries + 1] = {
+                model = model, zone = n,
+                name = eggDisplayName(model),
+                hussReq = hussReq, speedReq = speedReq,
+            }
+        end
+    end
+    table.sort(entries, function(a, b)
+        if a.zone ~= b.zone then return a.zone < b.zone end
+        local ra = a.speedReq or a.hussReq or 0
+        local rb = b.speedReq or b.hussReq or 0
+        if ra ~= rb then return ra < rb end
+        return a.name < b.name
+    end)
+    local signature = #entries .. "|" .. math.floor(mySpeed)
+        .. "|" .. math.floor(myHuss)
+    if not force and signature == eggListSignature then return end
+    eggListSignature = signature
+    for _, child in ipairs(eggList:GetChildren()) do
+        if not child:IsA("UIListLayout") then child:Destroy() end
+    end
+    if #entries == 0 then
+        local empty = label(eggList, "No se ven huevos ahorita.", 12, false,
+            Color3.fromRGB(185, 185, 185))
+        empty.LayoutOrder = 1
+        empty.Size = UDim2.new(1, 0, 0, 24)
+        return
+    end
+    for i, entry in ipairs(entries) do
+        local faltaSpeed = entry.speedReq and entry.speedReq > mySpeed
+        local faltaHuss = entry.hussReq
+            and entry.hussReq > math.max(myHuss * 10, 1000)
+        local rojo = faltaSpeed or faltaHuss
+        local frame = mk("Frame", eggList, {
+            LayoutOrder = i,
+            Size = UDim2.new(1, 0, 0, 62),
+            BackgroundColor3 = rojo and Color3.fromRGB(70, 14, 14)
+                or Color3.fromRGB(16, 16, 19),
+            BackgroundTransparency = 0.12,
+            BorderSizePixel = 0,
+            ClipsDescendants = true,
+        })
+        corner(frame, 12)
+        if rojo then
+            mk("UIStroke", frame, {
+                Color = Color3.fromRGB(255, 60, 60),
+                Thickness = 1, Transparency = 0.25,
+            })
+        end
+        local h = label(frame, entry.name, 14, true)
+        h.Position = UDim2.new(0, 12, 0, 6)
+        h.Size = UDim2.new(1, -112, 0, 20)
+        local reqText = "Zone" .. entry.zone
+        if entry.speedReq then
+            reqText = reqText .. "  |  Ocupa " .. formatReq(entry.speedReq)
+                .. " Speed (tienes " .. formatReq(mySpeed) .. ")"
+        end
+        if entry.hussReq then
+            reqText = reqText .. "  |  " .. formatReq(entry.hussReq) .. " Huss"
+        end
+        if not entry.speedReq and not entry.hussReq then
+            reqText = reqText .. "  |  requisito no se ve"
+        end
+        local d = label(frame, reqText, 11, rojo,
+            rojo and Color3.fromRGB(255, 110, 110)
+                or Color3.fromRGB(185, 185, 185))
+        d.Position = UDim2.new(0, 12, 0, 28)
+        d.Size = UDim2.new(1, -112, 0, 28)
+        d.TextWrapped = true
+        d.TextTruncate = Enum.TextTruncate.None
+        d.TextYAlignment = Enum.TextYAlignment.Top
+        local btn = mk("TextButton", frame, {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -10, 0.5, 0),
+            Size = UDim2.new(0, 84, 0, 34),
+            BackgroundColor3 = rojo and Color3.fromRGB(200, 30, 30)
+                or Color3.fromRGB(255, 255, 255),
+            Font = Enum.Font.GothamBold,
+            Text = "ROBAR",
+            TextSize = 12,
+            TextColor3 = rojo and Color3.fromRGB(255, 255, 255)
+                or Color3.fromRGB(0, 0, 0),
+            BorderSizePixel = 0,
+        })
+        corner(btn, 9)
+        local model, zoneN = entry.model, entry.zone
+        btn.MouseButton1Click:Connect(function()
+            if faltaSpeed then
+                setStatus("Ocupa " .. formatReq(entry.speedReq)
+                    .. " Speed y tienes " .. formatReq(mySpeed))
+            elseif faltaHuss then
+                setStatus("Ocupa " .. formatReq(entry.hussReq)
+                    .. " Huss, entrena mas")
+            else
+                stealSpecificEgg(model, zoneN)
+            end
+        end)
+    end
+end
+task.spawn(function()
+    while gui.Parent do
+        if pages.Huevos.Visible then refreshEggList() end
+        task.wait(5)
+    end
+end)
+
 -- ---------- Admin / Eventos ----------
 action(pages.Admin, "Que admin/evento hay",
     "Revisa en vivo si hay un admin o evento activo.", "VER",
@@ -1391,18 +1393,12 @@ action(pages.Admin, "Que admin/evento hay",
         local name = activeEventName()
         return name and ("Activo: " .. name) or "Ninguno activo ahorita"
     end)
-toggle(pages.Admin, "Auto Tap Admin",
-    "Tapea solo en Party, Krampus y peleas del admin.",
-    "autoTapAdmin", function() startLoop("autoTapAdmin", loopAutoTapAdmin) end)
 action(pages.Admin, "Pedir balon",
     "Pide el balon del evento Hot Ball.", "PEDIR",
     function()
         if callRemote("RequestBall") then return "Balon pedido" end
         return "No encontre el balon del evento"
     end)
-toggle(pages.Admin, "Auto Candy Canes y regalos",
-    "Va solo por los candy canes y regalos del evento que haya en el mapa.",
-    "autoCandy", function() startLoop("autoCandy", loopAutoCandy) end)
 action(pages.Admin, "Ir al candy/regalo mas cercano",
     "Teleport al objeto del evento mas cercano.", "IR",
     function()
@@ -1416,13 +1412,6 @@ action(pages.Admin, "Ir al candy/regalo mas cercano",
 toggle(pages.Admin, "ESP del evento",
     "Marca en blanco candy canes y regalos del mapa.",
     "eventEsp", function() startLoop("eventEsp", loopEventEsp) end)
-toggle(pages.Admin, "Auto Reclamar recompensas",
-    "Reclama solo diaria, index, offline, regalo y animal gratis.",
-    "autoClaim", function()
-        startLoop("autoClaim", function()
-            loopSimple("autoClaim", 60, claimAllOnce)
-        end)
-    end)
 action(pages.Admin, "Reclamar todo ahora",
     "Diaria, index, offline, regalo y animal gratis de una vez.", "RECLAMAR",
     function()
@@ -1438,37 +1427,31 @@ action(pages.Admin, "Canjear codigo HUSS",
         return "No encontre donde canjear el codigo"
     end)
 
--- ---------- Mejoras ----------
-toggle(pages.Mejoras, "Equipar lo mejor",
-    "Pone solas tus mejores mascotas cada segundo.",
-    "equipBest", function()
-        startLoop("equipBest", function()
-            loopSimple("equipBest", 1, function() callRemote("EquipBest") end)
-        end)
+-- ---------- Mejoras (manual, sin bots) ----------
+action(pages.Mejoras, "Equipar lo mejor",
+    "Pone tus mejores mascotas de una vez.", "EQUIPAR",
+    function()
+        if callRemote("EquipBest") then return "Mejores mascotas equipadas" end
+        return "No pude equipar lo mejor"
     end)
-toggle(pages.Mejoras, "Mejorar cancha y corral",
-    "Compra solas las mejoras de cancha y corral.",
-    "upgradeAll", function()
-        startLoop("upgradeAll", function()
-            loopSimple("upgradeAll", 0.5, function()
-                callRemote("SignBuy", "Court")
-                callRemote("SignBuy", "Pen")
-            end)
-        end)
+action(pages.Mejoras, "Mejorar cancha y corral",
+    "Compra una mejora de cancha y una de corral.", "MEJORAR",
+    function()
+        callRemote("SignBuy", "Court")
+        callRemote("SignBuy", "Pen")
+        return "Mejoras enviadas (si tienes Cash)"
     end)
-toggle(pages.Mejoras, "Bonus x2 de la cancha",
-    "Activa solo el boton X2 cuando aparezca en la cancha.",
-    "trainBonus", function()
-        startLoop("trainBonus", function()
-            loopSimple("trainBonus", 0.5, trainBonusOnce)
-        end)
+action(pages.Mejoras, "Bonus x2 de la cancha",
+    "Activa el boton X2 si esta en la cancha.", "ACTIVAR",
+    function()
+        if trainBonusOnce then trainBonusOnce() end
+        return "Bonus x2 intentado"
     end)
-toggle(pages.Mejoras, "Auto Rebirth",
-    "Ojo: reinicia tu progreso. Solo si ya quieres rebirth.",
-    "autoRebirth", function()
-        startLoop("autoRebirth", function()
-            loopSimple("autoRebirth", 1, function() callRemote("Rebirth") end)
-        end)
+action(pages.Mejoras, "Rebirth",
+    "Ojo: reinicia tu progreso. Solo si ya quieres rebirth.", "REBIRTH",
+    function()
+        if callRemote("Rebirth") then return "Rebirth enviado" end
+        return "No pude hacer rebirth"
     end)
 
 -- ---------- Jugador ----------
