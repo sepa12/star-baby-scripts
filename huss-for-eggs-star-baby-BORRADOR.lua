@@ -665,30 +665,138 @@ local function stealSpecificEgg(model, zoneN)
             end
             setCycleStatus("Huss Huss! Ganando " .. eggName .. "...")
             if trainBonusOnce then trainBonusOnce() end
+            -- Foto de herramientas antes de agarrarlo, para saber
+            -- si el animal/huevo ya quedo en las manos/mochila.
+            local toolsBefore = {}
+            local function snapshotTools()
+                local char = LocalPlayer.Character
+                local pack = LocalPlayer:FindFirstChild("Backpack")
+                for _, rootObj in ipairs({ char, pack }) do
+                    if rootObj then
+                        for _, child in ipairs(rootObj:GetChildren()) do
+                            if child:IsA("Tool") then
+                                toolsBefore[child] = true
+                            end
+                        end
+                    end
+                end
+            end
+            snapshotTools()
+            local carryBeat = false
+            listen("CarryBeat", function() carryBeat = true end)
+            local function isCarrying()
+                local char = LocalPlayer.Character
+                if char and model.Parent
+                    and model:IsDescendantOf(char) then
+                    return true
+                end
+                if carryBeat then return true end
+                local pack = LocalPlayer:FindFirstChild("Backpack")
+                for _, rootObj in ipairs({ char, pack }) do
+                    if rootObj then
+                        for _, child in ipairs(rootObj:GetChildren()) do
+                            if child:IsA("Tool")
+                                and not toolsBefore[child] then
+                                return true
+                            end
+                        end
+                        local ok, attrs = pcall(function()
+                            return rootObj:GetAttributes()
+                        end)
+                        if ok and attrs then
+                            for k, v in pairs(attrs) do
+                                local lk = tostring(k):lower()
+                                if (lk:find("carry")
+                                    or lk:find("holding")
+                                    or lk:find("egg"))
+                                    and v ~= nil and v ~= false
+                                    and v ~= "" and v ~= 0 then
+                                    return true
+                                end
+                            end
+                        end
+                    end
+                end
+                return false
+            end
             local start = os.clock()
             while os.clock() - start < 25 do
                 fireBattleTapStrong()
                 if battleEnded then break end
-                if not model.Parent then break end
+                if isCarrying() then break end
                 task.wait()
             end
-            -- Recogerlo: mantener el prompt otra vez.
-            for _ = 1, 3 do
-                if not model.Parent then break end
-                for _, prompt in ipairs(eggPrompts(model)) do
-                    holdPrompt(prompt)
+            -- ESPERAR Y AGARRAR el animal/huevo: NO irse a la
+            -- base hasta agarrarlo. Se queda junto a el,
+            -- mantiene el prompt, reclama la batalla y revisa
+            -- si ya lo trae cargando (hasta 30s).
+            setCycleStatus("Esperando agarrar " .. eggName .. "...")
+            local grabStart = os.clock()
+            local lastClaim = 0
+            while not isCarrying()
+                and os.clock() - grabStart < 30 do
+                if model.Parent then
+                    local mcf = objectCFrame(model)
+                    local promptsNow = eggPrompts(model)
+                    local pPos = promptsNow[1]
+                        and promptWorldPosition(promptsNow[1])
+                        or (mcf and mcf.Position)
+                    if pPos and mcf then
+                        local away2 = pPos - mcf.Position
+                        away2 = Vector3.new(away2.X, 0, away2.Z)
+                        if away2.Magnitude < 0.5 then
+                            away2 = Vector3.new(0, 0, 1)
+                        end
+                        local dp = pPos + away2.Unit * 2
+                            + Vector3.new(0, 1.5, 0)
+                        dest = CFrame.lookAt(dp, Vector3.new(
+                            mcf.Position.X, dp.Y, mcf.Position.Z))
+                        teleport(dest)
+                    end
+                    for _, prompt in ipairs(promptsNow) do
+                        holdPrompt(prompt)
+                        if isCarrying() then break end
+                    end
                 end
-                task.wait(0.4)
+                if os.clock() - lastClaim > 1 then
+                    lastClaim = os.clock()
+                    callRemote("BattleClaim")
+                end
+                fireBattleTapStrong()
+                task.wait(0.25)
+            end
+            local grabbed = isCarrying() or not model.Parent
+            if not grabbed then
+                hold:Disconnect()
+                setCycleStatus("No se dejo agarrar " .. eggName
+                    .. ", toca ROBAR otra vez")
+                return
             end
             hold:Disconnect()
-            setCycleStatus("Llevando " .. eggName .. " a tu base...")
+            setCycleStatus("Ya lo agarraste, llevando " .. eggName
+                .. " a tu base...")
             local baseCF = ownBaseCFrame(fallback)
-            for _ = 1, 3 do
+            -- Llevarlo en pasos cortos (no un teleportazo) para
+            -- que el animal/huevo cargado no se caiga.
+            local _, _, rootNow = characterParts()
+            if rootNow and baseCF then
+                local from = rootNow.Position
+                local to = baseCF.Position
+                local dist = (to - from).Magnitude
+                local steps = math.max(1, math.ceil(dist / 18))
+                for i = 1, steps do
+                    local pos = from:Lerp(to, i / steps)
+                    teleport(CFrame.new(pos + Vector3.new(0, 2, 0))
+                        * (baseCF - baseCF.Position))
+                    task.wait(0.12)
+                end
+            end
+            for _ = 1, 4 do
                 teleport(baseCF)
                 task.wait(0.5)
                 triggerBasePrompts(14)
                 local waitStart = os.clock()
-                while os.clock() - waitStart < 1.5 and not delivered do
+                while os.clock() - waitStart < 2 and not delivered do
                     task.wait(0.1)
                 end
                 if delivered then break end
