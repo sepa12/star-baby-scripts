@@ -56,6 +56,15 @@
 -- entrega en la base verificada con el remote Delivered y
 -- reintentos, y fuera los botones de bot que quedaban (selector
 -- de zona, ir a un huevo, ESP y toggles ON/OFF).
+-- Correccion Brandon 2026-12-19 video: la lista salia "1x Luck"
+-- con foto arcoiris (textura atlas) y sin precio, y ROBAR
+-- teleportaba pero la pelea no empezaba. Ahora: nombre/rareza/
+-- Huss del BillboardGui real del huevo (ej. Ancient Egg/Common/
+-- 81 Huss), foto del animal si el modelo expone imagen de
+-- mascota y si no ViewportFrame del modelo real (nunca textura
+-- atlas), y ROBAR se para junto al ProximityPrompt real, lo
+-- mantiene presionado (InputHoldBegin/HoldDuration/InputHoldEnd)
+-- y reintenta hasta que BattleStart confirme la pelea.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -187,13 +196,10 @@ local function triggerPromptsNear(model, radius)
                     seen[desc] = true
                     count = count + 1
                     pcall(function()
-                        if type(fireproximityprompt) == "function" then
-                            fireproximityprompt(desc)
-                        else
-                            desc:InputHoldBegin()
-                            task.wait(math.max(desc.HoldDuration, 0.05))
-                            desc:InputHoldEnd()
-                        end
+                        desc:InputHoldBegin()
+                        task.wait(math.min(
+                            math.max(desc.HoldDuration, 0.2), 3) + 0.15)
+                        desc:InputHoldEnd()
                     end)
                 end
             end
@@ -221,13 +227,10 @@ local function triggerBasePrompts(radius)
             if pos and (pos - root.Position).Magnitude <= radius then
                 count = count + 1
                 pcall(function()
-                    if type(fireproximityprompt) == "function" then
-                        fireproximityprompt(desc)
-                    else
-                        desc:InputHoldBegin()
-                        task.wait(math.max(desc.HoldDuration, 0.05))
-                        desc:InputHoldEnd()
-                    end
+                    desc:InputHoldBegin()
+                    task.wait(math.min(
+                        math.max(desc.HoldDuration, 0.2), 3) + 0.15)
+                    desc:InputHoldEnd()
                 end)
             end
         end
@@ -342,42 +345,93 @@ local function formatReq(value)
     return tostring(math.floor(value))
 end
 
--- Nombre visible del huevo: el del modelo, o el texto de su letrero.
-local function eggDisplayName(model)
-    local name = tostring(model.Name)
-    if name ~= "Model" and name ~= "Egg" and name ~= "Part" then
-        return name
-    end
+-- Datos reales del letrero (BillboardGui) del huevo. En el video
+-- de Brandon el letrero dice "Ancient Egg / Common / 81 Huss",
+-- pero la lista agarraba "1x Luck" (otro label del modelo).
+local RARITIES = {
+    common = true, uncommon = true, rare = true, epic = true,
+    legendary = true, mythic = true, secret = true, divine = true,
+    celestial = true, godly = true, exotic = true, limited = true,
+    ["ultra rare"] = true, ["super rare"] = true,
+}
+local function cleanLabelText(text)
+    text = tostring(text or ""):gsub("<[^>]+>", "")
+    text = text:gsub("^%s+", ""):gsub("%s+$", "")
+    return text
+end
+local function eggBillboardInfo(model)
+    local info = { name = nil, rarity = nil, valueText = nil }
+    local fallback = nil
     for _, desc in ipairs(model:GetDescendants()) do
-        if desc:IsA("TextLabel") and desc.Text ~= ""
-            and not desc.Text:match("[%d%.]+[KMBT]?%s*[Hh]uss")
-            and not desc.Text:match("[Ss]peed") then
-            return desc.Text
+        if desc:IsA("TextLabel") or desc:IsA("TextButton") then
+            local text = cleanLabelText(desc.Text)
+            local low = text:lower()
+            if text ~= "" then
+                if RARITIES[low] then
+                    info.rarity = text
+                elseif low:find("luck") or low:find("huss")
+                    or low:find("speed") or low:find("recommended") then
+                    -- requisito/bonus, no es el nombre
+                elseif text:find("%$") or low:find("/s")
+                    or low:find("per sec") or low:find("/sec") then
+                    info.valueText = info.valueText or text
+                elseif low:find("egg") then
+                    if not info.name or #text < #info.name then
+                        info.name = text
+                    end
+                elseif text:match("[%a]") and not text:match("^%d") then
+                    if not fallback or #text > #fallback then
+                        fallback = text
+                    end
+                end
+            end
         end
     end
-    return "Huevo"
+    if not info.name then
+        local modelName = tostring(model.Name)
+        if modelName:lower():find("egg")
+            and not modelName:lower():find("luck") then
+            info.name = modelName
+        else
+            info.name = fallback or "Huevo"
+        end
+    end
+    return info
+end
+local function eggDisplayName(model)
+    return eggBillboardInfo(model).name
 end
 
 -- Precio/valor real que el huevo exponga (atributos/valores/
--- letreros tipo "$1.2K", "50/s"). Si no expone nada, nil.
+-- letreros tipo "$1.2K", "50/s"). Si no expone nada, nil y la
+-- tarjeta muestra la rareza del letrero, sin inventar precio.
 local function eggValue(model)
     local best = nil
+    local mult = { K = 1e3, M = 1e6, B = 1e9, T = 1e12 }
     local function consider(key, value)
-        if type(value) ~= "number" or value <= 0 then return end
         local k = tostring(key):lower()
-        if k:find("price") or k:find("value") or k:find("cash")
+        if not (k:find("price") or k:find("value") or k:find("cash")
             or k:find("income") or k:find("earn") or k:find("money")
-            or k:find("per") or k:find("worth") or k:find("sell") then
+            or k:find("worth") or k:find("sell")) then
+            return
+        end
+        if type(value) == "number" and value > 0 then
             best = math.max(best or 0, value)
+        elseif type(value) == "string" then
+            local num, suffix = value:match("([%d%.]+)([KMBT]?)")
+            if num then
+                best = math.max(best or 0,
+                    (tonumber(num) or 0) * (mult[suffix] or 1))
+            end
         end
     end
     local ok, attrs = pcall(function() return model:GetAttributes() end)
     if ok and attrs then
         for k, v in pairs(attrs) do consider(k, v) end
     end
-    local mult = { K = 1e3, M = 1e6, B = 1e9, T = 1e12 }
     for _, desc in ipairs(model:GetDescendants()) do
-        if desc:IsA("NumberValue") or desc:IsA("IntValue") then
+        if desc:IsA("NumberValue") or desc:IsA("IntValue")
+            or desc:IsA("StringValue") then
             consider(desc.Name, desc.Value)
         elseif desc:IsA("TextLabel") then
             local num, suffix = desc.Text:match(
@@ -394,19 +448,23 @@ local function eggValue(model)
     return best
 end
 
--- Foto real del huevo: ImageLabel/Decal/Textura dentro del modelo.
--- Si no trae, nil y la tarjeta usa el icono del juego.
+-- Foto del animal que va a salir: SOLO imagen de mascota que el
+-- modelo exponga (ImageLabel nombrado pet/animal/icon/thumb).
+-- Nunca Texture/MeshPart: eso era la textura atlas arcoiris del
+-- video. Si no hay imagen, la tarjeta usa ViewportFrame del
+-- modelo real del huevo (con el animal que traiga adentro).
 local function eggImage(model)
     for _, desc in ipairs(model:GetDescendants()) do
         if (desc:IsA("ImageLabel") or desc:IsA("ImageButton"))
             and desc.Image ~= "" then
-            return desc.Image
-        elseif desc:IsA("Decal") and desc.Texture ~= "" then
-            return desc.Texture
-        elseif desc:IsA("Texture") and desc.Texture ~= "" then
-            return desc.Texture
-        elseif desc:IsA("MeshPart") and desc.TextureID ~= "" then
-            return desc.TextureID
+            local n = desc.Name:lower()
+            local parentName = desc.Parent
+                and desc.Parent.Name:lower() or ""
+            if n:find("pet") or n:find("animal") or n:find("icon")
+                or n:find("thumb") or n:find("image")
+                or parentName:find("pet") or parentName:find("animal") then
+                return desc.Image
+            end
         end
     end
     return nil
@@ -477,8 +535,43 @@ local function hussHussOnce()
     callRemote("Bounce")
 end
 
+-- Prompts reales del huevo, con su posicion en el mundo.
+local function promptWorldPosition(prompt)
+    local parent = prompt.Parent
+    if parent and parent:IsA("BasePart") then
+        return parent.Position
+    elseif parent and parent:IsA("Attachment") then
+        return parent.WorldPosition
+    elseif parent and parent:IsA("Model") then
+        local cf = objectCFrame(parent)
+        if cf then return cf.Position end
+    end
+    return nil
+end
+local function eggPrompts(model)
+    local out = {}
+    for _, desc in ipairs(model:GetDescendants()) do
+        if desc:IsA("ProximityPrompt") and desc.Enabled then
+            out[#out + 1] = desc
+        end
+    end
+    return out
+end
+-- Mantener presionado el prompt como un dedo en el celular:
+-- InputHoldBegin, esperar HoldDuration completo, InputHoldEnd.
+-- fireproximityprompt solo, sin hold, no empezaba la pelea.
+local function holdPrompt(prompt)
+    pcall(function()
+        prompt:InputHoldBegin()
+        task.wait(math.min(math.max(prompt.HoldDuration, 0.2), 3) + 0.2)
+        prompt:InputHoldEnd()
+    end)
+end
+
 -- ROBAR un huevo especifico de la lista (boton ROBAR por huevo):
--- va, gana la pelea, lo lleva al corral y equipa lo mejor, una vez.
+-- se para junto al prompt real, lo mantiene presionado y
+-- reintenta hasta que BattleStart confirme, gana la pelea con
+-- BattleTap, lo lleva al corral y equipa lo mejor, una vez.
 local stealingOne = false
 local function stealSpecificEgg(model, zoneN)
     if stealingOne then
@@ -500,54 +593,94 @@ local function stealSpecificEgg(model, zoneN)
                 return
             end
             local fallback = root.CFrame
-            local dest = cf * CFrame.new(0, 3, 4)
             local eggName = eggDisplayName(model)
-            -- Senales reales del juego para no esperar de mas:
-            -- BattleEnd = pelea acabada, Delivered = entregado.
-            local battleEnded, delivered = false, false
-            local be = remote("BattleEnd")
-            if be and be:IsA("RemoteEvent") then
-                conns[#conns + 1] = be.OnClientEvent:Connect(function()
-                    battleEnded = true
-                end)
+            local prompts = eggPrompts(model)
+            local promptPos = prompts[1]
+                and promptWorldPosition(prompts[1]) or cf.Position
+            -- Pararse a 2 studs del prompt (dentro de su distancia
+            -- de activacion), mirando al huevo. Antes era el pivot
+            -- del modelo +4 y el prompt quedaba fuera de rango.
+            local away = promptPos - cf.Position
+            away = Vector3.new(away.X, 0, away.Z)
+            if away.Magnitude < 0.5 then away = Vector3.new(0, 0, 1) end
+            local destPos = promptPos + away.Unit * 2
+                + Vector3.new(0, 1.5, 0)
+            local dest = CFrame.lookAt(destPos,
+                Vector3.new(cf.Position.X, destPos.Y, cf.Position.Z))
+            local battleStarted, battleEnded, delivered =
+                false, false, false
+            local function listen(name, fn)
+                local r = remote(name)
+                if r and r:IsA("RemoteEvent") then
+                    conns[#conns + 1] = r.OnClientEvent:Connect(fn)
+                end
             end
-            local dv = remote("Delivered")
-            if dv and dv:IsA("RemoteEvent") then
-                conns[#conns + 1] = dv.OnClientEvent:Connect(function()
-                    delivered = true
-                end)
-            end
+            listen("BattleStart", function() battleStarted = true end)
+            listen("BattleEnd", function() battleEnded = true end)
+            listen("Delivered", function() delivered = true end)
             setCycleStatus("Robando " .. eggName
                 .. " (Zone" .. zoneN .. ")...")
             teleport(dest)
             local hold = RunService.Heartbeat:Connect(function()
                 local _, _, r = characterParts()
                 if r then
-                    r.CFrame = CFrame.new(dest.Position) * r.CFrame.Rotation
+                    r.CFrame = dest
                     r.AssemblyLinearVelocity = Vector3.zero
                     r.AssemblyAngularVelocity = Vector3.zero
                 end
             end)
             conns[#conns + 1] = hold
-            task.wait(0.15)
-            triggerPromptsNear(model, 6)
+            task.wait(0.35)
+            -- Empezar la pelea: mantener el prompt y reintentar
+            -- hasta que BattleStart confirme (max ~10s).
+            local startWait = os.clock()
+            while not battleStarted and model.Parent
+                and os.clock() - startWait < 10 do
+                for _, prompt in ipairs(eggPrompts(model)) do
+                    holdPrompt(prompt)
+                    if battleStarted then break end
+                end
+                local t = os.clock()
+                while not battleStarted
+                    and os.clock() - t < 1.2 do
+                    task.wait(0.05)
+                end
+                if not battleStarted
+                    and type(fireproximityprompt) == "function" then
+                    for _, prompt in ipairs(eggPrompts(model)) do
+                        pcall(fireproximityprompt, prompt)
+                    end
+                    local t2 = os.clock()
+                    while not battleStarted
+                        and os.clock() - t2 < 1.2 do
+                        task.wait(0.05)
+                    end
+                end
+            end
+            if not battleStarted and model.Parent then
+                hold:Disconnect()
+                setCycleStatus("No empezo la pelea de " .. eggName
+                    .. ", toca ROBAR otra vez")
+                return
+            end
             setCycleStatus("Huss Huss! Ganando " .. eggName .. "...")
             if trainBonusOnce then trainBonusOnce() end
-            -- Rapido: Huss Huss cada frame y en cuanto la pelea
-            -- acabe (BattleEnd o el huevo desaparece) se sigue,
-            -- sin la espera fija de 17s de antes. Tope 17s.
             local start = os.clock()
-            while os.clock() - start < 17 do
-                hussHussOnce()
+            while os.clock() - start < 25 do
+                fireBattleTapStrong()
                 if battleEnded then break end
                 if not model.Parent then break end
                 task.wait()
             end
-            triggerPromptsNear(model, 6)
-            task.wait(0.25)
+            -- Recogerlo: mantener el prompt otra vez.
+            for _ = 1, 3 do
+                if not model.Parent then break end
+                for _, prompt in ipairs(eggPrompts(model)) do
+                    holdPrompt(prompt)
+                end
+                task.wait(0.4)
+            end
             hold:Disconnect()
-            -- Llevarlo a la base y verificar la entrega, con
-            -- reintentos (antes un solo teleport y ya).
             setCycleStatus("Llevando " .. eggName .. " a tu base...")
             local baseCF = ownBaseCFrame(fallback)
             for _ = 1, 3 do
@@ -761,8 +894,19 @@ local function diagnostic()
             end
             for _, desc in ipairs(m:GetDescendants()) do
                 if desc:IsA("TextLabel") and desc.Text ~= "" then
-                    parts[#parts + 1] = "texto:" .. desc.Text
-                elseif desc:IsA("NumberValue") or desc:IsA("IntValue") then
+                    parts[#parts + 1] = "texto[" .. desc.Name .. "]:"
+                        .. desc.Text
+                elseif desc:IsA("ProximityPrompt") then
+                    parts[#parts + 1] = "prompt hold="
+                        .. tostring(desc.HoldDuration) .. " dist="
+                        .. tostring(desc.MaxActivationDistance)
+                        .. " accion=" .. tostring(desc.ActionText)
+                        .. " objeto=" .. tostring(desc.ObjectText)
+                elseif desc:IsA("ImageLabel") and desc.Image ~= "" then
+                    parts[#parts + 1] = "imagen[" .. desc.Name .. "]="
+                        .. desc.Image
+                elseif desc:IsA("NumberValue") or desc:IsA("IntValue")
+                    or desc:IsA("StringValue") then
                     parts[#parts + 1] = desc.Name .. "=" .. tostring(desc.Value)
                 end
             end
@@ -1306,9 +1450,11 @@ refreshEggList = function(force)
         for _, model in ipairs(eggModels(n)) do
             local hussReq, speedReq = eggRequirements(model)
             speedReq = speedReq or zoneSpeed
+            local info = eggBillboardInfo(model)
             entries[#entries + 1] = {
                 model = model, zone = n,
-                name = eggDisplayName(model),
+                name = info.name, rarity = info.rarity,
+                valueText = info.valueText,
                 hussReq = hussReq, speedReq = speedReq,
                 value = eggValue(model), image = eggImage(model),
             }
@@ -1356,22 +1502,67 @@ refreshEggList = function(force)
                 Thickness = 1, Transparency = 0.25,
             })
         end
-        local img = mk("ImageLabel", frame, {
-            Position = UDim2.new(0, 10, 0, 10),
-            Size = UDim2.new(0, 54, 0, 54),
-            BackgroundColor3 = Color3.fromRGB(32, 32, 36),
-            Image = entry.image
-                or "rbxthumb://type=GameIcon&id=10777966915&w=150&h=150",
-            ScaleType = Enum.ScaleType.Crop,
-            BorderSizePixel = 0,
-        })
-        corner(img, 10)
+        if entry.image then
+            local img = mk("ImageLabel", frame, {
+                Position = UDim2.new(0, 10, 0, 10),
+                Size = UDim2.new(0, 54, 0, 54),
+                BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+                Image = entry.image,
+                ScaleType = Enum.ScaleType.Fit,
+                BorderSizePixel = 0,
+            })
+            corner(img, 10)
+        else
+            -- Sin foto de mascota expuesta: el modelo real del
+            -- huevo en 3D (se ve el animal que trae adentro).
+            local vp = mk("ViewportFrame", frame, {
+                Position = UDim2.new(0, 10, 0, 10),
+                Size = UDim2.new(0, 54, 0, 54),
+                BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+                BorderSizePixel = 0,
+                Ambient = Color3.fromRGB(200, 200, 200),
+                LightColor = Color3.fromRGB(255, 255, 255),
+                LightDirection = Vector3.new(-1, -1, -1),
+            })
+            corner(vp, 10)
+            pcall(function()
+                local world = Instance.new("WorldModel")
+                world.Parent = vp
+                local clone = entry.model:Clone()
+                for _, d in ipairs(clone:GetDescendants()) do
+                    if d:IsA("BillboardGui") or d:IsA("SurfaceGui")
+                        or d:IsA("ProximityPrompt") or d:IsA("Script")
+                        or d:IsA("LocalScript") or d:IsA("Highlight") then
+                        d:Destroy()
+                    elseif d:IsA("BasePart") then
+                        d.Anchored = true
+                        d.CanCollide = false
+                    end
+                end
+                clone.Parent = world
+                local cfBox, sizeBox = clone:GetBoundingBox()
+                local cam = Instance.new("Camera")
+                cam.FieldOfView = 40
+                local dist = math.max(sizeBox.X, sizeBox.Y, sizeBox.Z)
+                    * 1.6 + 2
+                cam.CFrame = CFrame.lookAt(
+                    cfBox.Position + Vector3.new(dist * 0.7,
+                        dist * 0.5, dist * 0.7),
+                    cfBox.Position)
+                cam.Parent = vp
+                vp.CurrentCamera = cam
+            end)
+        end
         local h = label(frame, entry.name, 14, true)
         h.Position = UDim2.new(0, 74, 0, 6)
         h.Size = UDim2.new(1, -174, 0, 20)
-        local price = label(frame, entry.value
-            and ("Precio/valor: $" .. formatReq(entry.value))
-            or "Precio/valor: no se ve", 12, true,
+        local priceText = entry.valueText
+            or (entry.value and ("Valor: $" .. formatReq(entry.value)))
+            or entry.rarity or "Huevo"
+        if entry.rarity and (entry.valueText or entry.value) then
+            priceText = entry.rarity .. "  |  " .. priceText
+        end
+        local price = label(frame, priceText, 12, true,
             Color3.fromRGB(255, 255, 255))
         price.Position = UDim2.new(0, 74, 0, 26)
         price.Size = UDim2.new(1, -174, 0, 18)
