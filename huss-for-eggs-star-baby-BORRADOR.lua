@@ -25,8 +25,18 @@
 -- existen en el diagnostico pero sus argumentos no estan
 -- verificados y llamarlos a ciegas podria perder mascotas.
 -- QUITADO por inventado/no comprobado: mejor huevo por Appeal,
--- bate automatico, candy canes, reclamar todo, comprar Speed
--- +5/+10, teleports por nombre y FPS Boost.
+-- bate automatico, comprar Speed +5/+10, teleports por nombre
+-- y FPS Boost.
+-- EVENTOS (orden Brandon 2026-12-19: 'pon algo como para los
+-- eventos, mira otros videos'): otros scripts del juego
+-- (Voidex/Arsenic) anuncian Auto Xmas Candy Canes y Auto Claim
+-- (Daily/Index/Offline/Free Gift/Free Animal). Implementacion
+-- propia y segura: busca objetos reales Candy/Cane/Present en
+-- Workspace y va por ellos (prompt cercano), y reclama con los
+-- remotes sin argumentos del diagnostico de Brandon
+-- (OfflineClaim/DailyClaim/FreeGiftClaim/IndexClaimAll/
+-- ClaimFreeAnimal). Codigo HUSS verificado en guias de codigos
+-- del juego (100k Cash) via RedeemCode("HUSS").
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -49,6 +59,9 @@ local state = {
     upgradeAll = false,
     trainBonus = false,
     autoRebirth = false,
+    autoCandy = false,    -- Auto Candy Canes / regalos del evento
+    eventEsp = false,
+    autoClaim = false,    -- Auto Reclamar recompensas
     speedOn = false,
     jumpOn = false,
     antiAfk = false,
@@ -222,6 +235,11 @@ local function waitWhile(seconds, key)
 end
 
 local function leaderText(name)
+    lines[#lines + 1] = "Objetos de evento en el mapa: " .. #eventObjects()
+    for _, item in ipairs(eventObjects()) do
+        lines[#lines + 1] = "  " .. item.obj.Name
+            .. " (" .. item.obj:GetFullName() .. ")"
+    end
     local stats = LocalPlayer:FindFirstChild("leaderstats")
     local v = stats and stats:FindFirstChild(name)
     if not v then return "0" end
@@ -413,6 +431,124 @@ local function applyMovement()
     end
 end
 
+-- ---------- eventos (solo objetos/remotes reales) ----------
+local EVENT_WORDS = { "candy", "cane", "present", "gift" }
+local function isEventObject(obj)
+    local name = string.lower(obj.Name)
+    for _, word in ipairs(EVENT_WORDS) do
+        if string.find(name, word, 1, true) then return true end
+    end
+    return false
+end
+
+-- Objetos del evento que de verdad esten en el mapa (modelos o
+-- partes sueltas, fuera de las zonas de huevos y de personajes).
+local function eventObjects()
+    local out, seen = {}, {}
+    for _, desc in ipairs(Workspace:GetDescendants()) do
+        if (desc:IsA("Model") or desc:IsA("BasePart"))
+            and isEventObject(desc) then
+            local top = desc
+            while top.Parent and top.Parent ~= Workspace
+                and not top.Parent:IsA("Folder") do
+                top = top.Parent
+            end
+            local cf = objectCFrame(top)
+            local gameFolder = Workspace:FindFirstChild("Game")
+            local inEggs = gameFolder and top:IsDescendantOf(gameFolder)
+            local inCharacter = false
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr.Character and top:IsDescendantOf(plr.Character) then
+                    inCharacter = true
+                    break
+                end
+            end
+            if cf and not seen[top] and not inEggs and not inCharacter then
+                seen[top] = true
+                out[#out + 1] = { obj = top, cf = cf }
+            end
+        end
+    end
+    return out
+end
+
+local function nearestEventObject()
+    local _, _, root = characterParts()
+    local best, bestDist = nil, math.huge
+    for _, item in ipairs(eventObjects()) do
+        local dist = root and (item.cf.Position - root.Position).Magnitude or 0
+        if dist < bestDist then best, bestDist = item, dist end
+    end
+    return best
+end
+
+local candyCooldown = {}
+local function loopAutoCandy()
+    while state.autoCandy do
+        local item = nil
+        local _, _, root = characterParts()
+        local bestDist = math.huge
+        for _, candidate in ipairs(eventObjects()) do
+            local untilTime = candyCooldown[candidate.obj] or 0
+            if os.clock() >= untilTime then
+                local dist = root
+                    and (candidate.cf.Position - root.Position).Magnitude or 0
+                if dist < bestDist then
+                    item, bestDist = candidate, dist
+                end
+            end
+        end
+        if item then
+            candyCooldown[item.obj] = os.clock() + 8
+            setCycleStatus("Evento: yendo por " .. item.obj.Name)
+            teleport(item.cf * CFrame.new(0, 3, 3))
+            task.wait(0.4)
+            triggerPromptsNear(item.obj, 10)
+            triggerBasePrompts(10)
+            task.wait(0.6)
+        else
+            setCycleStatus("Evento: no hay candy canes/regalos en el mapa")
+            if not waitWhile(3, "autoCandy") then break end
+        end
+    end
+end
+
+local function clearEventEsp()
+    for _, item in ipairs(eventObjects()) do
+        local hl = item.obj:FindFirstChild("StarBabyEventEsp")
+        if hl then hl:Destroy() end
+    end
+end
+
+local function loopEventEsp()
+    while state.eventEsp do
+        for _, item in ipairs(eventObjects()) do
+            if not item.obj:FindFirstChild("StarBabyEventEsp") then
+                local hl = Instance.new("Highlight")
+                hl.Name = "StarBabyEventEsp"
+                hl.FillColor = Color3.fromRGB(255, 255, 255)
+                hl.FillTransparency = 0.6
+                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                hl.OutlineTransparency = 0
+                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                hl.Parent = item.obj
+            end
+        end
+        task.wait(1)
+    end
+    clearEventEsp()
+end
+
+-- Reclamos sin argumentos: nombres reales del diagnostico de
+-- Brandon, los mismos que anuncian los otros scripts.
+local function claimAllOnce()
+    callRemote("OfflineClaim")
+    callRemote("DailyClaim")
+    callRemote("FreeGiftClaim")
+    callRemote("IndexClaimAll")
+    callRemote("ClaimFreeAnimal")
+end
+
 local function diagnostic()
     local lines = { "STAR BABY Huss diagnostico", "PlaceId " .. tostring(game.PlaceId) }
     local folder = ReplicatedStorage:FindFirstChild("Remotes")
@@ -602,8 +738,8 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
--- 4 paginas nomas: el menu cabe completo sin salirse por abajo.
-local navNames = { "Inicio", "Huevos", "Mejoras", "Jugador" }
+-- 5 paginas; el menu tiene scroll y nunca se sale del panel.
+local navNames = { "Inicio", "Huevos", "Eventos", "Mejoras", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -700,6 +836,7 @@ closeBtn.MouseButton1Click:Connect(function()
         if type(state[key]) == "boolean" then state[key] = false end
     end
     clearEsp()
+    clearEventEsp()
     gui:Destroy()
 end)
 
@@ -802,9 +939,12 @@ nav.CanvasSize = UDim2.new(0, 0, 0, 22 + #navNames * 40 + 4)
 
 -- Tarjeta: ancho escala 1 menos el hueco de la barra de scroll,
 -- texto con ancho reservado para el boton (nada se corta).
+local cardOrder = 0
 local function card(page, heading, desc, height)
+    cardOrder = cardOrder + 1
     local frame = mk("Frame", page, {
-        Size = UDim2.new(1, -8, 0, height or 66),
+        LayoutOrder = cardOrder,
+        Size = UDim2.new(1, -8, 0, height or 72),
         BackgroundColor3 = Color3.fromRGB(16, 16, 19),
         BackgroundTransparency = 0.12,
         BorderSizePixel = 0,
@@ -816,7 +956,7 @@ local function card(page, heading, desc, height)
     h.Size = UDim2.new(1, -100, 0, 20)
     local d = label(frame, desc, 11, false, Color3.fromRGB(185, 185, 185))
     d.Position = UDim2.new(0, 12, 0, 28)
-    d.Size = UDim2.new(1, -100, 0, 32)
+    d.Size = UDim2.new(1, -100, 0, 38)
     d.TextWrapped = true
     d.TextTruncate = Enum.TextTruncate.None
     d.TextYAlignment = Enum.TextYAlignment.Top
@@ -879,7 +1019,9 @@ local function action(page, heading, desc, buttonText, fn)
 end
 
 -- ---------- Inicio ----------
+cardOrder = cardOrder + 1
 local gamePhoto = mk("Frame", pages.Inicio, {
+    LayoutOrder = cardOrder,
     Size = UDim2.new(1, -8, 0, 92),
     BackgroundColor3 = Color3.fromRGB(16, 16, 19),
     BackgroundTransparency = 0.12,
@@ -928,6 +1070,7 @@ action(pages.Inicio, "Parar todo", "Apaga todos los autos de una vez.", "PARAR",
             paintToggle(btn, false)
         end
         clearEsp()
+        clearEventEsp()
         return "Todo apagado"
     end)
 action(pages.Inicio, "Regresar a la base", "Teleport a la zona segura.", "IR",
@@ -942,13 +1085,6 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
     "COPIAR", diagnostic)
 
 -- ---------- Huevos ----------
-toggle(pages.Huevos, "Auto Huss",
-    "BattleTap fuerte solo y boton X2 de la cancha si aparece.",
-    "autoHuss", function() startLoop("autoHuss", loopAutoHuss) end)
-toggle(pages.Huevos, "Auto Ganar Huevos",
-    "Golpe maximo solo: le ganas el huevo al guardia o al jugador.",
-    "autoWin", function() startLoop("autoWin", loopAutoWin) end)
-
 local zoneCard = card(pages.Huevos, "Zona para robar",
     "Elige la zona. Mas lejos, mejores huevos.", 118)
 local zoneValue = label(zoneCard, "Zone1", 14, true)
@@ -995,8 +1131,15 @@ for n = 1, 12 do
 end
 
 toggle(pages.Huevos, "Auto Robar (ciclo completo)",
-    "Auto Huss, roba, gana la pelea, lo lleva al corral, equipa y repite.",
+    "Entrena, roba, gana, lleva al corral y repite.",
     "autoSteal", function() startLoop("autoSteal", loopAutoSteal) end)
+toggle(pages.Huevos, "Auto Huss",
+    "Entrena Huss solo y activa el X2 si aparece.",
+    "autoHuss", function() startLoop("autoHuss", loopAutoHuss) end)
+toggle(pages.Huevos, "Auto Ganar Huevos",
+    "Le ganas el huevo al guardia o al jugador.",
+    "autoWin", function() startLoop("autoWin", loopAutoWin) end)
+
 action(pages.Huevos, "Ir a un huevo de la zona",
     "Teleport a un huevo de la zona elegida.", "IR",
     function()
@@ -1011,6 +1154,45 @@ action(pages.Huevos, "Ir a un huevo de la zona",
 toggle(pages.Huevos, "ESP de huevos",
     "Marca en blanco los huevos de todas las zonas.",
     "esp", function() startLoop("esp", loopEsp) end)
+
+-- ---------- Eventos ----------
+toggle(pages.Eventos, "Auto Candy Canes y regalos",
+    "Va solo por los candy canes y regalos del evento que haya en el mapa.",
+    "autoCandy", function() startLoop("autoCandy", loopAutoCandy) end)
+action(pages.Eventos, "Ir al candy/regalo mas cercano",
+    "Teleport al objeto del evento mas cercano.", "IR",
+    function()
+        local item = nearestEventObject()
+        if not item then return "No hay objetos del evento en el mapa" end
+        if teleport(item.cf * CFrame.new(0, 3, 3)) then
+            return "En " .. item.obj.Name
+        end
+        return "No pude ir al objeto del evento"
+    end)
+toggle(pages.Eventos, "ESP del evento",
+    "Marca en blanco candy canes y regalos del mapa.",
+    "eventEsp", function() startLoop("eventEsp", loopEventEsp) end)
+toggle(pages.Eventos, "Auto Reclamar recompensas",
+    "Reclama solo diaria, index, offline, regalo y animal gratis.",
+    "autoClaim", function()
+        startLoop("autoClaim", function()
+            loopSimple("autoClaim", 60, claimAllOnce)
+        end)
+    end)
+action(pages.Eventos, "Reclamar todo ahora",
+    "Diaria, index, offline, regalo y animal gratis de una vez.", "RECLAMAR",
+    function()
+        claimAllOnce()
+        return "Reclamos enviados"
+    end)
+action(pages.Eventos, "Canjear codigo HUSS",
+    "Codigo del juego: 100k de Cash si todavia no lo canjeas.", "CANJEAR",
+    function()
+        if callRemote("RedeemCode", "HUSS") then
+            return "Codigo HUSS enviado"
+        end
+        return "No encontre donde canjear el codigo"
+    end)
 
 -- ---------- Mejoras ----------
 toggle(pages.Mejoras, "Equipar lo mejor",
@@ -1048,6 +1230,11 @@ toggle(pages.Mejoras, "Auto Rebirth",
 -- ---------- Jugador ----------
 local function slider(page, heading, desc, key, minValue, maxValue, step, onKey)
     local frame = card(page, heading, desc)
+    for _, child in ipairs(frame:GetChildren()) do
+        if child:IsA("TextLabel") then
+            child.Size = UDim2.new(1, -136, 0, child.Size.Y.Offset)
+        end
+    end
     local value = label(frame, tostring(state[key]), 14, true)
     value.AnchorPoint = Vector2.new(1, 0.5)
     value.Position = UDim2.new(1, -10, 0.5, 0)
