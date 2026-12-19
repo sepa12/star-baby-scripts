@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v72 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v73 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 72
+local HUB_VERSION = 73
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,51 +90,51 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Space Sailors", desc = "#1 NUEVO | Auto Ore Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/auto-ore-farm_932"}, -- PlaceId 5000143962, universe 1722988797; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 5,050 B, sin probar en juego
-    {name = "+1 Speed Keyboard Escape", desc = "#2 NUEVO | Snowy Hub | Auto Win, Teleport y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/X2-+1-Speed-Keyboard-Escape-or-Candy-and-Chocolate-Snowy-Hub-Auto-Win-Bypass-Obstacles-Teleport-More-238320"}, -- PlaceId 95082159892680, universe 9584852943; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 93 B, sin probar en juego
-    {name = "Da Hood", desc = "#3 NUEVO | DG Community y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Da-Hood-DG-community-2022-5692"}, -- PlaceId 2788229376, universe 1008451066; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 114 B, sin probar en juego
-    {name = "Flee the Facility", desc = "YAFTFEM y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Flee-the-Facility-YAFTFEM-11844"}, -- PlaceId 893973440, universe 372226183; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 117 B, sin probar en juego
-    {name = "RoStreets", desc = "Auto Farm y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/RoStreets-FarmScript-2025-38129"}, -- PlaceId 12214543378, universe 4304432305; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 144 B, sin probar en juego
-    {name = "Prison Life", desc = "Troll GUI y GunMods.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Troll-GUI-Including-Admin-and-GunMods_967"}, -- PlaceId 155615604, universe 73885730; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 69 B, sin probar en juego
-    {name = "Medieval Prison RP", desc = "Auto Farm y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Medieval-Prison-RP-Medieval-RP-Prision-AutoFarm-and-More-38765"}, -- PlaceId 139611815752894, universe 6851326919; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 146 B, sin probar en juego
-    {name = "Jailbreak", desc = "Chaos y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Jailbreak-Chaos-1865"}, -- PlaceId 606849621, universe 245662005; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 109 B, sin probar en juego
-    {name = "The Storage", desc = "Script OP y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/The-Storage-OP-SCRIPT-40286"}, -- PlaceId 13704594433, universe 4756005135; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 139 B, sin probar en juego
-    {name = "KAT", desc = "DG Community v2 y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/KAT!-DG-Community-v2-Patched-some-bugs-5889"}, -- PlaceId 621129760, universe 254394801; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 150 B, sin probar en juego
-    {name = "Creature CHAOS", desc = "Auto Farm y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Creature-CHAOS-CreatureChaos-OP-AUTOFARM-2025-38616"}, -- PlaceId 10785055221, universe 3898855449; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 142 B, sin probar en juego
-    {name = "SHADOVIS RPG", desc = "Novice Hub | Auto Raid y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/SHADOVIS-RPG-Auto-Raid-5933"}, -- PlaceId 9585537847, universe 3568135846; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 94 B, sin probar en juego
-    {name = "Kaiju Paradise", desc = "Script y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Kaiju-Paradise-Lean-7304"}, -- PlaceId 6456351776, universe 2408700413; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 170 B, sin probar en juego
-    {name = "Lumber Tycoon 2", desc = "Kron Hub y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Lumber-Tycoon-2-Kron-Hub-20796"}, -- PlaceId 13822889, universe 2471084; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 110 B, sin probar en juego
-    {name = "Emergency Response: Liberty County", desc = "Argon Hub | ERLC y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Emergency-Response:-Liberty-County-Argon-Hub-V6-ERLC-13035"}, -- PlaceId 2534724415, universe 903807016; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 165 B, sin probar en juego
-    {name = "Breaking Point", desc = "Breaking Plus | Auto Farm, Lag Server y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Breaking-Point-plus-12451"}, -- PlaceId 648362523, universe 271119130; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 79 B, sin probar en juego
-    {name = "Ninja Legends", desc = "Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/OP-SCRIPT-+-AUTOFARM-and-MORE!_1079"}, -- PlaceId 3956818381, universe 1335695570; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 153 B, sin probar en juego
-    {name = "Shindo Life", desc = "Project Nexus | Hunt y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Shindo-Life-The-Hunt-Project-Nexus-SL-Hunt-11331"}, -- PlaceId 4616652839, universe 1511883870; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 100 B, sin probar en juego
-    {name = "Pet Simulator X", desc = "ShinyTool y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/6x-Pet-Simulator-X!-X-or-ShinyTool-no-key-2415"}, -- PlaceId 6284583030, universe 2316994223; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 173 B, sin probar en juego
-    {name = "Gumball Factory Tycoon", desc = "Novice Hub y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/UPDATE!-Gumball-Factory-Tycoon-Novice-Hub-4908"}, -- PlaceId 9976239895, universe 3677281072; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 103 B, sin probar en juego
-    {name = "PETS GO", desc = "ZapHub y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/PETS-GO!-NEW-The-Best-Free-Script-ZapHub-20119"}, -- PlaceId 18901165922, universe 6401952734; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 102 B, sin probar en juego
-    {name = "SPECTER", desc = "Script OP y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/SURVIVAL-Specter-2-Specter-2-Op-Script-4599"}, -- PlaceId 8267733039, universe 3171190217; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 97 B, sin probar en juego
-    {name = "Jujutsu Infinite", desc = "Auto Boss, Auto Global y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/LUNAR-+-2X-EXP-Jujutsu-Infinite-LUNAR-SolixHub-OP-SCRIPT-Auto-Quest-Auto-Boss-Auto-Inv-Auto-27851"}, -- PlaceId 10450270085, universe 3808223175; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader HTTP 200 135 B, sin probar en juego
-    {name = "Anime Warriors", desc = "Godmode, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/RELEASE-Anime-Warriors-gS-4523"}, -- PlaceId 7177496972, universe 2787210780; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 106 B, sin probar en juego
-    {name = "Swordburst 2", desc = "SB Script y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Swordburst-2-SB-Script-5013"}, -- PlaceId 659222129, universe 212154879; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 111 B, sin probar en juego
-    {name = "Mega Fun Obby", desc = "Auto Complete: pasa las etapas solo.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Mega-Fun-Obby-2895-Stages-Auto-Complete-57756"}, -- PlaceId 12996397, universe 5215344; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 1,316 B sin sistema de key, sin probar en juego
-    {name = "Slap Battles", desc = "Forge Hub | Godmode, Combat, Slap Farms y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/UPDATE-Slap-Battles-Forge-Hub-18488"}, -- PlaceId 6403373529, universe 2380077519; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader Luarmor HTTP 200, sin probar en juego
-    {name = "Westbound", desc = "Silent Aim, Animal ESP, Rob Aura y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Westbound-pro-7125"}, -- PlaceId 2474168535, universe 873703865; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 54,761 B, sin probar en juego
-    {name = "Build A Boat For Treasure", desc = "Auto Builds, Bloques infinitos y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Build-A-Boat-For-Treasure-Ultimte-B3BFT-Script-28601"}, -- PlaceId 537413528, universe 210851291; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader luau.pro HTTP 200, sin probar en juego
-    {name = "Your Bizarre Adventure", desc = "MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
-    {name = "Flood Escape 2", desc = "Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
-    {name = "FIGHT 999999 NOOBS", desc = "Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
-    {name = "Huss For Eggs", desc = "ValueHat Hub | Auto Huss, Auto Steal y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/HussForEggs.lua"}, -- PlaceId 116567001489742, universe 10777966915, Natrix Games; pedido id29 huevito_KR8 2026-12-19 (Huss para huevos); ValueHat Hub listado SIN KEY, codigo legible 13,238 B sin sistema de key, sin probar en juego
-    {name = "Fish for Secret Animals!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
-    {name = "Kick a Lucky Block", desc = " Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
-    {name = "Toilet Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
+    {name = "Road to Area 51", desc = "#1 NUEVO | Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
+    {name = "Hyper Realistic Ragdoll", desc = "#2 NUEVO | Godmode, Infinite KOs, Kill Aura y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Hyper-Realistic-Ragdoll-Godmode-Infinite-KOs-Free-gamepasses-Kill-aura-238304"}, -- PlaceId 101277003916102, universe 10773618503; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 56 B, 124582 jugando al revisar, sin probar en juego
+    {name = "Build an AI", desc = "#3 NUEVO | Rift | Auto Build, Training y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Build-an-AI-KEYLESS-Rift-or-Auto-Build-Open-Boxes-Training-and-ESP-243740"}, -- PlaceId 125668991074299, universe 10776505075; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 99873 jugando al revisar, sin probar en juego
+    {name = "Volleyball Legends", desc = "VALOR HUB | Auto Play, Auto Spike y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/UPD-Volleyball-Legends-VALOR-HUB-or-Auto-Play-AI-Auto-Spike-Auto-Serve-or-Free-Key-239325"}, -- PlaceId 73956553001240, universe 6931042565; ScriptBlox reciente/tendencia 2026-12-19, listado, listado CON KEY, loader HTTP 200 111 B, 85364 jugando al revisar, sin probar en juego
+    {name = "Catalog Avatar Creator", desc = "ReefHub | Copia avatares y guarda outfits", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Catalog-Avatar-Creator-ReefHub-or-KEYLESS-Avatar-Copier-Save-Outfits-and-Much-More-238945"}, -- PlaceId 7041939546, universe 2711375305; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 179 B, 80839 jugando al revisar, sin probar en juego
+    {name = "Practical Basketball", desc = "Rift | Auto Green, Auto Dunk y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/ALPHA-Practical-Basketball-Rift-or-Auto-Green-Auto-Guard-Auto-Dunk-Auto-Farm-and-ESP-240274"}, -- PlaceId 80681221431821, universe 7529591378; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 59 B, 69931 jugando al revisar, sin probar en juego
+    {name = "Ragdoll Soccer", desc = "Silent Aim, Auto Farm, Ball Magnet y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Ragdoll-Soccer-KEYLESS-or-Silent-Aim-Autofarm-Ball-Magnet-Auto-Save-239761"}, -- PlaceId 106931373443671, universe 10770730129; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 54 B, 66123 jugando al revisar, sin probar en juego
+    {name = "untitled monkey game", desc = "Rift | Auto Escape, Auto Revive y ESP", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/untitled-monkey-game-Rift-KEYLESS-Auto-Escape-Auto-Revive-Inf-Stamina-and-ESP-240125"}, -- PlaceId 78203199643918, universe 10777305926; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 57355 jugando al revisar, sin probar en juego
+    {name = "Steal an Anime Pack", desc = "Axon Hub | Auto Steal, Auto Rebirth y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/X4-EVENT-Steal-an-Anime-Pack-Axon-Hub-or-Auto-Steal-Auto-Rebirth-Auto-Sell-and-NO-KEY-244167"}, -- PlaceId 133151378618377, universe 10701622575; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 83 B, 56268 jugando al revisar, sin probar en juego
+    {name = "DON'T TRUST YOUR FRIENDS", desc = "Overflow | Auto Loot, Auto Floors y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/DONT-TRUST-YOUR-FRIENDS-SKINWALKER-Overflow-Auto-Loot-Auto-Floors-Infinite-Stamina-and-More-243980"}, -- PlaceId 123104944483519, universe 10773898062; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 60 B, 49988 jugando al revisar, sin probar en juego
+    {name = "LifeTogether RP", desc = "Fling All, All Cars, Fly y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/LifeTogether-RP-STEPS-KEYLESS-or-Fling-All-Free-Gamepasses-All-Cars-Fly-and-More-238456"}, -- PlaceId 13967668166, universe 4839802560; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 54 B, 48076 jugando al revisar, sin probar en juego
+    {name = "Half Punch", desc = "Kill All, Instant Kill, Inf Stamina y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Half-Punch-KEYLESS-or-Kill-All-Instant-Kill-Inf-Stamina-No-Knockback-239217"}, -- PlaceId 73547227876007, universe 10773149360; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 54 B, 47843 jugando al revisar, sin probar en juego
+    {name = "Huss Valley", desc = "ReefHub | Auto Cross, Auto Dash y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Huss-Valley-TEAMS-ReefHub-or-Auto-Cross-Auto-Dash-Auto-Catch-and-Much-More-239280"}, -- PlaceId 107535308163741, universe 10764627709; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 117 B, 45875 jugando al revisar, sin probar en juego
+    {name = "Build a Bakery", desc = "Overflow | Auto Bakery y Auto Checkout", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Build-a-Bakery-Overflow-Auto-Bakery-Perfect-Timing-Auto-Checkout-and-More-243978"}, -- PlaceId 113450637321433, universe 9469309118; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 60 B, 43432 jugando al revisar, sin probar en juego
+    {name = "Clean a Pool!", desc = "Auto Collect, Auto Clean, Auto Sell y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Clean-a-Pool-BEST-SCRIPT-or-Auto-Collect-or-Auto-Clean-or-Auto-Sell-More-243235"}, -- PlaceId 105806886567421, universe 10774538332; ScriptBlox reciente/tendencia 2026-12-19, listado, listado CON KEY, loader HTTP 200 79 B, 42764 jugando al revisar, sin probar en juego
+    {name = "The Forge", desc = "Auto Mine, Auto Forge, Auto Quest y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/The-Forge-x-BEST-FREE-SCRIPT-Auto-Mine-Auto-Forge-Auto-Quest-238463"}, -- PlaceId 76558904092080, universe 7671049560; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 59 B, 41982 jugando al revisar, sin probar en juego
+    {name = "Violence District", desc = "Script keyless y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Violence-District-Script-keyless-239660"}, -- PlaceId 93978595733734, universe 6739698191; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 316 B, 38394 jugando al revisar, sin probar en juego
+    {name = "Voxel Wars", desc = "Silent Aim, No Recoil, Auto Fire y ESP", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Voxel-Wars-KEYLESS-or-Silent-Aim-No-Spread-No-Recoil-Auto-Fire-and-ESP-238775"}, -- PlaceId 78884249003161, universe 10773416193; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 54 B, 36388 jugando al revisar, sin probar en juego
+    {name = "Illegal Soccer", desc = "Project Abyss | Auto Play, Auto GK y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Illegal-Soccer-Project-Abyss-or-Auto-Play-Auto-GK-Auto-Tackle-And-More-243941"}, -- PlaceId 126987974021910, universe 10155360168; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 78 B, 35514 jugando al revisar, sin probar en juego
+    {name = "Attack on Titan Revolution", desc = "Instant Kill, Infinite Gas, Auto Farm y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Attack-on-Titan-Revolution-KEYLESS-or-Instant-Kill-All-Infinite-Gas-Auto-Farm-and-More-240443"}, -- PlaceId 13379208636, universe 4658598196; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 54 B, 29798 jugando al revisar, sin probar en juego
+    {name = "Ability Craft", desc = "Snowy Hub | Auto Farm, Auto Craft y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/RIVALS-Ability-Craft-Snowy-Hub-or-Auto-Farm-Hits-Auto-Craft-Auto-Block-and-More-240511"}, -- PlaceId 100528969248837, universe 10769419495; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 93 B, 27990 jugando al revisar, sin probar en juego
+    {name = "Squid Game X", desc = "Samaae | Auto Win, ESP, Hitbox y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Squid-Game-X-Best-Rework-Script-Samaae-Keyless-All-feauture-God-mode-238977"}, -- PlaceId 7554888362, universe 2936053166; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 82 B, 21431 jugando al revisar, sin probar en juego
+    {name = "Ink Game", desc = "Horizon Hub | Glass Vision, Tug of War y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Ink-Game-Horizon-Hub-or-Glass-Vision-Tug-of-War-and-More-243850"}, -- PlaceId 99567941238278, universe 7008097940; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 109 B, 21113 jugando al revisar, sin probar en juego
+    {name = "Blue Lock: Rivals", desc = "Horizon Hub | Auto Goal y Grab Ball", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Yukimiya-Blue-Lock-Rivals-Horizon-Hub-or-Auto-Goal-and-Grab-Ball-243973"}, -- PlaceId 18668065416, universe 6325068386; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 109 B, 19444 jugando al revisar, sin probar en juego
+    {name = "RoChess!", desc = "Axonic | Auto Play", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/RoChess-Axonic-or-Auto-Play-243540"}, -- PlaceId 130878180532794, universe 10773907070; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 122 B, 18474 jugando al revisar, sin probar en juego
+    {name = "Mega Fun Obby", desc = "Auto Complete: pasa las etapas solo.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Mega-Fun-Obby-2895-Stages-Auto-Complete-57756"}, -- PlaceId 12996397, universe 5215344; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 1,316 B sin sistema de key, sin probar en juego
+    {name = "Slap Battles", desc = "Forge Hub | Godmode, Combat, Slap Farms y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/UPDATE-Slap-Battles-Forge-Hub-18488"}, -- PlaceId 6403373529, universe 2380077519; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader Luarmor HTTP 200, sin probar en juego
+    {name = "Westbound", desc = "Silent Aim, Animal ESP, Rob Aura y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Westbound-pro-7125"}, -- PlaceId 2474168535, universe 873703865; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 54,761 B, sin probar en juego
+    {name = "Build A Boat For Treasure", desc = "Auto Builds, Bloques infinitos y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Build-A-Boat-For-Treasure-Ultimte-B3BFT-Script-28601"}, -- PlaceId 537413528, universe 210851291; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader luau.pro HTTP 200, sin probar en juego
+    {name = "Your Bizarre Adventure", desc = "MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
+    {name = "Flood Escape 2", desc = "Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
+    {name = "FIGHT 999999 NOOBS", desc = "Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
+    {name = "Huss For Eggs", desc = "ValueHat Hub | Auto Huss, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/HussForEggs.lua"}, -- PlaceId 116567001489742, universe 10777966915, Natrix Games; pedido id29 huevito_KR8 2026-12-19 (Huss para huevos); ValueHat Hub listado SIN KEY, codigo legible 13,238 B sin sistema de key, sin probar en juego
+    {name = "Fish for Secret Animals!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
+    {name = "Kick a Lucky Block", desc = " Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
+    {name = "Toilet Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
     {name = "Skibidi Astro Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 134030636172931, universe 10772478335; pedido id24 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Skibidi Astro TD), etiqueta CON KEY por listados contradictorios, payload Luraph 240,125 B, sin probar en juego
     {name = "SAB RNG", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 130031908619678, universe 10779357107; pedido id23 Josue0988e 2026-12-18; no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, cambiar cuando salga uno dedicado, sin probar en juego
-    {name = "Find A Secret Room", desc = "Secret Room ++ | Ve a la habitacion secreta, ESP, Fly, Noclip y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://pastebin.com/raw/qmh1UX7S"}, -- PlaceId 90797276427301, universe 10773593093, SECRET ADMIN CLUB; Brandon 2026-12-18; Secret Room ++ by retadent777, codigo legible 36,146 B, KeySystem=false verificado, sin probar en juego
-    {name = "CHASING MEMES!", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 116893785160448; pedido id21 2026-12-18, Brandon: ponlo con key luego que haya otro lo cambias; no hay script dedicado ni con key, universal Maddura listado CON KEY ScriptBlox, payload ofuscado 157,056 B, sin probar en juego; cambiar cuando salga uno dedicado
-    {name = "Bed Battles", desc = "COMBO_WICK | Kill Aura, Bed Breaker, Auto Bridge, No Knockback y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 98809730960814; Brandon 2026-12-18 manquesea CON KEY, COMBO_WICK key gratis 8h/premium, sin probar en juego
+    {name = "Find A Secret Room", desc = "Secret Room ++ | Ve a la habitacion secreta, ESP, Fly, Noclip y mas.", icon = "★", key = "SIN KEY", url = "https://pastebin.com/raw/qmh1UX7S"}, -- PlaceId 90797276427301, universe 10773593093, SECRET ADMIN CLUB; Brandon 2026-12-18; Secret Room ++ by retadent777, codigo legible 36,146 B, KeySystem=false verificado, sin probar en juego
+    {name = "CHASING MEMES!", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 116893785160448; pedido id21 2026-12-18, Brandon: ponlo con key luego que haya otro lo cambias; no hay script dedicado ni con key, universal Maddura listado CON KEY ScriptBlox, payload ofuscado 157,056 B, sin probar en juego; cambiar cuando salga uno dedicado
+    {name = "Bed Battles", desc = "COMBO_WICK | Kill Aura, Bed Breaker, Auto Bridge, No Knockback y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 98809730960814; Brandon 2026-12-18 manquesea CON KEY, COMBO_WICK key gratis 8h/premium, sin probar en juego
     {name = "Net a Fish!", desc = "Auto Fish, Auto Rebirth, Auto Collect y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/Yuda1na/NETAFISH/refs/heads/main/FishANET"}, -- PlaceId 93898234979111; pedido #añadir-script 2026-12-17, codigo legible 30,195 B sin sistema de key verificado, sin probar en juego
-    {name = "Keyboard Wars", desc = " Auto Word Farm: completa palabras solo.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Keyboard-Wars-Auto-Word-Farm-232162"}, -- PlaceId 119355263204054; TheAuraFarmer, payload legible sin key verificado 2026-12-17, sin probar en juego; script propio STAR BABY borrado del hub por orden de Brandon 2026-12-17
-    {name = "The Fortress", desc = " Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
-    {name = "Pixel Blade", desc = "Generic Hub | Auto Farm, Kill Aura, Auto Dodge, Pesca y Quests.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/adnwack-hue/scripts/refs/heads/main/GPBHub.lua"}, -- PlaceId 18172550962; Generic Hub World 5 verificado SIN KEY ScriptBlox, payload 200 2026-12-17, obfuscado 2.8MB sin probar en juego; SP Hub anterior reemplazado a pedido de Brandon por uno mas completo
+    {name = "Keyboard Wars", desc = " Auto Word Farm: completa palabras solo.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Keyboard-Wars-Auto-Word-Farm-232162"}, -- PlaceId 119355263204054; TheAuraFarmer, payload legible sin key verificado 2026-12-17, sin probar en juego; script propio STAR BABY borrado del hub por orden de Brandon 2026-12-17
+    {name = "The Fortress", desc = " Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
+    {name = "Pixel Blade", desc = "Generic Hub | Auto Farm, Kill Aura, Auto Dodge, Pesca y Quests.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/adnwack-hue/scripts/refs/heads/main/GPBHub.lua"}, -- PlaceId 18172550962; Generic Hub World 5 verificado SIN KEY ScriptBlox, payload 200 2026-12-17, obfuscado 2.8MB sin probar en juego; SP Hub anterior reemplazado a pedido de Brandon por uno mas completo
     {name = "Blade Ball", desc = "SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
     {name = "Throw An Egg Into Space", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
     {name = "Melt & Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
@@ -147,8 +147,8 @@ scriptsList.games = {
     {name = "Build Your WaterPark", desc = "STAR BABY | Anti-AFK, volar, noclip y guia de construccion.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/build-your-waterpark-star-baby.lua"}, -- PlaceId 121405506891190; script propio Brandon 2026-12-16, sin probar, NO anunciar en Discord hasta que le convenza
     {name = "Anime Pixel Legends", desc = "Sena Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
     {name = "Dead Rails", desc = "Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
-    {name = "DOORS", desc = "Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
-    {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
+    {name = "DOORS", desc = "Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
+    {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
     {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
     {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
     {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts/GameGeekFusion PERO Brandon confirmo con foto 2026-12-11 que SI pide key (KEY SYSTEM, free key sin ads); etiqueta corregida a CON KEY, sin subir version; payload 291,185 B ofuscado
@@ -193,214 +193,132 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
-    [5000143962] = "Space Sailors",
-    [5515926734] = "Space Sailors",
-    [5534753074] = "Space Sailors",
-    [5977563976] = "Space Sailors",
-    [6119982580] = "Space Sailors",
-    [6286025678] = "Space Sailors",
-    [6458953928] = "Space Sailors",
-    [6669650377] = "Space Sailors",
-    [6686215787] = "Space Sailors",
-    [6989166464] = "Space Sailors",
-    [15656025823] = "Space Sailors",
-    [113816526287718] = "Space Sailors",
-    [134595839767252] = "Space Sailors",
-    [75012837977315] = "+1 Speed Keyboard Escape",
-    [75595554329924] = "+1 Speed Keyboard Escape",
-    [93411036959889] = "+1 Speed Keyboard Escape",
-    [95082159892680] = "+1 Speed Keyboard Escape",
-    [101521033763856] = "+1 Speed Keyboard Escape",
-    [110562057660902] = "+1 Speed Keyboard Escape",
-    [116669109771779] = "+1 Speed Keyboard Escape",
-    [118941584817777] = "+1 Speed Keyboard Escape",
-    [126722955844429] = "+1 Speed Keyboard Escape",
-    [128614435234859] = "+1 Speed Keyboard Escape",
-    [132203136173938] = "+1 Speed Keyboard Escape",
-    [2788229376] = "Da Hood",
-    [7213786345] = "Da Hood",
-    [83022801532074] = "Da Hood",
-    [893973440] = "Flee the Facility",
-    [1738581510] = "Flee the Facility",
-    [106344247300586] = "Flee the Facility",
-    [107279422643029] = "Flee the Facility",
-    [125624013879756] = "Flee the Facility",
-    [132745842491660] = "Flee the Facility",
-    [12214543378] = "RoStreets",
-    [155615604] = "Prison Life",
-    [119085924763794] = "Prison Life",
-    [135564683255158] = "Prison Life",
-    [117503170163021] = "Medieval Prison RP",
-    [139611815752894] = "Medieval Prison RP",
-    [606849621] = "Jailbreak",
-    [8990888133] = "Jailbreak",
-    [9780994092] = "Jailbreak",
-    [17190407811] = "Jailbreak",
-    [17190408132] = "Jailbreak",
-    [108098425719662] = "Jailbreak",
-    [13704594433] = "The Storage",
-    [14419150323] = "The Storage",
-    [621129760] = "KAT",
-    [4249058633] = "KAT",
-    [10785055221] = "Creature CHAOS",
-    [9585537847] = "SHADOVIS RPG",
-    [10893459918] = "SHADOVIS RPG",
-    [11111510864] = "SHADOVIS RPG",
-    [6456351776] = "Kaiju Paradise",
-    [7123823769] = "Kaiju Paradise",
-    [86134796860055] = "Kaiju Paradise",
-    [13822889] = "Lumber Tycoon 2",
-    [581154537] = "Lumber Tycoon 2",
-    [2534724415] = "Emergency Response: Liberty County",
-    [6417675492] = "Emergency Response: Liberty County",
-    [11845704379] = "Emergency Response: Liberty County",
-    [15885203328] = "Emergency Response: Liberty County",
-    [110792097063553] = "Emergency Response: Liberty County",
-    [133302215360484] = "Emergency Response: Liberty County",
-    [648362523] = "Breaking Point",
-    [694768217] = "Breaking Point",
-    [834827615] = "Breaking Point",
-    [834829150] = "Breaking Point",
-    [901462028] = "Breaking Point",
-    [987684187] = "Breaking Point",
-    [1410026010] = "Breaking Point",
-    [1426048327] = "Breaking Point",
-    [1436726276] = "Breaking Point",
-    [3956818381] = "Ninja Legends",
-    [4601350214] = "Shindo Life",
-    [4601350394] = "Shindo Life",
-    [4601350656] = "Shindo Life",
-    [4601350760] = "Shindo Life",
-    [4601350809] = "Shindo Life",
-    [4616652839] = "Shindo Life",
-    [4824219089] = "Shindo Life",
-    [5084678830] = "Shindo Life",
-    [5255110447] = "Shindo Life",
-    [5255237254] = "Shindo Life",
-    [5307141034] = "Shindo Life",
-    [5431069982] = "Shindo Life",
-    [5431071837] = "Shindo Life",
-    [5447073001] = "Shindo Life",
-    [5451398863] = "Shindo Life",
-    [5451401540] = "Shindo Life",
-    [5451405681] = "Shindo Life",
-    [5451410109] = "Shindo Life",
-    [5465404122] = "Shindo Life",
-    [5664803952] = "Shindo Life",
-    [5664805984] = "Shindo Life",
-    [5743370338] = "Shindo Life",
-    [5824792748] = "Shindo Life",
-    [5842794915] = "Shindo Life",
-    [5842796159] = "Shindo Life",
-    [5842797437] = "Shindo Life",
-    [5842798556] = "Shindo Life",
-    [5842799532] = "Shindo Life",
-    [5943872934] = "Shindo Life",
-    [6341670805] = "Shindo Life",
-    [6444873399] = "Shindo Life",
-    [6505734854] = "Shindo Life",
-    [6593187011] = "Shindo Life",
-    [6593188260] = "Shindo Life",
-    [6602058266] = "Shindo Life",
-    [6602103757] = "Shindo Life",
-    [6792390620] = "Shindo Life",
-    [6792391835] = "Shindo Life",
-    [6792392153] = "Shindo Life",
-    [6834220153] = "Shindo Life",
-    [6901575446] = "Shindo Life",
-    [6984568732] = "Shindo Life",
-    [6986372023] = "Shindo Life",
-    [7214033433] = "Shindo Life",
-    [7524809704] = "Shindo Life",
-    [7524811367] = "Shindo Life",
-    [7534339269] = "Shindo Life",
-    [7923764447] = "Shindo Life",
-    [8184506020] = "Shindo Life",
-    [8472733618] = "Shindo Life",
-    [9310522814] = "Shindo Life",
-    [11910138955] = "Shindo Life",
-    [6284583030] = "Pet Simulator X",
-    [7722306047] = "Pet Simulator X",
-    [10321372166] = "Pet Simulator X",
-    [11430944331] = "Pet Simulator X",
-    [11725212117] = "Pet Simulator X",
-    [12610002282] = "Pet Simulator X",
-    [9976239895] = "Gumball Factory Tycoon",
-    [11467930960] = "Gumball Factory Tycoon",
-    [18901165922] = "PETS GO",
-    [19000223536] = "PETS GO",
-    [19006211286] = "PETS GO",
-    [125597998995485] = "PETS GO",
-    [133783083257328] = "PETS GO",
-    [8267733039] = "SPECTER",
-    [8417221956] = "SPECTER",
-    [14056802186] = "SPECTER",
-    [89538466449776] = "SPECTER",
-    [93795438314352] = "SPECTER",
-    [10450270085] = "Jujutsu Infinite",
-    [14659177645] = "Jujutsu Infinite",
-    [16377799387] = "Jujutsu Infinite",
-    [16379657109] = "Jujutsu Infinite",
-    [16379684339] = "Jujutsu Infinite",
-    [16379688837] = "Jujutsu Infinite",
-    [17677080566] = "Jujutsu Infinite",
-    [17677081746] = "Jujutsu Infinite",
-    [75962882346490] = "Jujutsu Infinite",
-    [77485548999573] = "Jujutsu Infinite",
-    [78904562518018] = "Jujutsu Infinite",
-    [85823069397008] = "Jujutsu Infinite",
-    [90925658700602] = "Jujutsu Infinite",
-    [99012371516746] = "Jujutsu Infinite",
-    [100730147537810] = "Jujutsu Infinite",
-    [116945029674430] = "Jujutsu Infinite",
-    [118693886221846] = "Jujutsu Infinite",
-    [119359147980471] = "Jujutsu Infinite",
-    [129575834496184] = "Jujutsu Infinite",
-    [7177496972] = "Anime Warriors",
-    [7177510595] = "Anime Warriors",
-    [7177512124] = "Anime Warriors",
-    [9828313267] = "Anime Warriors",
-    [9828391281] = "Anime Warriors",
-    [10025314941] = "Anime Warriors",
-    [540240728] = "Swordburst 2",
-    [541825693] = "Swordburst 2",
-    [542351431] = "Swordburst 2",
-    [548231754] = "Swordburst 2",
-    [548878321] = "Swordburst 2",
-    [555980327] = "Swordburst 2",
-    [566212942] = "Swordburst 2",
-    [572487908] = "Swordburst 2",
-    [573267292] = "Swordburst 2",
-    [580239979] = "Swordburst 2",
-    [582198062] = "Swordburst 2",
-    [600890168] = "Swordburst 2",
-    [659222129] = "Swordburst 2",
-    [701576909] = "Swordburst 2",
-    [737272595] = "Swordburst 2",
-    [911546117] = "Swordburst 2",
-    [2659143505] = "Swordburst 2",
-    [2724077776] = "Swordburst 2",
-    [2827790634] = "Swordburst 2",
-    [5005563372] = "Swordburst 2",
-    [5047931246] = "Swordburst 2",
-    [5287433115] = "Swordburst 2",
-    [6144637080] = "Swordburst 2",
-    [11331145451] = "Swordburst 2",
-    [12971685212] = "Swordburst 2",
-    [13051622258] = "Swordburst 2",
-    [13965775911] = "Swordburst 2",
-    [14278139467] = "Swordburst 2",
-    [15716179871] = "Swordburst 2",
-    [16361263523] = "Swordburst 2",
-    [16810524216] = "Swordburst 2",
-    [18729767954] = "Swordburst 2",
-    [78945654064532] = "Swordburst 2",
-    [90146846345660] = "Swordburst 2",
-    [100233121448291] = "Swordburst 2",
-    [107000265551709] = "Swordburst 2",
-    [134019705603409] = "Swordburst 2",
-    [134055344532059] = "Swordburst 2",
-    [140451479334590] = "Swordburst 2",
+    [115862955981341] = "Road to Area 51",
+    [74927646465737] = "Hyper Realistic Ragdoll",
+    [101277003916102] = "Hyper Realistic Ragdoll",
+    [87832458279889] = "Build an AI",
+    [125668991074299] = "Build an AI",
+    [73956553001240] = "Volleyball Legends",
+    [74691681039273] = "Volleyball Legends",
+    [85395484560711] = "Volleyball Legends",
+    [86789627188240] = "Volleyball Legends",
+    [96802054849934] = "Volleyball Legends",
+    [102580589030177] = "Volleyball Legends",
+    [103521881639626] = "Volleyball Legends",
+    [109684591839194] = "Volleyball Legends",
+    [117134837736236] = "Volleyball Legends",
+    [134314141048307] = "Volleyball Legends",
+    [7041939546] = "Catalog Avatar Creator",
+    [17504916360] = "Catalog Avatar Creator",
+    [90645325222168] = "Catalog Avatar Creator",
+    [112195452862898] = "Catalog Avatar Creator",
+    [131580720689382] = "Catalog Avatar Creator",
+    [78438427735992] = "Practical Basketball",
+    [79672855812610] = "Practical Basketball",
+    [80681221431821] = "Practical Basketball",
+    [85576197307056] = "Practical Basketball",
+    [104645279125178] = "Practical Basketball",
+    [106120159518740] = "Practical Basketball",
+    [113883239895081] = "Practical Basketball",
+    [115491614485922] = "Practical Basketball",
+    [115776365257536] = "Practical Basketball",
+    [118669925076970] = "Practical Basketball",
+    [119587547774646] = "Practical Basketball",
+    [133311125103681] = "Practical Basketball",
+    [137269396533485] = "Practical Basketball",
+    [137939444694121] = "Practical Basketball",
+    [138505112166361] = "Practical Basketball",
+    [76989843787467] = "Ragdoll Soccer",
+    [106931373443671] = "Ragdoll Soccer",
+    [134415766792804] = "Ragdoll Soccer",
+    [78203199643918] = "untitled monkey game",
+    [81659831134127] = "Steal an Anime Pack",
+    [95246865696948] = "Steal an Anime Pack",
+    [123202665987553] = "Steal an Anime Pack",
+    [133151378618377] = "Steal an Anime Pack",
+    [135412798316370] = "Steal an Anime Pack",
+    [73150908557710] = "DON'T TRUST YOUR FRIENDS",
+    [74750587127462] = "DON'T TRUST YOUR FRIENDS",
+    [86855030951861] = "DON'T TRUST YOUR FRIENDS",
+    [96415671708206] = "DON'T TRUST YOUR FRIENDS",
+    [98136923972399] = "DON'T TRUST YOUR FRIENDS",
+    [123104944483519] = "DON'T TRUST YOUR FRIENDS",
+    [127144178851197] = "DON'T TRUST YOUR FRIENDS",
+    [13967668166] = "LifeTogether RP",
+    [99154507657228] = "LifeTogether RP",
+    [99644611200703] = "LifeTogether RP",
+    [73547227876007] = "Half Punch",
+    [107535308163741] = "Huss Valley",
+    [77280807745306] = "Build a Bakery",
+    [110335423632743] = "Build a Bakery",
+    [110558700094266] = "Build a Bakery",
+    [113450637321433] = "Build a Bakery",
+    [119765884630378] = "Build a Bakery",
+    [127605380923539] = "Build a Bakery",
+    [79958635687382] = "Clean a Pool!",
+    [105806886567421] = "Clean a Pool!",
+    [110567861531689] = "Clean a Pool!",
+    [110722448793625] = "Clean a Pool!",
+    [121983479124577] = "Clean a Pool!",
+    [131580865121992] = "Clean a Pool!",
+    [74414241680540] = "The Forge",
+    [76558904092080] = "The Forge",
+    [77021753415709] = "The Forge",
+    [84980181568016] = "The Forge",
+    [129009554587176] = "The Forge",
+    [131884594917121] = "The Forge",
+    [9245727061] = "Violence District",
+    [93978595733734] = "Violence District",
+    [78884249003161] = "Voxel Wars",
+    [96243092258374] = "Illegal Soccer",
+    [102433846300648] = "Illegal Soccer",
+    [121114260864117] = "Illegal Soccer",
+    [126987974021910] = "Illegal Soccer",
+    [13379208636] = "Attack on Titan Revolution",
+    [13379349730] = "Attack on Titan Revolution",
+    [13904207646] = "Attack on Titan Revolution",
+    [14012874501] = "Attack on Titan Revolution",
+    [14638336319] = "Attack on Titan Revolution",
+    [14916516914] = "Attack on Titan Revolution",
+    [14932214603] = "Attack on Titan Revolution",
+    [15030367419] = "Attack on Titan Revolution",
+    [15220308770] = "Attack on Titan Revolution",
+    [15374465998] = "Attack on Titan Revolution",
+    [15824912319] = "Attack on Titan Revolution",
+    [17688739434] = "Attack on Titan Revolution",
+    [112374853034490] = "Attack on Titan Revolution",
+    [126678335159530] = "Attack on Titan Revolution",
+    [100528969248837] = "Ability Craft",
+    [7554888362] = "Squid Game X",
+    [7559074529] = "Squid Game X",
+    [76172769094087] = "Ink Game",
+    [90407707718652] = "Ink Game",
+    [99567941238278] = "Ink Game",
+    [102391133856018] = "Ink Game",
+    [105920136178200] = "Ink Game",
+    [112870079482136] = "Ink Game",
+    [113555439745862] = "Ink Game",
+    [114383846028474] = "Ink Game",
+    [117204087899754] = "Ink Game",
+    [119099244949868] = "Ink Game",
+    [121431824618615] = "Ink Game",
+    [122816944483266] = "Ink Game",
+    [124951684724346] = "Ink Game",
+    [125009265613167] = "Ink Game",
+    [135136333168784] = "Ink Game",
+    [138384426832196] = "Ink Game",
+    [18668065416] = "Blue Lock: Rivals",
+    [87645694182203] = "Blue Lock: Rivals",
+    [92517437168342] = "Blue Lock: Rivals",
+    [96295071527827] = "Blue Lock: Rivals",
+    [99999183305180] = "Blue Lock: Rivals",
+    [106833553760600] = "Blue Lock: Rivals",
+    [115110570222234] = "Blue Lock: Rivals",
+    [120174012332958] = "Blue Lock: Rivals",
+    [124044706645343] = "Blue Lock: Rivals",
+    [124087144919678] = "Blue Lock: Rivals",
+    [131643749602479] = "Blue Lock: Rivals",
+    [130878180532794] = "RoChess!",
     [12996397] = "Mega Fun Obby",
     [6403373529] = "Slap Battles",
     [7234087065] = "Slap Battles",
@@ -770,52 +688,56 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
-    ["space sailors"] = "Space Sailors",
-    ["marineros espaciales"] = "Space Sailors",
-    ["1 speed keyboard escape"] = "+1 Speed Keyboard Escape",
-    ["escape teclado velocidad"] = "+1 Speed Keyboard Escape",
-    ["da hood"] = "Da Hood",
-    ["flee the facility"] = "Flee the Facility",
-    ["huye instalacion"] = "Flee the Facility",
-    ["rostreets"] = "RoStreets",
-    ["ro streets"] = "RoStreets",
-    ["prison life"] = "Prison Life",
-    ["vida prision"] = "Prison Life",
-    ["medieval prison rp"] = "Medieval Prison RP",
-    ["prision medieval"] = "Medieval Prison RP",
-    ["jailbreak"] = "Jailbreak",
-    ["fuga prision jailbreak"] = "Jailbreak",
-    ["the storage"] = "The Storage",
-    ["el almacen"] = "The Storage",
-    ["kat"] = "KAT",
-    ["creature chaos"] = "Creature CHAOS",
-    ["caos criaturas"] = "Creature CHAOS",
-    ["shadovis rpg"] = "SHADOVIS RPG",
-    ["kaiju paradise"] = "Kaiju Paradise",
-    ["paraiso kaiju"] = "Kaiju Paradise",
-    ["lumber tycoon 2"] = "Lumber Tycoon 2",
-    ["magnate maderero 2"] = "Lumber Tycoon 2",
-    ["emergency response liberty county"] = "Emergency Response: Liberty County",
-    ["respuesta emergencia liberty county"] = "Emergency Response: Liberty County",
-    ["breaking point"] = "Breaking Point",
-    ["punto quiebre"] = "Breaking Point",
-    ["ninja legends"] = "Ninja Legends",
-    ["leyendas ninja"] = "Ninja Legends",
-    ["shindo life"] = "Shindo Life",
-    ["vida shindo"] = "Shindo Life",
-    ["pet simulator x"] = "Pet Simulator X",
-    ["simulador mascotas x"] = "Pet Simulator X",
-    ["gumball factory tycoon"] = "Gumball Factory Tycoon",
-    ["fabrica chicles"] = "Gumball Factory Tycoon",
-    ["pets go"] = "PETS GO",
-    ["mascotas rng"] = "PETS GO",
-    ["specter"] = "SPECTER",
-    ["espectro specter"] = "SPECTER",
-    ["jujutsu infinite"] = "Jujutsu Infinite",
-    ["jujutsu infinito"] = "Jujutsu Infinite",
-    ["anime warriors"] = "Anime Warriors",
-    ["guerreros anime"] = "Anime Warriors",
-    ["swordburst 2"] = "Swordburst 2",
+    ["road to area 51"] = "Road to Area 51",
+    ["camino area 51"] = "Road to Area 51",
+    ["hyper realistic ragdoll"] = "Hyper Realistic Ragdoll",
+    ["muneco hiperrealista"] = "Hyper Realistic Ragdoll",
+    ["build an ai"] = "Build an AI",
+    ["construye ia"] = "Build an AI",
+    ["volleyball legends"] = "Volleyball Legends",
+    ["leyendas voleibol"] = "Volleyball Legends",
+    ["catalog avatar creator"] = "Catalog Avatar Creator",
+    ["creador avatar catalogo"] = "Catalog Avatar Creator",
+    ["practical basketball"] = "Practical Basketball",
+    ["baloncesto practico"] = "Practical Basketball",
+    ["ragdoll soccer"] = "Ragdoll Soccer",
+    ["futbol muneco"] = "Ragdoll Soccer",
+    ["untitled monkey game"] = "untitled monkey game",
+    ["juego mono"] = "untitled monkey game",
+    ["steal an anime pack"] = "Steal an Anime Pack",
+    ["roba paquete anime"] = "Steal an Anime Pack",
+    ["don t trust your friends"] = "DON'T TRUST YOUR FRIENDS",
+    ["no confies amigos"] = "DON'T TRUST YOUR FRIENDS",
+    ["lifetogether rp"] = "LifeTogether RP",
+    ["vida juntos"] = "LifeTogether RP",
+    ["half punch"] = "Half Punch",
+    ["medio punetazo"] = "Half Punch",
+    ["huss valley"] = "Huss Valley",
+    ["valle huss"] = "Huss Valley",
+    ["build a bakery"] = "Build a Bakery",
+    ["construye panaderia"] = "Build a Bakery",
+    ["clean a pool"] = "Clean a Pool!",
+    ["limpia piscina"] = "Clean a Pool!",
+    ["the forge"] = "The Forge",
+    ["la forja"] = "The Forge",
+    ["violence district"] = "Violence District",
+    ["distrito violencia"] = "Violence District",
+    ["voxel wars"] = "Voxel Wars",
+    ["guerras voxel"] = "Voxel Wars",
+    ["illegal soccer"] = "Illegal Soccer",
+    ["futbol ilegal"] = "Illegal Soccer",
+    ["attack on titan revolution"] = "Attack on Titan Revolution",
+    ["ataque titanes"] = "Attack on Titan Revolution",
+    ["ability craft"] = "Ability Craft",
+    ["crea habilidades"] = "Ability Craft",
+    ["squid game x"] = "Squid Game X",
+    ["juego calamar x"] = "Squid Game X",
+    ["ink game"] = "Ink Game",
+    ["juego calamar ink"] = "Ink Game",
+    ["blue lock rivals"] = "Blue Lock: Rivals",
+    ["blue lock rivales"] = "Blue Lock: Rivals",
+    ["rochess"] = "RoChess!",
+    ["ajedrez rochess"] = "RoChess!",
     ["mega fun obby"] = "Mega Fun Obby",
     ["obby diversion mega"] = "Mega Fun Obby",
     ["slap battles"] = "Slap Battles",
@@ -1457,31 +1379,31 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
-    ["Space Sailors"] = {es = "Marineros espaciales", pt = "Marinheiros espaciais"},
-    ["+1 Speed Keyboard Escape"] = {es = "Escape de teclado +1 velocidad", pt = "Fuga de teclado +1 velocidade"},
-    ["Da Hood"] = {es = "Da Hood", pt = "Da Hood"},
-    ["Flee the Facility"] = {es = "Huye de la instalacion", pt = "Fuja da instalacao"},
-    ["RoStreets"] = {es = "RoStreets", pt = "RoStreets"},
-    ["Prison Life"] = {es = "Vida en prision", pt = "Vida na prisao"},
-    ["Medieval Prison RP"] = {es = "Prision medieval RP", pt = "Prisao medieval RP"},
-    ["Jailbreak"] = {es = "Fuga de la prision", pt = "Fuga da prisao"},
-    ["The Storage"] = {es = "El almacen", pt = "O armazem"},
-    ["KAT"] = {es = "KAT", pt = "KAT"},
-    ["Creature CHAOS"] = {es = "Caos de criaturas", pt = "Caos de criaturas"},
-    ["SHADOVIS RPG"] = {es = "SHADOVIS RPG", pt = "SHADOVIS RPG"},
-    ["Kaiju Paradise"] = {es = "Paraiso kaiju", pt = "Paraiso kaiju"},
-    ["Lumber Tycoon 2"] = {es = "Magnate maderero 2", pt = "Magnata madeireiro 2"},
-    ["Emergency Response: Liberty County"] = {es = "Respuesta de emergencia: Liberty County", pt = "Resposta de emergencia: Liberty County"},
-    ["Breaking Point"] = {es = "Punto de quiebre", pt = "Ponto de ruptura"},
-    ["Ninja Legends"] = {es = "Leyendas ninja", pt = "Lendas ninja"},
-    ["Shindo Life"] = {es = "Vida Shindo", pt = "Vida Shindo"},
-    ["Pet Simulator X"] = {es = "Simulador de mascotas X", pt = "Simulador de pets X"},
-    ["Gumball Factory Tycoon"] = {es = "Magnate fabrica de chicles", pt = "Magnata fabrica de chicletes"},
-    ["PETS GO"] = {es = "Mascotas RNG", pt = "Pets RNG"},
-    ["SPECTER"] = {es = "Espectro", pt = "Espectro"},
-    ["Jujutsu Infinite"] = {es = "Jujutsu infinito", pt = "Jujutsu infinito"},
-    ["Anime Warriors"] = {es = "Guerreros anime", pt = "Guerreiros anime"},
-    ["Swordburst 2"] = {es = "Swordburst 2", pt = "Swordburst 2"},
+    ["Road to Area 51"] = {es = "Camino al Area 51", pt = "Caminho para a Area 51"},
+    ["Hyper Realistic Ragdoll"] = {es = "Muneco hiperrealista", pt = "Boneco hiper-realista"},
+    ["Build an AI"] = {es = "Construye una IA", pt = "Construa uma IA"},
+    ["Volleyball Legends"] = {es = "Leyendas del voleibol", pt = "Lendas do volei"},
+    ["Catalog Avatar Creator"] = {es = "Creador de avatar de catalogo", pt = "Criador de avatar do catalogo"},
+    ["Practical Basketball"] = {es = "Baloncesto practico", pt = "Basquete pratico"},
+    ["Ragdoll Soccer"] = {es = "Futbol muneco", pt = "Futebol boneco"},
+    ["untitled monkey game"] = {es = "Juego del mono", pt = "Jogo do macaco"},
+    ["Steal an Anime Pack"] = {es = "Roba un paquete de anime", pt = "Roube um pacote de anime"},
+    ["DON'T TRUST YOUR FRIENDS"] = {es = "No confies en tus amigos", pt = "Nao confie nos seus amigos"},
+    ["LifeTogether RP"] = {es = "Vida juntos RP", pt = "Vida juntos RP"},
+    ["Half Punch"] = {es = "Medio punetazo", pt = "Meio soco"},
+    ["Huss Valley"] = {es = "Valle Huss", pt = "Vale Huss"},
+    ["Build a Bakery"] = {es = "Construye una panaderia", pt = "Construa uma padaria"},
+    ["Clean a Pool!"] = {es = "Limpia una piscina", pt = "Limpe uma piscina"},
+    ["The Forge"] = {es = "La forja", pt = "A forja"},
+    ["Violence District"] = {es = "Distrito de violencia", pt = "Distrito da violencia"},
+    ["Voxel Wars"] = {es = "Guerras voxel", pt = "Guerras voxel"},
+    ["Illegal Soccer"] = {es = "Futbol ilegal", pt = "Futebol ilegal"},
+    ["Attack on Titan Revolution"] = {es = "Ataque a los titanes revolucion", pt = "Ataque dos titas revolucao"},
+    ["Ability Craft"] = {es = "Crea habilidades", pt = "Crie habilidades"},
+    ["Squid Game X"] = {es = "Juego del calamar X", pt = "Jogo da lula X"},
+    ["Ink Game"] = {es = "Juego del calamar", pt = "Jogo da lula"},
+    ["Blue Lock: Rivals"] = {es = "Blue Lock rivales", pt = "Blue Lock rivais"},
+    ["RoChess!"] = {es = "Ajedrez RoChess", pt = "Xadrez RoChess"},
     ["Mega Fun Obby"] = {es = "Obby de diversion mega", pt = "Obby de Mega Diversao"},
     ["Slap Battles"] = {es = "Slap Battles", pt = "Batalhas de Bofetadas"},
     ["Westbound"] = {es = "En direccion oeste", pt = "Sentido Oeste"},
@@ -4590,31 +4512,31 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
-    ["Space Sailors"] = 1722988797,
-    ["+1 Speed Keyboard Escape"] = 9584852943,
-    ["Da Hood"] = 1008451066,
-    ["Flee the Facility"] = 372226183,
-    ["RoStreets"] = 4304432305,
-    ["Prison Life"] = 73885730,
-    ["Medieval Prison RP"] = 6851326919,
-    ["Jailbreak"] = 245662005,
-    ["The Storage"] = 4756005135,
-    ["KAT"] = 254394801,
-    ["Creature CHAOS"] = 3898855449,
-    ["SHADOVIS RPG"] = 3568135846,
-    ["Kaiju Paradise"] = 2408700413,
-    ["Lumber Tycoon 2"] = 2471084,
-    ["Emergency Response: Liberty County"] = 903807016,
-    ["Breaking Point"] = 271119130,
-    ["Ninja Legends"] = 1335695570,
-    ["Shindo Life"] = 1511883870,
-    ["Pet Simulator X"] = 2316994223,
-    ["Gumball Factory Tycoon"] = 3677281072,
-    ["PETS GO"] = 6401952734,
-    ["SPECTER"] = 3171190217,
-    ["Jujutsu Infinite"] = 3808223175,
-    ["Anime Warriors"] = 2787210780,
-    ["Swordburst 2"] = 212154879,
+    ["Road to Area 51"] = 10776816185,
+    ["Hyper Realistic Ragdoll"] = 10773618503,
+    ["Build an AI"] = 10776505075,
+    ["Volleyball Legends"] = 6931042565,
+    ["Catalog Avatar Creator"] = 2711375305,
+    ["Practical Basketball"] = 7529591378,
+    ["Ragdoll Soccer"] = 10770730129,
+    ["untitled monkey game"] = 10777305926,
+    ["Steal an Anime Pack"] = 10701622575,
+    ["DON'T TRUST YOUR FRIENDS"] = 10773898062,
+    ["LifeTogether RP"] = 4839802560,
+    ["Half Punch"] = 10773149360,
+    ["Huss Valley"] = 10764627709,
+    ["Build a Bakery"] = 9469309118,
+    ["Clean a Pool!"] = 10774538332,
+    ["The Forge"] = 7671049560,
+    ["Violence District"] = 6739698191,
+    ["Voxel Wars"] = 10773416193,
+    ["Illegal Soccer"] = 10155360168,
+    ["Attack on Titan Revolution"] = 4658598196,
+    ["Ability Craft"] = 10769419495,
+    ["Squid Game X"] = 2936053166,
+    ["Ink Game"] = 7008097940,
+    ["Blue Lock: Rivals"] = 6325068386,
+    ["RoChess!"] = 10773907070,
     ["Mega Fun Obby"] = 5215344,
     ["Slap Battles"] = 2380077519,
     ["Westbound"] = 873703865,
@@ -5721,4 +5643,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v72 cargado.")
+print("STAR BABY SCRIPTS Hub v73 cargado.")
