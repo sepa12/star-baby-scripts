@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v69 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v70 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 69
+local HUB_VERSION = 70
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,12 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "FIGHT 999999 NOOBS", desc = "#1 NUEVO | Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
-    {name = "Huss For Eggs", desc = "#2 NUEVO | ValueHat Hub | Auto Huss, Auto Steal y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/HussForEggs.lua"}, -- PlaceId 116567001489742, universe 10777966915, Natrix Games; pedido id29 huevito_KR8 2026-12-19 (Huss para huevos); ValueHat Hub listado SIN KEY, codigo legible 13,238 B sin sistema de key, sin probar en juego
-    {name = "Fish for Secret Animals!", desc = "#3 NUEVO | Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
+    {name = "Build A Boat For Treasure", desc = "#1 NUEVO | Auto Builds, Bloques infinitos y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Build-A-Boat-For-Treasure-Ultimte-B3BFT-Script-28601"}, -- PlaceId 537413528, universe 210851291; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader luau.pro HTTP 200, sin probar en juego
+    {name = "Your Bizarre Adventure", desc = "#2 NUEVO | MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
+    {name = "Flood Escape 2", desc = "#3 NUEVO | Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
+    {name = "FIGHT 999999 NOOBS", desc = "Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
+    {name = "Huss For Eggs", desc = "ValueHat Hub | Auto Huss, Auto Steal y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/HussForEggs.lua"}, -- PlaceId 116567001489742, universe 10777966915, Natrix Games; pedido id29 huevito_KR8 2026-12-19 (Huss para huevos); ValueHat Hub listado SIN KEY, codigo legible 13,238 B sin sistema de key, sin probar en juego
+    {name = "Fish for Secret Animals!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
     {name = "Kick a Lucky Block", desc = " Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
     {name = "Toilet Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
     {name = "Skibidi Astro Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 134030636172931, universe 10772478335; pedido id24 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Skibidi Astro TD), etiqueta CON KEY por listados contradictorios, payload Luraph 240,125 B, sin probar en juego
@@ -162,6 +165,22 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [537413528] = "Build A Boat For Treasure",
+    [1930665568] = "Build A Boat For Treasure",
+    [1930863474] = "Build A Boat For Treasure",
+    [1930866268] = "Build A Boat For Treasure",
+    [2809202155] = "Your Bizarre Adventure",
+    [4643697430] = "Your Bizarre Adventure",
+    [5290796989] = "Your Bizarre Adventure",
+    [5290908008] = "Your Bizarre Adventure",
+    [5818059480] = "Your Bizarre Adventure",
+    [5818061503] = "Your Bizarre Adventure",
+    [12807820316] = "Your Bizarre Adventure",
+    [12807832128] = "Your Bizarre Adventure",
+    [738339342] = "Flood Escape 2",
+    [1273079594] = "Flood Escape 2",
+    [12339127827] = "Flood Escape 2",
+    [106367520547839] = "Flood Escape 2",
     [121482018726795] = "FIGHT 999999 NOOBS",
     [116567001489742] = "Huss For Eggs",
     [107192230357786] = "Fish for Secret Animals!",
@@ -442,6 +461,12 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["build boat treasure"] = "Build A Boat For Treasure",
+    ["construye barco tesoro"] = "Build A Boat For Treasure",
+    ["your bizarre adventure"] = "Your Bizarre Adventure",
+    ["tu aventura bizarra"] = "Your Bizarre Adventure",
+    ["flood escape 2"] = "Flood Escape 2",
+    ["escape inundacion 2"] = "Flood Escape 2",
     ["fight 999999 noobs"] = "FIGHT 999999 NOOBS",
     ["lucha contra 999999 novatos"] = "FIGHT 999999 NOOBS",
     ["lucha 999999 novatos"] = "FIGHT 999999 NOOBS",
@@ -1071,6 +1096,9 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Build A Boat For Treasure"] = {es = "Construye un barco para el tesoro", pt = "Construa um barco para o tesouro"},
+    ["Your Bizarre Adventure"] = {es = "Tu aventura bizarra", pt = "Sua aventura bizarra"},
+    ["Flood Escape 2"] = {es = "Escape de la inundacion 2", pt = "Fuga da inundacao 2"},
     ["FIGHT 999999 NOOBS"] = {es = "Lucha contra 999999 novatos", pt = "Lute contra 999999 novatos"},
     ["Huss For Eggs"] = {es = "Huss para huevos", pt = "Huss para Ovos"},
     ["Fish for Secret Animals!"] = {es = "Peces para animales secretos", pt = "Peixes para Animais Secretos"},
@@ -4173,6 +4201,9 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Build A Boat For Treasure"] = 210851291,
+    ["Your Bizarre Adventure"] = 1016936714,
+    ["Flood Escape 2"] = 323675642,
     ["FIGHT 999999 NOOBS"] = 10775817418,
     ["Huss For Eggs"] = 10777966915,
     ["Fish for Secret Animals!"] = 10774303559,
@@ -5273,4 +5304,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v69 cargado.")
+print("STAR BABY SCRIPTS Hub v70 cargado.")
