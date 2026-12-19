@@ -49,6 +49,13 @@
 -- Huevos: lista de TODOS los huevos con ROBAR (rojo si falta
 -- Speed/Huss, con el requisito real que exponga el huevo/zona;
 -- sin numeros inventados).
+-- Correccion Brandon 2026-12-19 noche: cada huevo con precio/
+-- valor y foto, ROBAR rapido (sin espera fija de 17s: escucha
+-- BattleEnd y revisa si el huevo ya se gano), Huss Huss solo
+-- durante el robo (BattleTap cada frame + Train/Bounce + X2),
+-- entrega en la base verificada con el remote Delivered y
+-- reintentos, y fuera los botones de bot que quedaban (selector
+-- de zona, ir a un huevo, ESP y toggles ON/OFF).
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -351,6 +358,60 @@ local function eggDisplayName(model)
     return "Huevo"
 end
 
+-- Precio/valor real que el huevo exponga (atributos/valores/
+-- letreros tipo "$1.2K", "50/s"). Si no expone nada, nil.
+local function eggValue(model)
+    local best = nil
+    local function consider(key, value)
+        if type(value) ~= "number" or value <= 0 then return end
+        local k = tostring(key):lower()
+        if k:find("price") or k:find("value") or k:find("cash")
+            or k:find("income") or k:find("earn") or k:find("money")
+            or k:find("per") or k:find("worth") or k:find("sell") then
+            best = math.max(best or 0, value)
+        end
+    end
+    local ok, attrs = pcall(function() return model:GetAttributes() end)
+    if ok and attrs then
+        for k, v in pairs(attrs) do consider(k, v) end
+    end
+    local mult = { K = 1e3, M = 1e6, B = 1e9, T = 1e12 }
+    for _, desc in ipairs(model:GetDescendants()) do
+        if desc:IsA("NumberValue") or desc:IsA("IntValue") then
+            consider(desc.Name, desc.Value)
+        elseif desc:IsA("TextLabel") then
+            local num, suffix = desc.Text:match(
+                "%$%s*([%d%.]+)([KMBT]?)")
+            if not num then
+                num, suffix = desc.Text:match(
+                    "([%d%.]+)([KMBT]?)%s*/%s*s")
+            end
+            if num then
+                consider("cash", (tonumber(num) or 0) * (mult[suffix] or 1))
+            end
+        end
+    end
+    return best
+end
+
+-- Foto real del huevo: ImageLabel/Decal/Textura dentro del modelo.
+-- Si no trae, nil y la tarjeta usa el icono del juego.
+local function eggImage(model)
+    for _, desc in ipairs(model:GetDescendants()) do
+        if (desc:IsA("ImageLabel") or desc:IsA("ImageButton"))
+            and desc.Image ~= "" then
+            return desc.Image
+        elseif desc:IsA("Decal") and desc.Texture ~= "" then
+            return desc.Texture
+        elseif desc:IsA("Texture") and desc.Texture ~= "" then
+            return desc.Texture
+        elseif desc:IsA("MeshPart") and desc.TextureID ~= "" then
+            return desc.TextureID
+        end
+    end
+    return nil
+end
+
 -- ---------- loops (solo lo verificado) ----------
 local statusCallback = nil
 local function setCycleStatus(text)
@@ -376,6 +437,46 @@ local function fireBattleTapStrong()
     return callRemote("BattleTap", math.huge)
 end
 
+-- Base/corral propio: SafeStrip del Lobby, o un objeto del mapa
+-- marcado como del jugador (Owner/UserId) tipo Base/Pen/Plot.
+local function ownBaseCFrame(fallback)
+    local cf = safeStripCFrame(nil)
+    if cf then return cf end
+    local map = Workspace:FindFirstChild("Map")
+    local roots = {}
+    if map then roots[#roots + 1] = map end
+    roots[#roots + 1] = Workspace
+    for _, rootObj in ipairs(roots) do
+        for _, desc in ipairs(rootObj:GetDescendants()) do
+            local name = desc.Name:lower()
+            if name:find("base") or name:find("pen")
+                or name:find("plot") or name:find("corral") then
+                local owner = nil
+                pcall(function()
+                    owner = desc:GetAttribute("Owner")
+                        or desc:GetAttribute("UserId")
+                        or desc:GetAttribute("Player")
+                end)
+                if owner == LocalPlayer.Name
+                    or owner == LocalPlayer.UserId then
+                    local bcf = objectCFrame(desc)
+                    if bcf then return bcf * CFrame.new(0, 4, 0) end
+                end
+            end
+        end
+    end
+    return fallback
+end
+
+-- Huss Huss solo: BattleTap fuerte + Train/Bounce + bonus X2.
+-- Se llama cada frame durante el robo (antes cada 0.05s y sin
+-- Train/Bounce, por eso Brandon no veia el huss huss).
+local function hussHussOnce()
+    fireBattleTapStrong()
+    callRemote("Train")
+    callRemote("Bounce")
+end
+
 -- ROBAR un huevo especifico de la lista (boton ROBAR por huevo):
 -- va, gana la pelea, lo lleva al corral y equipa lo mejor, una vez.
 local stealingOne = false
@@ -390,6 +491,7 @@ local function stealSpecificEgg(model, zoneN)
     end
     stealingOne = true
     task.spawn(function()
+        local conns = {}
         local ok, err = pcall(function()
             local _, _, root = characterParts()
             local cf = objectCFrame(model)
@@ -399,7 +501,23 @@ local function stealSpecificEgg(model, zoneN)
             end
             local fallback = root.CFrame
             local dest = cf * CFrame.new(0, 3, 4)
-            setCycleStatus("Robando " .. eggDisplayName(model)
+            local eggName = eggDisplayName(model)
+            -- Senales reales del juego para no esperar de mas:
+            -- BattleEnd = pelea acabada, Delivered = entregado.
+            local battleEnded, delivered = false, false
+            local be = remote("BattleEnd")
+            if be and be:IsA("RemoteEvent") then
+                conns[#conns + 1] = be.OnClientEvent:Connect(function()
+                    battleEnded = true
+                end)
+            end
+            local dv = remote("Delivered")
+            if dv and dv:IsA("RemoteEvent") then
+                conns[#conns + 1] = dv.OnClientEvent:Connect(function()
+                    delivered = true
+                end)
+            end
+            setCycleStatus("Robando " .. eggName
                 .. " (Zone" .. zoneN .. ")...")
             teleport(dest)
             local hold = RunService.Heartbeat:Connect(function()
@@ -410,26 +528,47 @@ local function stealSpecificEgg(model, zoneN)
                     r.AssemblyAngularVelocity = Vector3.zero
                 end
             end)
-            task.wait(0.2)
-            triggerPromptsNear(model, 5)
-            setCycleStatus("Ganando la pelea por "
-                .. eggDisplayName(model) .. "...")
+            conns[#conns + 1] = hold
+            task.wait(0.15)
+            triggerPromptsNear(model, 6)
+            setCycleStatus("Huss Huss! Ganando " .. eggName .. "...")
+            if trainBonusOnce then trainBonusOnce() end
+            -- Rapido: Huss Huss cada frame y en cuanto la pelea
+            -- acabe (BattleEnd o el huevo desaparece) se sigue,
+            -- sin la espera fija de 17s de antes. Tope 17s.
             local start = os.clock()
             while os.clock() - start < 17 do
-                fireBattleTapStrong()
-                task.wait(0.05)
+                hussHussOnce()
+                if battleEnded then break end
+                if not model.Parent then break end
+                task.wait()
             end
-            triggerPromptsNear(model, 5)
-            task.wait(0.4)
+            triggerPromptsNear(model, 6)
+            task.wait(0.25)
             hold:Disconnect()
-            setCycleStatus("Llevandolo al corral...")
-            teleport(safeStripCFrame(fallback))
-            task.wait(1)
-            triggerBasePrompts(12)
-            task.wait(0.8)
+            -- Llevarlo a la base y verificar la entrega, con
+            -- reintentos (antes un solo teleport y ya).
+            setCycleStatus("Llevando " .. eggName .. " a tu base...")
+            local baseCF = ownBaseCFrame(fallback)
+            for _ = 1, 3 do
+                teleport(baseCF)
+                task.wait(0.5)
+                triggerBasePrompts(14)
+                local waitStart = os.clock()
+                while os.clock() - waitStart < 1.5 and not delivered do
+                    task.wait(0.1)
+                end
+                if delivered then break end
+            end
             callRemote("EquipBest")
-            setCycleStatus("Huevo entregado en el corral")
+            if delivered then
+                setCycleStatus(eggName .. " entregado en tu base")
+            else
+                setCycleStatus("Ya estas en tu base con " .. eggName
+                    .. ", entregalo en tu corral")
+            end
         end)
+        for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
         stealingOne = false
         if not ok then warn("[STAR BABY Huss] " .. tostring(err)) end
     end)
@@ -465,27 +604,6 @@ local function clearEsp()
             if hl then hl:Destroy() end
         end
     end
-end
-
-local function loopEsp()
-    while state.esp do
-        for n = 1, 12 do
-            for _, model in ipairs(eggModels(n)) do
-                if not model:FindFirstChild("StarBabyEsp") then
-                    local hl = Instance.new("Highlight")
-                    hl.Name = "StarBabyEsp"
-                    hl.FillColor = Color3.fromRGB(255, 255, 255)
-                    hl.FillTransparency = 0.75
-                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                    hl.OutlineTransparency = 0
-                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                    hl.Parent = model
-                end
-            end
-        end
-        task.wait(1)
-    end
-    clearEsp()
 end
 
 local function applyMovement()
@@ -632,7 +750,9 @@ local function diagnostic()
         local models = eggModels(n)
         if #models > 0 then
             local m = models[1]
-            local parts = { "  Zone" .. n .. " " .. m.Name }
+            local parts = { "  Zone" .. n .. " " .. m.Name,
+                "valor=" .. tostring(eggValue(m)),
+                "foto=" .. tostring(eggImage(m)) }
             local okA, attrs = pcall(function() return m:GetAttributes() end)
             if okA and attrs then
                 for k, v in pairs(attrs) do
@@ -1051,39 +1171,6 @@ local function card(page, heading, desc, height)
     return frame
 end
 
-local toggleButtons = {}
-local function paintToggle(btn, on)
-    btn.Text = on and "ON" or "OFF"
-    btn.BackgroundColor3 = on
-        and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(35, 35, 40)
-    btn.TextColor3 = on
-        and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
-end
-
-local function toggle(page, heading, desc, key, onEnable)
-    local frame = card(page, heading, desc)
-    local btn = mk("TextButton", frame, {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.new(0, 64, 0, 32),
-        BackgroundColor3 = Color3.fromRGB(35, 35, 40),
-        Font = Enum.Font.GothamBold,
-        Text = "OFF",
-        TextSize = 12,
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        BorderSizePixel = 0,
-    })
-    corner(btn, 9)
-    toggleButtons[key] = btn
-    btn.MouseButton1Click:Connect(function()
-        state[key] = not state[key]
-        paintToggle(btn, state[key])
-        setStatus(heading .. (state[key] and " activado" or " desactivado"))
-        if onEnable then onEnable() end
-    end)
-    return btn
-end
-
 local function action(page, heading, desc, buttonText, fn)
     local frame = card(page, heading, desc)
     local btn = mk("TextButton", frame, {
@@ -1164,11 +1251,10 @@ task.spawn(function()
     end
 end)
 
-action(pages.Inicio, "Apagar todo", "Apaga ESP, velocidad, salto y Anti-AFK.", "APAGAR",
+action(pages.Inicio, "Apagar todo", "Quita marcas, velocidad y salto.", "APAGAR",
     function()
-        for key, btn in pairs(toggleButtons) do
-            state[key] = false
-            paintToggle(btn, false)
+        for key in pairs(state) do
+            if type(state[key]) == "boolean" then state[key] = false end
         end
         clearEsp()
         clearEventEsp()
@@ -1185,67 +1271,7 @@ action(pages.Inicio, "Regresar a la base", "Teleport a la zona segura.", "IR",
 action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script.",
     "COPIAR", diagnostic)
 
--- ---------- Huevos ----------
-local zoneCard = card(pages.Huevos, "Zona para robar",
-    "Elige la zona o roba directo de la lista de abajo.", 118)
-local zoneValue = label(zoneCard, "Zone1", 14, true)
-zoneValue.AnchorPoint = Vector2.new(1, 0)
-zoneValue.Position = UDim2.new(1, -10, 0, 7)
-zoneValue.Size = UDim2.new(0, 64, 0, 20)
-zoneValue.TextXAlignment = Enum.TextXAlignment.Right
--- Botones de zona en escala: 6 por fila siempre caben a lo ancho.
-local zoneGrid = mk("Frame", zoneCard, {
-    Position = UDim2.new(0, 10, 0, 44),
-    Size = UDim2.new(1, -20, 0, 64),
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-})
-local zoneBtns = {}
-for n = 1, 12 do
-    local col = (n - 1) % 6
-    local row = math.floor((n - 1) / 6)
-    local btn = mk("TextButton", zoneGrid, {
-        Position = UDim2.new(col / 6, 3, 0, row * 34),
-        Size = UDim2.new(1 / 6, -6, 0, 28),
-        BackgroundColor3 = n == 1 and Color3.fromRGB(255, 255, 255)
-            or Color3.fromRGB(35, 35, 40),
-        Font = Enum.Font.GothamBold,
-        Text = tostring(n),
-        TextSize = 12,
-        TextColor3 = n == 1 and Color3.fromRGB(0, 0, 0)
-            or Color3.fromRGB(255, 255, 255),
-        BorderSizePixel = 0,
-    })
-    corner(btn, 8)
-    zoneBtns[n] = btn
-    btn.MouseButton1Click:Connect(function()
-        state.zone = n
-        zoneValue.Text = "Zone" .. n
-        for i, b in ipairs(zoneBtns) do
-            b.BackgroundColor3 = i == n and Color3.fromRGB(255, 255, 255)
-                or Color3.fromRGB(35, 35, 40)
-            b.TextColor3 = i == n and Color3.fromRGB(0, 0, 0)
-                or Color3.fromRGB(255, 255, 255)
-        end
-        setStatus("Zone" .. n .. ": " .. #eggModels(n) .. " huevos")
-    end)
-end
-
-action(pages.Huevos, "Ir a un huevo de la zona",
-    "Teleport a un huevo de la zona elegida.", "IR",
-    function()
-        local models = eggModels(state.zone)
-        if #models == 0 then return "No hay huevos en Zone" .. state.zone end
-        local cf = objectCFrame(models[math.random(1, #models)])
-        if cf and teleport(cf * CFrame.new(0, 3, 4)) then
-            return "En Zone" .. state.zone
-        end
-        return "No pude ir a Zone" .. state.zone
-    end)
-toggle(pages.Huevos, "ESP de huevos",
-    "Marca en blanco los huevos de todas las zonas.",
-    "esp", function() startLoop("esp", loopEsp) end)
-
+-- ---------- Huevos (solo la lista, sin botones de bot) ----------
 -- ---------- Todos los huevos, uno por uno con ROBAR ----------
 -- Brandon (2026-12-19): "en huevos pon todos los huevos y un
 -- boton de robar, si no tienes tanta Speed para robarlos que le
@@ -1284,6 +1310,7 @@ refreshEggList = function(force)
                 model = model, zone = n,
                 name = eggDisplayName(model),
                 hussReq = hussReq, speedReq = speedReq,
+                value = eggValue(model), image = eggImage(model),
             }
         end
     end
@@ -1315,7 +1342,7 @@ refreshEggList = function(force)
         local rojo = faltaSpeed or faltaHuss
         local frame = mk("Frame", eggList, {
             LayoutOrder = i,
-            Size = UDim2.new(1, 0, 0, 62),
+            Size = UDim2.new(1, 0, 0, 74),
             BackgroundColor3 = rojo and Color3.fromRGB(70, 14, 14)
                 or Color3.fromRGB(16, 16, 19),
             BackgroundTransparency = 0.12,
@@ -1329,9 +1356,25 @@ refreshEggList = function(force)
                 Thickness = 1, Transparency = 0.25,
             })
         end
+        local img = mk("ImageLabel", frame, {
+            Position = UDim2.new(0, 10, 0, 10),
+            Size = UDim2.new(0, 54, 0, 54),
+            BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+            Image = entry.image
+                or "rbxthumb://type=GameIcon&id=10777966915&w=150&h=150",
+            ScaleType = Enum.ScaleType.Crop,
+            BorderSizePixel = 0,
+        })
+        corner(img, 10)
         local h = label(frame, entry.name, 14, true)
-        h.Position = UDim2.new(0, 12, 0, 6)
-        h.Size = UDim2.new(1, -112, 0, 20)
+        h.Position = UDim2.new(0, 74, 0, 6)
+        h.Size = UDim2.new(1, -174, 0, 20)
+        local price = label(frame, entry.value
+            and ("Precio/valor: $" .. formatReq(entry.value))
+            or "Precio/valor: no se ve", 12, true,
+            Color3.fromRGB(255, 255, 255))
+        price.Position = UDim2.new(0, 74, 0, 26)
+        price.Size = UDim2.new(1, -174, 0, 18)
         local reqText = "Zone" .. entry.zone
         if entry.speedReq then
             reqText = reqText .. "  |  Ocupa " .. formatReq(entry.speedReq)
@@ -1346,8 +1389,8 @@ refreshEggList = function(force)
         local d = label(frame, reqText, 11, rojo,
             rojo and Color3.fromRGB(255, 110, 110)
                 or Color3.fromRGB(185, 185, 185))
-        d.Position = UDim2.new(0, 12, 0, 28)
-        d.Size = UDim2.new(1, -112, 0, 28)
+        d.Position = UDim2.new(0, 74, 0, 44)
+        d.Size = UDim2.new(1, -174, 0, 26)
         d.TextWrapped = true
         d.TextTruncate = Enum.TextTruncate.None
         d.TextYAlignment = Enum.TextYAlignment.Top
@@ -1409,9 +1452,14 @@ action(pages.Admin, "Ir al candy/regalo mas cercano",
         end
         return "No pude ir al objeto del evento"
     end)
-toggle(pages.Admin, "ESP del evento",
-    "Marca en blanco candy canes y regalos del mapa.",
-    "eventEsp", function() startLoop("eventEsp", loopEventEsp) end)
+action(pages.Admin, "Marcar objetos del evento",
+    "Marca en blanco candy canes y regalos del mapa.", "MARCAR",
+    function()
+        state.eventEsp = true
+        startLoop("eventEsp", loopEventEsp)
+        task.delay(10, function() state.eventEsp = false end)
+        return "Objetos del evento marcados 10 segundos"
+    end)
 action(pages.Admin, "Reclamar todo ahora",
     "Diaria, index, offline, regalo y animal gratis de una vez.", "RECLAMAR",
     function()
@@ -1490,27 +1538,24 @@ local function slider(page, heading, desc, key, minValue, maxValue, step, onKey)
     stepBtn("+", -52, step)
 end
 
-toggle(pages.Jugador, "Velocidad",
-    "Corre mas rapido. El juego puede regresarla.",
-    "speedOn", applyMovement)
+action(pages.Jugador, "Aplicar velocidad",
+    "Corre mas rapido con el valor de abajo. El juego puede regresarla.",
+    "APLICAR", function()
+        state.speedOn = true
+        applyMovement()
+        return "Velocidad " .. state.speed .. " aplicada"
+    end)
 slider(pages.Jugador, "Valor de velocidad", "Normal del juego: 16.",
     "speed", 16, 200, 4, "speedOn")
-toggle(pages.Jugador, "Salto", "Salta mas alto (normal: 50).",
-    "jumpOn", applyMovement)
+action(pages.Jugador, "Aplicar salto",
+    "Salta mas alto con el valor de abajo (normal: 50).",
+    "APLICAR", function()
+        state.jumpOn = true
+        applyMovement()
+        return "Salto " .. state.jump .. " aplicado"
+    end)
 slider(pages.Jugador, "Valor de salto", "Sube o baja el salto.",
     "jump", 50, 300, 10, "jumpOn")
-toggle(pages.Jugador, "Anti-AFK", "No te saca por estar quieto.",
-    "antiAfk", function()
-        startLoop("antiAfk", function()
-            while state.antiAfk do
-                pcall(function()
-                    VirtualUser:CaptureController()
-                    VirtualUser:ClickButton2(Vector2.new(0, 0))
-                end)
-                waitWhile(60, "antiAfk")
-            end
-        end)
-    end)
 
 LocalPlayer.CharacterAdded:Connect(function()
     task.wait(0.5)
