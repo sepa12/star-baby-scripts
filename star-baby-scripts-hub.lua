@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v73 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v74 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 73
+local HUB_VERSION = 74
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -146,7 +146,7 @@ scriptsList.games = {
     {name = "Giftsplosion", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 132335197074703; SenaHub supported 2026-12-17 Brandon
     {name = "Build Your WaterPark", desc = "STAR BABY | Anti-AFK, volar, noclip y guia de construccion.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/build-your-waterpark-star-baby.lua"}, -- PlaceId 121405506891190; script propio Brandon 2026-12-16, sin probar, NO anunciar en Discord hasta que le convenza
     {name = "Anime Pixel Legends", desc = "Sena Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
-    {name = "Dead Rails", desc = "Foxname | Auto Farm de Bonds.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/afkar-gg/sc/refs/heads/main/auto-bond"}, -- PlaceId 116495829188952; agregado 2026-12-16 vacaciones, listado SIN KEY, sin probar en juego
+    {name = "Dead Rails", desc = "Snowy Hub | Gun Aura, Auto Melee, Auto Pilot y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/EVENT-Dead-Rails-Snowy-Hub-or-Gun-Aura-Auto-Melee-Auto-Pilot-TROLL-and-More-233089"}, -- PlaceId 116495829188952; reemplazo 2026-12-19 reporte huevito_KR8 no abre Foxname; Snowy Hub verificado ScriptBlox, listado CON KEY, loader HTTP 200, sin probar en juego
     {name = "DOORS", desc = "Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
     {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
     {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
@@ -5643,4 +5643,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v73 cargado.")
+print("STAR BABY SCRIPTS Hub v74 cargado.")
