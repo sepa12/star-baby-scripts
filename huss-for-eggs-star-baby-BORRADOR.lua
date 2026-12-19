@@ -37,6 +37,15 @@
 -- (OfflineClaim/DailyClaim/FreeGiftClaim/IndexClaimAll/
 -- ClaimFreeAnimal). Codigo HUSS verificado en guias de codigos
 -- del juego (100k Cash) via RedeemCode("HUSS").
+-- ADMIN (orden Brandon 2026-12-19: 'tambien los de admin, todo,
+-- acomodalo como tu quieras'): pagina Admin con detector en vivo
+-- del evento (GUIs reales de su diagnostico: HussAdminLive,
+-- PartyGameHud, AdminKrampusHud, RedLightGreenLightUI,
+-- CaptureTheEggUI, HotBallUI), Auto Tap Admin (PartyTap +
+-- AdminKrampusTap sin argumentos + BattleTap fuerte, remotes
+-- reales), Pedir balon (RequestBall) y todo lo de eventos.
+-- Inicio: AUTO FARM prende solo robar+huss+equipar+reclamar.
+-- Huevos: Zona automatica elige sola la zona mas lejos con huevos.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -62,6 +71,9 @@ local state = {
     autoCandy = false,    -- Auto Candy Canes / regalos del evento
     eventEsp = false,
     autoClaim = false,    -- Auto Reclamar recompensas
+    autoFarm = false,     -- AUTO FARM: todo junto desde Inicio
+    autoZone = false,     -- zona mas lejos con huevos, sola
+    autoTapAdmin = false, -- Auto Tap Admin/eventos
     speedOn = false,
     jumpOn = false,
     antiAfk = false,
@@ -301,6 +313,11 @@ end
 
 local function loopAutoSteal()
     while state.autoSteal do
+        if state.autoZone then
+            for n = 12, 1, -1 do
+                if #eggModels(n) > 0 then state.zone = n break end
+            end
+        end
         -- 1) Auto Huss antes de robar
         trainPhase(3)
         if not state.autoSteal then break end
@@ -549,6 +566,48 @@ local function claimAllOnce()
     callRemote("ClaimFreeAnimal")
 end
 
+-- ---------- admin / eventos en vivo ----------
+-- Detector: lee las GUIs reales del juego (diagnostico de Brandon).
+-- Si una esta visible, ese admin/evento esta activo ahorita.
+local EVENT_GUIS = {
+    { "HussAdminLive", "Admin Abuse en vivo" },
+    { "HussAdminAnnounce", "Aviso de Admin" },
+    { "PartyGameHud", "Party Game" },
+    { "AdminKrampusHud", "Krampus (Admin)" },
+    { "RedLightGreenLightUI", "Red Light Green Light" },
+    { "CaptureTheEggUI", "Capture The Egg" },
+    { "HotBallUI", "Hot Ball" },
+}
+local function activeEventName()
+    for _, pair in ipairs(EVENT_GUIS) do
+        local g = playerGui:FindFirstChild(pair[1])
+        if g and g:IsA("GuiObject") and g.Visible then
+            return pair[2]
+        end
+        if g and g:IsA("ScreenGui") and g.Enabled then
+            for _, child in ipairs(g:GetChildren()) do
+                if child:IsA("GuiObject") and child.Visible then
+                    return pair[2]
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- Auto Tap Admin: para los minijuegos de tap del admin/evento.
+-- PartyTap y AdminKrampusTap son remotes reales del diagnostico
+-- (sin argumentos conocidos: se mandan vacios, el servidor decide)
+-- y BattleTap fuerte ya esta verificado.
+local function loopAutoTapAdmin()
+    while state.autoTapAdmin do
+        callRemote("PartyTap")
+        callRemote("AdminKrampusTap")
+        fireBattleTapStrong()
+        task.wait(0.1)
+    end
+end
+
 local function diagnostic()
     local lines = { "STAR BABY Huss diagnostico", "PlaceId " .. tostring(game.PlaceId) }
     local folder = ReplicatedStorage:FindFirstChild("Remotes")
@@ -739,7 +798,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 5 paginas; el menu tiene scroll y nunca se sale del panel.
-local navNames = { "Inicio", "Huevos", "Eventos", "Mejoras", "Jugador" }
+local navNames = { "Inicio", "Huevos", "Admin", "Mejoras", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1063,6 +1122,38 @@ task.spawn(function()
     end
 end)
 
+local eventCard = card(pages.Inicio, "Admin / evento ahora", "", 66)
+local eventValue = label(eventCard, "Revisando...", 13, true)
+eventValue.Position = UDim2.new(0, 12, 0, 32)
+eventValue.Size = UDim2.new(1, -24, 0, 20)
+task.spawn(function()
+    while gui.Parent do
+        local name = activeEventName()
+        eventValue.Text = name and ("Activo: " .. name)
+            or "Ninguno activo ahorita"
+        task.wait(1)
+    end
+end)
+
+toggle(pages.Inicio, "AUTO FARM (todo solo)",
+    "Prende robar, Huss, equipar y reclamar de una vez.",
+    "autoFarm", function()
+        local on = state.autoFarm
+        for _, key in ipairs({ "autoSteal", "autoHuss", "equipBest", "autoClaim" }) do
+            state[key] = on
+            if toggleButtons[key] then paintToggle(toggleButtons[key], on) end
+        end
+        if on then
+            startLoop("autoSteal", loopAutoSteal)
+            startLoop("autoHuss", loopAutoHuss)
+            startLoop("equipBest", function()
+                loopSimple("equipBest", 1, function() callRemote("EquipBest") end)
+            end)
+            startLoop("autoClaim", function()
+                loopSimple("autoClaim", 60, claimAllOnce)
+            end)
+        end
+    end)
 action(pages.Inicio, "Parar todo", "Apaga todos los autos de una vez.", "PARAR",
     function()
         for key, btn in pairs(toggleButtons) do
@@ -1130,6 +1221,9 @@ for n = 1, 12 do
     end)
 end
 
+toggle(pages.Huevos, "Zona automatica",
+    "Elige sola la zona mas lejos que tenga huevos.",
+    "autoZone", nil)
 toggle(pages.Huevos, "Auto Robar (ciclo completo)",
     "Entrena, roba, gana, lleva al corral y repite.",
     "autoSteal", function() startLoop("autoSteal", loopAutoSteal) end)
@@ -1155,11 +1249,26 @@ toggle(pages.Huevos, "ESP de huevos",
     "Marca en blanco los huevos de todas las zonas.",
     "esp", function() startLoop("esp", loopEsp) end)
 
--- ---------- Eventos ----------
-toggle(pages.Eventos, "Auto Candy Canes y regalos",
+-- ---------- Admin / Eventos ----------
+action(pages.Admin, "Que admin/evento hay",
+    "Revisa en vivo si hay un admin o evento activo.", "VER",
+    function()
+        local name = activeEventName()
+        return name and ("Activo: " .. name) or "Ninguno activo ahorita"
+    end)
+toggle(pages.Admin, "Auto Tap Admin",
+    "Tapea solo en Party, Krampus y peleas del admin.",
+    "autoTapAdmin", function() startLoop("autoTapAdmin", loopAutoTapAdmin) end)
+action(pages.Admin, "Pedir balon",
+    "Pide el balon del evento Hot Ball.", "PEDIR",
+    function()
+        if callRemote("RequestBall") then return "Balon pedido" end
+        return "No encontre el balon del evento"
+    end)
+toggle(pages.Admin, "Auto Candy Canes y regalos",
     "Va solo por los candy canes y regalos del evento que haya en el mapa.",
     "autoCandy", function() startLoop("autoCandy", loopAutoCandy) end)
-action(pages.Eventos, "Ir al candy/regalo mas cercano",
+action(pages.Admin, "Ir al candy/regalo mas cercano",
     "Teleport al objeto del evento mas cercano.", "IR",
     function()
         local item = nearestEventObject()
@@ -1169,23 +1278,23 @@ action(pages.Eventos, "Ir al candy/regalo mas cercano",
         end
         return "No pude ir al objeto del evento"
     end)
-toggle(pages.Eventos, "ESP del evento",
+toggle(pages.Admin, "ESP del evento",
     "Marca en blanco candy canes y regalos del mapa.",
     "eventEsp", function() startLoop("eventEsp", loopEventEsp) end)
-toggle(pages.Eventos, "Auto Reclamar recompensas",
+toggle(pages.Admin, "Auto Reclamar recompensas",
     "Reclama solo diaria, index, offline, regalo y animal gratis.",
     "autoClaim", function()
         startLoop("autoClaim", function()
             loopSimple("autoClaim", 60, claimAllOnce)
         end)
     end)
-action(pages.Eventos, "Reclamar todo ahora",
+action(pages.Admin, "Reclamar todo ahora",
     "Diaria, index, offline, regalo y animal gratis de una vez.", "RECLAMAR",
     function()
         claimAllOnce()
         return "Reclamos enviados"
     end)
-action(pages.Eventos, "Canjear codigo HUSS",
+action(pages.Admin, "Canjear codigo HUSS",
     "Codigo del juego: 100k de Cash si todavia no lo canjeas.", "CANJEAR",
     function()
         if callRemote("RedeemCode", "HUSS") then
