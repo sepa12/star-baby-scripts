@@ -3,11 +3,15 @@
 -- NO anunciar ni meter al hub hasta que Brandon lo pruebe y le guste.
 -- PlaceId 107192230357786 | universe 10774303559 | Chill Shark
 --
--- Investigacion otros scripts (2026-12-19, Soraness/Dendrite/
--- MultiHubPro/Arsenic/Alexandria): lo util de ESTE juego es
--- Auto Perfect Cast + collect/skip, Auto Train pull-ups + x2,
--- Equip Best Pen, Auto Sell extras, Auto Buy Rod/Bait,
--- Auto Upgrade Pen/Bar, Auto Hatch, Claim rewards/eventos.
+-- RECONSTRUIDO 2026-12-19 tras investigacion profunda del juego
+-- y de otros scripts (Soraness/Dendrite/MultiHubPro/Arsenic/
+-- Alexandria + guias del loop real). Sistemas reales del juego:
+-- Power (pull-ups) = distancia/bioma, cana = Luck, carnada se
+-- gasta por cast, corral = Cash/s pasivo, huevos->pets en nido,
+-- fusion 5 iguales, trails, index/aquarium, codigos, admin
+-- abuse semanal y eventos (Advent/Xmas/Pirate/Frozen/GhostSea).
+-- Paginas por sistema: Inicio/Pesca/Entrenamiento/Animales/
+-- Huevos/Mejoras/Recompensas/Admin/Eventos. Nada generico.
 -- SIN velocidad/salto/Jugador: Brandon dijo que no sirven aqui.
 -- SOLO lo verificado en script publico legible (ValueHat, el que
 -- estaba antes en el hub; solo referencia de nombres/argumentos,
@@ -51,6 +55,14 @@ local state = {
     autoTrain = false,
     autoSell = false,
     autoBuy = false,
+    autoCycle = false,
+    autoSecret = true,
+    autoPlaceEggs = false,
+    autoPets = false,
+    autoFusion = false,
+    autoTrail = false,
+    autoLock = false,
+    rareAlert = true,
 }
 local statusCallback = nil
 local function setStatusEarly(text)
@@ -260,7 +272,8 @@ local function clickGuiButtons(guiNames, words, maxClicks)
 end
 
 local CLAIM_GUIS = { "DailyGui", "OfflineGui", "GroupRewardsGui",
-    "GiftsGui", "PetIndexGui", "LeaveRewardGui" }
+    "GiftsGui", "PetIndexGui", "LeaveRewardGui", "GoalGui",
+    "MasteryGui", "PrestigeGui", "RelicsGui", "AdventGui" }
 local CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger" }
 
 local function claimRewardsOnce()
@@ -275,8 +288,9 @@ local function hatchOnce()
 end
 
 local EVENT_GUIS = { "AdventGui", "XmasGui", "XmasWorldGui",
-    "SnowBossGui", "PirateRaidGui", "FrozenGui",
-    "GhostSeaGui", "ClashDrops" }
+    "SnowBossGui", "PirateRaidGui", "PirateRaidTrackerGui",
+    "FrozenGui", "GhostSeaGui", "ClashDrops", "BubblesGui",
+    "RodTrialGui", "LegendSkinsGui", "HolidayReveal" }
 local EVENT_CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger",
     "open", "abrir" }
 
@@ -285,6 +299,21 @@ local function claimEventOnce()
     return clickGuiButtons(EVENT_GUIS, EVENT_CLAIM_WORDS, 3)
 end
 
+-- Codigos activos verificados 2026-12-18/19 (13). Remote real
+-- RedeemCode del diagnostico; cada codigo una vez por cuenta.
+local FISH_CODES = { "UPDATE6", "MEGAFISH", "KRAKEN", "UPDATE5",
+    "FROZEN", "LEGENDS", "Update4", "GhostSea", "Pirates",
+    "TREASURY", "ANOMALYSEA", "UPDATE3", "FISHFORANIMALS" }
+local function redeemAllCodes()
+    local sent = 0
+    for _, code in ipairs(FISH_CODES) do
+        if callRemote("RedeemCode", code) then sent = sent + 1 end
+        task.wait(0.6)
+    end
+    return "Codigos enviados: " .. sent .. " (Rainbow/Jackpot/Pearls)"
+end
+
+local sessionPerfect, sessionCatches = 0, 0
 local function visibleGuiSummary(guiNames, fallback)
     local seen = {}
     local parts = {}
@@ -544,7 +573,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 6 paginas: abre en Inicio. Menu con scroll.
-local navNames = { "Inicio", "Pesca", "Entrenamiento", "Animales", "Mejoras", "Admin", "Eventos" }
+local navNames = { "Inicio", "Pesca", "Entrenamiento", "Animales", "Huevos", "Mejoras", "Recompensas", "Admin", "Eventos" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -822,6 +851,21 @@ task.spawn(function()
     end
 end)
 
+local sessionDesc = cardDescription(card(pages.Inicio, "Sesion STAR BABY", "..."))
+task.spawn(function()
+    while gui.Parent do
+        if sessionDesc then
+            sessionDesc.Text = "Perfect casts: " .. sessionPerfect
+                .. "  |  Capturas saltadas: " .. sessionCatches
+        end
+        task.wait(2)
+    end
+end)
+
+action(pages.Inicio, "Canjear codigos",
+    "13 codigos activos: Rainbow Worms, Jackpot Bait y Neptune Pearls. Una vez por cuenta.",
+    "CANJEAR", redeemAllCodes)
+
 action(pages.Inicio, "Diagnostico",
     "Copia remotes y pantallas reales para ajustar el script.",
     "COPIAR", diagnostic)
@@ -968,6 +1012,7 @@ local function waitPerfectCast()
         end
         if center <= trigger and center >= greenTop - bar.size.Y * 0.06 then
             clickCenter()
+            sessionPerfect = sessionPerfect + 1
             setStatus("Perfect cast bro, en lo verde")
             -- Esperar a que la barra desaparezca: un solo toque.
             local goneDeadline = os.clock() + 3
@@ -991,6 +1036,7 @@ toggleCard(pages.Pesca, "Auto pescar perfecto",
         task.wait(1)
         while state.autoFish and gui.Parent do
             if skipCatchScreens() then
+                sessionCatches = sessionCatches + 1
                 task.wait(0.4)
             elseif findCastBar() then
                 waitPerfectCast()
@@ -1008,6 +1054,63 @@ toggleCard(pages.Pesca, "Auto pescar perfecto",
 
 
 
+toggleCard(pages.Pesca, "Secret / Lucky Cast automatico",
+    "Toca solo el minijuego Secret y salta la revelacion. Nunca compra con Robux.",
+    "autoSecret", function()
+        while state.autoSecret and gui.Parent do
+            clickGuiButtons({ "RainbowGui", "FishAgainGui",
+                "HatchGui" }, { "spin", "secret", "continue",
+                "continuar", "collect", "claim" }, 2)
+            task.wait(2)
+        end
+    end)
+
+toggleCard(pages.Pesca, "Ciclo pescar + entrenar",
+    "30s pescando perfecto y 30s en pull-ups, solo. Apaga Auto pescar/entrenar al usarlo.",
+    "autoCycle", function()
+        while state.autoCycle and gui.Parent do
+            state.autoFish = true
+            setStatus("Ciclo: pescando 30s")
+            task.wait(30)
+            state.autoFish = false
+            if not state.autoCycle then break end
+            setStatus("Ciclo: entrenando 30s")
+            local untilTrain = os.clock() + 30
+            while state.autoCycle and os.clock() < untilTrain do
+                callRemote("StartTraining")
+                callRemote("DoubleRep")
+                pcall(triggerX2)
+                task.wait(3)
+            end
+            callRemote("StopTraining")
+        end
+        state.autoFish = false
+    end)
+
+toggleCard(pages.Pesca, "Aviso de captura rara",
+    "Te avisa si sale Legendary, Mythic, Divine o Secret en pantalla.",
+    "rareAlert", function()
+        local last = ""
+        while state.rareAlert and gui.Parent do
+            local text = visibleGuiSummary({ "FishAgainGui",
+                "NotificationGui", "Toasts" }, "")
+            local low = text:lower()
+            if text ~= "" and text ~= last and (low:find("secret", 1, true)
+                or low:find("divine", 1, true)
+                or low:find("mythic", 1, true)
+                or low:find("legendary", 1, true)) then
+                setStatus("Captura rara: " .. text)
+                pcall(function()
+                    game:GetService("StarterGui"):SetCore(
+                        "SendNotification", { Title = "STAR BABY",
+                        Text = text, Duration = 6 })
+                end)
+            end
+            last = text
+            task.wait(2)
+        end
+    end)
+
 -- ---------- Animales ----------
 toggleCard(pages.Animales, "Equipar los mejores automatico",
     "Llena tu corral con tus animales mas fuertes, solo.",
@@ -1020,22 +1123,24 @@ toggleCard(pages.Animales, "Equipar los mejores automatico",
 
 
 
-toggleCard(pages.Animales, "Reclamar recompensas automatico",
-    "Reclama diaria, offline, grupo, regalos e index solo si el boton real esta visible.",
-    "autoClaim", function()
-        while state.autoClaim and gui.Parent do
-            pcall(claimRewardsOnce)
-            task.wait(10)
+toggleCard(pages.Animales, "Proteger raros automatico",
+    "Solo aprieta Lock/Favorite visible para que no se vendan tus raros.",
+    "autoLock", function()
+        while state.autoLock and gui.Parent do
+            clickGuiButtons({ "FavoriteGui", "InventoryGui" },
+                { "lock", "favorite", "favorito" }, 2)
+            task.wait(8)
         end
     end)
 
-toggleCard(pages.Animales, "Hatch huevos automatico",
-    "Solo aprieta Hatch visible en huevos/nido. No usa Insta ni Robux. Arranca OFF.",
-    "autoHatch", function()
-        while state.autoHatch and gui.Parent do
-            pcall(hatchOnce)
-            task.wait(5)
-        end
+toggleCard(pages.Animales, "Fusion automatica (5 iguales)",
+    "OFF: solo aprieta Fuse visible una vez y se apaga. Revisa antes que sean duplicados.",
+    "autoFusion", function()
+        local clicked = clickGuiButtons({ "FusionGui" },
+            { "fuse", "fusionar" }, 1)
+        setStatus(clicked > 0 and "Fusion enviada bro"
+            or "Abre la Fusion Machine primero")
+        state.autoFusion = false
     end)
 
 toggleCard(pages.Animales, "Vender extras automatico",
@@ -1048,6 +1153,51 @@ toggleCard(pages.Animales, "Vender extras automatico",
             task.wait(30)
         end
     end)
+
+-- ---------- Huevos y pets ----------
+toggleCard(pages.Huevos, "Poner huevos en nido automatico",
+    "Solo aprieta Place/Incubate visible en huevos/nido. Nunca Insta ni Robux.",
+    "autoPlaceEggs", function()
+        while state.autoPlaceEggs and gui.Parent do
+            clickGuiButtons({ "EggsGui", "EggGui", "NestHatchGui" },
+                { "place", "incubate", "poner", "incubar" }, 2)
+            task.wait(6)
+        end
+    end)
+
+toggleCard(pages.Huevos, "Hatch huevos automatico",
+    "Solo aprieta Hatch visible cuando el huevo esta listo. No usa Insta ni Robux.",
+    "autoHatch", function()
+        while state.autoHatch and gui.Parent do
+            pcall(hatchOnce)
+            task.wait(5)
+        end
+    end)
+
+toggleCard(pages.Huevos, "Equipar mejores pets automatico",
+    "Solo aprieta Equip Best visible de pets para stackear Luck/Cash.",
+    "autoPets", function()
+        while state.autoPets and gui.Parent do
+            clickGuiButtons({ "EggsGui", "PetIndexGui",
+                "InventoryGui" }, { "equip best", "best pets",
+                "mejores pets" }, 1)
+            task.wait(10)
+        end
+    end)
+
+-- ---------- Recompensas ----------
+toggleCard(pages.Recompensas, "Reclamar todo automatico",
+    "Diaria, offline, grupo, regalos, index, metas y prestigio: solo Claim visible.",
+    "autoClaim", function()
+        while state.autoClaim and gui.Parent do
+            pcall(claimRewardsOnce)
+            task.wait(10)
+        end
+    end)
+
+action(pages.Recompensas, "Canjear codigos",
+    "13 codigos activos verificados. Rainbow Worms, Jackpot Bait y Neptune Pearls.",
+    "CANJEAR", redeemAllCodes)
 
 -- ---------- Mejoras ----------
 toggleCard(pages.Mejoras, "Mejorar corral y barra automatico",
@@ -1076,6 +1226,16 @@ toggleCard(pages.Mejoras, "Comprar cana/carnada automatico",
     "autoBuy", function()
         while state.autoBuy and gui.Parent do
             clickGuiButtons({ "ShopGui" }, { "buy", "comprar" }, 2)
+            task.wait(15)
+        end
+    end)
+
+toggleCard(pages.Mejoras, "Trail automatico",
+    "OFF: equipa el mejor trail visible con Cash. Nunca Robux.",
+    "autoTrail", function()
+        while state.autoTrail and gui.Parent do
+            clickGuiButtons({ "TrailShopGui", "TrailsGui" },
+                { "equip best", "equip", "equipar" }, 1)
             task.wait(15)
         end
     end)
