@@ -15,10 +15,13 @@
 --   ReplicatedStorage.Remotes.BuyTier("Bar")   = mejorar barra
 --   PlayerGui.TrainingGui.Double               = boton x2 train
 --   Posicion de pesca (-121, 87, 39) + click   = pescar el mejor
--- Lo demas (vender, huevos, carnada, cana, reclamar) NO se llama
--- a ciegas: argumentos sin verificar podrian vender/perder
--- animales. Queda Diagnostico para copiar remotes/GUIs reales y
--- ajustar con la prueba de Brandon.
+-- Diagnostico de Brandon (2026-12-19) confirmo remotes/GUIs:
+-- Claim, Hatch, NestHatch, SellAll, AdminBanner, AutoAbuseNotify,
+-- Advent, Xmas, XmasSleigh y pantallas Daily/Offline/Gifts/Eggs.
+-- Como sus argumentos no estan verificados, reclamar/hatch se
+-- hace solo con botones reales visibles del juego. Vender NUNCA
+-- automatico ni a ciegas: solo manual con doble confirmacion y
+-- despues de FillPen. Admin/XmasSleigh no se llaman a ciegas.
 -- Mejoras automatico ON (como pidio Brandon en Huss: no pulsar
 -- cada vez). Auto pescar arranca OFF porque teleporta.
 
@@ -37,6 +40,10 @@ local state = {
     autoEquip = true,
     autoUpgrade = true,
     autoX2 = true,
+    autoClaim = true,
+    autoHatch = false,
+    adminAlert = true,
+    autoEventClaim = true,
     antiAfk = false,
     speedOn = false,
     jumpOn = false,
@@ -181,6 +188,136 @@ local function skipCatchScreens()
     return false
 end
 
+
+-- ---------- helpers seguros con botones reales ----------
+local function isShown(inst)
+    local cur = inst
+    while cur and cur ~= playerGui do
+        if cur:IsA("ScreenGui") and not cur.Enabled then return false end
+        if cur:IsA("GuiObject") and not cur.Visible then return false end
+        cur = cur.Parent
+    end
+    return cur == playerGui
+end
+
+local function guiText(inst)
+    local parts = {}
+    if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
+        if inst.Text and inst.Text ~= "" then parts[#parts + 1] = inst.Text end
+    end
+    return table.concat(parts, " ")
+end
+
+local function buttonHaystack(btn)
+    local parts = { btn.Name or "" }
+    local t = guiText(btn)
+    if t ~= "" then parts[#parts + 1] = t end
+    for _, desc in ipairs(btn:GetDescendants()) do
+        local dt = guiText(desc)
+        if dt ~= "" then parts[#parts + 1] = dt end
+        parts[#parts + 1] = desc.Name or ""
+    end
+    return table.concat(parts, " "):lower()
+end
+
+local BAD_BUTTON_WORDS = { "robux", "buy", "comprar", "sell", "vender",
+    "close", "cerrar", "insta", "instant", "skip", "saltar",
+    "trade", "gift to", "regalar", "delete", "borrar" }
+
+local function clickGuiButtons(guiNames, words, maxClicks)
+    local clicked = 0
+    for _, guiName in ipairs(guiNames) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj then
+            for _, desc in ipairs(guiObj:GetDescendants()) do
+                if desc:IsA("GuiButton") and isShown(desc) then
+                    local hay = buttonHaystack(desc)
+                    local bad = false
+                    for _, w in ipairs(BAD_BUTTON_WORDS) do
+                        if hay:find(w, 1, true) then bad = true break end
+                    end
+                    if not bad then
+                        for _, w in ipairs(words) do
+                            if hay:find(w, 1, true) then
+                                if fireButton(desc) then
+                                    clicked = clicked + 1
+                                    if clicked >= (maxClicks or 3) then
+                                        return clicked
+                                    end
+                                    task.wait(0.25)
+                                end
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return clicked
+end
+
+local CLAIM_GUIS = { "DailyGui", "OfflineGui", "GroupRewardsGui",
+    "GiftsGui", "PetIndexGui", "LeaveRewardGui" }
+local CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger" }
+
+local function claimRewardsOnce()
+    return clickGuiButtons(CLAIM_GUIS, CLAIM_WORDS, 4)
+end
+
+local HATCH_GUIS = { "HatchGui", "NestHatchGui", "EggsGui", "EggGui" }
+local HATCH_WORDS = { "hatch", "eclosionar", "open egg", "abrir huevo" }
+
+local function hatchOnce()
+    return clickGuiButtons(HATCH_GUIS, HATCH_WORDS, 2)
+end
+
+local EVENT_GUIS = { "AdventGui", "XmasGui", "XmasWorldGui",
+    "SnowBossGui", "PirateRaidGui", "FrozenGui",
+    "GhostSeaGui", "ClashDrops" }
+local EVENT_CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger",
+    "open", "abrir" }
+
+local function claimEventOnce()
+    -- PresentShopGui queda fuera: es tienda y no se toca.
+    return clickGuiButtons(EVENT_GUIS, EVENT_CLAIM_WORDS, 3)
+end
+
+local function visibleGuiSummary(guiNames, fallback)
+    local seen = {}
+    local parts = {}
+    for _, guiName in ipairs(guiNames) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj then
+            for _, desc in ipairs(guiObj:GetDescendants()) do
+                if (desc:IsA("TextLabel") or desc:IsA("TextButton"))
+                    and isShown(desc) then
+                    local t = tostring(desc.Text or ""):gsub("%s+", " ")
+                    if #t >= 3 and #t <= 90 and not seen[t] then
+                        seen[t] = true
+                        parts[#parts + 1] = t
+                        if #parts >= 3 then
+                            return table.concat(parts, " | ")
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return fallback
+end
+
+local function openGui(guiNames)
+    for _, guiName in ipairs(guiNames) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj and guiObj:IsA("ScreenGui") then
+            guiObj.Enabled = true
+            return guiName
+        end
+    end
+    return nil
+end
+
 local function diagnostic()
     local lines = { "STAR BABY Fish diagnostico" }
     local folder = ReplicatedStorage:FindFirstChild("Remotes")
@@ -193,6 +330,22 @@ local function diagnostic()
     lines[#lines + 1] = "PlayerGui:"
     for _, child in ipairs(playerGui:GetChildren()) do
         lines[#lines + 1] = "  " .. child.ClassName .. " " .. child.Name
+    end
+    lines[#lines + 1] = "Botones visibles utiles:"
+    local useful = { "DailyGui", "OfflineGui", "GiftsGui", "EggsGui",
+        "HatchGui", "NestHatchGui", "SellGui", "SellListGui",
+        "AdminBannerGui", "AutoAbuseNotify", "AdventGui", "XmasGui",
+        "XmasWorldGui" }
+    for _, guiName in ipairs(useful) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj then
+            for _, desc in ipairs(guiObj:GetDescendants()) do
+                if desc:IsA("GuiButton") and isShown(desc) then
+                    lines[#lines + 1] = "  " .. guiName .. " / "
+                        .. desc.Name .. " / " .. guiText(desc)
+                end
+            end
+        end
     end
     lines[#lines + 1] = "leaderstats: " .. leaderText({})
     local text = table.concat(lines, "\n")
@@ -365,7 +518,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 6 paginas: abre en Inicio. Menu con scroll.
-local navNames = { "Inicio", "Pesca", "Animales", "Mejoras", "Jugador" }
+local navNames = { "Inicio", "Pesca", "Animales", "Mejoras", "Admin", "Eventos", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -730,6 +883,68 @@ action(pages.Animales, "Equipar los mejores ahora",
         return "No se encontro el boton del juego"
     end)
 
+
+toggleCard(pages.Animales, "Reclamar recompensas automatico",
+    "Reclama diaria, offline, grupo, regalos e index solo si el boton real esta visible.",
+    "autoClaim", function()
+        while state.autoClaim and gui.Parent do
+            pcall(claimRewardsOnce)
+            task.wait(10)
+        end
+    end)
+
+action(pages.Animales, "Reclamar recompensas ahora",
+    "Busca botones Claim visibles. No compra ni vende nada.",
+    "RECLAMAR", function()
+        local n = claimRewardsOnce()
+        if n > 0 then return "Reclame " .. n .. " recompensa(s)" end
+        return "No hay recompensas visibles ahorita"
+    end)
+
+toggleCard(pages.Animales, "Hatch huevos automatico",
+    "Solo aprieta Hatch visible en huevos/nido. No usa Insta ni Robux. Arranca OFF.",
+    "autoHatch", function()
+        while state.autoHatch and gui.Parent do
+            pcall(hatchOnce)
+            task.wait(5)
+        end
+    end)
+
+action(pages.Animales, "Abrir huevos / nido",
+    "Abre la pantalla de huevos para revisar antes de hatch.",
+    "ABRIR", function()
+        local opened = openGui({ "EggsGui", "EggGui", "NestHatchGui", "HatchGui" })
+        if opened then return "Abri " .. opened end
+        return "No encontre la pantalla de huevos"
+    end)
+
+action(pages.Animales, "Abrir venta segura",
+    "Abre la venta del juego para que revises tu. No vende solo.",
+    "ABRIR", function()
+        local opened = openGui({ "SellListGui", "SellGui" })
+        if opened then return "Revisa bien antes de vender bro" end
+        return "No encontre la pantalla de venta"
+    end)
+
+local sellArmedUntil = 0
+action(pages.Animales, "Vender extras (doble toque)",
+    "Primero equipa tus mejores. Toca una vez para confirmar y otra para vender extras.",
+    "VENDER", function()
+        local now = os.clock()
+        if now > sellArmedUntil then
+            callRemote("FillPen")
+            sellArmedUntil = now + 6
+            return "Seguro bro? Toca VENDER otra vez en 6 segundos"
+        end
+        sellArmedUntil = 0
+        callRemote("FillPen")
+        task.wait(0.3)
+        if callRemote("SellAll") then
+            return "Extras vendidos, mejores equipados antes"
+        end
+        return "No se pudo vender, revisa la pantalla de venta"
+    end)
+
 -- ---------- Mejoras ----------
 toggleCard(pages.Mejoras, "Mejorar corral y barra automatico",
     "Compra la siguiente mejora cuando te alcanza, solo.",
@@ -749,6 +964,98 @@ toggleCard(pages.Mejoras, "x2 Entrenamiento automatico",
             pcall(triggerX2)
             task.wait(2)
         end
+    end)
+
+
+-- ---------- Admin ----------
+local adminDesc = cardDescription(card(pages.Admin, "Admin ahora", "..."))
+task.spawn(function()
+    local lastText = ""
+    while gui.Parent do
+        local text = visibleGuiSummary(
+            { "AdminBannerGui", "AutoAbuseNotify" },
+            "Ningun admin visible ahorita")
+        if adminDesc then adminDesc.Text = text end
+        if state.adminAlert and text ~= lastText
+            and text ~= "Ningun admin visible ahorita" then
+            setStatus("Admin: " .. text)
+            pcall(function()
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "STAR BABY",
+                    Text = text,
+                    Duration = 5,
+                })
+            end)
+        end
+        lastText = text
+        task.wait(2)
+    end
+end)
+
+toggleCard(pages.Admin, "Avisarme cuando haya admin",
+    "Te avisa si aparece el letrero de admin/auto abuse del juego.",
+    "adminAlert", nil)
+
+action(pages.Admin, "Reclamar recompensa de admin",
+    "Solo aprieta Claim visible en el letrero de admin. No llama el remote Admin.",
+    "RECLAMAR", function()
+        local n = clickGuiButtons(
+            { "AdminBannerGui", "AutoAbuseNotify" }, CLAIM_WORDS, 2)
+        if n > 0 then return "Reclame la recompensa de admin" end
+        return "No hay recompensa de admin visible"
+    end)
+
+action(pages.Admin, "Ver letrero de admin",
+    "Abre el aviso de admin si el juego ya lo tiene cargado.",
+    "VER", function()
+        local opened = openGui({ "AdminBannerGui", "AutoAbuseNotify" })
+        if opened then return "Abri " .. opened end
+        return "No hay letrero de admin ahorita"
+    end)
+
+-- ---------- Eventos ----------
+local eventDesc = cardDescription(card(pages.Eventos, "Evento ahora", "..."))
+task.spawn(function()
+    while gui.Parent do
+        if eventDesc then
+            eventDesc.Text = visibleGuiSummary(EVENT_GUIS,
+                "Ningun evento visible ahorita")
+        end
+        task.wait(3)
+    end
+end)
+
+toggleCard(pages.Eventos, "Reclamar evento automatico",
+    "Advent/Navidad y eventos: solo Claim/Open visible, nunca comprar con Robux.",
+    "autoEventClaim", function()
+        while state.autoEventClaim and gui.Parent do
+            pcall(claimEventOnce)
+            task.wait(10)
+        end
+    end)
+
+action(pages.Eventos, "Reclamar evento ahora",
+    "Busca Claim/Open visible del evento. No compra regalos.",
+    "RECLAMAR", function()
+        local n = claimEventOnce()
+        if n > 0 then return "Reclame " .. n .. " del evento" end
+        return "No hay nada del evento para reclamar"
+    end)
+
+action(pages.Eventos, "Abrir evento / Navidad",
+    "Abre Advent o Navidad si el juego ya lo tiene cargado.",
+    "ABRIR", function()
+        local opened = openGui({ "AdventGui", "XmasGui", "XmasWorldGui" })
+        if opened then return "Abri " .. opened end
+        return "No encontre pantalla de evento"
+    end)
+
+action(pages.Eventos, "Trineo de Navidad",
+    "Abre Navidad para revisar el trineo. No lo llama a ciegas para no gastar nada.",
+    "ABRIR", function()
+        local opened = openGui({ "XmasGui", "XmasWorldGui" })
+        if opened then return "Revisa el trineo ahi bro" end
+        return "No esta cargado el evento de Navidad"
     end)
 
 -- ---------- Jugador ----------
