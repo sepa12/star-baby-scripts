@@ -20,7 +20,11 @@
 -- SIN BOTS (orden Brandon 2026-12-19: 'quitabas todos los
 -- botes, solamente dejas lo del eventos, lo del admin etc'):
 -- fuera AUTO FARM, Auto Robar, Auto Huss, Auto Ganar, zona
--- automatica y los autos de Admin/Mejoras. Queda manual:
+-- automatica y los autos de Admin. Queda manual, salvo
+-- Mejoras (orden Brandon 2026-12-19 9:23 PM: equipar/mejorar
+-- automatico, no pulsar cada vez): toggles ON/OFF que arrancan
+-- en ON, auto-equipar lo mejor y auto-mejorar cancha/corral
+-- cuando alcance el Cash:
 -- lista de huevos con ROBAR (una vez: va, gana la pelea con
 -- BattleTap fuerte, agarra el animal y se para; Brandon lo
 -- lleva a su base el mismo),
@@ -114,6 +118,8 @@ local state = {
     eventEsp = false,
     speedOn = false,
     jumpOn = false,
+    autoEquip = true,
+    autoUpgrade = true,
     antiAfk = false,
     speed = 32,
     jump = 75,
@@ -2025,19 +2031,77 @@ action(pages.Admin, "Canjear codigo HUSS",
         return "No encontre donde canjear el codigo"
     end)
 
--- ---------- Mejoras (manual, sin bots) ----------
-action(pages.Mejoras, "Equipar lo mejor",
-    "Pone tus mejores mascotas de una vez.", "EQUIPAR",
-    function()
-        if callRemote("EquipBest") then return "Mejores mascotas equipadas" end
-        return "No pude equipar lo mejor"
+-- ---------- Mejoras (automatico, toggles ON/OFF) ----------
+-- Brandon (2026-12-19 9:23 PM): "tiene que ser como automatico,
+-- no cada vez pulsar equipar o mejorar". Arrancan en ON solos;
+-- el boton solo es para apagar/encender cuando el quiera.
+local function toggleCard(heading, desc, key, loopFn)
+    local btn
+    local function paint()
+        btn.Text = state[key] and "ON" or "OFF"
+        btn.BackgroundColor3 = state[key]
+            and Color3.fromRGB(255, 255, 255)
+            or Color3.fromRGB(35, 35, 40)
+        btn.TextColor3 = state[key]
+            and Color3.fromRGB(0, 0, 0)
+            or Color3.fromRGB(255, 255, 255)
+    end
+    btn = action(pages.Mejoras, heading, desc,
+        state[key] and "ON" or "OFF", function()
+            state[key] = not state[key]
+            paint()
+            if state[key] then startLoop(key, loopFn) end
+            return heading .. (state[key] and " activado" or " apagado")
+        end)
+    paint()
+    if state[key] then startLoop(key, loopFn) end
+end
+
+-- Auto-equipar: EquipBest cada 5 segundos, sin pulsar nada.
+toggleCard("Equipar lo mejor automatico",
+    "Solo pone tus mejores mascotas. Toca para apagar/encender.",
+    "autoEquip", function()
+        while gui.Parent and state.autoEquip do
+            callRemote("EquipBest")
+            task.wait(5)
+        end
     end)
-action(pages.Mejoras, "Mejorar cancha y corral",
-    "Compra una mejora de cancha y una de corral.", "MEJORAR",
-    function()
-        callRemote("SignBuy", "Court")
-        callRemote("SignBuy", "Pen")
-        return "Mejoras enviadas (si tienes Cash)"
+
+-- Auto-mejorar: intenta cancha y corral solo; el servidor solo
+-- compra si alcanza el Cash. Si una compra baja el Cash, sigue
+-- seguido (todavia alcanza); si no compro nada, espera mas y
+-- reintenta cuando entre Cash nuevo, sin spamear el remote.
+toggleCard("Mejorar cancha y corral automatico",
+    "Solo compra las mejoras cuando te alcanza el Cash. Toca para apagar/encender.",
+    "autoUpgrade", function()
+        local waitTime = 2
+        while gui.Parent and state.autoUpgrade do
+            local before = leaderNumber("Cash")
+            if before > 0 then
+                callRemote("SignBuy", "Court")
+                task.wait(0.3)
+                if not state.autoUpgrade then break end
+                callRemote("SignBuy", "Pen")
+                task.wait(0.7)
+                if leaderNumber("Cash") < before then
+                    waitTime = 1
+                else
+                    waitTime = math.min(waitTime * 2, 15)
+                end
+            else
+                waitTime = 5
+            end
+            local waited = 0
+            while gui.Parent and state.autoUpgrade
+                and waited < waitTime do
+                task.wait(0.5)
+                waited = waited + 0.5
+                -- Entro Cash nuevo: reintenta de una vez.
+                if waited >= 2 and leaderNumber("Cash") > before then
+                    break
+                end
+            end
+        end
     end)
 action(pages.Mejoras, "Bonus x2 de la cancha",
     "Activa el boton X2 si esta en la cancha.", "ACTIVAR",
