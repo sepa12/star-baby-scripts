@@ -3,10 +3,12 @@
 -- NO anunciar ni meter al hub hasta que Brandon lo pruebe y le guste.
 -- PlaceId 107192230357786 | universe 10774303559 | Chill Shark
 --
--- Investigacion otros scripts (2026-12-19): Soraness, ReefHub,
--- Lenzue, Dendrite, COMBO_WICK anuncian Auto Fish/Perfect Cast,
--- Auto Train + x2, Equip Best Pen, Auto Sell, Auto Buy Rod/Bait,
--- Auto Upgrade Pen/Bar, Auto Hatch Eggs, Claim rewards, Anti-AFK.
+-- Investigacion otros scripts (2026-12-19, Soraness/Dendrite/
+-- MultiHubPro/Arsenic/Alexandria): lo util de ESTE juego es
+-- Auto Perfect Cast + collect/skip, Auto Train pull-ups + x2,
+-- Equip Best Pen, Auto Sell extras, Auto Buy Rod/Bait,
+-- Auto Upgrade Pen/Bar, Auto Hatch, Claim rewards/eventos.
+-- SIN velocidad/salto/Jugador: Brandon dijo que no sirven aqui.
 -- SOLO lo verificado en script publico legible (ValueHat, el que
 -- estaba antes en el hub; solo referencia de nombres/argumentos,
 -- implementacion propia):
@@ -45,11 +47,10 @@ local state = {
     autoHatch = false,
     adminAlert = true,
     autoEventClaim = true,
-    antiAfk = false,
-    speedOn = false,
-    jumpOn = false,
-    speed = 32,
-    jump = 75,
+    antiAfk = true,
+    autoTrain = false,
+    autoSell = false,
+    autoBuy = false,
 }
 local statusCallback = nil
 local function setStatusEarly(text)
@@ -543,7 +544,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 6 paginas: abre en Inicio. Menu con scroll.
-local navNames = { "Inicio", "Pesca", "Animales", "Mejoras", "Admin", "Eventos", "Jugador" }
+local navNames = { "Inicio", "Pesca", "Entrenamiento", "Animales", "Mejoras", "Admin", "Eventos" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1028,14 +1029,6 @@ toggleCard(pages.Animales, "Reclamar recompensas automatico",
         end
     end)
 
-action(pages.Animales, "Reclamar recompensas ahora",
-    "Busca botones Claim visibles. No compra ni vende nada.",
-    "RECLAMAR", function()
-        local n = claimRewardsOnce()
-        if n > 0 then return "Reclame " .. n .. " recompensa(s)" end
-        return "No hay recompensas visibles ahorita"
-    end)
-
 toggleCard(pages.Animales, "Hatch huevos automatico",
     "Solo aprieta Hatch visible en huevos/nido. No usa Insta ni Robux. Arranca OFF.",
     "autoHatch", function()
@@ -1045,39 +1038,15 @@ toggleCard(pages.Animales, "Hatch huevos automatico",
         end
     end)
 
-action(pages.Animales, "Abrir huevos / nido",
-    "Abre la pantalla de huevos para revisar antes de hatch.",
-    "ABRIR", function()
-        local opened = openGui({ "EggsGui", "EggGui", "NestHatchGui", "HatchGui" })
-        if opened then return "Abri " .. opened end
-        return "No encontre la pantalla de huevos"
-    end)
-
-action(pages.Animales, "Abrir venta segura",
-    "Abre la venta del juego para que revises tu. No vende solo.",
-    "ABRIR", function()
-        local opened = openGui({ "SellListGui", "SellGui" })
-        if opened then return "Revisa bien antes de vender bro" end
-        return "No encontre la pantalla de venta"
-    end)
-
-local sellArmedUntil = 0
-action(pages.Animales, "Vender extras (doble toque)",
-    "Primero equipa tus mejores. Toca una vez para confirmar y otra para vender extras.",
-    "VENDER", function()
-        local now = os.clock()
-        if now > sellArmedUntil then
+toggleCard(pages.Animales, "Vender extras automatico",
+    "OFF: si lo enciendes, equipa tus mejores y vende los extras solo. Los del corral quedan.",
+    "autoSell", function()
+        while state.autoSell and gui.Parent do
             callRemote("FillPen")
-            sellArmedUntil = now + 6
-            return "Seguro bro? Toca VENDER otra vez en 6 segundos"
+            task.wait(1)
+            if state.autoSell then callRemote("SellAll") end
+            task.wait(30)
         end
-        sellArmedUntil = 0
-        callRemote("FillPen")
-        task.wait(0.3)
-        if callRemote("SellAll") then
-            return "Extras vendidos, mejores equipados antes"
-        end
-        return "No se pudo vender, revisa la pantalla de venta"
     end)
 
 -- ---------- Mejoras ----------
@@ -1101,6 +1070,15 @@ toggleCard(pages.Mejoras, "x2 Entrenamiento automatico",
         end
     end)
 
+
+toggleCard(pages.Mejoras, "Comprar cana/carnada automatico",
+    "OFF: compra con Cash la siguiente cana/carnada si el boton real esta visible. Nunca Robux.",
+    "autoBuy", function()
+        while state.autoBuy and gui.Parent do
+            clickGuiButtons({ "ShopGui" }, { "buy", "comprar" }, 2)
+            task.wait(15)
+        end
+    end)
 
 -- ---------- Admin ----------
 local adminDesc = cardDescription(card(pages.Admin, "Admin ahora", "..."))
@@ -1131,23 +1109,6 @@ toggleCard(pages.Admin, "Avisarme cuando haya admin",
     "Te avisa si aparece el letrero de admin/auto abuse del juego.",
     "adminAlert", nil)
 
-action(pages.Admin, "Reclamar recompensa de admin",
-    "Solo aprieta Claim visible en el letrero de admin. No llama el remote Admin.",
-    "RECLAMAR", function()
-        local n = clickGuiButtons(
-            { "AdminBannerGui", "AutoAbuseNotify" }, CLAIM_WORDS, 2)
-        if n > 0 then return "Reclame la recompensa de admin" end
-        return "No hay recompensa de admin visible"
-    end)
-
-action(pages.Admin, "Ver letrero de admin",
-    "Abre el aviso de admin si el juego ya lo tiene cargado.",
-    "VER", function()
-        local opened = openGui({ "AdminBannerGui", "AutoAbuseNotify" })
-        if opened then return "Abri " .. opened end
-        return "No hay letrero de admin ahorita"
-    end)
-
 -- ---------- Eventos ----------
 local eventDesc = cardDescription(card(pages.Eventos, "Evento ahora", "..."))
 task.spawn(function()
@@ -1169,97 +1130,21 @@ toggleCard(pages.Eventos, "Reclamar evento automatico",
         end
     end)
 
-action(pages.Eventos, "Reclamar evento ahora",
-    "Busca Claim/Open visible del evento. No compra regalos.",
-    "RECLAMAR", function()
-        local n = claimEventOnce()
-        if n > 0 then return "Reclame " .. n .. " del evento" end
-        return "No hay nada del evento para reclamar"
-    end)
-
-action(pages.Eventos, "Abrir evento / Navidad",
-    "Abre Advent o Navidad si el juego ya lo tiene cargado.",
-    "ABRIR", function()
-        local opened = openGui({ "AdventGui", "XmasGui", "XmasWorldGui" })
-        if opened then return "Abri " .. opened end
-        return "No encontre pantalla de evento"
-    end)
-
-action(pages.Eventos, "Trineo de Navidad",
-    "Abre Navidad para revisar el trineo. No lo llama a ciegas para no gastar nada.",
-    "ABRIR", function()
-        local opened = openGui({ "XmasGui", "XmasWorldGui" })
-        if opened then return "Revisa el trineo ahi bro" end
-        return "No esta cargado el evento de Navidad"
-    end)
-
--- ---------- Jugador ----------
-local function applyMovement()
-    local _, hum = characterParts()
-    if not hum then return end
-    hum.WalkSpeed = state.speedOn and state.speed or 16
-    hum.JumpPower = state.jumpOn and state.jump or 50
-end
-
-local function stepperCard(heading, desc, key, onKey, minV, maxV, step)
-    local frame = card(pages.Jugador, heading, desc)
-    local valueLbl = label(frame, tostring(state[key]), 14, true)
-    valueLbl.AnchorPoint = Vector2.new(1, 0.5)
-    valueLbl.Position = UDim2.new(1, -10, 0.5, 0)
-    valueLbl.Size = UDim2.new(0, 40, 0, 20)
-    valueLbl.TextXAlignment = Enum.TextXAlignment.Center
-    local function smallBtn(text, xOff, fn)
-        local b = mk("TextButton", frame, {
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, xOff, 0.5, 0),
-            Size = UDim2.new(0, 32, 0, 32),
-            BackgroundColor3 = Color3.fromRGB(45, 45, 50),
-            Font = Enum.Font.GothamBold,
-            Text = text,
-            TextSize = 14,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            BorderSizePixel = 0,
-        })
-        corner(b, 9)
-        b.MouseButton1Click:Connect(fn)
-    end
-    smallBtn("+", -52, function()
-        state[key] = math.min(maxV, state[key] + step)
-        valueLbl.Text = tostring(state[key])
-        if state[onKey] then applyMovement() end
-    end)
-    smallBtn("-", -90, function()
-        state[key] = math.max(minV, state[key] - step)
-        valueLbl.Text = tostring(state[key])
-        if state[onKey] then applyMovement() end
-    end)
-end
-
-toggleCard(pages.Jugador, "Aplicar velocidad",
-    "Corre mas rapido con el valor de abajo. El juego puede regresarla.",
-    "speedOn", function()
-        while state.speedOn and gui.Parent do
-            applyMovement()
-            task.wait(1)
+-- ---------- Entrenamiento (pull-ups = Power) ----------
+toggleCard(pages.Entrenamiento, "Auto entrenar (pull-ups)",
+    "Entrena solo en tu barra para subir Power, con x2 activo. Apagalo para pescar.",
+    "autoTrain", function()
+        while state.autoTrain and gui.Parent do
+            callRemote("StartTraining")
+            callRemote("DoubleRep")
+            pcall(triggerX2)
+            task.wait(3)
         end
-        applyMovement()
+        callRemote("StopTraining")
     end)
-stepperCard("Valor de velocidad", "Normal del juego: 16.",
-    "speed", "speedOn", 16, 200, 4)
-toggleCard(pages.Jugador, "Aplicar salto",
-    "Salta mas alto con el valor de abajo (normal: 50).",
-    "jumpOn", function()
-        while state.jumpOn and gui.Parent do
-            applyMovement()
-            task.wait(1)
-        end
-        applyMovement()
-    end)
-stepperCard("Valor de salto", "Normal del juego: 50.",
-    "jump", "jumpOn", 50, 300, 10)
 
-toggleCard(pages.Jugador, "Anti-AFK",
-    "Que no te saque el juego mientras pescas solo.",
+toggleCard(pages.Entrenamiento, "Anti-AFK",
+    "Que no te saque el juego mientras pescas o entrenas solo.",
     "antiAfk", function()
         while state.antiAfk and gui.Parent do
             pcall(function()
