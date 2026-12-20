@@ -1740,7 +1740,7 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- expone el requisito, no se inventa: se muestra con
 -- "requisito no se ve" y boton blanco normal.
 action(pages.Huevos, "Huevos que puedes robar",
-    "Solo los que te alcanza tu Huss, con su boton ROBAR.",
+    "Los mejores arriba, solo los que te alcanza tu Huss.",
     "ACTUALIZAR", function()
         if refreshEggList then refreshEggList(true) end
         return "Lista de huevos actualizada"
@@ -1777,11 +1777,28 @@ refreshEggList = function(force)
             }
         end
     end
+    -- Brandon (2026-12-19): "pon los mejores arriba". Orden:
+    -- mayor valor primero, luego mayor rareza, luego el que
+    -- ocupa mas Huss (suele ser el mejor de su zona) y zona
+    -- mas alta. Sin valor expuesto no se inventa: manda la
+    -- rareza y el requisito de Huss reales del letrero.
+    local rarityRank = {
+        common = 1, uncommon = 2, rare = 3, ["super rare"] = 4,
+        ["ultra rare"] = 5, epic = 6, legendary = 7, mythic = 8,
+        exotic = 9, limited = 10, godly = 11, divine = 12,
+        celestial = 13, secret = 14,
+    }
+    local function rankOf(entry)
+        return rarityRank[tostring(entry.rarity or ""):lower()] or 0
+    end
     table.sort(entries, function(a, b)
-        if a.zone ~= b.zone then return a.zone < b.zone end
-        local ra = a.speedReq or a.hussReq or 0
-        local rb = b.speedReq or b.hussReq or 0
-        if ra ~= rb then return ra < rb end
+        local va, vb = a.value or 0, b.value or 0
+        if va ~= vb then return va > vb end
+        local ra, rb = rankOf(a), rankOf(b)
+        if ra ~= rb then return ra > rb end
+        local ha, hb = a.hussReq or 0, b.hussReq or 0
+        if ha ~= hb then return ha > hb end
+        if a.zone ~= b.zone then return a.zone > b.zone end
         return a.name < b.name
     end)
     -- Solo los que SI puede robar: se esconden los que ocupan
@@ -1803,6 +1820,8 @@ refreshEggList = function(force)
     for _, entry in ipairs(entries) do
         ids[#ids + 1] = tostring(entry.model) .. ":"
             .. entry.name .. ":" .. tostring(entry.hussReq)
+            .. ":" .. tostring(entry.value)
+            .. ":" .. tostring(entry.rarity)
     end
     local signature = table.concat(ids, ",")
         .. "|" .. math.floor(myHuss)
@@ -1906,7 +1925,7 @@ refreshEggList = function(force)
             Color3.fromRGB(255, 255, 255))
         price.Position = UDim2.new(0, 74, 0, 26)
         price.Size = UDim2.new(1, -174, 0, 18)
-        local reqText = "Zone" .. entry.zone
+        local reqText = "#" .. i .. "  |  Zone" .. entry.zone
         if entry.hussReq then
             reqText = reqText .. "  |  " .. formatReq(entry.hussReq) .. " Huss"
         end
