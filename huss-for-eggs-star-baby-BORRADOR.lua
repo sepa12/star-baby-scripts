@@ -22,7 +22,8 @@
 -- fuera AUTO FARM, Auto Robar, Auto Huss, Auto Ganar, zona
 -- automatica y los autos de Admin/Mejoras. Queda manual:
 -- lista de huevos con ROBAR (una vez: va, gana la pelea con
--- BattleTap fuerte, lo lleva al corral y equipa lo mejor),
+-- BattleTap fuerte, agarra el animal y se para; Brandon lo
+-- lleva a su base el mismo),
 -- eventos/admin, mejoras y jugador basico. PlaceEgg/OpenEgg/
 -- PlacePet NO se llaman:
 -- existen en el diagnostico pero sus argumentos no estan
@@ -90,6 +91,11 @@
 -- desaparece tras el disparo, altura del personaje sin
 -- cambiar (nada de flotar), y al agarrarlo se suelta el pin
 -- y teleporta a la base de una, sin volver a tocar el Take.
+-- Correccion Brandon 2026-12-19 9:07 PM: 'ya voy hacer yo
+-- lo de llevarlo a la base'. ROBAR ahora SOLO va al huevo,
+-- gana la pelea, espera y agarra el animal con el Take, y
+-- AHI SE PARA: sin caminar rapido, sin teleport a la base,
+-- sin entrega automatica. Brandon lo lleva el mismo.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -652,7 +658,8 @@ end
 -- ROBAR un huevo especifico de la lista (boton ROBAR por huevo):
 -- se para junto al prompt real, lo mantiene presionado y
 -- reintenta hasta que BattleStart confirme, gana la pelea con
--- BattleTap, lo lleva al corral y equipa lo mejor, una vez.
+-- BattleTap, espera y agarra el animal con el Take, y AHI SE
+-- PARA. Brandon lo lleva a su base el mismo (2026-12-19).
 local stealingOne = false
 local function stealSpecificEgg(model, zoneN)
     if stealingOne then
@@ -673,10 +680,6 @@ local function stealSpecificEgg(model, zoneN)
                 setCycleStatus("No pude ir por ese huevo")
                 return
             end
-            local fallback = root.CFrame
-            -- Base buscada ANTES de robar: al agarrar el animal
-            -- no se pierde tiempo escaneando el mapa.
-            local baseCF = ownBaseCFrame(fallback)
             local eggName = eggDisplayName(model)
             local prompts = eggPrompts(model)
             local promptPos = prompts[1]
@@ -694,8 +697,7 @@ local function stealSpecificEgg(model, zoneN)
                 + Vector3.new(0, standY - promptPos.Y, 0)
             local dest = CFrame.lookAt(destPos,
                 Vector3.new(cf.Position.X, destPos.Y, cf.Position.Z))
-            local battleStarted, battleEnded, delivered =
-                false, false, false
+            local battleStarted, battleEnded = false, false
             local function listen(name, fn)
                 local r = remote(name)
                 if r and r:IsA("RemoteEvent") then
@@ -704,7 +706,6 @@ local function stealSpecificEgg(model, zoneN)
             end
             listen("BattleStart", function() battleStarted = true end)
             listen("BattleEnd", function() battleEnded = true end)
-            listen("Delivered", function() delivered = true end)
             setCycleStatus("Robando " .. eggName
                 .. " (Zone" .. zoneN .. ")...")
             teleport(dest)
@@ -970,97 +971,12 @@ local function stealSpecificEgg(model, zoneN)
                 return
             end
             hold:Disconnect()
-            setCycleStatus("Ya lo agarraste, caminando rapido "
-                .. "a tu base con " .. eggName .. "...")
-            -- Brandon: teleport soltaba/no agarraba. Ahora CAMINA
-            -- rapido a la base con el animal cargado: WalkSpeed
-            -- alto temporal + Pathfinding/MoveTo, sin teleport.
-            local _, humW, rootW = characterParts()
-            local prevSpeed = humW and humW.WalkSpeed or 16
-            if humW then
-                humW.WalkSpeed = 100
-                humW.AutoRotate = true
-            end
-            local function walkTo(pos, timeout)
-                local t0 = os.clock()
-                while os.clock() - t0 < timeout and not delivered do
-                    local _, hum2, root2 = characterParts()
-                    if not hum2 or not root2 then break end
-                    hum2.WalkSpeed = 100
-                    local flat = Vector3.new(pos.X - root2.Position.X,
-                        0, pos.Z - root2.Position.Z)
-                    if flat.Magnitude <= 6 then return true end
-                    hum2:MoveTo(Vector3.new(pos.X,
-                        root2.Position.Y, pos.Z))
-                    task.wait(0.4)
-                end
-                local _, _, root3 = characterParts()
-                return root3 and (Vector3.new(
-                    pos.X - root3.Position.X, 0,
-                    pos.Z - root3.Position.Z).Magnitude <= 10)
-            end
-            local walked = false
-            local okPath, path = pcall(function()
-                local pf = game:GetService("PathfindingService")
-                local pathObj = pf:CreatePath({
-                    AgentRadius = 2, AgentHeight = 5,
-                    AgentCanJump = true,
-                })
-                local _, _, r0 = characterParts()
-                pathObj:ComputeAsync(r0.Position, baseCF.Position)
-                return pathObj
-            end)
-            if okPath and path and path.Status == Enum.PathStatus.Success then
-                for _, wp in ipairs(path:GetWaypoints()) do
-                    if delivered then break end
-                    local _, hum3 = characterParts()
-                    if wp.Action == Enum.PathWaypointAction.Jump
-                        and hum3 then
-                        hum3.Jump = true
-                    end
-                    walkTo(wp.Position, 4)
-                end
-                walked = walkTo(baseCF.Position, 5)
-            else
-                local _, _, r1 = characterParts()
-                local dist = r1 and (baseCF.Position
-                    - r1.Position).Magnitude or 300
-                walked = walkTo(baseCF.Position,
-                    math.clamp(dist / 60 + 5, 8, 40))
-            end
-            local _, humR = characterParts()
-            if humR then
-                humR.WalkSpeed = state.speedOn and state.speed
-                    or prevSpeed
-                humR:Move(Vector3.zero)
-            end
-            if not walked and not delivered then
-                setCycleStatus("Casi en tu base con " .. eggName
-                    .. ", sigue caminando a tu corral")
-            end
-            -- La entrega suele ser sola al entrar a la base:
-            -- esperar poquito y solo si no llega, prompts cercanos.
-            local waitStart = os.clock()
-            while os.clock() - waitStart < 0.6 and not delivered do
-                task.wait()
-            end
-            for _ = 1, 3 do
-                if delivered then break end
-                triggerBasePrompts(14, function()
-                    return delivered
-                end)
-                local t4 = os.clock()
-                while os.clock() - t4 < 0.75 and not delivered do
-                    task.wait()
-                end
-            end
-            callRemote("EquipBest")
-            if delivered then
-                setCycleStatus(eggName .. " entregado en tu base")
-            else
-                setCycleStatus("Ya estas en tu base con " .. eggName
-                    .. ", entregalo en tu corral")
-            end
+            -- Brandon lo lleva el mismo: aqui se para el script.
+            -- Sin caminar, sin teleport, sin tocar el Take otra
+            -- vez (eso lo soltaba) y sin cambiar su WalkSpeed.
+            setCycleStatus("Ya lo agarraste bro, llevalo tu "
+                .. "a tu base con " .. eggName)
+            return
         end)
         for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
         stealingOne = false
@@ -1722,7 +1638,7 @@ local gName = label(gamePhoto, "Huss For Eggs", 16, true)
 gName.Position = UDim2.new(0, 94, 0, 12)
 gName.Size = UDim2.new(1, -106, 0, 22)
 local gDesc = label(gamePhoto,
-    "Roba huevos, gana la pelea y regresa a tu base.",
+    "Roba huevos, gana la pelea y agarra el animal. Tu lo llevas a tu base.",
     12, false, Color3.fromRGB(200, 200, 200))
 gDesc.Position = UDim2.new(0, 94, 0, 38)
 gDesc.Size = UDim2.new(1, -106, 0, 40)
