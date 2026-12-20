@@ -78,6 +78,44 @@ local function callRemote(name, ...)
     end)
 end
 
+local function invokeRemote(name, ...)
+    local folder = ReplicatedStorage:FindFirstChild("Remotes")
+    local r = folder and folder:FindFirstChild(name)
+    if not r then return false, nil end
+    local args = { ... }
+    local ok, res = pcall(function()
+        if r:IsA("RemoteFunction") then
+            return r:InvokeServer(table.unpack(args))
+        end
+        r:FireServer(table.unpack(args))
+        return true
+    end)
+    return ok, res
+end
+
+-- Aprende el argumento EXACTO que el juego manda al dar
+-- perfecto (CastBegin/CastEnd/Cast/ClaimCatch/PlayerCast),
+-- para repetirlo sin tocar la barra. Solo observa.
+local learnedCast = {}
+local sendingRemote = false
+pcall(function()
+    if type(hookmetamethod) ~= "function"
+        or type(getnamecallmethod) ~= "function" then return end
+    local watched = { CastBegin = true, CastEnd = true,
+        Cast = true, ClaimCatch = true, PlayerCast = true }
+    local oldNamecall
+    oldNamecall = hookmetamethod(game, "__namecall",
+        function(self, ...)
+            local method = getnamecallmethod()
+            if not sendingRemote and watched[self.Name]
+                and (method == "InvokeServer"
+                    or method == "FireServer") then
+                learnedCast[self.Name] = { ... }
+            end
+            return oldNamecall(self, ...)
+        end)
+end)
+
 local function leaderText()
     local stats = LocalPlayer:FindFirstChild("leaderstats")
     if stats then
@@ -352,6 +390,15 @@ local function diagnostic()
             end
         end
     end
+    lines[#lines + 1] = "Cast aprendido:"
+    for name, args in pairs(learnedCast) do
+        local parts = {}
+        for i, a in ipairs(args) do
+            parts[i] = type(a) .. "=" .. tostring(a)
+        end
+        lines[#lines + 1] = "  " .. name .. "("
+            .. table.concat(parts, ", ") .. ")"
+    end
     lines[#lines + 1] = "leaderstats: " .. leaderText()
     local text = table.concat(lines, "\n")
     print(text)
@@ -600,6 +647,86 @@ local function equipRod()
     end
 end
 
+-- ---------- cast por remotes (sin tap en la barra) ----------
+-- Otros scripts (Reef/Tora "Instant Cast", Arsenic/Soraness
+-- "Perfect Cast") no tocan la barra: mandan el cast directo.
+-- Remotes reales del diagnostico de Brandon: CastBegin (RF),
+-- CastEnd (RE), Cast (RF), ClaimCatch (RF), PlayerCast (RE).
+local castVariant = 0
+local function sendRemote(name, ...)
+    sendingRemote = true
+    local ok, res = invokeRemote(name, ...)
+    sendingRemote = false
+    return ok, res
+end
+
+local function barGone()
+    castCache = nil
+    return readCast() == nil
+end
+
+-- Termina un cast ya empezado mandando perfecto (1 = arriba).
+local function remoteFinish()
+    if learnedCast.CastEnd then
+        sendRemote("CastEnd", table.unpack(learnedCast.CastEnd))
+        task.wait(0.3)
+        if barGone() then return true end
+    end
+    if learnedCast.Cast then
+        sendRemote("Cast", table.unpack(learnedCast.Cast))
+        task.wait(0.3)
+        if barGone() then return true end
+    end
+    sendRemote("CastEnd", 1)
+    task.wait(0.3)
+    if barGone() then return true end
+    sendRemote("Cast", 1)
+    task.wait(0.3)
+    if barGone() then return true end
+    sendRemote("Cast", 1, true)
+    task.wait(0.3)
+    return barGone()
+end
+
+-- Cast completo por remotes. Rota variantes hasta que una
+-- jale; el status dice cual, para ajustar con su prueba.
+local function remoteCast()
+    castVariant = castVariant + 1
+    local v = ((castVariant - 1) % 4) + 1
+    if v == 1 then
+        sendRemote("CastBegin")
+        task.wait(0.25)
+        if readCast() then
+            task.wait(0.7)
+            if remoteFinish() then
+                sendRemote("ClaimCatch")
+                return true
+            end
+            return false
+        end
+        sendRemote("Cast", 1)
+    elseif v == 2 then
+        sendRemote("Cast", 1, true)
+    elseif v == 3 then
+        sendRemote("CastBegin", 1)
+        task.wait(0.9)
+        sendRemote("CastEnd", 1)
+    else
+        sendRemote("Cast", 100, true)
+    end
+    task.wait(0.6)
+    if readCast() then
+        if remoteFinish() then
+            sendRemote("ClaimCatch")
+            return true
+        end
+        return false
+    end
+    local ok, res = sendRemote("ClaimCatch")
+    if skipCatchScreen() then return true end
+    return ok and res ~= nil and res ~= false
+end
+
 -- Un cast completo. Si no pasa nada, regresa al ledge.
 local function fishOnce()
     equipRod()
@@ -609,9 +736,21 @@ local function fishOnce()
         return true
     end
     if readCast() then
-        if waitPerfectCast() then
+        if remoteFinish() then
+            sendRemote("ClaimCatch")
+            sessionPerfect = sessionPerfect + 1
+            sessionCatches = sessionCatches + 1
+            setStatus("Perfecto por remote bro, sin tap")
+        elseif waitPerfectCast() then
             sessionCatches = sessionCatches + 1
         end
+        task.wait(0.4)
+        return true
+    end
+    if remoteCast() then
+        sessionPerfect = sessionPerfect + 1
+        sessionCatches = sessionCatches + 1
+        setStatus("Perfecto por remote bro, sin tap")
         task.wait(0.4)
         return true
     end
