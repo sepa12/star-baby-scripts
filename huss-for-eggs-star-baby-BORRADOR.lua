@@ -1366,7 +1366,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 5 paginas; el menu tiene scroll y nunca se sale del panel.
-local navNames = { "Inicio", "Huevos", "Admin", "Mejoras", "Jugador" }
+local navNames = { "Inicio", "Huevos", "Admin", "Mejoras" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1704,9 +1704,12 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- Sin tarjeta de actualizar: la lista se actualiza sola cada
 -- 30 segundos. En su lugar, una fila chica con sus stats.
 cardOrder = cardOrder + 1
+-- Brandon: velocidad y salto AQUI en Huevos, en pequeno (no las
+-- tarjetas grandes de Jugador). Una fila compacta: stats arriba
+-- y controles chicos abajo.
 local eggStatsRow = mk("Frame", pages.Huevos, {
     LayoutOrder = cardOrder,
-    Size = UDim2.new(1, -8, 0, 30),
+    Size = UDim2.new(1, -8, 0, 68),
     BackgroundColor3 = Color3.fromRGB(16, 16, 19),
     BackgroundTransparency = 0.12,
     BorderSizePixel = 0,
@@ -1714,8 +1717,8 @@ local eggStatsRow = mk("Frame", pages.Huevos, {
 })
 corner(eggStatsRow, 10)
 local eggStatsLine = label(eggStatsRow, "...", 12, true)
-eggStatsLine.Position = UDim2.new(0, 12, 0, 0)
-eggStatsLine.Size = UDim2.new(1, -24, 1, 0)
+eggStatsLine.Position = UDim2.new(0, 12, 0, 2)
+eggStatsLine.Size = UDim2.new(1, -24, 0, 20)
 task.spawn(function()
     while gui.Parent do
         eggStatsLine.Text = "Speed " .. leaderText("Speed")
@@ -1724,6 +1727,45 @@ task.spawn(function()
         task.wait(1)
     end
 end)
+local function miniControl(x, name, key, onKey, minValue, maxValue, step)
+    local nameLbl = label(eggStatsRow, name, 12, true)
+    nameLbl.Position = UDim2.new(0, x, 0, 28)
+    nameLbl.Size = UDim2.new(0, 38, 0, 30)
+    local value = label(eggStatsRow, tostring(state[key]), 13, true)
+    value.Position = UDim2.new(0, x + 68, 0, 28)
+    value.Size = UDim2.new(0, 32, 0, 30)
+    value.TextXAlignment = Enum.TextXAlignment.Center
+    local function miniBtn(text, bx, bw, white, fn)
+        local btn = mk("TextButton", eggStatsRow, {
+            Position = UDim2.new(0, bx, 0, 28),
+            Size = UDim2.new(0, bw, 0, 30),
+            BackgroundColor3 = white and Color3.fromRGB(255, 255, 255)
+                or Color3.fromRGB(35, 35, 40),
+            Font = Enum.Font.GothamBold,
+            Text = text,
+            TextSize = white and 10 or 15,
+            TextColor3 = white and Color3.fromRGB(0, 0, 0)
+                or Color3.fromRGB(255, 255, 255),
+            BorderSizePixel = 0,
+        })
+        corner(btn, 8)
+        btn.MouseButton1Click:Connect(fn)
+    end
+    local function change(delta)
+        state[key] = math.clamp(state[key] + delta, minValue, maxValue)
+        value.Text = tostring(state[key])
+        if state[onKey] then applyMovement() end
+    end
+    miniBtn("-", x + 40, 26, false, function() change(-step) end)
+    miniBtn("+", x + 102, 26, false, function() change(step) end)
+    miniBtn("APLICAR", x + 132, 58, true, function()
+        state[onKey] = true
+        applyMovement()
+        setStatus(name .. " " .. state[key] .. " aplicado")
+    end)
+end
+miniControl(12, "Vel.", "speed", "speedOn", 16, 200, 4)
+miniControl(214, "Salto", "jump", "jumpOn", 50, 300, 10)
 cardOrder = cardOrder + 1
 local eggList = mk("Frame", pages.Huevos, {
     LayoutOrder = cardOrder,
@@ -2003,61 +2045,6 @@ action(pages.Mejoras, "Rebirth",
         if callRemote("Rebirth") then return "Rebirth enviado" end
         return "No pude hacer rebirth"
     end)
-
--- ---------- Jugador ----------
-local function slider(page, heading, desc, key, minValue, maxValue, step, onKey)
-    local frame = card(page, heading, desc)
-    for _, child in ipairs(frame:GetChildren()) do
-        if child:IsA("TextLabel") then
-            child.Size = UDim2.new(1, -136, 0, child.Size.Y.Offset)
-        end
-    end
-    local value = label(frame, tostring(state[key]), 14, true)
-    value.AnchorPoint = Vector2.new(1, 0.5)
-    value.Position = UDim2.new(1, -10, 0.5, 0)
-    value.Size = UDim2.new(0, 40, 0, 24)
-    value.TextXAlignment = Enum.TextXAlignment.Right
-    local function stepBtn(text, xOffset, delta)
-        local btn = mk("TextButton", frame, {
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, xOffset, 0.5, 0),
-            Size = UDim2.new(0, 32, 0, 32),
-            BackgroundColor3 = Color3.fromRGB(35, 35, 40),
-            Font = Enum.Font.GothamBold,
-            Text = text,
-            TextSize = 16,
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            BorderSizePixel = 0,
-        })
-        corner(btn, 8)
-        btn.MouseButton1Click:Connect(function()
-            state[key] = math.clamp(state[key] + delta, minValue, maxValue)
-            value.Text = tostring(state[key])
-            if state[onKey] then applyMovement() end
-        end)
-    end
-    stepBtn("-", -88, -step)
-    stepBtn("+", -52, step)
-end
-
-action(pages.Jugador, "Aplicar velocidad",
-    "Corre mas rapido con el valor de abajo. El juego puede regresarla.",
-    "APLICAR", function()
-        state.speedOn = true
-        applyMovement()
-        return "Velocidad " .. state.speed .. " aplicada"
-    end)
-slider(pages.Jugador, "Valor de velocidad", "Normal del juego: 16.",
-    "speed", 16, 200, 4, "speedOn")
-action(pages.Jugador, "Aplicar salto",
-    "Salta mas alto con el valor de abajo (normal: 50).",
-    "APLICAR", function()
-        state.jumpOn = true
-        applyMovement()
-        return "Salto " .. state.jump .. " aplicado"
-    end)
-slider(pages.Jugador, "Valor de salto", "Sube o baja el salto.",
-    "jump", 50, 300, 10, "jumpOn")
 
 LocalPlayer.CharacterAdded:Connect(function()
     task.wait(0.5)
