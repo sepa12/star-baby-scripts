@@ -282,7 +282,7 @@ local function label(parent, text, size, bold, color)
         Text = text, TextSize = size or 13,
         TextColor3 = color or Color3.fromRGB(255, 255, 255),
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Center, ZIndex = 3,
         TextTruncate = Enum.TextTruncate.AtEnd, ClipsDescendants = true,
     })
 end
@@ -333,7 +333,7 @@ do
 end
 local sidebar = mk("Frame", main, {
     Size = UDim2.new(0.19, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(10, 10, 12),
-    BorderSizePixel = 0, ClipsDescendants = true,
+    BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2,
 })
 corner(sidebar, 18)
 mk("Frame", sidebar, {
@@ -373,7 +373,7 @@ local commSub = label(sidebar, "Free", 9, true, Color3.fromRGB(150, 190, 255))
 commSub.Position = UDim2.new(0, 12, 1, -20); commSub.Size = UDim2.new(1, -24, 0, 14)
 local content = mk("Frame", main, {
     Position = UDim2.new(0.19, 0, 0, 0), Size = UDim2.new(0.81, 0, 1, 0),
-    BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
+    BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3,
 })
 local title = label(content, "+1 Drink Water for Treasure", 16, true)
 title.Position = UDim2.new(0, 18, 0, 14); title.Size = UDim2.new(1, -90, 0, 22)
@@ -384,14 +384,14 @@ local minBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 10),
     Size = UDim2.new(0, 24, 0, 24), BackgroundTransparency = 1,
     Font = Enum.Font.GothamBold, Text = "-", TextSize = 14,
-    TextColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0,
+    TextColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0, ZIndex = 10,
 })
 corner(minBtn, 8)
 local closeBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -36, 0, 10),
     Size = UDim2.new(0, 24, 0, 24), BackgroundTransparency = 1,
     Font = Enum.Font.GothamBold, Text = "X", TextSize = 14,
-    TextColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0,
+    TextColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0, ZIndex = 10,
 })
 corner(closeBtn, 8)
 local floatBtn = mk("ImageButton", gui, {
@@ -442,7 +442,7 @@ local function makePage(name)
         BorderSizePixel = 0, ScrollBarThickness = 5,
         ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255), ScrollBarImageTransparency = 0.35,
         CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        Visible = false, ClipsDescendants = true,
+        Visible = false, ClipsDescendants = true, ZIndex = 2,
     })
     mk("UIListLayout", page, { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder })
     mk("UIPadding", page, { PaddingBottom = UDim.new(0, 10) })
@@ -464,7 +464,7 @@ for i, name in ipairs(navNames) do
         BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = name, TextSize = 14,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-        BorderSizePixel = 0, ClipsDescendants = true,
+        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5,
     })
     corner(btn, 8)
     mk("UIPadding", btn, { PaddingLeft = UDim.new(0, 8) })
@@ -480,7 +480,7 @@ local function card(page, heading, desc, height)
     local frame = mk("Frame", page, {
         LayoutOrder = cardOrder, Size = UDim2.new(1, -8, 0, height or 72),
         BackgroundColor3 = Color3.fromRGB(16, 16, 19), BackgroundTransparency = 0.12,
-        BorderSizePixel = 0, ClipsDescendants = true,
+        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2,
     })
     corner(frame, 12)
     local h = label(frame, heading, 14, true)
@@ -489,8 +489,7 @@ local function card(page, heading, desc, height)
     d.Position = UDim2.new(0, 12, 0, 28); d.Size = UDim2.new(1, -100, 0, 38)
     d.TextWrapped = true; d.TextTruncate = Enum.TextTruncate.None
     d.TextYAlignment = Enum.TextYAlignment.Top
-    frame._desc = d
-    return frame
+    return frame, d
 end
 local function action(page, heading, desc, buttonText, fn)
     local frame = card(page, heading, desc)
@@ -498,7 +497,7 @@ local function action(page, heading, desc, buttonText, fn)
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
         Size = UDim2.new(0, 76, 0, 32), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
         Font = Enum.Font.GothamBold, Text = buttonText, TextSize = 11,
-        TextColor3 = Color3.fromRGB(0, 0, 0), TextTruncate = Enum.TextTruncate.AtEnd, BorderSizePixel = 0,
+        TextColor3 = Color3.fromRGB(0, 0, 0), TextTruncate = Enum.TextTruncate.AtEnd, BorderSizePixel = 0, ZIndex = 5,
     })
     corner(btn, 9)
     btn.MouseButton1Click:Connect(function()
@@ -529,11 +528,14 @@ local gamePhoto = mk("ImageLabel", gameCard, {
     ScaleType = Enum.ScaleType.Crop, BorderSizePixel = 0,
 })
 corner(gamePhoto, 10)
-local statsCard = card(pages.Inicio, "Tus stats", statsText())
+local statsCard, statsDesc = card(pages.Inicio, "Tus stats", statsText())
 action(pages.Inicio, "Diagnostico", "Copia botones y prompts reales para ajustar lo que no jale.", "COPIAR", diagnostic)
+action(pages.Inicio, "Opciones", "Auto beber, tesoros, mejoras y codigos: botones ON/OFF en cada pagina del menu.", "ABRIR", function()
+    showPage("Beber"); return "Opciones bro: prende y apaga con ON/OFF"
+end)
 task.spawn(function()
     while state.alive do
-        if pages.Inicio.Visible then statsCard._desc.Text = statsText() end
+        if pages.Inicio.Visible then statsDesc.Text = statsText() end
         task.wait(2)
     end
 end)
