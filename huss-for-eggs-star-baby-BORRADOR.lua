@@ -77,6 +77,19 @@
 -- de robar, el hold del Take se suelta en cuanto ya lo trae
 -- cargando y al agarrarlo teleporta DIRECTO a la base en el
 -- mismo momento, sin pasos lentos.
+-- Correccion Brandon 2026-12-19 video noche: loop agarrar/
+-- soltar, el Take reaparecia y el personaje se caia. Causa:
+-- tras el hold se disparaba fireproximityprompt de inmediato
+-- si isCarrying aun no detectaba (el animal va soldado, no es
+-- Tool ni hijo del personaje) y eso SOLTABA el animal; y el
+-- pin por Heartbeat dejaba el personaje en el aire (prompt
+-- +1.5) y al soltarlo se caia. Ahora: UN solo disparo de
+-- Take por intento con espera de gracia sin re-disparar,
+-- cargando se detecta por boton DROP visible / animal soldado
+-- al personaje / CarryBeat reciente (no fijo) / Take que
+-- desaparece tras el disparo, altura del personaje sin
+-- cambiar (nada de flotar), y al agarrarlo se suelta el pin
+-- y teleporta a la base de una, sin volver a tocar el Take.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -668,8 +681,11 @@ local function stealSpecificEgg(model, zoneN)
             local away = promptPos - cf.Position
             away = Vector3.new(away.X, 0, away.Z)
             if away.Magnitude < 0.5 then away = Vector3.new(0, 0, 1) end
+            -- Misma altura a la que ya estaba parado: prompt+1.5
+            -- lo dejaba flotando y al soltar el pin se caia.
+            local standY = root.Position.Y
             local destPos = promptPos + away.Unit * 2
-                + Vector3.new(0, 1.5, 0)
+                + Vector3.new(0, standY - promptPos.Y, 0)
             local dest = CFrame.lookAt(destPos,
                 Vector3.new(cf.Position.X, destPos.Y, cf.Position.Z))
             local battleStarted, battleEnded, delivered =
@@ -747,15 +763,57 @@ local function stealSpecificEgg(model, zoneN)
                 end
             end
             snapshotTools()
-            local carryBeat = false
-            listen("CarryBeat", function() carryBeat = true end)
+            local carryBeatAt = -10
+            listen("CarryBeat", function()
+                carryBeatAt = os.clock()
+            end)
+            local takeAnimal = nil
+            local function dropButtonVisible()
+                local gui = playerGui:FindFirstChild("Drop")
+                if not gui then return false end
+                for _, d in ipairs(gui:GetDescendants()) do
+                    if d:IsA("GuiObject") and d.Visible then
+                        local t = ""
+                        pcall(function() t = tostring(d.Text or "") end)
+                        if t:upper():find("DROP") then return true end
+                    end
+                end
+                return false
+            end
+            local dropBefore = dropButtonVisible()
             local function isCarrying()
                 local char = LocalPlayer.Character
                 if char and model.Parent
                     and model:IsDescendantOf(char) then
                     return true
                 end
-                if carryBeat then return true end
+                if os.clock() - carryBeatAt < 2 then return true end
+                if not dropBefore and dropButtonVisible() then
+                    return true
+                end
+                -- Animal soldado al personaje (va encima, foto
+                -- RUN!/DROP): no es Tool ni hijo del personaje,
+                -- por eso antes no se detectaba y el segundo
+                -- disparo del Take lo soltaba.
+                if takeAnimal and takeAnimal.Parent and char then
+                    for _, d in ipairs(takeAnimal:GetDescendants()) do
+                        if d:IsA("WeldConstraint") or d:IsA("Weld")
+                            or d:IsA("Motor6D") then
+                            local a, b = d.Part0, d.Part1
+                            if (a and a:IsDescendantOf(char))
+                                or (b and b:IsDescendantOf(char)) then
+                                return true
+                            end
+                        end
+                    end
+                    local _, _, rNow = characterParts()
+                    local acf = objectCFrame(takeAnimal)
+                    if rNow and acf
+                        and (acf.Position - rNow.Position).Magnitude < 7
+                        and acf.Position.Y > rNow.Position.Y - 1 then
+                        return true
+                    end
+                end
                 local pack = LocalPlayer:FindFirstChild("Backpack")
                 for _, rootObj in ipairs({ char, pack }) do
                     if rootObj then
@@ -798,46 +856,73 @@ local function stealSpecificEgg(model, zoneN)
             setCycleStatus("Esperando agarrar " .. eggName .. "...")
             local grabStart = os.clock()
             local lastClaim = 0
-            local cachedTake = nil
+            local attempt = 0
             while not isCarrying()
                 and os.clock() - grabStart < 30 do
-                -- El animal ya salio: su prompt es "Take"
-                -- (ej. "[5.7KKG] Rhino"), aparte del huevo.
-                -- Ese es el que se mantiene presionado.
+                attempt = attempt + 1
                 local _, _, rootG = characterParts()
                 local nearPos = rootG and rootG.Position
                     or dest.Position
-                if cachedTake and (not cachedTake.Parent
-                    or not cachedTake.Enabled) then
-                    cachedTake = nil
-                end
-                local takePrompt = cachedTake
-                    or findTakePrompt(nearPos)
-                cachedTake = takePrompt
+                local takePrompt = findTakePrompt(nearPos)
                 if takePrompt then
+                    takeAnimal = takePrompt:FindFirstAncestorOfClass("Model")
                     local pPos = promptWorldPosition(takePrompt)
-                    if pPos then
+                    if pPos and rootG then
                         local away2 = nearPos - pPos
                         away2 = Vector3.new(away2.X, 0, away2.Z)
                         if away2.Magnitude < 0.5 then
                             away2 = Vector3.new(0, 0, 1)
                         end
                         local dp = pPos + away2.Unit * 2
-                            + Vector3.new(0, 1.5, 0)
+                        dp = Vector3.new(dp.X, rootG.Position.Y, dp.Z)
                         dest = CFrame.lookAt(dp, Vector3.new(
                             pPos.X, dp.Y, pPos.Z))
                         teleport(dest)
                         task.wait()
                     end
                     setCycleStatus("Agarrando el animal (Take)...")
-                    holdPrompt(takePrompt, isCarrying)
-                    if not isCarrying()
-                        and type(fireproximityprompt) == "function" then
+                    -- UN solo disparo por intento. El Take es
+                    -- agarrar/soltar: dispararlo otra vez de
+                    -- inmediato SOLTABA el animal (loop del
+                    -- video). Alterna hold / fire solo entre
+                    -- intentos, con gracia para detectar carga.
+                    if attempt % 2 == 1
+                        or type(fireproximityprompt) ~= "function" then
+                        holdPrompt(takePrompt, isCarrying)
+                    else
                         pcall(fireproximityprompt, takePrompt)
-                        local t3 = os.clock()
-                        while not isCarrying()
-                            and os.clock() - t3 < 0.4 do
+                    end
+                    local grace = os.clock()
+                    while os.clock() - grace < 1.6 do
+                        if isCarrying() then break end
+                        -- Take desaparecio/deshabilitado tras el
+                        -- disparo = ya lo agarro (no re-disparar).
+                        if not takePrompt.Parent
+                            or not takePrompt.Enabled then
+                            break
+                        end
+                        task.wait()
+                    end
+                    if not isCarrying()
+                        and (not takePrompt.Parent
+                            or not takePrompt.Enabled) then
+                        -- Confirmar un momento mas (DROP/soldado)
+                        local t5 = os.clock()
+                        while os.clock() - t5 < 0.8
+                            and not isCarrying() do
                             task.wait()
+                        end
+                        if not isCarrying() then
+                            -- Prompt se fue y no carga: dar por
+                            -- agarrado solo si el animal ya no
+                            -- esta en el suelo junto a el.
+                            local acf2 = takeAnimal
+                                and objectCFrame(takeAnimal)
+                            local _, _, r2 = characterParts()
+                            if acf2 and r2 and acf2.Position.Y
+                                > r2.Position.Y - 1 then
+                                carryBeatAt = os.clock()
+                            end
                         end
                     end
                 elseif model.Parent then
@@ -846,29 +931,38 @@ local function stealSpecificEgg(model, zoneN)
                     local pPos = promptsNow[1]
                         and promptWorldPosition(promptsNow[1])
                         or (mcf and mcf.Position)
-                    if pPos and mcf then
+                    if pPos and mcf and rootG then
                         local away2 = pPos - mcf.Position
                         away2 = Vector3.new(away2.X, 0, away2.Z)
                         if away2.Magnitude < 0.5 then
                             away2 = Vector3.new(0, 0, 1)
                         end
                         local dp = pPos + away2.Unit * 2
-                            + Vector3.new(0, 1.5, 0)
+                        dp = Vector3.new(dp.X, rootG.Position.Y, dp.Z)
                         dest = CFrame.lookAt(dp, Vector3.new(
                             mcf.Position.X, dp.Y, mcf.Position.Z))
                         teleport(dest)
+                        task.wait()
                     end
-                    for _, prompt in ipairs(promptsNow) do
-                        holdPrompt(prompt, isCarrying)
-                        if isCarrying() then break end
+                    if promptsNow[1] then
+                        holdPrompt(promptsNow[1], isCarrying)
                     end
+                    local grace2 = os.clock()
+                    while os.clock() - grace2 < 1.2
+                        and not isCarrying() do
+                        task.wait()
+                    end
+                else
+                    task.wait(0.2)
                 end
                 if os.clock() - lastClaim > 1 then
                     lastClaim = os.clock()
                     callRemote("BattleClaim")
                 end
                 fireBattleTapStrong()
-                if not isCarrying() then task.wait() end
+                -- Enfriamiento entre intentos: nunca re-disparar
+                -- el Take pegado (eso lo soltaba).
+                if not isCarrying() then task.wait(0.6) end
             end
             -- El huevo desaparece al salir el animal, eso NO
             -- significa que ya lo trae: solo cuenta cargando.
@@ -889,9 +983,11 @@ local function stealSpecificEgg(model, zoneN)
             -- Se repite el teleport 2 frames por si el servidor
             -- lo regresa, ya estando en la zona segura.
             teleport(baseCF)
-            for _ = 1, 2 do
-                task.wait()
-                if delivered then break end
+            task.wait()
+            local _, _, rootB = characterParts()
+            if rootB and not delivered
+                and (rootB.Position - baseCF.Position).Magnitude > 30
+                and isCarrying() then
                 teleport(baseCF)
             end
             -- La entrega suele ser sola al entrar a la base:
@@ -909,7 +1005,12 @@ local function stealSpecificEgg(model, zoneN)
                 while os.clock() - t4 < 0.75 and not delivered do
                     task.wait()
                 end
-                if not delivered then teleport(baseCF) end
+                local _, _, rootB2 = characterParts()
+                if not delivered and rootB2
+                    and (rootB2.Position
+                        - baseCF.Position).Magnitude > 30 then
+                    teleport(baseCF)
+                end
             end
             callRemote("EquipBest")
             if delivered then
