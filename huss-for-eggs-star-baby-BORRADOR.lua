@@ -673,6 +673,45 @@ local function stealSpecificEgg(model, zoneN)
     stealingOne = true
     task.spawn(function()
         local conns = {}
+        local holdConn = nil
+        -- Soltar al personaje DE UNA: el pin por Heartbeat lo
+        -- dejaba congelado tras agarrar el animal y no podia
+        -- correr (se lo robaron, video 2026-12-19). Se llama al
+        -- disparar el Take, al agarrarlo y en la limpieza.
+        local function releaseCharacter()
+            if holdConn then
+                pcall(function() holdConn:Disconnect() end)
+                holdConn = nil
+            end
+            local char, hum, root = characterParts()
+            if char then
+                for _, d in ipairs(char:GetDescendants()) do
+                    if d:IsA("BasePart") and d.Anchored then
+                        d.Anchored = false
+                    end
+                end
+            end
+            if root then root.Anchored = false end
+            if hum then
+                hum.PlatformStand = false
+                hum.Sit = false
+                hum.AutoRotate = true
+                if state.speedOn then
+                    hum.WalkSpeed = state.speed
+                elseif hum.WalkSpeed < 16 then
+                    hum.WalkSpeed = 16
+                end
+                if state.jumpOn then
+                    hum.UseJumpPower = true
+                    hum.JumpPower = state.jump
+                elseif hum.JumpPower < 50 then
+                    hum.JumpPower = 50
+                end
+                pcall(function()
+                    hum:ChangeState(Enum.HumanoidStateType.Running)
+                end)
+            end
+        end
         local ok, err = pcall(function()
             local _, _, root = characterParts()
             local cf = objectCFrame(model)
@@ -718,6 +757,7 @@ local function stealSpecificEgg(model, zoneN)
                 end
             end)
             conns[#conns + 1] = hold
+            holdConn = hold
             task.wait(0.35)
             -- Empezar la pelea: mantener el prompt y reintentar
             -- hasta que BattleStart confirme (max ~10s).
@@ -746,7 +786,7 @@ local function stealSpecificEgg(model, zoneN)
                 end
             end
             if not battleStarted and model.Parent then
-                hold:Disconnect()
+                releaseCharacter()
                 setCycleStatus("No empezo la pelea de " .. eggName
                     .. ", toca ROBAR otra vez")
                 return
@@ -878,6 +918,10 @@ local function stealSpecificEgg(model, zoneN)
                     -- video). Alterna hold / fire solo entre
                     -- intentos, con gracia para detectar carga.
                     takeFired = true
+                    -- Soltar el pin YA: si se queda puesto hasta
+                    -- detectar la carga, Brandon no puede correr
+                    -- con el animal y se lo roban.
+                    releaseCharacter()
                     if attempt % 2 == 1
                         or type(fireproximityprompt) ~= "function" then
                         holdPrompt(takePrompt, isCarrying)
@@ -942,6 +986,7 @@ local function stealSpecificEgg(model, zoneN)
                     end
                     if promptsNow[1] then
                         takeFired = true
+                        releaseCharacter()
                         holdPrompt(promptsNow[1], isCarrying)
                     end
                     local grace2 = os.clock()
@@ -952,11 +997,11 @@ local function stealSpecificEgg(model, zoneN)
                 else
                     task.wait(0.2)
                 end
-                if os.clock() - lastClaim > 1 then
+                if not isCarrying() and os.clock() - lastClaim > 1 then
                     lastClaim = os.clock()
                     callRemote("BattleClaim")
                 end
-                fireBattleTapStrong()
+                if not isCarrying() then fireBattleTapStrong() end
                 -- Enfriamiento entre intentos: nunca re-disparar
                 -- el Take pegado (eso lo soltaba).
                 if not isCarrying() then task.wait(0.6) end
@@ -965,12 +1010,12 @@ local function stealSpecificEgg(model, zoneN)
             -- significa que ya lo trae: solo cuenta cargando.
             local grabbed = isCarrying()
             if not grabbed then
-                hold:Disconnect()
+                releaseCharacter()
                 setCycleStatus("No se dejo agarrar " .. eggName
                     .. ", toca ROBAR otra vez")
                 return
             end
-            hold:Disconnect()
+            releaseCharacter()
             -- Brandon lo lleva el mismo: aqui se para el script.
             -- Sin caminar, sin teleport, sin tocar el Take otra
             -- vez (eso lo soltaba) y sin cambiar su WalkSpeed.
@@ -979,6 +1024,7 @@ local function stealSpecificEgg(model, zoneN)
             return
         end)
         for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
+        releaseCharacter()
         stealingOne = false
         if not ok then warn("[STAR BABY Huss] " .. tostring(err)) end
     end)
@@ -1366,7 +1412,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 5 paginas; el menu tiene scroll y nunca se sale del panel.
-local navNames = { "Inicio", "Huevos", "Admin", "Mejoras" }
+local navNames = { "Inicio", "Huevos", "Admin", "Mejoras", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1704,12 +1750,11 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- Sin tarjeta de actualizar: la lista se actualiza sola cada
 -- 30 segundos. En su lugar, una fila chica con sus stats.
 cardOrder = cardOrder + 1
--- Brandon: velocidad y salto AQUI en Huevos, en pequeno (no las
--- tarjetas grandes de Jugador). Una fila compacta: stats arriba
--- y controles chicos abajo.
+-- Brandon (2026-12-19): velocidad/salto NO aqui, quedan en
+-- Jugador. En Huevos solo la fila chica de stats.
 local eggStatsRow = mk("Frame", pages.Huevos, {
     LayoutOrder = cardOrder,
-    Size = UDim2.new(1, -8, 0, 68),
+    Size = UDim2.new(1, -8, 0, 30),
     BackgroundColor3 = Color3.fromRGB(16, 16, 19),
     BackgroundTransparency = 0.12,
     BorderSizePixel = 0,
@@ -1717,7 +1762,7 @@ local eggStatsRow = mk("Frame", pages.Huevos, {
 })
 corner(eggStatsRow, 10)
 local eggStatsLine = label(eggStatsRow, "...", 12, true)
-eggStatsLine.Position = UDim2.new(0, 12, 0, 2)
+eggStatsLine.Position = UDim2.new(0, 12, 0, 5)
 eggStatsLine.Size = UDim2.new(1, -24, 0, 20)
 task.spawn(function()
     while gui.Parent do
@@ -1727,45 +1772,6 @@ task.spawn(function()
         task.wait(1)
     end
 end)
-local function miniControl(x, name, key, onKey, minValue, maxValue, step)
-    local nameLbl = label(eggStatsRow, name, 12, true)
-    nameLbl.Position = UDim2.new(0, x, 0, 28)
-    nameLbl.Size = UDim2.new(0, 38, 0, 30)
-    local value = label(eggStatsRow, tostring(state[key]), 13, true)
-    value.Position = UDim2.new(0, x + 68, 0, 28)
-    value.Size = UDim2.new(0, 32, 0, 30)
-    value.TextXAlignment = Enum.TextXAlignment.Center
-    local function miniBtn(text, bx, bw, white, fn)
-        local btn = mk("TextButton", eggStatsRow, {
-            Position = UDim2.new(0, bx, 0, 28),
-            Size = UDim2.new(0, bw, 0, 30),
-            BackgroundColor3 = white and Color3.fromRGB(255, 255, 255)
-                or Color3.fromRGB(35, 35, 40),
-            Font = Enum.Font.GothamBold,
-            Text = text,
-            TextSize = white and 10 or 15,
-            TextColor3 = white and Color3.fromRGB(0, 0, 0)
-                or Color3.fromRGB(255, 255, 255),
-            BorderSizePixel = 0,
-        })
-        corner(btn, 8)
-        btn.MouseButton1Click:Connect(fn)
-    end
-    local function change(delta)
-        state[key] = math.clamp(state[key] + delta, minValue, maxValue)
-        value.Text = tostring(state[key])
-        if state[onKey] then applyMovement() end
-    end
-    miniBtn("-", x + 40, 26, false, function() change(-step) end)
-    miniBtn("+", x + 102, 26, false, function() change(step) end)
-    miniBtn("APLICAR", x + 132, 58, true, function()
-        state[onKey] = true
-        applyMovement()
-        setStatus(name .. " " .. state[key] .. " aplicado")
-    end)
-end
-miniControl(12, "Vel.", "speed", "speedOn", 16, 200, 4)
-miniControl(214, "Salto", "jump", "jumpOn", 50, 300, 10)
 cardOrder = cardOrder + 1
 local eggList = mk("Frame", pages.Huevos, {
     LayoutOrder = cardOrder,
@@ -2045,6 +2051,56 @@ action(pages.Mejoras, "Rebirth",
         if callRemote("Rebirth") then return "Rebirth enviado" end
         return "No pude hacer rebirth"
     end)
+
+-- ---------- Jugador (velocidad y salto, tarjetas grandes) ----------
+-- Brandon (2026-12-19): esto va en Jugador, no en Huevos.
+action(pages.Jugador, "Aplicar velocidad",
+    "Corre mas rapido con el valor de abajo. El juego puede regresarla.",
+    "APLICAR", function()
+        state.speedOn = true
+        applyMovement()
+        return "Velocidad " .. state.speed .. " aplicada"
+    end)
+local function stepperCard(heading, desc, key, onKey, minV, maxV, step)
+    local frame = card(pages.Jugador, heading, desc)
+    local value = label(frame, tostring(state[key]), 14, true)
+    value.AnchorPoint = Vector2.new(1, 0.5)
+    value.Position = UDim2.new(1, -10, 0.5, 0)
+    value.Size = UDim2.new(0, 36, 0, 32)
+    value.TextXAlignment = Enum.TextXAlignment.Center
+    local function stepBtn(text, offset, delta)
+        local btn = mk("TextButton", frame, {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, offset, 0.5, 0),
+            Size = UDim2.new(0, 36, 0, 32),
+            BackgroundColor3 = Color3.fromRGB(35, 35, 40),
+            Font = Enum.Font.GothamBold,
+            Text = text,
+            TextSize = 16,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            BorderSizePixel = 0,
+        })
+        corner(btn, 8)
+        btn.MouseButton1Click:Connect(function()
+            state[key] = math.clamp(state[key] + delta, minV, maxV)
+            value.Text = tostring(state[key])
+            if state[onKey] then applyMovement() end
+        end)
+    end
+    stepBtn("-", -88, -step)
+    stepBtn("+", -48, step)
+end
+stepperCard("Valor de velocidad", "Normal del juego: 16.",
+    "speed", "speedOn", 16, 200, 4)
+action(pages.Jugador, "Aplicar salto",
+    "Salta mas alto con el valor de abajo (normal: 50).",
+    "APLICAR", function()
+        state.jumpOn = true
+        applyMovement()
+        return "Salto " .. state.jump .. " aplicado"
+    end)
+stepperCard("Valor de salto", "Normal del juego: 50.",
+    "jump", "jumpOn", 50, 300, 10)
 
 LocalPlayer.CharacterAdded:Connect(function()
     task.wait(0.5)
