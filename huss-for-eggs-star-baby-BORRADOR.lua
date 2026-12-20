@@ -22,9 +22,12 @@
 -- fuera AUTO FARM, Auto Robar, Auto Huss, Auto Ganar, zona
 -- automatica y los autos de Admin. Queda manual, salvo
 -- Mejoras (orden Brandon 2026-12-19 9:23 PM: equipar/mejorar
--- automatico, no pulsar cada vez): toggles ON/OFF que arrancan
--- en ON, auto-equipar lo mejor y auto-mejorar cancha/corral
--- cuando alcance el Cash:
+-- automatico, no pulsar cada vez; 9:26 PM: tambien Bonus x2
+-- y Rebirth): toggles ON/OFF que arrancan en ON, auto-equipar
+-- lo mejor, auto-mejorar cancha/corral cuando alcance el
+-- Cash, auto Bonus x2 y auto Rebirth cuando el juego deje.
+-- Sin pagina Inicio (orden Brandon 2026-12-19 9:26 PM):
+-- abre directo en Huevos.
 -- lista de huevos con ROBAR (una vez: va, gana la pelea con
 -- BattleTap fuerte, agarra el animal y se para; Brandon lo
 -- lleva a su base el mismo),
@@ -120,6 +123,8 @@ local state = {
     jumpOn = false,
     autoEquip = true,
     autoUpgrade = true,
+    autoBonus = true,
+    autoRebirth = true,
     antiAfk = false,
     speed = 32,
     jump = 75,
@@ -1417,8 +1422,8 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
--- 5 paginas; el menu tiene scroll y nunca se sale del panel.
-local navNames = { "Inicio", "Huevos", "Admin", "Mejoras", "Jugador" }
+-- 4 paginas, sin Inicio: abre en Huevos. Menu con scroll.
+local navNames = { "Huevos", "Admin", "Mejoras", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1585,7 +1590,7 @@ local function showPage(name)
         btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
-    title.Text = name == "Inicio" and "Huss For Eggs" or name
+    title.Text = name
     if name == "Huevos" and refreshEggList then refreshEggList() end
 end
 
@@ -1665,84 +1670,6 @@ local function action(page, heading, desc, buttonText, fn)
     end)
     return btn
 end
-
--- ---------- Inicio ----------
-cardOrder = cardOrder + 1
-local gamePhoto = mk("Frame", pages.Inicio, {
-    LayoutOrder = cardOrder,
-    Size = UDim2.new(1, -8, 0, 92),
-    BackgroundColor3 = Color3.fromRGB(16, 16, 19),
-    BackgroundTransparency = 0.12,
-    BorderSizePixel = 0,
-    ClipsDescendants = true,
-})
-corner(gamePhoto, 12)
-local photo = mk("ImageLabel", gamePhoto, {
-    Position = UDim2.new(0, 10, 0, 10),
-    Size = UDim2.new(0, 72, 0, 72),
-    BackgroundTransparency = 1,
-    Image = "rbxthumb://type=GameIcon&id=10777966915&w=150&h=150",
-    ScaleType = Enum.ScaleType.Crop,
-    BorderSizePixel = 0,
-})
-corner(photo, 10)
-local gName = label(gamePhoto, "Huss For Eggs", 16, true)
-gName.Position = UDim2.new(0, 94, 0, 12)
-gName.Size = UDim2.new(1, -106, 0, 22)
-local gDesc = label(gamePhoto,
-    "Roba huevos, gana la pelea y agarra el animal. Tu lo llevas a tu base.",
-    12, false, Color3.fromRGB(200, 200, 200))
-gDesc.Position = UDim2.new(0, 94, 0, 38)
-gDesc.Size = UDim2.new(1, -106, 0, 40)
-gDesc.TextWrapped = true
-gDesc.TextTruncate = Enum.TextTruncate.None
-gDesc.TextYAlignment = Enum.TextYAlignment.Top
-
-local statsCard = card(pages.Inicio, "Tus stats", "", 66)
-local statsValue = label(statsCard, "...", 13, true)
-statsValue.Position = UDim2.new(0, 12, 0, 32)
-statsValue.Size = UDim2.new(1, -24, 0, 20)
-task.spawn(function()
-    while gui.Parent do
-        statsValue.Text = "Cash " .. leaderText("Cash")
-            .. "  |  Speed " .. leaderText("Speed")
-            .. "  |  Huss " .. leaderText("Huss")
-        task.wait(1)
-    end
-end)
-
-local eventCard = card(pages.Inicio, "Admin / evento ahora", "", 66)
-local eventValue = label(eventCard, "Revisando...", 13, true)
-eventValue.Position = UDim2.new(0, 12, 0, 32)
-eventValue.Size = UDim2.new(1, -24, 0, 20)
-task.spawn(function()
-    while gui.Parent do
-        local name = activeEventName()
-        eventValue.Text = name and ("Activo: " .. name)
-            or "Ninguno activo ahorita"
-        task.wait(1)
-    end
-end)
-
-action(pages.Inicio, "Apagar todo", "Quita marcas, velocidad y salto.", "APAGAR",
-    function()
-        for key in pairs(state) do
-            if type(state[key]) == "boolean" then state[key] = false end
-        end
-        clearEsp()
-        clearEventEsp()
-        return "Todo apagado"
-    end)
-action(pages.Inicio, "Regresar a la base", "Teleport a la zona segura.", "IR",
-    function()
-        local _, _, root = characterParts()
-        if root and teleport(safeStripCFrame(root.CFrame)) then
-            return "De regreso en la zona segura"
-        end
-        return "No encontre la zona segura"
-    end)
-action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script.",
-    "COPIAR", diagnostic)
 
 -- ---------- Huevos (solo la lista, sin botones de bot) ----------
 -- ---------- Solo los huevos que SI puede robar, con ROBAR ----------
@@ -2103,17 +2030,29 @@ toggleCard("Mejorar cancha y corral automatico",
             end
         end
     end)
-action(pages.Mejoras, "Bonus x2 de la cancha",
-    "Activa el boton X2 si esta en la cancha.", "ACTIVAR",
-    function()
-        if trainBonusOnce then trainBonusOnce() end
-        return "Bonus x2 intentado"
+-- Auto Bonus x2: activa el boton X2 solo en cuanto aparece
+-- en la cancha, sin pulsar ACTIVAR cada vez.
+toggleCard("Bonus x2 de la cancha automatico",
+    "Solo activa el X2 cuando aparece. Toca para apagar/encender.",
+    "autoBonus", function()
+        while gui.Parent and state.autoBonus do
+            if trainBonusOnce then trainBonusOnce() end
+            task.wait(3)
+        end
     end)
-action(pages.Mejoras, "Rebirth",
-    "Ojo: reinicia tu progreso. Solo si ya quieres rebirth.", "REBIRTH",
-    function()
-        if callRemote("Rebirth") then return "Rebirth enviado" end
-        return "No pude hacer rebirth"
+
+-- Auto Rebirth: lo pide solo cada 15 segundos; el servidor
+-- solo lo hace si ya cumples el requisito. Ojo: reinicia tu
+-- progreso. No lo pide mientras robas un huevo.
+toggleCard("Rebirth automatico",
+    "Solo hace rebirth cuando el juego deja. Reinicia tu progreso. Toca para apagar/encender.",
+    "autoRebirth", function()
+        while gui.Parent and state.autoRebirth do
+            if not stealingOne then
+                callRemote("Rebirth")
+            end
+            task.wait(15)
+        end
     end)
 
 -- ---------- Jugador (velocidad y salto, tarjetas grandes) ----------
@@ -2171,5 +2110,5 @@ LocalPlayer.CharacterAdded:Connect(function()
     applyMovement()
 end)
 
-showPage("Inicio")
+showPage("Huevos")
 print("[STAR BABY] Huss For Eggs borrador cargado (sin anunciar)")
