@@ -124,20 +124,47 @@ local function teleportTo(pos)
     return true
 end
 
-local function clickCenter()
+-- Tap de verdad: en iPhone el juego escucha TOUCH, y un click de
+-- mouse de VirtualInputManager puede no contar como tap. Se mandan
+-- todos los metodos a la vez (touch + mouse + mouse1click del
+-- executor + VirtualUser) en una zona vacia de la pantalla, no
+-- encima de la barra ni de botones.
+local function tapScreen(fracX, fracY)
     local cam = Workspace.CurrentCamera
-    local x, y = 500, 300
+    local x, y = 300, 300
     if cam and cam.ViewportSize.X > 0 then
-        x = cam.ViewportSize.X * 0.5
-        y = cam.ViewportSize.Y * 0.5
+        x = cam.ViewportSize.X * (fracX or 0.3)
+        y = cam.ViewportSize.Y * (fracY or 0.5)
     end
+    -- Touch (lo que escucha el juego en celular)
+    pcall(function()
+        VirtualInputManager:SendTouchEvent(0, 0, x, y)
+    end)
     pcall(function()
         VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
     end)
-    task.wait(0.03)
+    if type(mouse1press) == "function" then
+        pcall(mouse1press)
+    end
+    task.wait(0.04)
+    pcall(function()
+        VirtualInputManager:SendTouchEvent(0, 2, x, y)
+    end)
     pcall(function()
         VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
     end)
+    if type(mouse1release) == "function" then
+        pcall(mouse1release)
+    elseif type(mouse1click) == "function" then
+        pcall(mouse1click)
+    end
+    pcall(function()
+        VirtualUser:ClickButton1(Vector2.new(x, y), cam)
+    end)
+end
+
+local function clickCenter()
+    tapScreen(0.3, 0.5)
 end
 
 local function fireButton(btn)
@@ -951,61 +978,85 @@ end
 
 local function scanCastBar()
     local objs = castObjects()
-    local bar = nil
+    -- La barra NO es un solo objeto solido: es un contenedor
+    -- (transparente) con segmentos de colores apilados. Por eso
+    -- antes no se detectaba y nunca tocaba. Se arma la barra
+    -- desde los segmentos alineados en la misma columna.
+    local columns = {}
     for _, o in ipairs(objs) do
         if solid(o) and not o.inst:IsA("TextLabel")
-            and o.size.Y >= 160 and o.size.X >= 18 and o.size.X <= 140
-            and o.size.Y > o.size.X * 2.5 then
-            if not bar or o.size.Y > bar.size.Y then bar = o end
+            and not o.inst:IsA("TextButton")
+            and o.size.X >= 18 and o.size.X <= 140
+            and o.size.Y >= 18 and o.size.Y <= 260 then
+            local key = math.floor(o.pos.X / 8) .. ":"
+                .. math.floor(o.size.X / 8)
+            columns[key] = columns[key] or {}
+            table.insert(columns[key], o)
         end
     end
-    if not bar then return nil end
-    local barLeft, barRight = bar.pos.X, bar.pos.X + bar.size.X
-    local barTop, barBottom = bar.pos.Y, bar.pos.Y + bar.size.Y
-    -- Segmento verde de HASTA ARRIBA: verdoso, pegado al tope de la
-    -- barra y de alto razonable (un segmento, no toda la barra). Si
-    -- la barra es un degradado sin segmentos, el tope es el 18%.
-    local greenFrac = 0.18
-    local bestGreen = nil
-    for _, o in ipairs(objs) do
-        local c = o.inst.BackgroundColor3
-        local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
-        if overlapX and solid(o) and c
-            and c.G > c.R + 0.12 and c.G > c.B + 0.03
-            and o.size.Y >= bar.size.Y * 0.06
-            and o.size.Y <= bar.size.Y * 0.40
-            and o.pos.Y <= barTop + bar.size.Y * 0.06
-            and (o.pos.Y + o.size.Y) < barBottom then
-            if not bestGreen or o.size.Y < bestGreen.size.Y then
-                bestGreen = o
+    local barTop, barBottom, barLeft, barRight = nil, nil, nil, nil
+    local topSeg, bottomSeg = nil, nil
+    for _, col in pairs(columns) do
+        if #col >= 3 then
+            table.sort(col, function(a, b) return a.pos.Y < b.pos.Y end)
+            local top, bottom = col[1], col[#col]
+            local h = (bottom.pos.Y + bottom.size.Y) - top.pos.Y
+            if h >= 160 and (not barTop or h > barBottom - barTop) then
+                barTop, barBottom = top.pos.Y, bottom.pos.Y + bottom.size.Y
+                barLeft, barRight = top.pos.X, top.pos.X + top.size.X
+                topSeg, bottomSeg = top.inst, bottom.inst
             end
         end
     end
-    if bestGreen then
-        greenFrac = (bestGreen.pos.Y + bestGreen.size.Y - barTop)
-            / bar.size.Y
-        greenFrac = math.clamp(greenFrac, 0.08, 0.35)
+    if not barTop then
+        -- Respaldo: objeto alto aunque sea transparente.
+        for _, o in ipairs(objs) do
+            if not o.inst:IsA("TextLabel")
+                and o.size.Y >= 160 and o.size.X >= 18
+                and o.size.X <= 140 and o.size.Y > o.size.X * 2.5 then
+                if not barTop or o.size.Y > barBottom - barTop then
+                    barTop, barBottom = o.pos.Y, o.pos.Y + o.size.Y
+                    barLeft, barRight = o.pos.X, o.pos.X + o.size.X
+                    topSeg, bottomSeg = o.inst, o.inst
+                end
+            end
+        end
     end
-    -- Marcador: franja blanca ancha y bajita que cruza la barra.
-    -- Fuera textos (el "+21") y las rayitas divisoras oscuras.
+    if not barTop then return nil end
+    local barH = barBottom - barTop
+    local barW = barRight - barLeft
+    -- Segmento verde de HASTA ARRIBA (+21): el de arriba de la
+    -- pila; si no se ve verde, el tope es el 18%.
+    local greenFrac = 0.18
+    if topSeg and bottomSeg and topSeg ~= bottomSeg then
+        local ok, ts = pcall(function() return topSeg.AbsoluteSize end)
+        if ok and ts and ts.Y > 0 then
+            greenFrac = math.clamp(ts.Y / barH, 0.08, 0.35)
+        end
+    end
+    -- Marcador: franja blanca ancha y bajita que cruza la barra
+    -- (puede ser Frame o ImageLabel, algo transparente).
     local marker, markerScore = nil, -1
     for _, o in ipairs(objs) do
         local centerY = o.pos.Y + o.size.Y * 0.5
         local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
-        if o.inst ~= bar.inst and overlapX and solid(o)
+        local t = o.inst.BackgroundTransparency
+        local visibleEnough = type(t) ~= "number" or t < 0.9
+        if overlapX and visibleEnough
             and not o.inst:IsA("TextLabel")
             and not o.inst:IsA("TextButton")
-            and o.size.X >= bar.size.X * 0.8
-            and o.size.Y >= 3 and o.size.Y <= 34
-            and centerY >= barTop - 8 and centerY <= barBottom + 8 then
+            and o.size.X >= math.max(36, barW * 0.6)
+            and o.size.Y >= 3 and o.size.Y <= 40
+            and centerY >= barTop - 10 and centerY <= barBottom + 10 then
             local name = o.inst.Name:lower()
             local c = o.inst.BackgroundColor3
-            local white = c and c.R > 0.8 and c.G > 0.8 and c.B > 0.8
+            local white = c and c.R > 0.75 and c.G > 0.75 and c.B > 0.75
             local named = name:find("marker", 1, true)
                 or name:find("needle", 1, true)
                 or name:find("cursor", 1, true)
                 or name:find("indicator", 1, true)
                 or name:find("arrow", 1, true)
+                or name:find("line", 1, true)
             if white or named then
                 local score = o.size.X + (named and 1000 or 0)
                     + (white and 500 or 0)
@@ -1016,8 +1067,8 @@ local function scanCastBar()
         end
     end
     if not marker then return nil end
-    castCache = { bar = bar.inst, marker = marker.inst,
-        greenFrac = greenFrac }
+    castCache = { topSeg = topSeg, bottomSeg = bottomSeg,
+        marker = marker.inst, greenFrac = greenFrac }
     return castCache
 end
 
@@ -1025,21 +1076,27 @@ end
 -- marcador, tope de la barra, alto y fraccion verde, o nil.
 local function readCast()
     local c = castCache
-    if not c or not c.bar.Parent or not c.marker.Parent
-        or not isShown(c.bar) or not isShown(c.marker) then
+    if not c or not c.topSeg.Parent or not c.marker.Parent
+        or not isShown(c.topSeg) or not isShown(c.marker) then
         castCache = nil
         c = scanCastBar()
         if not c then return nil end
     end
-    local ok, bp, bs, mp, ms = pcall(function()
-        return c.bar.AbsolutePosition, c.bar.AbsoluteSize,
+    local ok, tp, bp, bs, mp, ms = pcall(function()
+        return c.topSeg.AbsolutePosition,
+            c.bottomSeg.AbsolutePosition, c.bottomSeg.AbsoluteSize,
             c.marker.AbsolutePosition, c.marker.AbsoluteSize
     end)
-    if not ok or not bp or bs.Y < 80 then
+    if not ok or not tp then
         castCache = nil
         return nil
     end
-    return mp.Y + ms.Y * 0.5, bp.Y, bs.Y, c.greenFrac
+    local barH = (bp.Y + bs.Y) - tp.Y
+    if barH < 80 then
+        castCache = nil
+        return nil
+    end
+    return mp.Y + ms.Y * 0.5, tp.Y, barH, c.greenFrac
 end
 
 local function findCastBar()
@@ -1078,7 +1135,21 @@ local function waitPerfectCast()
                 fire = true -- ya esta en lo verde: no dejarlo pasar
             end
             if fire then
-                clickCenter()
+                -- Tap de verdad + boton atrapa-taps de la pantalla
+                -- de cast si existe.
+                tapScreen(0.3, 0.5)
+                for _, guiName in ipairs(CAST_GUIS) do
+                    local g = playerGui:FindFirstChild(guiName)
+                    if g then
+                        for _, d in ipairs(g:GetDescendants()) do
+                            if d:IsA("GuiButton") and isShown(d)
+                                and d.AbsoluteSize.X > 200
+                                and d.AbsoluteSize.Y > 200 then
+                                fireButton(d)
+                            end
+                        end
+                    end
+                end
                 sessionPerfect = sessionPerfect + 1
                 setStatus("Perfect cast bro, hasta arriba (+21)")
                 castCache = nil
@@ -1116,6 +1187,26 @@ toggleCard(pages.Pesca, "Auto pescar perfecto",
                 task.wait(0.35)
                 if findCastBar() then
                     waitPerfectCast()
+                else
+                    -- Respaldo: si se ve TAP TO CAST pero la barra
+                    -- no se pudo leer, tocar por tiempo.
+                    local tapText = false
+                    for _, guiName in ipairs(CAST_GUIS) do
+                        local g = playerGui:FindFirstChild(guiName)
+                        if g then
+                            for _, d in ipairs(g:GetDescendants()) do
+                                if d:IsA("TextLabel") and isShown(d)
+                                    and d.Text:upper():find("TAP TO CAST", 1, true) then
+                                    tapText = true
+                                end
+                            end
+                        end
+                    end
+                    if tapText then
+                        task.wait(0.85)
+                        tapScreen(0.3, 0.5)
+                        setStatus("Tap por tiempo bro (barra no leida)")
+                    end
                 end
                 task.wait(0.4)
             end
