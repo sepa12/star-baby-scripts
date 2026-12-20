@@ -1701,12 +1701,29 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- su zona) sea mayor que su Speed/Huss actual. Si el juego no
 -- expone el requisito, no se inventa: se muestra con
 -- "requisito no se ve" y boton blanco normal.
-action(pages.Huevos, "Todos los huevos",
-    "Todos los huevos. Mejor zona arriba, Zona 1 abajo.",
-    "ACTUALIZAR", function()
-        if refreshEggList then refreshEggList(true) end
-        return "Lista de huevos actualizada"
-    end)
+-- Sin tarjeta de actualizar: la lista se actualiza sola cada
+-- 30 segundos. En su lugar, una fila chica con sus stats.
+cardOrder = cardOrder + 1
+local eggStatsRow = mk("Frame", pages.Huevos, {
+    LayoutOrder = cardOrder,
+    Size = UDim2.new(1, -8, 0, 30),
+    BackgroundColor3 = Color3.fromRGB(16, 16, 19),
+    BackgroundTransparency = 0.12,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+})
+corner(eggStatsRow, 10)
+local eggStatsLine = label(eggStatsRow, "...", 12, true)
+eggStatsLine.Position = UDim2.new(0, 12, 0, 0)
+eggStatsLine.Size = UDim2.new(1, -24, 1, 0)
+task.spawn(function()
+    while gui.Parent do
+        eggStatsLine.Text = "Speed " .. leaderText("Speed")
+            .. "  |  Huss " .. leaderText("Huss")
+            .. "  |  Cash " .. leaderText("Cash")
+        task.wait(1)
+    end
+end)
 cardOrder = cardOrder + 1
 local eggList = mk("Frame", pages.Huevos, {
     LayoutOrder = cardOrder,
