@@ -385,18 +385,25 @@ local function diagnostic()
         if guiObj then
             local shown = 0
             for _, desc in ipairs(guiObj:GetDescendants()) do
-                if desc:IsA("GuiObject") and isShown(desc) and shown < 40 then
+                if desc:IsA("GuiObject") and isShown(desc) and shown < 60 then
                     local ok, pos, size = pcall(function()
                         return desc.AbsolutePosition, desc.AbsoluteSize
                     end)
                     if ok and pos and size and size.X > 2 and size.Y > 2 then
                         shown = shown + 1
                         local c = desc.BackgroundColor3
+                        local txt = ""
+                        if desc:IsA("TextLabel")
+                            or desc:IsA("TextButton") then
+                            txt = " text=" .. tostring(desc.Text)
+                        end
                         lines[#lines + 1] = string.format(
-                            "  %s / %s %s pos=%d,%d size=%dx%d color=%.2f,%.2f,%.2f",
+                            "  %s / %s %s pos=%d,%d size=%dx%d "
+                            .. "color=%.2f,%.2f,%.2f transp=%.2f%s",
                             guiName, desc.ClassName, desc.Name,
                             pos.X, pos.Y, size.X, size.Y,
-                            c and c.R or 0, c and c.G or 0, c and c.B or 0)
+                            c and c.R or 0, c and c.G or 0, c and c.B or 0,
+                            desc.BackgroundTransparency or 0, txt)
                     end
                 end
             end
@@ -906,12 +913,16 @@ local function toggleCard(page, heading, desc, key, loopFn)
 end
 
 
--- ---------- perfect cast: parar la barra arriba en lo verde ----------
--- La barra de TAP TO CAST es vertical: verde arriba (+21) y rojo
--- abajo, con un marcador blanco que se mueve. Se busca en las
--- pantallas reales de cast (CastGui/CastScreenOver/CastScreenUnder
--- del diagnostico) por tamano/posicion/color, sin inventar remotes.
+-- ---------- perfect cast: parar la barra HASTA ARRIBA (+21) ----------
+-- La barra de TAP TO CAST es vertical: el segmento de hasta arriba
+-- es lo verde (+21) y el marcador blanco sube rapido. No basta con
+-- tocar apenas entra a lo verde (eso da el borde de abajo del
+-- segmento): se apunta al CENTRO del segmento de arriba, prediciendo
+-- la velocidad del marcador para compensar el frame + el click.
+-- La barra/marcador se cachean y se leen cada frame sin re-escanear
+-- todo PlayerGui (ese escaneo tardaba y se pasaba el punto).
 local CAST_GUIS = { "CastGui", "CastScreenOver", "CastScreenUnder" }
+local castCache = nil
 
 local function castObjects()
     local out = {}
@@ -933,12 +944,17 @@ local function castObjects()
     return out
 end
 
--- Devuelve bar, marker, greenTop, greenBottom (en pixeles) o nil.
-local function findCastBar()
+local function solid(o)
+    local t = o.inst.BackgroundTransparency
+    return type(t) ~= "number" or t < 0.6
+end
+
+local function scanCastBar()
     local objs = castObjects()
     local bar = nil
     for _, o in ipairs(objs) do
-        if o.size.Y >= 160 and o.size.X >= 18 and o.size.X <= 140
+        if solid(o) and not o.inst:IsA("TextLabel")
+            and o.size.Y >= 160 and o.size.X >= 18 and o.size.X <= 140
             and o.size.Y > o.size.X * 2.5 then
             if not bar or o.size.Y > bar.size.Y then bar = o end
         end
@@ -946,84 +962,138 @@ local function findCastBar()
     if not bar then return nil end
     local barLeft, barRight = bar.pos.X, bar.pos.X + bar.size.X
     local barTop, barBottom = bar.pos.Y, bar.pos.Y + bar.size.Y
-    -- Zona verde: segmento verdoso pegado arriba de la barra.
-    local greenTop, greenBottom = barTop, barTop + bar.size.Y * 0.20
+    -- Segmento verde de HASTA ARRIBA: verdoso, pegado al tope de la
+    -- barra y de alto razonable (un segmento, no toda la barra). Si
+    -- la barra es un degradado sin segmentos, el tope es el 18%.
+    local greenFrac = 0.18
     local bestGreen = nil
     for _, o in ipairs(objs) do
         local c = o.inst.BackgroundColor3
         local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
-        if overlapX and c and c.G > c.R + 0.15 and c.G > c.B + 0.05
-            and o.size.Y >= 18 and o.pos.Y <= barTop + bar.size.Y * 0.12
+        if overlapX and solid(o) and c
+            and c.G > c.R + 0.12 and c.G > c.B + 0.03
+            and o.size.Y >= bar.size.Y * 0.06
+            and o.size.Y <= bar.size.Y * 0.40
+            and o.pos.Y <= barTop + bar.size.Y * 0.06
             and (o.pos.Y + o.size.Y) < barBottom then
-            if not bestGreen or o.pos.Y < bestGreen.pos.Y then
+            if not bestGreen or o.size.Y < bestGreen.size.Y then
                 bestGreen = o
             end
         end
     end
     if bestGreen then
-        greenTop = math.max(barTop, bestGreen.pos.Y)
-        greenBottom = math.min(barBottom, bestGreen.pos.Y + bestGreen.size.Y)
+        greenFrac = (bestGreen.pos.Y + bestGreen.size.Y - barTop)
+            / bar.size.Y
+        greenFrac = math.clamp(greenFrac, 0.08, 0.35)
     end
-    -- Marcador: franja ancha y bajita que cruza la barra.
+    -- Marcador: franja blanca ancha y bajita que cruza la barra.
+    -- Fuera textos (el "+21") y las rayitas divisoras oscuras.
     local marker, markerScore = nil, -1
     for _, o in ipairs(objs) do
         local centerY = o.pos.Y + o.size.Y * 0.5
         local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
-        if o.inst ~= bar.inst and overlapX
-            and o.size.X >= bar.size.X * 0.65
-            and o.size.Y >= 3 and o.size.Y <= 42
-            and centerY >= barTop - 6 and centerY <= barBottom + 6 then
-            local score = o.size.X
+        if o.inst ~= bar.inst and overlapX and solid(o)
+            and not o.inst:IsA("TextLabel")
+            and not o.inst:IsA("TextButton")
+            and o.size.X >= bar.size.X * 0.8
+            and o.size.Y >= 3 and o.size.Y <= 34
+            and centerY >= barTop - 8 and centerY <= barBottom + 8 then
             local name = o.inst.Name:lower()
             local c = o.inst.BackgroundColor3
-            if name:find("marker", 1, true) or name:find("needle", 1, true)
-                or name:find("cursor", 1, true) or name:find("line", 1, true)
+            local white = c and c.R > 0.8 and c.G > 0.8 and c.B > 0.8
+            local named = name:find("marker", 1, true)
+                or name:find("needle", 1, true)
+                or name:find("cursor", 1, true)
                 or name:find("indicator", 1, true)
-                or name:find("arrow", 1, true) then
-                score = score + 1000
+                or name:find("arrow", 1, true)
+            if white or named then
+                local score = o.size.X + (named and 1000 or 0)
+                    + (white and 500 or 0)
+                if score > markerScore then
+                    marker, markerScore = o, score
+                end
             end
-            if c and c.R > 0.85 and c.G > 0.85 and c.B > 0.85 then
-                score = score + 500
-            end
-            if score > markerScore then marker, markerScore = o, score end
         end
     end
     if not marker then return nil end
-    return bar, marker, greenTop, greenBottom
+    castCache = { bar = bar.inst, marker = marker.inst,
+        greenFrac = greenFrac }
+    return castCache
 end
 
--- Espera a que el marcador entre a lo verde de arriba y toca una
--- sola vez. Devuelve true si toco en perfecto.
+-- Lectura rapida cada frame desde el cache. Devuelve centro del
+-- marcador, tope de la barra, alto y fraccion verde, o nil.
+local function readCast()
+    local c = castCache
+    if not c or not c.bar.Parent or not c.marker.Parent
+        or not isShown(c.bar) or not isShown(c.marker) then
+        castCache = nil
+        c = scanCastBar()
+        if not c then return nil end
+    end
+    local ok, bp, bs, mp, ms = pcall(function()
+        return c.bar.AbsolutePosition, c.bar.AbsoluteSize,
+            c.marker.AbsolutePosition, c.marker.AbsoluteSize
+    end)
+    if not ok or not bp or bs.Y < 80 then
+        castCache = nil
+        return nil
+    end
+    return mp.Y + ms.Y * 0.5, bp.Y, bs.Y, c.greenFrac
+end
+
+local function findCastBar()
+    return readCast() ~= nil
+end
+
+-- Espera a que el marcador llegue HASTA ARRIBA (centro del segmento
+-- verde, el +21) y toca una sola vez, prediciendo su velocidad.
 local function waitPerfectCast()
     local deadline = os.clock() + 8
-    local prevCenter = nil
+    local prevCenter, prevTime = nil, nil
+    local sawBar = false
     while state.autoFish and gui.Parent and os.clock() < deadline do
-        local bar, marker, greenTop, greenBottom = findCastBar()
-        if not bar then
-            -- La barra ya se fue (captura o se acabo el cast).
-            return prevCenter ~= nil
-        end
-        local center = marker.pos.Y + marker.size.Y * 0.5
-        -- Tocar apenas entra a lo verde; si viene subiendo rapido,
-        -- adelantar medio frame para no pasarse de la zona.
-        local trigger = greenBottom
-        if prevCenter and prevCenter > center then
-            trigger = greenBottom + (prevCenter - center) * 0.5
-        end
-        if center <= trigger and center >= greenTop - bar.size.Y * 0.06 then
-            clickCenter()
-            sessionPerfect = sessionPerfect + 1
-            setStatus("Perfect cast bro, en lo verde")
-            -- Esperar a que la barra desaparezca: un solo toque.
-            local goneDeadline = os.clock() + 3
-            while os.clock() < goneDeadline do
-                if not findCastBar() then break end
-                task.wait(0.1)
+        local center, barTop, barH, greenFrac = readCast()
+        if not center then
+            if sawBar then return true end
+            task.wait()
+        else
+            sawBar = true
+            local now = os.clock()
+            local greenBottom = barTop + barH * greenFrac
+            -- Objetivo: centro del segmento de arriba (+21).
+            local target = barTop + barH * greenFrac * 0.5
+            local vel = 0
+            if prevCenter and prevTime and now > prevTime then
+                vel = (center - prevCenter) / (now - prevTime)
             end
-            return true
+            -- Donde estara el marcador cuando el click aterrice
+            -- (un frame + el toque). vel negativa = subiendo.
+            local predicted = center + vel * 0.05
+            local rising = vel < -20
+            local fire = false
+            if rising and predicted <= target then
+                fire = true -- va a llegar hasta arriba: tocar ya
+            elseif center <= greenBottom then
+                fire = true -- ya esta en lo verde: no dejarlo pasar
+            end
+            if fire then
+                clickCenter()
+                sessionPerfect = sessionPerfect + 1
+                setStatus("Perfect cast bro, hasta arriba (+21)")
+                castCache = nil
+                local goneDeadline = os.clock() + 3
+                while os.clock() < goneDeadline do
+                    if not readCast() then break end
+                    castCache = nil
+                    task.wait(0.08)
+                end
+                castCache = nil
+                return true
+            end
+            prevCenter, prevTime = center, now
+            task.wait()
         end
-        prevCenter = center
-        task.wait()
     end
     return false
 end
