@@ -104,6 +104,18 @@
 -- gana la pelea, espera y agarra el animal con el Take, y
 -- AHI SE PARA: sin caminar rapido, sin teleport a la base,
 -- sin entrega automatica. Brandon lo lleva el mismo.
+-- Admin/Eventos separados (orden Brandon 2026-12-19 9:34 PM:
+-- 'en admin pon cosas que ayuden para los admin y pon otro
+-- de eventos, ahi pones cosas que ayuden a los eventos'):
+-- Admin = estado en vivo con el texto real de la GUI del
+-- admin (timer/instrucciones si el juego los muestra), aviso
+-- cuando empieza, Pedir balon (Hot Ball), marcar huevos, ir
+-- al huevo mas cercano (Capture The Egg) y anti-AFK. Eventos
+-- = estado en vivo + cuantos objetos hay, ir al candy/regalo
+-- mas cercano, marcar objetos (toggle), reclamar todo,
+-- auto-reclamar (toggle, arranca OFF) y codigo HUSS. Todo con
+-- GUIs/remotes/objetos reales ya verificados arriba, nada
+-- inventado: si no hay admin/evento u objetos, lo dice.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -120,6 +132,9 @@ local state = {
     zone = 1,
     esp = false,
     eventEsp = false,
+    eggEsp = false,
+    adminAlert = true,
+    autoClaim = false,
     speedOn = false,
     jumpOn = false,
     autoEquip = true,
@@ -1161,6 +1176,60 @@ local function loopEventEsp()
     clearEventEsp()
 end
 
+-- Marcar huevos de todas las zonas (ayuda en admin tipo
+-- Capture The Egg / Krampus para ver donde estan).
+local function clearEggEsp()
+    for n = 1, 12 do
+        for _, model in ipairs(eggModels(n)) do
+            local hl = model:FindFirstChild("StarBabyEggEsp")
+            if hl then hl:Destroy() end
+        end
+    end
+end
+
+local function loopEggEsp()
+    while state.eggEsp do
+        for n = 1, 12 do
+            for _, model in ipairs(eggModels(n)) do
+                if not model:FindFirstChild("StarBabyEggEsp") then
+                    local hl = Instance.new("Highlight")
+                    hl.Name = "StarBabyEggEsp"
+                    hl.FillColor = Color3.fromRGB(255, 255, 255)
+                    hl.FillTransparency = 0.6
+                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    hl.OutlineTransparency = 0
+                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                    hl.Parent = model
+                end
+            end
+        end
+        task.wait(1)
+    end
+    clearEggEsp()
+end
+
+-- Huevo mas cercano de cualquier zona (modelos reales de
+-- Workspace.Game.Eggs.Zone1..12).
+local function nearestEgg()
+    local _, _, root = characterParts()
+    if not root then return nil end
+    local best, bestDist, bestZone = nil, math.huge, nil
+    for n = 1, 12 do
+        for _, model in ipairs(eggModels(n)) do
+            local cf = objectCFrame(model)
+            if cf then
+                local dist = (cf.Position - root.Position).Magnitude
+                if dist < bestDist then
+                    best, bestDist, bestZone = model, dist, n
+                end
+            end
+        end
+    end
+    if not best then return nil end
+    return { model = best, cf = objectCFrame(best),
+        dist = bestDist, zone = bestZone }
+end
+
 -- Reclamos sin argumentos: nombres reales del diagnostico de
 -- Brandon, los mismos que anuncian los otros scripts.
 local function claimAllOnce()
@@ -1182,21 +1251,48 @@ local EVENT_GUIS = {
     { "CaptureTheEggUI", "Capture The Egg" },
     { "HotBallUI", "Hot Ball" },
 }
-local function activeEventName()
+local function activeEventInfo()
     for _, pair in ipairs(EVENT_GUIS) do
         local g = playerGui:FindFirstChild(pair[1])
         if g and g:IsA("GuiObject") and g.Visible then
-            return pair[2]
+            return pair[2], g
         end
         if g and g:IsA("ScreenGui") and g.Enabled then
             for _, child in ipairs(g:GetChildren()) do
                 if child:IsA("GuiObject") and child.Visible then
-                    return pair[2]
+                    return pair[2], g
                 end
             end
         end
     end
-    return nil
+    return nil, nil
+end
+
+local function activeEventName()
+    local name = activeEventInfo()
+    return name
+end
+
+-- Texto real que la GUI del admin/evento este mostrando
+-- (timer, instrucciones, puntos): solo labels visibles,
+-- sin inventar nada. Si no muestra texto, devuelve nil.
+local function activeEventText()
+    local _, g = activeEventInfo()
+    if not g then return nil end
+    local parts, seen = {}, {}
+    for _, desc in ipairs(g:GetDescendants()) do
+        if (desc:IsA("TextLabel") or desc:IsA("TextButton"))
+            and desc.Visible then
+            local text = cleanLabelText(desc.Text)
+            if text ~= "" and #text <= 60 and not seen[text] then
+                seen[text] = true
+                parts[#parts + 1] = text
+                if #parts >= 4 then break end
+            end
+        end
+    end
+    if #parts == 0 then return nil end
+    return table.concat(parts, " | ")
 end
 
 local function diagnostic()
@@ -1423,8 +1519,8 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
--- 5 paginas: abre en Inicio. Menu con scroll.
-local navNames = { "Inicio", "Huevos", "Admin", "Mejoras", "Jugador" }
+-- 6 paginas: abre en Inicio. Menu con scroll.
+local navNames = { "Inicio", "Huevos", "Admin", "Eventos", "Mejoras", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1522,6 +1618,7 @@ closeBtn.MouseButton1Click:Connect(function()
     end
     clearEsp()
     clearEventEsp()
+    clearEggEsp()
     gui:Destroy()
 end)
 
@@ -1959,44 +2056,167 @@ task.spawn(function()
     end
 end)
 
--- ---------- Admin / Eventos ----------
-action(pages.Admin, "Que admin/evento hay",
-    "Revisa en vivo si hay un admin o evento activo.", "VER",
-    function()
-        local name = activeEventName()
-        return name and ("Activo: " .. name) or "Ninguno activo ahorita"
+-- ---------- Admin (ayuda para el admin) ----------
+-- Toggle ON/OFF generico para Admin/Eventos (como Mejoras).
+local function pageToggle(page, heading, desc, key, loopFn)
+    local btn
+    local function paint()
+        btn.Text = state[key] and "ON" or "OFF"
+        btn.BackgroundColor3 = state[key]
+            and Color3.fromRGB(255, 255, 255)
+            or Color3.fromRGB(35, 35, 40)
+        btn.TextColor3 = state[key]
+            and Color3.fromRGB(0, 0, 0)
+            or Color3.fromRGB(255, 255, 255)
+    end
+    btn = action(page, heading, desc,
+        state[key] and "ON" or "OFF", function()
+            state[key] = not state[key]
+            paint()
+            if state[key] then startLoop(key, loopFn) end
+            return heading .. (state[key] and " activado" or " apagado")
+        end)
+    paint()
+    if state[key] then startLoop(key, loopFn) end
+end
+
+-- Estado en vivo: nombre del admin + texto real de su GUI
+-- (timer/instrucciones si el juego los muestra).
+local adminLiveDesc = cardDescription(card(pages.Admin,
+    "Admin ahora", "Revisando..."))
+task.spawn(function()
+    while gui.Parent do
+        if adminLiveDesc and pages.Admin.Visible then
+            local name = activeEventName()
+            if name then
+                local text = activeEventText()
+                adminLiveDesc.Text = "Activo: " .. name
+                    .. (text and ("\n" .. text) or "")
+            else
+                adminLiveDesc.Text = "Ningun admin activo ahorita."
+            end
+        end
+        task.wait(1)
+    end
+end)
+
+-- Aviso cuando empieza un admin/evento (arranca en ON).
+pageToggle(pages.Admin, "Avisarme cuando empiece",
+    "Te avisa en pantalla en cuanto empiece un admin o evento.",
+    "adminAlert", function()
+        local prev = nil
+        while gui.Parent and state.adminAlert do
+            local name = activeEventName()
+            if name and name ~= prev then
+                setStatus("Empezo: " .. name)
+                pcall(function()
+                    game:GetService("StarterGui"):SetCore(
+                        "SendNotification", {
+                            Title = "STAR BABY",
+                            Text = "Empezo: " .. name,
+                            Duration = 6,
+                        })
+                end)
+            end
+            prev = name
+            task.wait(1)
+        end
     end)
+
 action(pages.Admin, "Pedir balon",
-    "Pide el balon del evento Hot Ball.", "PEDIR",
+    "Pide el balon cuando este el evento Hot Ball.", "PEDIR",
     function()
+        if activeEventName() ~= "Hot Ball" then
+            return "Hot Ball no esta activo ahorita"
+        end
         if callRemote("RequestBall") then return "Balon pedido" end
         return "No encontre el balon del evento"
     end)
-action(pages.Admin, "Ir al candy/regalo mas cercano",
-    "Teleport al objeto del evento mas cercano.", "IR",
+
+-- Marcar huevos: para verlos en Capture The Egg / Krampus.
+pageToggle(pages.Admin, "Marcar huevos",
+    "Marca en blanco los huevos de todas las zonas.",
+    "eggEsp", loopEggEsp)
+
+action(pages.Admin, "Ir al huevo mas cercano",
+    "Teleport al huevo mas cercano de cualquier zona.", "IR",
     function()
-        local item = nearestEventObject()
-        if not item then return "No hay objetos del evento en el mapa" end
+        local item = nearestEgg()
+        if not item then return "No se ven huevos ahorita" end
         if teleport(item.cf * CFrame.new(0, 3, 3)) then
+            return "Huevo de la Zona " .. item.zone
+                .. " (a " .. math.floor(item.dist) .. " pasos)"
+        end
+        return "No pude ir al huevo"
+    end)
+
+-- Anti-AFK para esperar el admin sin que te saque el juego.
+pageToggle(pages.Admin, "Anti-AFK",
+    "Que no te saque el juego mientras esperas el admin.",
+    "antiAfk", function()
+        while gui.Parent and state.antiAfk do
+            pcall(function()
+                VirtualUser:CaptureController()
+                VirtualUser:ClickButton2(Vector2.new(0, 0))
+            end)
+            task.wait(60)
+        end
+    end)
+
+-- ---------- Eventos (ayuda para los eventos) ----------
+local eventLiveDesc = cardDescription(card(pages.Eventos,
+    "Evento ahora", "Revisando..."))
+task.spawn(function()
+    while gui.Parent do
+        if eventLiveDesc and pages.Eventos.Visible then
+            local name = activeEventName()
+            local count = #eventObjects()
+            eventLiveDesc.Text = (name
+                and ("Activo: " .. name)
+                or "Ningun evento activo ahorita.")
+                .. "\nObjetos del evento en el mapa: " .. count
+        end
+        task.wait(3)
+    end
+end)
+
+action(pages.Eventos, "Ir al candy/regalo mas cercano",
+    "Teleport al objeto del evento mas cercano. Pica otra vez para el siguiente.", "IR",
+    function()
+        local items = eventObjects()
+        if #items == 0 then
+            return "No hay objetos del evento en el mapa"
+        end
+        local item = nearestEventObject()
+        if item and teleport(item.cf * CFrame.new(0, 3, 3)) then
             return "En " .. item.obj.Name
+                .. " (quedan " .. #items .. " en el mapa)"
         end
         return "No pude ir al objeto del evento"
     end)
-action(pages.Admin, "Marcar objetos del evento",
-    "Marca en blanco candy canes y regalos del mapa.", "MARCAR",
-    function()
-        state.eventEsp = true
-        startLoop("eventEsp", loopEventEsp)
-        task.delay(10, function() state.eventEsp = false end)
-        return "Objetos del evento marcados 10 segundos"
-    end)
-action(pages.Admin, "Reclamar todo ahora",
+
+pageToggle(pages.Eventos, "Marcar objetos del evento",
+    "Marca en blanco candy canes y regalos del mapa.",
+    "eventEsp", loopEventEsp)
+
+action(pages.Eventos, "Reclamar todo ahora",
     "Diaria, index, offline, regalo y animal gratis de una vez.", "RECLAMAR",
     function()
         claimAllOnce()
         return "Reclamos enviados"
     end)
-action(pages.Admin, "Canjear codigo HUSS",
+
+-- Auto-reclamar: arranca en OFF, Brandon lo enciende si quiere.
+pageToggle(pages.Eventos, "Reclamar automatico",
+    "Solo reclama diaria, index, offline, regalo y animal cada 30 segundos.",
+    "autoClaim", function()
+        while gui.Parent and state.autoClaim do
+            claimAllOnce()
+            task.wait(30)
+        end
+    end)
+
+action(pages.Eventos, "Canjear codigo HUSS",
     "Codigo del juego: 100k de Cash si todavia no lo canjeas.", "CANJEAR",
     function()
         if callRemote("RedeemCode", "HUSS") then
