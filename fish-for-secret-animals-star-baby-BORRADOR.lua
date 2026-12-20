@@ -23,7 +23,8 @@
 -- automatico ni a ciegas: solo manual con doble confirmacion y
 -- despues de FillPen. Admin/XmasSleigh no se llaman a ciegas.
 -- Mejoras automatico ON (como pidio Brandon en Huss: no pulsar
--- cada vez). Auto pescar arranca OFF porque teleporta.
+-- cada vez). Auto pescar arranca OFF porque teleporta y hace
+-- perfect cast: para la barra arriba en lo verde (+21).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -343,6 +344,30 @@ local function diagnostic()
                 if desc:IsA("GuiButton") and isShown(desc) then
                     lines[#lines + 1] = "  " .. guiName .. " / "
                         .. desc.Name .. " / " .. guiText(desc)
+                end
+            end
+        end
+    end
+    lines[#lines + 1] = "Objetos de cast (barra/marcador):"
+    for _, guiName in ipairs({ "CastGui", "CastScreenOver",
+        "CastScreenUnder" }) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj then
+            local shown = 0
+            for _, desc in ipairs(guiObj:GetDescendants()) do
+                if desc:IsA("GuiObject") and isShown(desc) and shown < 40 then
+                    local ok, pos, size = pcall(function()
+                        return desc.AbsolutePosition, desc.AbsoluteSize
+                    end)
+                    if ok and pos and size and size.X > 2 and size.Y > 2 then
+                        shown = shown + 1
+                        local c = desc.BackgroundColor3
+                        lines[#lines + 1] = string.format(
+                            "  %s / %s %s pos=%d,%d size=%dx%d color=%.2f,%.2f,%.2f",
+                            guiName, desc.ClassName, desc.Name,
+                            pos.X, pos.Y, size.X, size.Y,
+                            c and c.R or 0, c and c.G or 0, c and c.B or 0)
+                    end
                 end
             end
         end
@@ -835,36 +860,152 @@ local function toggleCard(page, heading, desc, key, loopFn)
     return btn
 end
 
+
+-- ---------- perfect cast: parar la barra arriba en lo verde ----------
+-- La barra de TAP TO CAST es vertical: verde arriba (+21) y rojo
+-- abajo, con un marcador blanco que se mueve. Se busca en las
+-- pantallas reales de cast (CastGui/CastScreenOver/CastScreenUnder
+-- del diagnostico) por tamano/posicion/color, sin inventar remotes.
+local CAST_GUIS = { "CastGui", "CastScreenOver", "CastScreenUnder" }
+
+local function castObjects()
+    local out = {}
+    for _, guiName in ipairs(CAST_GUIS) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj then
+            for _, desc in ipairs(guiObj:GetDescendants()) do
+                if desc:IsA("GuiObject") and isShown(desc) then
+                    local ok, pos, size = pcall(function()
+                        return desc.AbsolutePosition, desc.AbsoluteSize
+                    end)
+                    if ok and pos and size and size.X > 2 and size.Y > 2 then
+                        out[#out + 1] = { inst = desc, pos = pos, size = size }
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+-- Devuelve bar, marker, greenTop, greenBottom (en pixeles) o nil.
+local function findCastBar()
+    local objs = castObjects()
+    local bar = nil
+    for _, o in ipairs(objs) do
+        if o.size.Y >= 160 and o.size.X >= 18 and o.size.X <= 140
+            and o.size.Y > o.size.X * 2.5 then
+            if not bar or o.size.Y > bar.size.Y then bar = o end
+        end
+    end
+    if not bar then return nil end
+    local barLeft, barRight = bar.pos.X, bar.pos.X + bar.size.X
+    local barTop, barBottom = bar.pos.Y, bar.pos.Y + bar.size.Y
+    -- Zona verde: segmento verdoso pegado arriba de la barra.
+    local greenTop, greenBottom = barTop, barTop + bar.size.Y * 0.20
+    local bestGreen = nil
+    for _, o in ipairs(objs) do
+        local c = o.inst.BackgroundColor3
+        local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
+        if overlapX and c and c.G > c.R + 0.15 and c.G > c.B + 0.05
+            and o.size.Y >= 18 and o.pos.Y <= barTop + bar.size.Y * 0.12
+            and (o.pos.Y + o.size.Y) < barBottom then
+            if not bestGreen or o.pos.Y < bestGreen.pos.Y then
+                bestGreen = o
+            end
+        end
+    end
+    if bestGreen then
+        greenTop = math.max(barTop, bestGreen.pos.Y)
+        greenBottom = math.min(barBottom, bestGreen.pos.Y + bestGreen.size.Y)
+    end
+    -- Marcador: franja ancha y bajita que cruza la barra.
+    local marker, markerScore = nil, -1
+    for _, o in ipairs(objs) do
+        local centerY = o.pos.Y + o.size.Y * 0.5
+        local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
+        if o.inst ~= bar.inst and overlapX
+            and o.size.X >= bar.size.X * 0.65
+            and o.size.Y >= 3 and o.size.Y <= 42
+            and centerY >= barTop - 6 and centerY <= barBottom + 6 then
+            local score = o.size.X
+            local name = o.inst.Name:lower()
+            local c = o.inst.BackgroundColor3
+            if name:find("marker", 1, true) or name:find("needle", 1, true)
+                or name:find("cursor", 1, true) or name:find("line", 1, true)
+                or name:find("indicator", 1, true)
+                or name:find("arrow", 1, true) then
+                score = score + 1000
+            end
+            if c and c.R > 0.85 and c.G > 0.85 and c.B > 0.85 then
+                score = score + 500
+            end
+            if score > markerScore then marker, markerScore = o, score end
+        end
+    end
+    if not marker then return nil end
+    return bar, marker, greenTop, greenBottom
+end
+
+-- Espera a que el marcador entre a lo verde de arriba y toca una
+-- sola vez. Devuelve true si toco en perfecto.
+local function waitPerfectCast()
+    local deadline = os.clock() + 8
+    local prevCenter = nil
+    while state.autoFish and gui.Parent and os.clock() < deadline do
+        local bar, marker, greenTop, greenBottom = findCastBar()
+        if not bar then
+            -- La barra ya se fue (captura o se acabo el cast).
+            return prevCenter ~= nil
+        end
+        local center = marker.pos.Y + marker.size.Y * 0.5
+        -- Tocar apenas entra a lo verde; si viene subiendo rapido,
+        -- adelantar medio frame para no pasarse de la zona.
+        local trigger = greenBottom
+        if prevCenter and prevCenter > center then
+            trigger = greenBottom + (prevCenter - center) * 0.5
+        end
+        if center <= trigger and center >= greenTop - bar.size.Y * 0.06 then
+            clickCenter()
+            setStatus("Perfect cast bro, en lo verde")
+            -- Esperar a que la barra desaparezca: un solo toque.
+            local goneDeadline = os.clock() + 3
+            while os.clock() < goneDeadline do
+                if not findCastBar() then break end
+                task.wait(0.1)
+            end
+            return true
+        end
+        prevCenter = center
+        task.wait()
+    end
+    return false
+end
+
 -- ---------- Pesca ----------
-toggleCard(pages.Pesca, "Auto pescar",
-    "Te lleva al lugar de pesca y pesca solo, saltando la pantalla de captura.",
+toggleCard(pages.Pesca, "Auto pescar perfecto",
+    "Pesca solo y para la barra arriba en lo verde para agarrar el mejor (+21).",
     "autoFish", function()
         teleportTo(FISH_POS)
         task.wait(1)
         while state.autoFish and gui.Parent do
-            if not skipCatchScreens() then clickCenter() end
-            task.wait(0.6)
+            if skipCatchScreens() then
+                task.wait(0.4)
+            elseif findCastBar() then
+                waitPerfectCast()
+                task.wait(0.4)
+            else
+                clickCenter()
+                task.wait(0.35)
+                if findCastBar() then
+                    waitPerfectCast()
+                end
+                task.wait(0.4)
+            end
         end
     end)
 
-action(pages.Pesca, "Ir a pescar",
-    "Teleport al lugar donde salen los mejores animales.",
-    "IR", function()
-        if teleportTo(FISH_POS) then return "Ya estas en el lugar de pesca" end
-        return "No se pudo, espera a cargar"
-    end)
 
-action(pages.Pesca, "Regresar a mi base",
-    "Vuelve a donde estabas cuando ejecutaste el script.",
-    "IR", function()
-        local _, _, root = characterParts()
-        if root and spawnCFrame then
-            root.AssemblyLinearVelocity = Vector3.zero
-            root.CFrame = spawnCFrame
-            return "De regreso en tu base"
-        end
-        return "Primero ve a pescar bro"
-    end)
 
 -- ---------- Animales ----------
 toggleCard(pages.Animales, "Equipar los mejores automatico",
@@ -876,12 +1017,6 @@ toggleCard(pages.Animales, "Equipar los mejores automatico",
         end
     end)
 
-action(pages.Animales, "Equipar los mejores ahora",
-    "Llena tu corral con los mejores una vez.",
-    "EQUIPAR", function()
-        if callRemote("FillPen") then return "Mejores equipados" end
-        return "No se encontro el boton del juego"
-    end)
 
 
 toggleCard(pages.Animales, "Reclamar recompensas automatico",
