@@ -26,8 +26,9 @@
 -- y Rebirth): toggles ON/OFF que arrancan en ON, auto-equipar
 -- lo mejor, auto-mejorar cancha/corral cuando alcance el
 -- Cash, auto Bonus x2 y auto Rebirth cuando el juego deje.
--- Sin pagina Inicio (orden Brandon 2026-12-19 9:26 PM):
--- abre directo en Huevos.
+-- Inicio restaurado (correccion Brandon 2026-12-19 9:30 PM):
+-- foto del juego, stats y admin/evento. Solo se quitaron las
+-- tarjetas Apagar todo, Regresar a la base y Diagnostico.
 -- lista de huevos con ROBAR (una vez: va, gana la pelea con
 -- BattleTap fuerte, agarra el animal y se para; Brandon lo
 -- lleva a su base el mismo),
@@ -1422,8 +1423,8 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
--- 4 paginas, sin Inicio: abre en Huevos. Menu con scroll.
-local navNames = { "Huevos", "Admin", "Mejoras", "Jugador" }
+-- 5 paginas: abre en Inicio. Menu con scroll.
+local navNames = { "Inicio", "Huevos", "Admin", "Mejoras", "Jugador" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -1590,7 +1591,7 @@ local function showPage(name)
         btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
-    title.Text = name
+    title.Text = name == "Inicio" and "Huss For Eggs" or name
     if name == "Huevos" and refreshEggList then refreshEggList() end
 end
 
@@ -1670,6 +1671,52 @@ local function action(page, heading, desc, buttonText, fn)
     end)
     return btn
 end
+
+-- ---------- Inicio ----------
+-- Brandon (2026-12-19 9:30 PM): Inicio se queda con la foto
+-- del juego, sus stats y el admin/evento. Solo fuera las
+-- tarjetas Apagar todo, Regresar a la base y Diagnostico.
+local gameCard = card(pages.Inicio, "Huss For Eggs",
+    "Roba huevos, gana el Huss Huss, agarra el animal y llevalo tu a tu base.", 84)
+local gamePhoto = mk("ImageLabel", gameCard, {
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -12, 0.5, 0),
+    Size = UDim2.new(0, 60, 0, 60),
+    BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+    Image = "rbxthumb://type=GameIcon&id=10777966915&w=150&h=150",
+    ScaleType = Enum.ScaleType.Crop,
+    BorderSizePixel = 0,
+})
+corner(gamePhoto, 10)
+
+local function cardDescription(frame)
+    for _, child in ipairs(frame:GetChildren()) do
+        if child:IsA("TextLabel") and child.Position.Y.Offset == 28 then
+            return child
+        end
+    end
+    return nil
+end
+
+local homeStatsDesc = cardDescription(card(pages.Inicio, "Tus stats", "..."))
+local homeAdminDesc = cardDescription(card(pages.Inicio,
+    "Admin/evento ahora", "Revisando..."))
+task.spawn(function()
+    while gui.Parent do
+        if homeStatsDesc then
+            homeStatsDesc.Text = "Speed " .. leaderText("Speed")
+                .. "  |  Huss " .. leaderText("Huss")
+                .. "  |  Cash " .. leaderText("Cash")
+        end
+        if homeAdminDesc then
+            local eventName = activeEventName()
+            homeAdminDesc.Text = eventName
+                and ("Activo: " .. eventName)
+                or "Ninguno activo ahorita."
+        end
+        task.wait(1)
+    end
+end)
 
 -- ---------- Huevos (solo la lista, sin botones de bot) ----------
 -- ---------- Solo los huevos que SI puede robar, con ROBAR ----------
@@ -2110,5 +2157,5 @@ LocalPlayer.CharacterAdded:Connect(function()
     applyMovement()
 end)
 
-showPage("Huevos")
+showPage("Inicio")
 print("[STAR BABY] Huss For Eggs borrador cargado (sin anunciar)")
