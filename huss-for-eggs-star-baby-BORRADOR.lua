@@ -315,6 +315,7 @@ end
 -- manda el aprendizaje por entrega/fallo, sin inventar numeros.
 local function eggRequirements(model)
     local hussReq, speedReq = nil, nil
+    local billboardHuss = nil
     local function consider(key, value)
         if type(value) ~= "number" then return end
         local k = tostring(key):lower()
@@ -336,7 +337,11 @@ local function eggRequirements(model)
             local num, suffix = desc.Text:match(
                 "([%d%.]+)([KMBT]?)%s*[Hh]uss")
             if num then
-                consider("huss", (tonumber(num) or 0) * (mult[suffix] or 1))
+                local v = (tonumber(num) or 0) * (mult[suffix] or 1)
+                -- El letrero real manda (ej. "12.3K Huss"): los
+                -- atributos Power/Appeal escondian casi todos los
+                -- huevos aunque el letrero si le alcanzaba.
+                billboardHuss = math.max(billboardHuss or 0, v)
             end
             local snum, ssuffix = desc.Text:match(
                 "([%d%.]+)([KMBT]?)%s*[Ss]peed")
@@ -349,6 +354,7 @@ local function eggRequirements(model)
             end
         end
     end
+    if billboardHuss then hussReq = billboardHuss end
     return hussReq, speedReq
 end
 
@@ -605,7 +611,7 @@ end
 -- no el prompt del huevo. Se busca en todo Workspace el
 -- prompt Take/Pick mas cercano al jugador/huevo.
 local function findTakePrompt(nearPos)
-    local best, bestDist = nil, 60
+    local best, bestDist = nil, 30
     for _, desc in ipairs(Workspace:GetDescendants()) do
         if desc:IsA("ProximityPrompt") and desc.Enabled then
             local txt = (tostring(desc.ActionText or "") .. " "
@@ -910,7 +916,11 @@ local function stealSpecificEgg(model, zoneN)
                             end
                         end
                     end
-                elseif model.Parent then
+                elseif model.Parent
+                    and os.clock() - grabStart > 6 then
+                    -- Solo respaldo tras esperar a que salga el
+                    -- animal: disparar el prompt del huevo recien
+                    -- ganada la pelea reiniciaba/estorba el agarre.
                     local mcf = objectCFrame(model)
                     local promptsNow = eggPrompts(model)
                     local pPos = promptsNow[1]
@@ -1789,8 +1799,12 @@ refreshEggList = function(force)
         end
     end
     entries = reachable
-    local signature = totalEggs .. "|" .. #entries
-        .. "|" .. math.floor(mySpeed)
+    local ids = {}
+    for _, entry in ipairs(entries) do
+        ids[#ids + 1] = tostring(entry.model) .. ":"
+            .. entry.name .. ":" .. tostring(entry.hussReq)
+    end
+    local signature = table.concat(ids, ",")
         .. "|" .. math.floor(myHuss)
     if not force and signature == eggListSignature then return end
     eggListSignature = signature
@@ -1848,9 +1862,17 @@ refreshEggList = function(force)
                 world.Parent = vp
                 local clone = entry.model:Clone()
                 for _, d in ipairs(clone:GetDescendants()) do
+                    local dn = d.Name:lower()
                     if d:IsA("BillboardGui") or d:IsA("SurfaceGui")
                         or d:IsA("ProximityPrompt") or d:IsA("Script")
-                        or d:IsA("LocalScript") or d:IsA("Highlight") then
+                        or d:IsA("LocalScript") or d:IsA("Highlight")
+                        or d:IsA("ParticleEmitter") or d:IsA("Trail")
+                        or d:IsA("Beam") or d:IsA("PointLight")
+                        or dn:find("clover") or dn:find("leaf")
+                        or dn:find("leaves") or dn:find("nest")
+                        or dn:find("grass") or dn:find("vine")
+                        or dn:find("decor") or dn:find("flower")
+                        or dn:find("plant") or dn:find("bush") then
                         d:Destroy()
                     elseif d:IsA("BasePart") then
                         d.Anchored = true
@@ -1862,7 +1884,7 @@ refreshEggList = function(force)
                 local cam = Instance.new("Camera")
                 cam.FieldOfView = 40
                 local dist = math.max(sizeBox.X, sizeBox.Y, sizeBox.Z)
-                    * 1.6 + 2
+                    * 1.15 + 1
                 cam.CFrame = CFrame.lookAt(
                     cfBox.Position + Vector3.new(dist * 0.7,
                         dist * 0.5, dist * 0.7),
@@ -1918,8 +1940,10 @@ refreshEggList = function(force)
 end
 task.spawn(function()
     while gui.Parent do
-        if pages.Huevos.Visible then refreshEggList() end
-        task.wait(5)
+        task.wait(30)
+        -- Cada 30 segundos se reconstruye la lista: huevos que
+        -- ya no estan en el servidor se quitan y entran los nuevos.
+        if pages.Huevos.Visible then refreshEggList(true) end
     end
 end)
 
