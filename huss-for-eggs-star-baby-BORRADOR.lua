@@ -970,21 +970,73 @@ local function stealSpecificEgg(model, zoneN)
                 return
             end
             hold:Disconnect()
-            setCycleStatus("Ya lo agarraste, llevando " .. eggName
-                .. " a tu base...")
-            -- DIRECTO a la base en el mismo momento de agarrarlo
-            -- (Brandon: 'lo tiene que agarrar y irse rapido a la
-            -- base'). Sin pasos cortos ni esperas: el animal va
-            -- cargado encima (foto RUN!/DROP) y el guardia viene.
-            -- Se repite el teleport 2 frames por si el servidor
-            -- lo regresa, ya estando en la zona segura.
-            teleport(baseCF)
-            task.wait()
-            local _, _, rootB = characterParts()
-            if rootB and not delivered
-                and (rootB.Position - baseCF.Position).Magnitude > 30
-                and isCarrying() then
-                teleport(baseCF)
+            setCycleStatus("Ya lo agarraste, caminando rapido "
+                .. "a tu base con " .. eggName .. "...")
+            -- Brandon: teleport soltaba/no agarraba. Ahora CAMINA
+            -- rapido a la base con el animal cargado: WalkSpeed
+            -- alto temporal + Pathfinding/MoveTo, sin teleport.
+            local _, humW, rootW = characterParts()
+            local prevSpeed = humW and humW.WalkSpeed or 16
+            if humW then
+                humW.WalkSpeed = 100
+                humW.AutoRotate = true
+            end
+            local function walkTo(pos, timeout)
+                local t0 = os.clock()
+                while os.clock() - t0 < timeout and not delivered do
+                    local _, hum2, root2 = characterParts()
+                    if not hum2 or not root2 then break end
+                    hum2.WalkSpeed = 100
+                    local flat = Vector3.new(pos.X - root2.Position.X,
+                        0, pos.Z - root2.Position.Z)
+                    if flat.Magnitude <= 6 then return true end
+                    hum2:MoveTo(Vector3.new(pos.X,
+                        root2.Position.Y, pos.Z))
+                    task.wait(0.4)
+                end
+                local _, _, root3 = characterParts()
+                return root3 and (Vector3.new(
+                    pos.X - root3.Position.X, 0,
+                    pos.Z - root3.Position.Z).Magnitude <= 10)
+            end
+            local walked = false
+            local okPath, path = pcall(function()
+                local pf = game:GetService("PathfindingService")
+                local pathObj = pf:CreatePath({
+                    AgentRadius = 2, AgentHeight = 5,
+                    AgentCanJump = true,
+                })
+                local _, _, r0 = characterParts()
+                pathObj:ComputeAsync(r0.Position, baseCF.Position)
+                return pathObj
+            end)
+            if okPath and path and path.Status == Enum.PathStatus.Success then
+                for _, wp in ipairs(path:GetWaypoints()) do
+                    if delivered then break end
+                    local _, hum3 = characterParts()
+                    if wp.Action == Enum.PathWaypointAction.Jump
+                        and hum3 then
+                        hum3.Jump = true
+                    end
+                    walkTo(wp.Position, 4)
+                end
+                walked = walkTo(baseCF.Position, 5)
+            else
+                local _, _, r1 = characterParts()
+                local dist = r1 and (baseCF.Position
+                    - r1.Position).Magnitude or 300
+                walked = walkTo(baseCF.Position,
+                    math.clamp(dist / 60 + 5, 8, 40))
+            end
+            local _, humR = characterParts()
+            if humR then
+                humR.WalkSpeed = state.speedOn and state.speed
+                    or prevSpeed
+                humR:Move(Vector3.zero)
+            end
+            if not walked and not delivered then
+                setCycleStatus("Casi en tu base con " .. eggName
+                    .. ", sigue caminando a tu corral")
             end
             -- La entrega suele ser sola al entrar a la base:
             -- esperar poquito y solo si no llega, prompts cercanos.
@@ -1000,12 +1052,6 @@ local function stealSpecificEgg(model, zoneN)
                 local t4 = os.clock()
                 while os.clock() - t4 < 0.75 and not delivered do
                     task.wait()
-                end
-                local _, _, rootB2 = characterParts()
-                if not delivered and rootB2
-                    and (rootB2.Position
-                        - baseCF.Position).Magnitude > 30 then
-                    teleport(baseCF)
                 end
             end
             callRemote("EquipBest")
@@ -1739,8 +1785,8 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- su zona) sea mayor que su Speed/Huss actual. Si el juego no
 -- expone el requisito, no se inventa: se muestra con
 -- "requisito no se ve" y boton blanco normal.
-action(pages.Huevos, "Huevos que puedes robar",
-    "Mejor zona arriba, Zona 1 abajo. Solo los que te alcanza tu Huss.",
+action(pages.Huevos, "Todos los huevos",
+    "Todos los huevos. Mejor zona arriba, Zona 1 abajo.",
     "ACTUALIZAR", function()
         if refreshEggList then refreshEggList(true) end
         return "Lista de huevos actualizada"
@@ -1801,21 +1847,9 @@ refreshEggList = function(force)
         if ha ~= hb then return ha > hb end
         return tostring(a.name or "") < tostring(b.name or "")
     end)
-    -- Solo los que SI puede robar: se esconden los que ocupan
-    -- mas Speed o mas Huss del que tiene ahorita. Sin requisito
-    -- expuesto no se puede probar que no le alcance: se queda.
+    -- Brandon: TODOS los huevos/animales, sin filtro. Aunque
+    -- ocupe mas Huss del que tiene, se muestra (con su requisito).
     local totalEggs = #entries
-    local reachable = {}
-    for _, entry in ipairs(entries) do
-        -- Solo Huss filtra: la Speed recomendada de la zona
-        -- (40K en Desert con 91 Speed) escondia casi todos
-        -- los huevos aunque su Huss si alcanzaba.
-        local faltaHuss = entry.hussReq and entry.hussReq > myHuss
-        if not faltaHuss then
-            reachable[#reachable + 1] = entry
-        end
-    end
-    entries = reachable
     local ids = {}
     for _, entry in ipairs(entries) do
         ids[#ids + 1] = tostring(entry.model) .. ":"
@@ -1831,9 +1865,7 @@ refreshEggList = function(force)
         if not child:IsA("UIListLayout") then child:Destroy() end
     end
     if #entries == 0 then
-        local emptyText = totalEggs > 0
-            and "Ningun huevo te alcanza ahorita. Entrena Huss."
-            or "No se ven huevos ahorita."
+        local emptyText = "No se ven huevos ahorita."
         local empty = label(eggList, emptyText, 12, false,
             Color3.fromRGB(185, 185, 185))
         empty.LayoutOrder = 1
@@ -1843,7 +1875,7 @@ refreshEggList = function(force)
         return
     end
     for i, entry in ipairs(entries) do
-        -- Ya filtrado: todo lo que se ve aqui SI le alcanza.
+        -- Todos se muestran, sin filtro.
         local frame = mk("Frame", eggList, {
             LayoutOrder = i,
             Size = UDim2.new(1, 0, 0, 74),
