@@ -1,41 +1,24 @@
 -- STAR BABY | Fish for Secret Animals (BORRADOR)
--- Plantilla principal STAR BABY (sidebar 19% + foto de fondo + tarjetas B/N).
--- NO anunciar ni meter al hub hasta que Brandon lo pruebe y le guste.
+-- Hecho de nuevo limpio 2026-12-19 (orden de Brandon: "borra
+-- todo el scrip y haslo de nuevo, ya pusiste cosas repetidas").
+-- Cada funcion aparece UNA sola vez. 6 paginas:
+-- Inicio / Auto Farm / Animales / Mejoras / Admin / Eventos.
+-- Plantilla principal STAR BABY: sidebar 19%, foto de fondo,
+-- 820x460 max, tarjetas B/N. Sin velocidad/salto (no sirven
+-- aqui, Brandon lo dijo). NO anunciar ni meter al hub hasta
+-- que Brandon lo pruebe y le guste.
 -- PlaceId 107192230357786 | universe 10774303559 | Chill Shark
 --
--- RECONSTRUIDO 2026-12-19 tras investigacion profunda del juego
--- y de otros scripts (Soraness/Dendrite/MultiHubPro/Arsenic/
--- Alexandria + guias del loop real). Sistemas reales del juego:
--- Power (pull-ups) = distancia/bioma, cana = Luck, carnada se
--- gasta por cast, corral = Cash/s pasivo, huevos->pets en nido,
--- fusion 5 iguales, trails, index/aquarium, codigos, admin
--- abuse semanal y eventos (Advent/Xmas/Pirate/Frozen/GhostSea).
--- Set tipo Sena (Brandon 2026-12-19: 'copeale a Sena hub'):
--- Auto Farm maestro con sliders, perfect/collect/skip, stall
--- recovery, sell extras, buy rod/bait, status en vivo, configs.
--- Implementacion propia, plantilla STAR BABY. Sena no publica
--- su lista de Fish; set contrastado con Reef/Soraness/School.
--- Paginas: Inicio/Auto Farm/Pesca/Entrenamiento/Animales/
--- Huevos/Mejoras/Recompensas/Admin/Eventos. Nada generico.
--- SIN velocidad/salto/Jugador: Brandon dijo que no sirven aqui.
--- SOLO lo verificado en script publico legible (ValueHat, el que
--- estaba antes en el hub; solo referencia de nombres/argumentos,
--- implementacion propia):
---   ReplicatedStorage.Remotes.FillPen()        = equipar mejores
---   ReplicatedStorage.Remotes.BuyTier("Pen")   = mejorar corral
---   ReplicatedStorage.Remotes.BuyTier("Bar")   = mejorar barra
---   PlayerGui.TrainingGui.Double               = boton x2 train
---   Posicion de pesca (-121, 87, 39) + click   = pescar el mejor
--- Diagnostico de Brandon (2026-12-19) confirmo remotes/GUIs:
--- Claim, Hatch, NestHatch, SellAll, AdminBanner, AutoAbuseNotify,
--- Advent, Xmas, XmasSleigh y pantallas Daily/Offline/Gifts/Eggs.
--- Como sus argumentos no estan verificados, reclamar/hatch se
--- hace solo con botones reales visibles del juego. Vender NUNCA
--- automatico ni a ciegas: solo manual con doble confirmacion y
--- despues de FillPen. Admin/XmasSleigh no se llaman a ciegas.
--- Mejoras automatico ON (como pidio Brandon en Huss: no pulsar
--- cada vez). Auto pescar arranca OFF porque teleporta y hace
--- perfect cast: para la barra arriba en lo verde (+21).
+-- Solo lo verificado (script publico que estaba en el hub +
+-- diagnostico real de Brandon 2026-12-19):
+--   FillPen()            equipar mejores animales
+--   BuyTier("Pen"/"Bar") mejorar corral / barra
+--   StartTraining/StopTraining/DoubleRep + TrainingGui.Double
+--   SellAll()            vender extras (solo tras FillPen)
+--   RedeemCode(codigo)   codigos
+--   Posicion de pesca (-121, 87, 39), barra TAP TO CAST
+-- Reclamar/hatch/comprar: solo botones reales visibles del
+-- juego, nunca Robux ni remotes a ciegas.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,80 +26,35 @@ local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local UserInputService = game:GetService("UserInputService")
-local HttpService = game:GetService("HttpService")
-local TeleportService = game:GetService("TeleportService")
+local StarterGui = game:GetService("StarterGui")
 
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
+-- Un solo estado: cada toggle existe una vez.
 local state = {
-    autoFish = false,
-    autoEquip = true,
-    autoUpgrade = true,
-    autoX2 = true,
-    autoClaim = true,
-    autoHatch = false,
-    adminAlert = true,
-    autoEventClaim = true,
+    autoFarm = false,     -- Auto Farm (pesca + entrena)
+    sellExtras = false,   -- vender extras dentro del farm
     antiAfk = true,
-    autoTrain = false,
-    autoSell = false,
-    autoBuy = false,
-    autoCycle = false,
-    autoSecret = true,
-    autoPlaceEggs = false,
-    autoPets = false,
-    autoFusion = false,
-    autoTrail = false,
-    autoLock = false,
-    rareAlert = true,
-    autoFarm = false,
-    sellWhileFishing = false,
-    autoBuyRod = false,
-    autoBuyBait = false,
+    autoEquip = true,     -- Animales
+    autoHatch = false,    -- Animales
+    autoUpgrade = true,   -- Mejoras
+    autoX2 = true,        -- Mejoras
+    autoBuyRod = false,   -- Mejoras
+    autoBuyBait = false,  -- Mejoras
+    adminAlert = true,    -- Admin
+    autoClaim = true,     -- Eventos (recompensas + eventos)
 }
--- Sliders tipo Sena (valores numericos, se guardan en config).
-local cfg = { catches = 10, trainSec = 30, castDelay = 4,
-    sellEvery = 20, buyEvery = 15 }
-local CONFIG_FILE = "star-baby-fish-config.json"
-local function saveConfig()
-    if type(writefile) ~= "function" then return "Sin writefile bro" end
-    local ok = pcall(writefile, CONFIG_FILE, HttpService:JSONEncode(
-        { state = state, cfg = cfg }))
-    return ok and "Config guardada bro" or "No se pudo guardar"
-end
-local function loadConfig()
-    if type(readfile) ~= "function" then return end
-    local ok, raw = pcall(readfile, CONFIG_FILE)
-    if not ok or type(raw) ~= "string" then return end
-    local ok2, data = pcall(function()
-        return HttpService:JSONDecode(raw) end)
-    if not ok2 or type(data) ~= "table" then return end
-    if type(data.cfg) == "table" then
-        for k, v in pairs(data.cfg) do
-            if cfg[k] ~= nil and type(v) == "number" then cfg[k] = v end
-        end
-    end
-    if type(data.state) == "table" then
-        for k, v in pairs(data.state) do
-            -- Los farm/pesca/entrenar NO arrancan solos al cargar.
-            if state[k] ~= nil and type(v) == "boolean"
-                and k ~= "autoFish" and k ~= "autoFarm"
-                and k ~= "autoTrain" and k ~= "autoCycle" then
-                state[k] = v
-            end
-        end
-    end
-end
-loadConfig()
+local cfg = { catches = 10, trainSec = 30, sellEvery = 20 }
+local FISH_POS = Vector3.new(-121, 87, 39)
+local sessionPerfect, sessionCatches = 0, 0
+local farmStatus = "Auto Farm apagado"
 local statusCallback = nil
-local function setStatusEarly(text)
+local function setStatus(text)
     if statusCallback then statusCallback(text) end
 end
 
-local FISH_POS = Vector3.new(-121, 87, 39)
-local spawnCFrame = nil
-
+-- ---------- helpers de juego ----------
 local function characterParts()
     local char = LocalPlayer.Character
     if not char then return nil, nil, nil end
@@ -126,13 +64,9 @@ local function characterParts()
     return char, hum, root
 end
 
-local function remote(name)
-    local folder = ReplicatedStorage:FindFirstChild("Remotes")
-    return folder and folder:FindFirstChild(name) or nil
-end
-
 local function callRemote(name, ...)
-    local r = remote(name)
+    local folder = ReplicatedStorage:FindFirstChild("Remotes")
+    local r = folder and folder:FindFirstChild(name)
     if not r then return false end
     local args = { ... }
     return pcall(function()
@@ -144,13 +78,9 @@ local function callRemote(name, ...)
     end)
 end
 
-local function leaderText(names)
+local function leaderText()
     local stats = LocalPlayer:FindFirstChild("leaderstats")
     if stats then
-        for _, name in ipairs(names) do
-            local v = stats:FindFirstChild(name)
-            if v then return tostring(v.Value) end
-        end
         local parts = {}
         for _, child in ipairs(stats:GetChildren()) do
             parts[#parts + 1] = child.Name .. " " .. tostring(child.Value)
@@ -163,38 +93,28 @@ end
 local function teleportTo(pos)
     local _, _, root = characterParts()
     if not root then return false end
-    if not spawnCFrame then spawnCFrame = root.CFrame end
     root.AssemblyLinearVelocity = Vector3.zero
     root.CFrame = CFrame.new(pos)
     return true
 end
 
--- Tap de verdad: en iPhone el juego escucha TOUCH, y un click de
--- mouse de VirtualInputManager puede no contar como tap. Se mandan
--- todos los metodos a la vez (touch + mouse + mouse1click del
--- executor + VirtualUser) en una zona vacia de la pantalla, no
--- encima de la barra ni de botones.
-local function tapScreen(fracX, fracY)
+-- Tap de verdad: en iPhone el juego escucha TOUCH; un click de
+-- mouse puede no contar. Se mandan todos los metodos a la vez
+-- en zona vacia (no encima de la barra ni de botones).
+local function tapScreen()
     local cam = Workspace.CurrentCamera
     local x, y = 300, 300
     if cam and cam.ViewportSize.X > 0 then
-        x = cam.ViewportSize.X * (fracX or 0.3)
-        y = cam.ViewportSize.Y * (fracY or 0.5)
+        x = cam.ViewportSize.X * 0.3
+        y = cam.ViewportSize.Y * 0.5
     end
-    -- Touch (lo que escucha el juego en celular)
-    pcall(function()
-        VirtualInputManager:SendTouchEvent(0, 0, x, y)
-    end)
+    pcall(function() VirtualInputManager:SendTouchEvent(0, 0, x, y) end)
     pcall(function()
         VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
     end)
-    if type(mouse1press) == "function" then
-        pcall(mouse1press)
-    end
+    if type(mouse1press) == "function" then pcall(mouse1press) end
     task.wait(0.04)
-    pcall(function()
-        VirtualInputManager:SendTouchEvent(0, 2, x, y)
-    end)
+    pcall(function() VirtualInputManager:SendTouchEvent(0, 2, x, y) end)
     pcall(function()
         VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
     end)
@@ -203,13 +123,7 @@ local function tapScreen(fracX, fracY)
     elseif type(mouse1click) == "function" then
         pcall(mouse1click)
     end
-    pcall(function()
-        VirtualUser:ClickButton1(Vector2.new(x, y), cam)
-    end)
-end
-
-local function clickCenter()
-    tapScreen(0.3, 0.5)
+    pcall(function() VirtualUser:ClickButton1(Vector2.new(x, y), cam) end)
 end
 
 local function fireButton(btn)
@@ -232,50 +146,6 @@ local function fireButton(btn)
     return done
 end
 
-local function triggerX2()
-    local gui = playerGui:FindFirstChild("TrainingGui")
-    local dbl = gui and gui:FindFirstChild("Double")
-    if not dbl then return end
-    if dbl:IsA("GuiButton") then
-        if dbl.Visible then fireButton(dbl) end
-        return
-    end
-    for _, desc in ipairs(dbl:GetDescendants()) do
-        if desc:IsA("GuiButton") and desc.Visible then
-            fireButton(desc)
-            return
-        end
-    end
-end
-
--- Saltar pantallas de captura: botones visibles tipo
--- Continue/Claim/Collect/Close sin texto de vender/comprar.
-local function skipCatchScreens()
-    local words = { "continue", "continuar", "collect", "reclamar",
-        "claim", "close", "cerrar", "ok" }
-    local bad = { "sell", "vender", "buy", "comprar", "robux" }
-    for _, desc in ipairs(playerGui:GetDescendants()) do
-        if desc:IsA("GuiButton") and desc.Visible then
-            local text = tostring(desc.Text or ""):lower()
-            local skip = false
-            for _, w in ipairs(bad) do
-                if text:find(w, 1, true) then skip = true break end
-            end
-            if not skip then
-                for _, w in ipairs(words) do
-                    if text == w or text:find(w, 1, true) then
-                        fireButton(desc)
-                        return true
-                    end
-                end
-            end
-        end
-    end
-    return false
-end
-
-
--- ---------- helpers seguros con botones reales ----------
 local function isShown(inst)
     local cur = inst
     while cur and cur ~= playerGui do
@@ -286,47 +156,38 @@ local function isShown(inst)
     return cur == playerGui
 end
 
-local function guiText(inst)
-    local parts = {}
-    if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
-        if inst.Text and inst.Text ~= "" then parts[#parts + 1] = inst.Text end
-    end
-    return table.concat(parts, " ")
-end
-
-local function buttonHaystack(btn)
+local function buttonText(btn)
     local parts = { btn.Name or "" }
-    local t = guiText(btn)
-    if t ~= "" then parts[#parts + 1] = t end
+    if btn.Text and btn.Text ~= "" then parts[#parts + 1] = btn.Text end
     for _, desc in ipairs(btn:GetDescendants()) do
-        local dt = guiText(desc)
-        if dt ~= "" then parts[#parts + 1] = dt end
+        if (desc:IsA("TextLabel") or desc:IsA("TextButton"))
+            and desc.Text and desc.Text ~= "" then
+            parts[#parts + 1] = desc.Text
+        end
         parts[#parts + 1] = desc.Name or ""
     end
     return table.concat(parts, " "):lower()
 end
 
-local BAD_BUTTON_WORDS = { "robux", "buy", "comprar", "sell", "vender",
-    "close", "cerrar", "insta", "instant", "skip", "saltar",
-    "trade", "gift to", "regalar", "delete", "borrar" }
-
-local function clickGuiButtons(guiNames, words, maxClicks, allowBuy)
+-- Unico buscador de botones: visibles, con alguna palabra de
+-- `words` y ninguna de las prohibidas. Comprar solo si
+-- allowBuy, y Robux siempre prohibido.
+local BAD_WORDS = { "robux", "sell", "vender", "close", "cerrar",
+    "insta", "instant", "trade", "delete", "borrar" }
+local function clickButtons(guiNames, words, maxClicks, allowBuy)
     local clicked = 0
     for _, guiName in ipairs(guiNames) do
         local guiObj = playerGui:FindFirstChild(guiName)
         if guiObj then
             for _, desc in ipairs(guiObj:GetDescendants()) do
                 if desc:IsA("GuiButton") and isShown(desc) then
-                    local hay = buttonHaystack(desc)
+                    local hay = buttonText(desc)
                     local bad = false
-                    for _, w in ipairs(BAD_BUTTON_WORDS) do
-                        if hay:find(w, 1, true)
-                            and not (allowBuy
-                                and (w == "buy" or w == "comprar")) then
-                            bad = true break
-                        end
+                    for _, w in ipairs(BAD_WORDS) do
+                        if hay:find(w, 1, true) then bad = true break end
                     end
-                    if allowBuy and hay:find("robux", 1, true) then
+                    if not allowBuy and (hay:find("buy", 1, true)
+                        or hay:find("comprar", 1, true)) then
                         bad = true
                     end
                     if not bad then
@@ -350,55 +211,60 @@ local function clickGuiButtons(guiNames, words, maxClicks, allowBuy)
     return clicked
 end
 
+-- Reclamar: recompensas y eventos en UN solo lugar.
 local CLAIM_GUIS = { "DailyGui", "OfflineGui", "GroupRewardsGui",
     "GiftsGui", "PetIndexGui", "LeaveRewardGui", "GoalGui",
-    "MasteryGui", "PrestigeGui", "RelicsGui", "AdventGui" }
-local CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger" }
-
-local function claimRewardsOnce()
-    return clickGuiButtons(CLAIM_GUIS, CLAIM_WORDS, 4)
+    "MasteryGui", "PrestigeGui", "RelicsGui", "AdventGui",
+    "XmasGui", "XmasWorldGui", "SnowBossGui", "PirateRaidGui",
+    "FrozenGui", "GhostSeaGui", "BubblesGui", "RodTrialGui" }
+local function claimOnce()
+    return clickButtons(CLAIM_GUIS,
+        { "claim", "collect", "reclamar", "recoger" }, 4)
 end
-
-local HATCH_GUIS = { "HatchGui", "NestHatchGui", "EggsGui", "EggGui" }
-local HATCH_WORDS = { "hatch", "eclosionar", "open egg", "abrir huevo" }
 
 local function hatchOnce()
-    return clickGuiButtons(HATCH_GUIS, HATCH_WORDS, 2)
+    return clickButtons(
+        { "HatchGui", "NestHatchGui", "EggsGui", "EggGui" },
+        { "hatch", "eclosionar", "open egg", "abrir huevo" }, 2)
 end
 
-local EVENT_GUIS = { "AdventGui", "XmasGui", "XmasWorldGui",
-    "SnowBossGui", "PirateRaidGui", "PirateRaidTrackerGui",
-    "FrozenGui", "GhostSeaGui", "ClashDrops", "BubblesGui",
-    "RodTrialGui", "LegendSkinsGui", "HolidayReveal" }
-local EVENT_CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger",
-    "open", "abrir" }
-
-local function claimEventOnce()
-    -- PresentShopGui queda fuera: es tienda y no se toca.
-    return clickGuiButtons(EVENT_GUIS, EVENT_CLAIM_WORDS, 3)
+-- Comprar caña o carnada: boton Buy real de la tienda que
+-- mencione el objeto, solo Cash, nunca Robux.
+local function buyOnce(kindWords)
+    local shop = playerGui:FindFirstChild("ShopGui")
+    if not shop then return 0 end
+    for _, desc in ipairs(shop:GetDescendants()) do
+        if desc:IsA("GuiButton") and isShown(desc) then
+            local hay = buttonText(desc)
+            if not hay:find("robux", 1, true)
+                and (hay:find("buy", 1, true)
+                    or hay:find("comprar", 1, true)) then
+                for _, w in ipairs(kindWords) do
+                    if hay:find(w, 1, true) and fireButton(desc) then
+                        return 1
+                    end
+                end
+            end
+        end
+    end
+    return 0
 end
 
--- Codigos activos verificados 2026-12-18/19 (13). Remote real
--- RedeemCode del diagnostico; cada codigo una vez por cuenta.
+-- Codigos activos verificados 2026-12-18/19; una vez por cuenta.
 local FISH_CODES = { "UPDATE6", "MEGAFISH", "KRAKEN", "UPDATE5",
     "FROZEN", "LEGENDS", "Update4", "GhostSea", "Pirates",
     "TREASURY", "ANOMALYSEA", "UPDATE3", "FISHFORANIMALS" }
-local function redeemAllCodes()
+local function redeemCodes()
     local sent = 0
     for _, code in ipairs(FISH_CODES) do
         if callRemote("RedeemCode", code) then sent = sent + 1 end
         task.wait(0.6)
     end
-    return "Codigos enviados: " .. sent .. " (Rainbow/Jackpot/Pearls)"
+    return "Codigos enviados: " .. sent
 end
 
-local sessionPerfect, sessionCatches = 0, 0
-local sessionStart = os.clock()
-local togglePainters = {}
-local farmStatus = "Auto Farm apagado"
-local function visibleGuiSummary(guiNames, fallback)
-    local seen = {}
-    local parts = {}
+local function visibleSummary(guiNames, fallback)
+    local seen, parts = {}, {}
     for _, guiName in ipairs(guiNames) do
         local guiObj = playerGui:FindFirstChild(guiName)
         if guiObj then
@@ -420,15 +286,24 @@ local function visibleGuiSummary(guiNames, fallback)
     return fallback
 end
 
-local function openGui(guiNames)
-    for _, guiName in ipairs(guiNames) do
-        local guiObj = playerGui:FindFirstChild(guiName)
-        if guiObj and guiObj:IsA("ScreenGui") then
-            guiObj.Enabled = true
-            return guiName
+local ADMIN_GUIS = { "AdminBannerGui", "AutoAbuseNotify" }
+local EVENT_GUIS = { "AdventGui", "XmasGui", "XmasWorldGui",
+    "SnowBossGui", "PirateRaidGui", "FrozenGui", "GhostSeaGui" }
+
+local function triggerX2()
+    local gui = playerGui:FindFirstChild("TrainingGui")
+    local dbl = gui and gui:FindFirstChild("Double")
+    if not dbl then return end
+    if dbl:IsA("GuiButton") then
+        if dbl.Visible then fireButton(dbl) end
+        return
+    end
+    for _, desc in ipairs(dbl:GetDescendants()) do
+        if desc:IsA("GuiButton") and desc.Visible then
+            fireButton(desc)
+            return
         end
     end
-    return nil
 end
 
 local function diagnostic()
@@ -444,22 +319,6 @@ local function diagnostic()
     for _, child in ipairs(playerGui:GetChildren()) do
         lines[#lines + 1] = "  " .. child.ClassName .. " " .. child.Name
     end
-    lines[#lines + 1] = "Botones visibles utiles:"
-    local useful = { "DailyGui", "OfflineGui", "GiftsGui", "EggsGui",
-        "HatchGui", "NestHatchGui", "SellGui", "SellListGui",
-        "AdminBannerGui", "AutoAbuseNotify", "AdventGui", "XmasGui",
-        "XmasWorldGui" }
-    for _, guiName in ipairs(useful) do
-        local guiObj = playerGui:FindFirstChild(guiName)
-        if guiObj then
-            for _, desc in ipairs(guiObj:GetDescendants()) do
-                if desc:IsA("GuiButton") and isShown(desc) then
-                    lines[#lines + 1] = "  " .. guiName .. " / "
-                        .. desc.Name .. " / " .. guiText(desc)
-                end
-            end
-        end
-    end
     lines[#lines + 1] = "Objetos de cast (barra/marcador):"
     for _, guiName in ipairs({ "CastGui", "CastScreenOver",
         "CastScreenUnder" }) do
@@ -467,7 +326,8 @@ local function diagnostic()
         if guiObj then
             local shown = 0
             for _, desc in ipairs(guiObj:GetDescendants()) do
-                if desc:IsA("GuiObject") and isShown(desc) and shown < 60 then
+                if desc:IsA("GuiObject") and isShown(desc)
+                    and shown < 60 then
                     local ok, pos, size = pcall(function()
                         return desc.AbsolutePosition, desc.AbsoluteSize
                     end)
@@ -484,14 +344,15 @@ local function diagnostic()
                             .. "color=%.2f,%.2f,%.2f transp=%.2f%s",
                             guiName, desc.ClassName, desc.Name,
                             pos.X, pos.Y, size.X, size.Y,
-                            c and c.R or 0, c and c.G or 0, c and c.B or 0,
+                            c and c.R or 0, c and c.G or 0,
+                            c and c.B or 0,
                             desc.BackgroundTransparency or 0, txt)
                     end
                 end
             end
         end
     end
-    lines[#lines + 1] = "leaderstats: " .. leaderText({})
+    lines[#lines + 1] = "leaderstats: " .. leaderText()
     local text = table.concat(lines, "\n")
     print(text)
     if type(setclipboard) == "function" then
@@ -499,6 +360,301 @@ local function diagnostic()
         return "Diagnostico copiado, pegamelo en el chat"
     end
     return "Diagnostico en la consola (F9)"
+end
+
+-- ---------- pesca perfecta (barra TAP TO CAST) ----------
+local CAST_GUIS = { "CastGui", "CastScreenOver", "CastScreenUnder" }
+local castCache = nil
+
+local function castObjects()
+    local out = {}
+    for _, guiName in ipairs(CAST_GUIS) do
+        local guiObj = playerGui:FindFirstChild(guiName)
+        if guiObj then
+            for _, desc in ipairs(guiObj:GetDescendants()) do
+                if desc:IsA("GuiObject") and isShown(desc) then
+                    local ok, pos, size = pcall(function()
+                        return desc.AbsolutePosition, desc.AbsoluteSize
+                    end)
+                    if ok and pos and size and size.X > 2 and size.Y > 2 then
+                        out[#out + 1] = { inst = desc, pos = pos, size = size }
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+-- La barra es un contenedor con segmentos de colores apilados
+-- (verde arriba = +21). Se arma desde los segmentos alineados.
+local function scanCastBar()
+    local objs = castObjects()
+    local columns = {}
+    for _, o in ipairs(objs) do
+        local t = o.inst.BackgroundTransparency
+        if (type(t) ~= "number" or t < 0.6)
+            and not o.inst:IsA("TextLabel")
+            and not o.inst:IsA("TextButton")
+            and o.size.X >= 18 and o.size.X <= 140
+            and o.size.Y >= 18 and o.size.Y <= 260 then
+            local key = math.floor(o.pos.X / 8) .. ":"
+                .. math.floor(o.size.X / 8)
+            columns[key] = columns[key] or {}
+            table.insert(columns[key], o)
+        end
+    end
+    local barTop, barBottom, barLeft, barRight = nil, nil, nil, nil
+    local topSeg, bottomSeg = nil, nil
+    for _, col in pairs(columns) do
+        if #col >= 3 then
+            table.sort(col, function(a, b) return a.pos.Y < b.pos.Y end)
+            local top, bottom = col[1], col[#col]
+            local h = (bottom.pos.Y + bottom.size.Y) - top.pos.Y
+            if h >= 160 and (not barTop or h > barBottom - barTop) then
+                barTop, barBottom = top.pos.Y, bottom.pos.Y + bottom.size.Y
+                barLeft, barRight = top.pos.X, top.pos.X + top.size.X
+                topSeg, bottomSeg = top.inst, bottom.inst
+            end
+        end
+    end
+    if not barTop then
+        for _, o in ipairs(objs) do
+            if not o.inst:IsA("TextLabel")
+                and o.size.Y >= 160 and o.size.X >= 18
+                and o.size.X <= 140 and o.size.Y > o.size.X * 2.5 then
+                if not barTop or o.size.Y > barBottom - barTop then
+                    barTop, barBottom = o.pos.Y, o.pos.Y + o.size.Y
+                    barLeft, barRight = o.pos.X, o.pos.X + o.size.X
+                    topSeg, bottomSeg = o.inst, o.inst
+                end
+            end
+        end
+    end
+    if not barTop then return nil end
+    local barH = barBottom - barTop
+    local barW = barRight - barLeft
+    local greenFrac = 0.18
+    if topSeg and bottomSeg and topSeg ~= bottomSeg then
+        local ok, ts = pcall(function() return topSeg.AbsoluteSize end)
+        if ok and ts and ts.Y > 0 then
+            greenFrac = math.clamp(ts.Y / barH, 0.08, 0.35)
+        end
+    end
+    -- Marcador: franja blanca ancha y bajita que cruza la barra.
+    local marker, markerScore = nil, -1
+    for _, o in ipairs(objs) do
+        local centerY = o.pos.Y + o.size.Y * 0.5
+        local overlapX = o.pos.X < barRight
+            and (o.pos.X + o.size.X) > barLeft
+        local t = o.inst.BackgroundTransparency
+        if overlapX and (type(t) ~= "number" or t < 0.9)
+            and not o.inst:IsA("TextLabel")
+            and not o.inst:IsA("TextButton")
+            and o.size.X >= math.max(36, barW * 0.6)
+            and o.size.Y >= 3 and o.size.Y <= 40
+            and centerY >= barTop - 10 and centerY <= barBottom + 10 then
+            local name = o.inst.Name:lower()
+            local c = o.inst.BackgroundColor3
+            local white = c and c.R > 0.75 and c.G > 0.75 and c.B > 0.75
+            local named = name:find("marker", 1, true)
+                or name:find("needle", 1, true)
+                or name:find("cursor", 1, true)
+                or name:find("indicator", 1, true)
+                or name:find("arrow", 1, true)
+                or name:find("line", 1, true)
+            if white or named then
+                local score = o.size.X + (named and 1000 or 0)
+                    + (white and 500 or 0)
+                if score > markerScore then
+                    marker, markerScore = o, score
+                end
+            end
+        end
+    end
+    if not marker then return nil end
+    castCache = { topSeg = topSeg, bottomSeg = bottomSeg,
+        marker = marker.inst, greenFrac = greenFrac }
+    return castCache
+end
+
+local function readCast()
+    local c = castCache
+    if not c or not c.topSeg.Parent or not c.marker.Parent
+        or not isShown(c.topSeg) or not isShown(c.marker) then
+        castCache = nil
+        c = scanCastBar()
+        if not c then return nil end
+    end
+    local ok, tp, bp, bs, mp, ms = pcall(function()
+        return c.topSeg.AbsolutePosition,
+            c.bottomSeg.AbsolutePosition, c.bottomSeg.AbsoluteSize,
+            c.marker.AbsolutePosition, c.marker.AbsoluteSize
+    end)
+    if not ok or not tp then
+        castCache = nil
+        return nil
+    end
+    local barH = (bp.Y + bs.Y) - tp.Y
+    if barH < 80 then
+        castCache = nil
+        return nil
+    end
+    return mp.Y + ms.Y * 0.5, tp.Y, barH, c.greenFrac
+end
+
+-- Espera a que el marcador llegue HASTA ARRIBA (centro del
+-- segmento verde, el +21) y toca una sola vez.
+local function waitPerfectCast()
+    local deadline = os.clock() + 8
+    local prevCenter, prevTime = nil, nil
+    local sawBar = false
+    while state.autoFarm and os.clock() < deadline do
+        local center, barTop, barH, greenFrac = readCast()
+        if not center then
+            if sawBar then return true end
+            task.wait()
+        else
+            sawBar = true
+            local now = os.clock()
+            local greenBottom = barTop + barH * greenFrac
+            local target = barTop + barH * greenFrac * 0.5
+            local vel = 0
+            if prevCenter and prevTime and now > prevTime then
+                vel = (center - prevCenter) / (now - prevTime)
+            end
+            local predicted = center + vel * 0.05
+            local fire = (vel < -20 and predicted <= target)
+                or center <= greenBottom
+            if fire then
+                tapScreen()
+                for _, guiName in ipairs(CAST_GUIS) do
+                    local g = playerGui:FindFirstChild(guiName)
+                    if g then
+                        for _, d in ipairs(g:GetDescendants()) do
+                            if d:IsA("GuiButton") and isShown(d)
+                                and d.AbsoluteSize.X > 200
+                                and d.AbsoluteSize.Y > 200 then
+                                fireButton(d)
+                            end
+                        end
+                    end
+                end
+                sessionPerfect = sessionPerfect + 1
+                setStatus("Perfect cast bro, hasta arriba (+21)")
+                castCache = nil
+                local gone = os.clock() + 3
+                while os.clock() < gone do
+                    if not readCast() then break end
+                    castCache = nil
+                    task.wait(0.08)
+                end
+                castCache = nil
+                return true
+            end
+            prevCenter, prevTime = center, now
+            task.wait()
+        end
+    end
+    return false
+end
+
+-- Saltar pantalla de captura (Continue/Claim/Collect), nunca
+-- vender/comprar.
+local function skipCatchScreen()
+    local words = { "continue", "continuar", "collect", "claim",
+        "reclamar", "close", "cerrar", "ok" }
+    for _, desc in ipairs(playerGui:GetDescendants()) do
+        if desc:IsA("GuiButton") and desc.Visible then
+            local text = tostring(desc.Text or ""):lower()
+            local bad = text:find("sell", 1, true)
+                or text:find("vender", 1, true)
+                or text:find("buy", 1, true)
+                or text:find("comprar", 1, true)
+                or text:find("robux", 1, true)
+            if not bad then
+                for _, w in ipairs(words) do
+                    if text:find(w, 1, true) then
+                        fireButton(desc)
+                        return true
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function equipRod()
+    local char, hum = characterParts()
+    if not char or not hum then return end
+    if char:FindFirstChildOfClass("Tool") then return end
+    local pack = LocalPlayer:FindFirstChildOfClass("Backpack")
+    if pack then
+        for _, tool in ipairs(pack:GetChildren()) do
+            if tool:IsA("Tool") then
+                pcall(function() hum:EquipTool(tool) end)
+                return
+            end
+        end
+    end
+end
+
+-- Un cast completo. Si no pasa nada, regresa al ledge.
+local function fishOnce()
+    equipRod()
+    if skipCatchScreen() then
+        sessionCatches = sessionCatches + 1
+        task.wait(0.4)
+        return true
+    end
+    if readCast() then
+        if waitPerfectCast() then
+            sessionCatches = sessionCatches + 1
+        end
+        task.wait(0.4)
+        return true
+    end
+    tapScreen()
+    task.wait(0.35)
+    if readCast() then
+        if waitPerfectCast() then
+            sessionCatches = sessionCatches + 1
+        end
+        task.wait(0.4)
+        return true
+    end
+    for _, guiName in ipairs(CAST_GUIS) do
+        local g = playerGui:FindFirstChild(guiName)
+        if g then
+            for _, d in ipairs(g:GetDescendants()) do
+                if d:IsA("TextLabel") and isShown(d)
+                    and d.Text:upper():find("TAP TO CAST", 1, true) then
+                    task.wait(0.85)
+                    tapScreen()
+                    setStatus("Tap por tiempo bro (barra no leida)")
+                    task.wait(0.4)
+                    return true
+                end
+            end
+        end
+    end
+    farmStatus = "Regresando al ledge..."
+    teleportTo(FISH_POS)
+    task.wait(1)
+    return false
+end
+
+local function trainFor(seconds)
+    if seconds <= 0 then return end
+    local untilTrain = os.clock() + seconds
+    while state.autoFarm and os.clock() < untilTrain do
+        callRemote("StartTraining")
+        callRemote("DoubleRep")
+        pcall(triggerX2)
+        task.wait(3)
+    end
+    callRemote("StopTraining")
 end
 
 -- ---------- plantilla principal STAR BABY ----------
@@ -521,7 +677,8 @@ local function mk(className, parent, props)
 end
 
 local function corner(parent, radius)
-    return mk("UICorner", parent, { CornerRadius = UDim.new(0, radius or 12) })
+    return mk("UICorner", parent,
+        { CornerRadius = UDim.new(0, radius or 12) })
 end
 
 local function label(parent, text, size, bold, color)
@@ -538,8 +695,7 @@ local function label(parent, text, size, bold, color)
     })
 end
 
--- MISMO tamano exacto que el scrip principal: 820x460 maximo,
--- 88% x 84% de la pantalla, centrado en pixeles enteros.
+-- Mismo tamano que el scrip principal: 820x460 max, 88% x 84%.
 local main = mk("Frame", gui, {
     Name = "Main",
     Position = UDim2.new(0.5, -410, 0.5, -230),
@@ -581,14 +737,14 @@ local veil = mk("Frame", main, {
 })
 corner(veil, 18)
 
--- Igual que el principal: ajusta al viewport, centra al abrir,
--- conserva donde lo dejo al arrastrar y nunca sale de pantalla.
 do
     local function snapMain(center)
-        if not workspace then return end
-        local cam = workspace.CurrentCamera
+        local cam = Workspace.CurrentCamera
         if not cam then return end
         local vp = cam.ViewportSize
+        if type(vp.X) ~= "number" or type(vp.Y) ~= "number" then
+            return
+        end
         local w = math.floor(math.min(vp.X * 0.88, 820) + 0.5)
         local h = math.floor(math.min(vp.Y * 0.84, 460) + 0.5)
         main.Size = UDim2.new(0, w, 0, h)
@@ -602,7 +758,7 @@ do
         main.Position = UDim2.new(0, x, 0, y)
     end
     snapMain(true)
-    local cam = workspace and workspace.CurrentCamera
+    local cam = Workspace.CurrentCamera
     if cam then
         cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
             snapMain()
@@ -630,8 +786,6 @@ mk("Frame", sidebar, {
     BorderSizePixel = 0,
 })
 
--- Encabezado igual al principal: foto 28x28 + STAR BABY / SCRIPTS
--- + nombre del juego debajo.
 local thumb = mk("ImageLabel", sidebar, {
     Name = "LogoPhoto",
     Position = UDim2.new(0, 10, 0, 14),
@@ -645,10 +799,12 @@ corner(thumb, 8)
 local nameLbl = label(sidebar, "STAR BABY", 13, true)
 nameLbl.Position = UDim2.new(0, 44, 0, 14)
 nameLbl.Size = UDim2.new(1, -46, 0, 18)
-local subLbl = label(sidebar, "SCRIPTS", 11, true, Color3.fromRGB(190, 190, 190))
+local subLbl = label(sidebar, "SCRIPTS", 11, true,
+    Color3.fromRGB(190, 190, 190))
 subLbl.Position = UDim2.new(0, 44, 0, 32)
 subLbl.Size = UDim2.new(1, -46, 0, 14)
-local gameLbl = label(sidebar, "Fish for Secret Animals", 11, false, Color3.fromRGB(170, 170, 170))
+local gameLbl = label(sidebar, "Fish for Secret Animals", 11, false,
+    Color3.fromRGB(170, 170, 170))
 gameLbl.Position = UDim2.new(0, 44, 0, 46)
 gameLbl.Size = UDim2.new(1, -50, 0, 14)
 mk("Frame", sidebar, {
@@ -659,13 +815,10 @@ mk("Frame", sidebar, {
     BorderSizePixel = 0,
 })
 
-local pages = {}
-local navButtons = {}
--- 6 paginas: abre en Inicio. Menu con scroll.
-local navNames = { "Inicio", "Auto Farm", "Pesca", "Entrenamiento", "Animales", "Huevos", "Mejoras", "Recompensas", "Admin", "Eventos" }
+local pages, navButtons = {}, {}
+local navNames = { "Inicio", "Auto Farm", "Animales", "Mejoras",
+    "Admin", "Eventos" }
 
--- Navegacion igual al principal: ScrollingFrame desde y=68,
--- botones 36px adentro del sidebar, nunca se salen del panel.
 local nav = mk("ScrollingFrame", sidebar, {
     Name = "NavScroll",
     Position = UDim2.new(0, 0, 0, 68),
@@ -680,13 +833,15 @@ local nav = mk("ScrollingFrame", sidebar, {
     AutomaticCanvasSize = Enum.AutomaticSize.Y,
     ClipsDescendants = true,
 })
-local sectionLbl = label(nav, "MAIN", 10, true, Color3.fromRGB(120, 120, 125))
+local sectionLbl = label(nav, "MAIN", 10, true,
+    Color3.fromRGB(120, 120, 125))
 sectionLbl.Position = UDim2.new(0, 12, 0, 4)
 sectionLbl.Size = UDim2.new(1, -22, 0, 14)
 local commName = label(sidebar, LocalPlayer.Name, 11, true)
 commName.Position = UDim2.new(0, 12, 1, -36)
 commName.Size = UDim2.new(1, -24, 0, 14)
-local commSub = label(sidebar, "Free", 9, true, Color3.fromRGB(150, 190, 255))
+local commSub = label(sidebar, "Free", 9, true,
+    Color3.fromRGB(150, 190, 255))
 commSub.Position = UDim2.new(0, 12, 1, -20)
 commSub.Size = UDim2.new(1, -24, 0, 14)
 
@@ -705,9 +860,7 @@ local status = label(content, "STAR BABY", 11, false,
     Color3.fromRGB(200, 200, 200))
 status.Position = UDim2.new(0, 18, 0, 36)
 status.Size = UDim2.new(1, -90, 0, 14)
-
-local function setStatus(text) status.Text = text end
-statusCallback = setStatus
+statusCallback = function(text) status.Text = text end
 
 local minBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
@@ -755,13 +908,10 @@ floatBtn.MouseButton1Click:Connect(function()
     floatBtn.Visible = false
 end)
 closeBtn.MouseButton1Click:Connect(function()
-    for key in pairs(state) do
-        if type(state[key]) == "boolean" then state[key] = false end
-    end
+    for key in pairs(state) do state[key] = false end
     gui:Destroy()
 end)
 
--- arrastrar por la barra superior
 local dragging, dragStart, frameStart = false, nil, nil
 main.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
@@ -784,13 +934,14 @@ UserInputService.InputChanged:Connect(function(input)
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
-        local cam = workspace and workspace.CurrentCamera
+        local cam = Workspace.CurrentCamera
         local vp = cam and cam.ViewportSize or Vector2.new(9999, 9999)
         local x = frameStart.X.Scale * vp.X + frameStart.X.Offset + delta.X
         local y = frameStart.Y.Scale * vp.Y + frameStart.Y.Offset + delta.Y
         x = math.max(0, math.min(x, math.max(0, vp.X - main.AbsoluteSize.X)))
         y = math.max(0, math.min(y, math.max(0, vp.Y - main.AbsoluteSize.Y)))
-        main.Position = UDim2.new(0, math.floor(x + 0.5), 0, math.floor(y + 0.5))
+        main.Position = UDim2.new(0, math.floor(x + 0.5), 0,
+            math.floor(y + 0.5))
     end
 end)
 
@@ -823,11 +974,9 @@ local function showPage(name)
         page.Visible = pageName == name
     end
     for pageName, btn in pairs(navButtons) do
-        btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
     title.Text = name == "Inicio" and "Fish for Secret Animals" or name
-
 end
 
 for i, name in ipairs(navNames) do
@@ -859,8 +1008,6 @@ for i, name in ipairs(navNames) do
 end
 nav.CanvasSize = UDim2.new(0, 0, 0, 22 + #navNames * 40 + 4)
 
--- Tarjeta: ancho escala 1 menos el hueco de la barra de scroll,
--- texto con ancho reservado para el boton (nada se corta).
 local cardOrder = 0
 local function card(page, heading, desc, height)
     cardOrder = cardOrder + 1
@@ -876,131 +1023,49 @@ local function card(page, heading, desc, height)
     local h = label(frame, heading, 14, true)
     h.Position = UDim2.new(0, 12, 0, 7)
     h.Size = UDim2.new(1, -100, 0, 20)
-    local d = label(frame, desc, 11, false, Color3.fromRGB(185, 185, 185))
+    local d = label(frame, desc, 11, false,
+        Color3.fromRGB(185, 185, 185))
     d.Position = UDim2.new(0, 12, 0, 28)
     d.Size = UDim2.new(1, -100, 0, 38)
     d.TextWrapped = true
     d.TextTruncate = Enum.TextTruncate.None
     d.TextYAlignment = Enum.TextYAlignment.Top
-    return frame
+    return frame, d
 end
 
-local function action(page, heading, desc, buttonText, fn)
-    local frame = card(page, heading, desc)
+local function sideButton(frame, text)
     local btn = mk("TextButton", frame, {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -10, 0.5, 0),
         Size = UDim2.new(0, 76, 0, 32),
         BackgroundColor3 = Color3.fromRGB(255, 255, 255),
         Font = Enum.Font.GothamBold,
-        Text = buttonText,
+        Text = text,
         TextSize = 11,
         TextColor3 = Color3.fromRGB(0, 0, 0),
         TextTruncate = Enum.TextTruncate.AtEnd,
         BorderSizePixel = 0,
     })
     corner(btn, 9)
+    return btn
+end
+
+local function action(page, heading, desc, buttonText, fn)
+    local frame = card(page, heading, desc)
+    local btn = sideButton(frame, buttonText)
     btn.MouseButton1Click:Connect(function()
-        local result = fn()
-        if type(result) == "string" then setStatus(result) end
+        task.spawn(function()
+            local result = fn()
+            if type(result) == "string" then setStatus(result) end
+        end)
     end)
     return btn
 end
 
--- ---------- Inicio ----------
-local gameCard = card(pages.Inicio, "Fish for Secret Animals",
-    "Pesca animales secretos, equipa los mejores y mejora tu corral.", 84)
-local gamePhoto = mk("ImageLabel", gameCard, {
-    AnchorPoint = Vector2.new(1, 0.5),
-    Position = UDim2.new(1, -12, 0.5, 0),
-    Size = UDim2.new(0, 60, 0, 60),
-    BackgroundColor3 = Color3.fromRGB(32, 32, 36),
-    Image = "rbxthumb://type=GameIcon&id=10774303559&w=150&h=150",
-    ScaleType = Enum.ScaleType.Crop,
-    BorderSizePixel = 0,
-})
-corner(gamePhoto, 10)
-
-local function cardDescription(frame)
-    for _, child in ipairs(frame:GetChildren()) do
-        if child:IsA("TextLabel") and child.Position.Y.Offset == 28 then
-            return child
-        end
-    end
-    return nil
-end
-
-local homeStatsDesc = cardDescription(card(pages.Inicio, "Tus stats", "..."))
-task.spawn(function()
-    while gui.Parent do
-        if homeStatsDesc then
-            homeStatsDesc.Text = leaderText({ "Cash", "Coins", "Money" })
-        end
-        task.wait(1)
-    end
-end)
-
-local sessionDesc = cardDescription(card(pages.Inicio, "Sesion STAR BABY", "..."))
-task.spawn(function()
-    while gui.Parent do
-        if sessionDesc then
-            local mins = math.max(1, (os.clock() - sessionStart) / 60)
-            sessionDesc.Text = "Perfect casts: " .. sessionPerfect
-                .. "  |  Capturas: " .. sessionCatches
-                .. "  |  " .. string.format("%.1f", sessionCatches / mins)
-                .. " capturas/min  |  " .. farmStatus
-        end
-        task.wait(2)
-    end
-end)
-
-action(pages.Inicio, "Canjear codigos",
-    "13 codigos activos: Rainbow Worms, Jackpot Bait y Neptune Pearls. Una vez por cuenta.",
-    "CANJEAR", redeemAllCodes)
-
-action(pages.Inicio, "Guardar config",
-    "Guarda tus toggles y sliders de Auto Farm para la proxima vez.",
-    "GUARDAR", saveConfig)
-
-action(pages.Inicio, "Apagar todo",
-    "Apaga Auto Farm, pesca, entrenar y todos los automaticos.",
-    "APAGAR", function()
-        for key in pairs(state) do
-            if type(state[key]) == "boolean" then state[key] = false end
-        end
-        farmStatus = "Auto Farm apagado"
-        for _, paint in pairs(togglePainters) do pcall(paint) end
-        return "Todo apagado bro"
-    end)
-
-action(pages.Inicio, "Rejoin",
-    "Vuelve a entrar al mismo juego (server nuevo).",
-    "REJOIN", function()
-        pcall(function()
-            TeleportService:Teleport(game.PlaceId, LocalPlayer)
-        end)
-        return "Rejoin..."
-    end)
-
-action(pages.Inicio, "Diagnostico",
-    "Copia remotes y pantallas reales para ajustar el script.",
-    "COPIAR", diagnostic)
-
--- ---------- toggles ----------
-local function toggleCard(page, heading, desc, key, loopFn)
+-- Toggle ON/OFF: arranca solo si su estado inicial es ON.
+local function toggle(page, heading, desc, key, loopFn)
     local frame = card(page, heading, desc)
-    local btn = mk("TextButton", frame, {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.new(0, 76, 0, 32),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        Font = Enum.Font.GothamBold,
-        Text = state[key] and "ON" or "OFF",
-        TextSize = 11,
-        TextColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-    })
-    corner(btn, 9)
+    local btn = sideButton(frame, state[key] and "ON" or "OFF")
     local function paint()
         btn.Text = state[key] and "ON" or "OFF"
         btn.BackgroundColor3 = state[key]
@@ -1011,7 +1076,6 @@ local function toggleCard(page, heading, desc, key, loopFn)
             or Color3.fromRGB(255, 255, 255)
     end
     paint()
-    togglePainters[key] = paint
     btn.MouseButton1Click:Connect(function()
         state[key] = not state[key]
         paint()
@@ -1022,361 +1086,58 @@ local function toggleCard(page, heading, desc, key, loopFn)
     return btn
 end
 
--- Slider tipo Sena con - / + (sin arrastrar, facil en celular).
-local function stepperCard(page, heading, desc, key, minV, maxV, step, suffix)
+local function stepper(page, heading, desc, key, minV, maxV, step, suffix)
     local frame = card(page, heading, desc)
-    local val = label(frame, tostring(cfg[key]) .. (suffix or ""), 13, true)
-    val.AnchorPoint = Vector2.new(1, 0.5)
-    val.Position = UDim2.new(1, -10, 0.5, 0)
-    val.Size = UDim2.new(0, 44, 0, 22)
-    val.TextXAlignment = Enum.TextXAlignment.Right
-    local function mkStep(text, xOff, delta)
-        local b = mk("TextButton", frame, {
+    local value = label(frame, tostring(cfg[key]) .. (suffix or ""), 14, true)
+    value.AnchorPoint = Vector2.new(1, 0.5)
+    value.Position = UDim2.new(1, -10, 0.5, 0)
+    value.Size = UDim2.new(0, 44, 0, 32)
+    value.TextXAlignment = Enum.TextXAlignment.Center
+    local function stepBtn(text, offset, delta)
+        local btn = mk("TextButton", frame, {
             AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, xOff, 0.5, 0),
-            Size = UDim2.new(0, 30, 0, 30),
-            BackgroundColor3 = Color3.fromRGB(45, 45, 50),
-            Font = Enum.Font.GothamBold, Text = text, TextSize = 15,
+            Position = UDim2.new(1, offset, 0.5, 0),
+            Size = UDim2.new(0, 36, 0, 32),
+            BackgroundColor3 = Color3.fromRGB(35, 35, 40),
+            Font = Enum.Font.GothamBold,
+            Text = text,
+            TextSize = 16,
             TextColor3 = Color3.fromRGB(255, 255, 255),
             BorderSizePixel = 0,
         })
-        corner(b, 8)
-        b.MouseButton1Click:Connect(function()
+        corner(btn, 8)
+        btn.MouseButton1Click:Connect(function()
             cfg[key] = math.clamp(cfg[key] + delta, minV, maxV)
-            val.Text = tostring(cfg[key]) .. (suffix or "")
-            setStatus(heading .. ": " .. val.Text)
+            value.Text = tostring(cfg[key]) .. (suffix or "")
         end)
     end
-    mkStep("-", -92, -step)
-    mkStep("+", -58, step)
+    stepBtn("-", -96, -step)
+    stepBtn("+", -56, step)
 end
 
+-- ---------- Inicio ----------
+local gameCard = card(pages.Inicio, "Fish for Secret Animals",
+    "Auto Farm pesca perfecto y entrena solo. Todo automatico, sin pulsar cada vez.", 84)
+local gamePhoto = mk("ImageLabel", gameCard, {
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -12, 0.5, 0),
+    Size = UDim2.new(0, 60, 0, 60),
+    BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+    Image = "rbxthumb://type=GameIcon&id=10774303559&w=150&h=150",
+    ScaleType = Enum.ScaleType.Crop,
+    BorderSizePixel = 0,
+})
+corner(gamePhoto, 10)
+local _, statsDesc = card(pages.Inicio, "Tus stats", "...")
+local _, sessionDesc = card(pages.Inicio, "Sesion", "...")
+action(pages.Inicio, "Diagnostico",
+    "Copia remotes, pantallas y la barra de cast para ajustar el script.",
+    "COPIAR", diagnostic)
 
--- ---------- perfect cast: parar la barra HASTA ARRIBA (+21) ----------
--- La barra de TAP TO CAST es vertical: el segmento de hasta arriba
--- es lo verde (+21) y el marcador blanco sube rapido. No basta con
--- tocar apenas entra a lo verde (eso da el borde de abajo del
--- segmento): se apunta al CENTRO del segmento de arriba, prediciendo
--- la velocidad del marcador para compensar el frame + el click.
--- La barra/marcador se cachean y se leen cada frame sin re-escanear
--- todo PlayerGui (ese escaneo tardaba y se pasaba el punto).
-local CAST_GUIS = { "CastGui", "CastScreenOver", "CastScreenUnder" }
-local castCache = nil
-
-local function castObjects()
-    local out = {}
-    for _, guiName in ipairs(CAST_GUIS) do
-        local guiObj = playerGui:FindFirstChild(guiName)
-        if guiObj then
-            for _, desc in ipairs(guiObj:GetDescendants()) do
-                if desc:IsA("GuiObject") and isShown(desc) then
-                    local ok, pos, size = pcall(function()
-                        return desc.AbsolutePosition, desc.AbsoluteSize
-                    end)
-                    if ok and pos and size and size.X > 2 and size.Y > 2 then
-                        out[#out + 1] = { inst = desc, pos = pos, size = size }
-                    end
-                end
-            end
-        end
-    end
-    return out
-end
-
-local function solid(o)
-    local t = o.inst.BackgroundTransparency
-    return type(t) ~= "number" or t < 0.6
-end
-
-local function scanCastBar()
-    local objs = castObjects()
-    -- La barra NO es un solo objeto solido: es un contenedor
-    -- (transparente) con segmentos de colores apilados. Por eso
-    -- antes no se detectaba y nunca tocaba. Se arma la barra
-    -- desde los segmentos alineados en la misma columna.
-    local columns = {}
-    for _, o in ipairs(objs) do
-        if solid(o) and not o.inst:IsA("TextLabel")
-            and not o.inst:IsA("TextButton")
-            and o.size.X >= 18 and o.size.X <= 140
-            and o.size.Y >= 18 and o.size.Y <= 260 then
-            local key = math.floor(o.pos.X / 8) .. ":"
-                .. math.floor(o.size.X / 8)
-            columns[key] = columns[key] or {}
-            table.insert(columns[key], o)
-        end
-    end
-    local barTop, barBottom, barLeft, barRight = nil, nil, nil, nil
-    local topSeg, bottomSeg = nil, nil
-    for _, col in pairs(columns) do
-        if #col >= 3 then
-            table.sort(col, function(a, b) return a.pos.Y < b.pos.Y end)
-            local top, bottom = col[1], col[#col]
-            local h = (bottom.pos.Y + bottom.size.Y) - top.pos.Y
-            if h >= 160 and (not barTop or h > barBottom - barTop) then
-                barTop, barBottom = top.pos.Y, bottom.pos.Y + bottom.size.Y
-                barLeft, barRight = top.pos.X, top.pos.X + top.size.X
-                topSeg, bottomSeg = top.inst, bottom.inst
-            end
-        end
-    end
-    if not barTop then
-        -- Respaldo: objeto alto aunque sea transparente.
-        for _, o in ipairs(objs) do
-            if not o.inst:IsA("TextLabel")
-                and o.size.Y >= 160 and o.size.X >= 18
-                and o.size.X <= 140 and o.size.Y > o.size.X * 2.5 then
-                if not barTop or o.size.Y > barBottom - barTop then
-                    barTop, barBottom = o.pos.Y, o.pos.Y + o.size.Y
-                    barLeft, barRight = o.pos.X, o.pos.X + o.size.X
-                    topSeg, bottomSeg = o.inst, o.inst
-                end
-            end
-        end
-    end
-    if not barTop then return nil end
-    local barH = barBottom - barTop
-    local barW = barRight - barLeft
-    -- Segmento verde de HASTA ARRIBA (+21): el de arriba de la
-    -- pila; si no se ve verde, el tope es el 18%.
-    local greenFrac = 0.18
-    if topSeg and bottomSeg and topSeg ~= bottomSeg then
-        local ok, ts = pcall(function() return topSeg.AbsoluteSize end)
-        if ok and ts and ts.Y > 0 then
-            greenFrac = math.clamp(ts.Y / barH, 0.08, 0.35)
-        end
-    end
-    -- Marcador: franja blanca ancha y bajita que cruza la barra
-    -- (puede ser Frame o ImageLabel, algo transparente).
-    local marker, markerScore = nil, -1
-    for _, o in ipairs(objs) do
-        local centerY = o.pos.Y + o.size.Y * 0.5
-        local overlapX = o.pos.X < barRight and (o.pos.X + o.size.X) > barLeft
-        local t = o.inst.BackgroundTransparency
-        local visibleEnough = type(t) ~= "number" or t < 0.9
-        if overlapX and visibleEnough
-            and not o.inst:IsA("TextLabel")
-            and not o.inst:IsA("TextButton")
-            and o.size.X >= math.max(36, barW * 0.6)
-            and o.size.Y >= 3 and o.size.Y <= 40
-            and centerY >= barTop - 10 and centerY <= barBottom + 10 then
-            local name = o.inst.Name:lower()
-            local c = o.inst.BackgroundColor3
-            local white = c and c.R > 0.75 and c.G > 0.75 and c.B > 0.75
-            local named = name:find("marker", 1, true)
-                or name:find("needle", 1, true)
-                or name:find("cursor", 1, true)
-                or name:find("indicator", 1, true)
-                or name:find("arrow", 1, true)
-                or name:find("line", 1, true)
-            if white or named then
-                local score = o.size.X + (named and 1000 or 0)
-                    + (white and 500 or 0)
-                if score > markerScore then
-                    marker, markerScore = o, score
-                end
-            end
-        end
-    end
-    if not marker then return nil end
-    castCache = { topSeg = topSeg, bottomSeg = bottomSeg,
-        marker = marker.inst, greenFrac = greenFrac }
-    return castCache
-end
-
--- Lectura rapida cada frame desde el cache. Devuelve centro del
--- marcador, tope de la barra, alto y fraccion verde, o nil.
-local function readCast()
-    local c = castCache
-    if not c or not c.topSeg.Parent or not c.marker.Parent
-        or not isShown(c.topSeg) or not isShown(c.marker) then
-        castCache = nil
-        c = scanCastBar()
-        if not c then return nil end
-    end
-    local ok, tp, bp, bs, mp, ms = pcall(function()
-        return c.topSeg.AbsolutePosition,
-            c.bottomSeg.AbsolutePosition, c.bottomSeg.AbsoluteSize,
-            c.marker.AbsolutePosition, c.marker.AbsoluteSize
-    end)
-    if not ok or not tp then
-        castCache = nil
-        return nil
-    end
-    local barH = (bp.Y + bs.Y) - tp.Y
-    if barH < 80 then
-        castCache = nil
-        return nil
-    end
-    return mp.Y + ms.Y * 0.5, tp.Y, barH, c.greenFrac
-end
-
-local function findCastBar()
-    return readCast() ~= nil
-end
-
--- Espera a que el marcador llegue HASTA ARRIBA (centro del segmento
--- verde, el +21) y toca una sola vez, prediciendo su velocidad.
-local function waitPerfectCast()
-    local deadline = os.clock() + 8
-    local prevCenter, prevTime = nil, nil
-    local sawBar = false
-    while (state.autoFish or state.autoFarm or state.autoCycle)
-        and gui.Parent and os.clock() < deadline do
-        local center, barTop, barH, greenFrac = readCast()
-        if not center then
-            if sawBar then return true end
-            task.wait()
-        else
-            sawBar = true
-            local now = os.clock()
-            local greenBottom = barTop + barH * greenFrac
-            -- Objetivo: centro del segmento de arriba (+21).
-            local target = barTop + barH * greenFrac * 0.5
-            local vel = 0
-            if prevCenter and prevTime and now > prevTime then
-                vel = (center - prevCenter) / (now - prevTime)
-            end
-            -- Donde estara el marcador cuando el click aterrice
-            -- (un frame + el toque). vel negativa = subiendo.
-            local predicted = center + vel * 0.05
-            local rising = vel < -20
-            local fire = false
-            if rising and predicted <= target then
-                fire = true -- va a llegar hasta arriba: tocar ya
-            elseif center <= greenBottom then
-                fire = true -- ya esta en lo verde: no dejarlo pasar
-            end
-            if fire then
-                -- Tap de verdad + boton atrapa-taps de la pantalla
-                -- de cast si existe.
-                tapScreen(0.3, 0.5)
-                for _, guiName in ipairs(CAST_GUIS) do
-                    local g = playerGui:FindFirstChild(guiName)
-                    if g then
-                        for _, d in ipairs(g:GetDescendants()) do
-                            if d:IsA("GuiButton") and isShown(d)
-                                and d.AbsoluteSize.X > 200
-                                and d.AbsoluteSize.Y > 200 then
-                                fireButton(d)
-                            end
-                        end
-                    end
-                end
-                sessionPerfect = sessionPerfect + 1
-                setStatus("Perfect cast bro, hasta arriba (+21)")
-                castCache = nil
-                local goneDeadline = os.clock() + 3
-                while os.clock() < goneDeadline do
-                    if not readCast() then break end
-                    castCache = nil
-                    task.wait(0.08)
-                end
-                castCache = nil
-                return true
-            end
-            prevCenter, prevTime = center, now
-            task.wait()
-        end
-    end
-    return false
-end
-
--- ---------- Pesca / Auto Farm tipo Sena ----------
-local function equipRodTool()
-    local char, hum = characterParts()
-    if not char or not hum then return end
-    if char:FindFirstChildOfClass("Tool") then return end
-    local pack = LocalPlayer:FindFirstChildOfClass("Backpack")
-    if pack then
-        for _, tool in ipairs(pack:GetChildren()) do
-            if tool:IsA("Tool") then
-                pcall(function() hum:EquipTool(tool) end)
-                return
-            end
-        end
-    end
-end
-
--- Un cast completo: ir al ledge, tap, perfect hasta arriba,
--- collect/skip. Stall recovery si no sale barra ni captura.
-local function fishOnce()
-    equipRodTool()
-    if skipCatchScreens() then
-        sessionCatches = sessionCatches + 1
-        task.wait(0.4)
-        return true
-    end
-    if findCastBar() then
-        waitPerfectCast()
-        task.wait(cfg.castDelay / 10)
-        return true
-    end
-    clickCenter()
-    task.wait(0.35)
-    if findCastBar() then
-        waitPerfectCast()
-        task.wait(cfg.castDelay / 10)
-        return true
-    end
-    local tapText = false
-    for _, guiName in ipairs(CAST_GUIS) do
-        local g = playerGui:FindFirstChild(guiName)
-        if g then
-            for _, d in ipairs(g:GetDescendants()) do
-                if d:IsA("TextLabel") and isShown(d)
-                    and d.Text:upper():find("TAP TO CAST", 1, true) then
-                    tapText = true
-                end
-            end
-        end
-    end
-    if tapText then
-        task.wait(0.85)
-        tapScreen(0.3, 0.5)
-        setStatus("Tap por tiempo bro (barra no leida)")
-        task.wait(0.4)
-        return true
-    end
-    -- Stall: no paso nada, regresar al ledge y reintentar.
-    farmStatus = "Stall recovery: regresando al ledge"
-    teleportTo(FISH_POS)
-    task.wait(1)
-    return false
-end
-
-local function trainFor(seconds, stillOn)
-    local untilTrain = os.clock() + seconds
-    while stillOn() and gui.Parent and os.clock() < untilTrain do
-        callRemote("StartTraining")
-        callRemote("DoubleRep")
-        pcall(triggerX2)
-        task.wait(3)
-    end
-    callRemote("StopTraining")
-end
-
-toggleCard(pages.Pesca, "Auto pescar perfecto",
-    "Pesca solo: va al ledge, para la barra arriba en lo verde (+21), collect y skip solo.",
-    "autoFish", function()
-        teleportTo(FISH_POS)
-        task.wait(1)
-        while state.autoFish and gui.Parent do
-            fishOnce()
-        end
-    end)
-
--- Auto Farm maestro tipo Sena: N capturas -> entrenar -> loop.
-local farmDesc = cardDescription(card(pages["Auto Farm"],
-    "Estado Auto Farm", farmStatus))
-task.spawn(function()
-    while gui.Parent do
-        if farmDesc then farmDesc.Text = farmStatus end
-        task.wait(1)
-    end
-end)
-toggleCard(pages["Auto Farm"], "Auto Farm",
-    "Como Sena: pesca perfecto, equipa mejores, entrena en tu barra y repite solo.",
+-- ---------- Auto Farm (lo unico que pesca/entrena) ----------
+local _, farmDesc = card(pages["Auto Farm"], "Estado", farmStatus)
+toggle(pages["Auto Farm"], "Auto Farm",
+    "Pesca perfecto hasta arriba (+21), equipa los mejores, entrena en tu barra y repite solo.",
     "autoFarm", function()
         while state.autoFarm and gui.Parent do
             teleportTo(FISH_POS)
@@ -1388,7 +1149,7 @@ toggleCard(pages["Auto Farm"], "Auto Farm",
                     .. "/" .. cfg.catches
                 if fishOnce() then
                     done = done + 1
-                    if state.sellWhileFishing
+                    if state.sellExtras
                         and done % math.max(1, cfg.sellEvery) == 0 then
                         callRemote("FillPen")
                         task.wait(1)
@@ -1398,285 +1159,27 @@ toggleCard(pages["Auto Farm"], "Auto Farm",
             end
             if not state.autoFarm then break end
             callRemote("FillPen")
-            farmStatus = "Entrenando " .. cfg.trainSec .. "s"
-            trainFor(cfg.trainSec, function()
-                return state.autoFarm end)
-            callRemote("FillPen")
+            if cfg.trainSec > 0 then
+                farmStatus = "Entrenando " .. cfg.trainSec .. "s"
+                trainFor(cfg.trainSec)
+                callRemote("FillPen")
+            end
         end
         farmStatus = "Auto Farm apagado"
     end)
-stepperCard(pages["Auto Farm"], "Capturas antes de entrenar",
-    "Cuantas capturas pesca antes de ir a pull-ups.", "catches", 1, 100, 1)
-stepperCard(pages["Auto Farm"], "Entrenar por",
-    "Segundos en tu barra cada ciclo.", "trainSec", 5, 300, 5, "s")
-stepperCard(pages["Auto Farm"], "Cast delay",
-    "Espera entre casts (decimas de segundo).", "castDelay", 0, 30, 1)
-toggleCard(pages["Auto Farm"], "Vender extras pescando",
-    "OFF: cada N capturas equipa tus mejores y vende los extras. Los del corral quedan.",
-    "sellWhileFishing", nil)
-stepperCard(pages["Auto Farm"], "Vender cada",
+stepper(pages["Auto Farm"], "Capturas antes de entrenar",
+    "Cuantas capturas pesca antes de ir a pull-ups.",
+    "catches", 1, 100, 1)
+stepper(pages["Auto Farm"], "Entrenar por",
+    "Segundos en tu barra cada ciclo. En 0 solo pesca.",
+    "trainSec", 0, 300, 5, "s")
+toggle(pages["Auto Farm"], "Vender extras",
+    "Cada N capturas equipa tus mejores y vende los extras. Los del corral quedan.",
+    "sellExtras", nil)
+stepper(pages["Auto Farm"], "Vender cada",
     "Capturas entre cada venta de extras.", "sellEvery", 5, 200, 5)
-
-toggleCard(pages.Pesca, "Secret / Lucky Cast automatico",
-    "Toca solo el minijuego Secret y salta la revelacion. Nunca compra con Robux.",
-    "autoSecret", function()
-        while state.autoSecret and gui.Parent do
-            clickGuiButtons({ "RainbowGui", "FishAgainGui",
-                "HatchGui" }, { "spin", "secret", "continue",
-                "continuar", "collect", "claim" }, 2)
-            task.wait(2)
-        end
-    end)
-
-toggleCard(pages.Pesca, "Ciclo pescar + entrenar",
-    "Usa los sliders de Auto Farm: capturas pescando y segundos en pull-ups.",
-    "autoCycle", function()
-        while state.autoCycle and gui.Parent do
-            teleportTo(FISH_POS)
-            task.wait(1)
-            local done = 0
-            while state.autoCycle and gui.Parent
-                and done < cfg.catches do
-                if fishOnce() then done = done + 1 end
-            end
-            if not state.autoCycle then break end
-            trainFor(cfg.trainSec, function()
-                return state.autoCycle end)
-        end
-    end)
-
-toggleCard(pages.Pesca, "Aviso de captura rara",
-    "Te avisa si sale Legendary, Mythic, Divine o Secret en pantalla.",
-    "rareAlert", function()
-        local last = ""
-        while state.rareAlert and gui.Parent do
-            local text = visibleGuiSummary({ "FishAgainGui",
-                "NotificationGui", "Toasts" }, "")
-            local low = text:lower()
-            if text ~= "" and text ~= last and (low:find("secret", 1, true)
-                or low:find("divine", 1, true)
-                or low:find("mythic", 1, true)
-                or low:find("legendary", 1, true)) then
-                setStatus("Captura rara: " .. text)
-                pcall(function()
-                    game:GetService("StarterGui"):SetCore(
-                        "SendNotification", { Title = "STAR BABY",
-                        Text = text, Duration = 6 })
-                end)
-            end
-            last = text
-            task.wait(2)
-        end
-    end)
-
--- ---------- Animales ----------
-toggleCard(pages.Animales, "Equipar los mejores automatico",
-    "Llena tu corral con tus animales mas fuertes, solo.",
-    "autoEquip", function()
-        while state.autoEquip and gui.Parent do
-            callRemote("FillPen")
-            task.wait(3)
-        end
-    end)
-
-
-
-toggleCard(pages.Animales, "Proteger raros automatico",
-    "Solo aprieta Lock/Favorite visible para que no se vendan tus raros.",
-    "autoLock", function()
-        while state.autoLock and gui.Parent do
-            clickGuiButtons({ "FavoriteGui", "InventoryGui" },
-                { "lock", "favorite", "favorito" }, 2)
-            task.wait(8)
-        end
-    end)
-
-toggleCard(pages.Animales, "Fusion automatica (5 iguales)",
-    "OFF: solo aprieta Fuse visible una vez y se apaga. Revisa antes que sean duplicados.",
-    "autoFusion", function()
-        local clicked = clickGuiButtons({ "FusionGui" },
-            { "fuse", "fusionar" }, 1)
-        setStatus(clicked > 0 and "Fusion enviada bro"
-            or "Abre la Fusion Machine primero")
-        state.autoFusion = false
-    end)
-
-toggleCard(pages.Animales, "Vender extras automatico",
-    "OFF: si lo enciendes, equipa tus mejores y vende los extras solo. Los del corral quedan.",
-    "autoSell", function()
-        while state.autoSell and gui.Parent do
-            callRemote("FillPen")
-            task.wait(1)
-            if state.autoSell then callRemote("SellAll") end
-            task.wait(30)
-        end
-    end)
-
--- ---------- Huevos y pets ----------
-toggleCard(pages.Huevos, "Poner huevos en nido automatico",
-    "Solo aprieta Place/Incubate visible en huevos/nido. Nunca Insta ni Robux.",
-    "autoPlaceEggs", function()
-        while state.autoPlaceEggs and gui.Parent do
-            clickGuiButtons({ "EggsGui", "EggGui", "NestHatchGui" },
-                { "place", "incubate", "poner", "incubar" }, 2)
-            task.wait(6)
-        end
-    end)
-
-toggleCard(pages.Huevos, "Hatch huevos automatico",
-    "Solo aprieta Hatch visible cuando el huevo esta listo. No usa Insta ni Robux.",
-    "autoHatch", function()
-        while state.autoHatch and gui.Parent do
-            pcall(hatchOnce)
-            task.wait(5)
-        end
-    end)
-
-toggleCard(pages.Huevos, "Equipar mejores pets automatico",
-    "Solo aprieta Equip Best visible de pets para stackear Luck/Cash.",
-    "autoPets", function()
-        while state.autoPets and gui.Parent do
-            clickGuiButtons({ "EggsGui", "PetIndexGui",
-                "InventoryGui" }, { "equip best", "best pets",
-                "mejores pets" }, 1)
-            task.wait(10)
-        end
-    end)
-
--- ---------- Recompensas ----------
-toggleCard(pages.Recompensas, "Reclamar todo automatico",
-    "Diaria, offline, grupo, regalos, index, metas y prestigio: solo Claim visible.",
-    "autoClaim", function()
-        while state.autoClaim and gui.Parent do
-            pcall(claimRewardsOnce)
-            task.wait(10)
-        end
-    end)
-
-action(pages.Recompensas, "Canjear codigos",
-    "13 codigos activos verificados. Rainbow Worms, Jackpot Bait y Neptune Pearls.",
-    "CANJEAR", redeemAllCodes)
-
--- ---------- Mejoras ----------
-toggleCard(pages.Mejoras, "Mejorar corral y barra automatico",
-    "Compra la siguiente mejora cuando te alcanza, solo.",
-    "autoUpgrade", function()
-        while state.autoUpgrade and gui.Parent do
-            callRemote("BuyTier", "Pen")
-            task.wait(0.4)
-            callRemote("BuyTier", "Bar")
-            task.wait(4)
-        end
-    end)
-
-toggleCard(pages.Mejoras, "x2 Entrenamiento automatico",
-    "Mantiene activo el doble entrenamiento, solo.",
-    "autoX2", function()
-        while state.autoX2 and gui.Parent do
-            pcall(triggerX2)
-            task.wait(2)
-        end
-    end)
-
-
-toggleCard(pages.Mejoras, "Comprar siguiente cana automatico",
-    "OFF: compra con Cash la siguiente cana si el boton real esta visible. Nunca Robux.",
-    "autoBuyRod", function()
-        while state.autoBuyRod and gui.Parent do
-            clickGuiButtons({ "ShopGui" },
-                { "buy rod", "next rod", "rod" }, 1, true)
-            task.wait(math.max(5, cfg.buyEvery))
-        end
-    end)
-
-toggleCard(pages.Mejoras, "Comprar carnada automatico",
-    "OFF: restock de carnada con Cash si el boton real esta visible. Nunca Robux.",
-    "autoBuyBait", function()
-        while state.autoBuyBait and gui.Parent do
-            clickGuiButtons({ "ShopGui" },
-                { "buy bait", "bait", "carnada" }, 1, true)
-            task.wait(math.max(5, cfg.buyEvery))
-        end
-    end)
-
-stepperCard(pages.Mejoras, "Comprar cada",
-    "Segundos entre intentos de compra cana/carnada.", "buyEvery", 5, 120, 5, "s")
-
-toggleCard(pages.Mejoras, "Trail automatico",
-    "OFF: equipa el mejor trail visible con Cash. Nunca Robux.",
-    "autoTrail", function()
-        while state.autoTrail and gui.Parent do
-            clickGuiButtons({ "TrailShopGui", "TrailsGui" },
-                { "equip best", "equip", "equipar" }, 1)
-            task.wait(15)
-        end
-    end)
-
--- ---------- Admin ----------
-local adminDesc = cardDescription(card(pages.Admin, "Admin ahora", "..."))
-task.spawn(function()
-    local lastText = ""
-    while gui.Parent do
-        local text = visibleGuiSummary(
-            { "AdminBannerGui", "AutoAbuseNotify" },
-            "Ningun admin visible ahorita")
-        if adminDesc then adminDesc.Text = text end
-        if state.adminAlert and text ~= lastText
-            and text ~= "Ningun admin visible ahorita" then
-            setStatus("Admin: " .. text)
-            pcall(function()
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "STAR BABY",
-                    Text = text,
-                    Duration = 5,
-                })
-            end)
-        end
-        lastText = text
-        task.wait(2)
-    end
-end)
-
-toggleCard(pages.Admin, "Avisarme cuando haya admin",
-    "Te avisa si aparece el letrero de admin/auto abuse del juego.",
-    "adminAlert", nil)
-
--- ---------- Eventos ----------
-local eventDesc = cardDescription(card(pages.Eventos, "Evento ahora", "..."))
-task.spawn(function()
-    while gui.Parent do
-        if eventDesc then
-            eventDesc.Text = visibleGuiSummary(EVENT_GUIS,
-                "Ningun evento visible ahorita")
-        end
-        task.wait(3)
-    end
-end)
-
-toggleCard(pages.Eventos, "Reclamar evento automatico",
-    "Advent/Navidad y eventos: solo Claim/Open visible, nunca comprar con Robux.",
-    "autoEventClaim", function()
-        while state.autoEventClaim and gui.Parent do
-            pcall(claimEventOnce)
-            task.wait(10)
-        end
-    end)
-
--- ---------- Entrenamiento (pull-ups = Power) ----------
-toggleCard(pages.Entrenamiento, "Auto entrenar (pull-ups)",
-    "Entrena solo en tu barra para subir Power, con x2 activo. Apagalo para pescar.",
-    "autoTrain", function()
-        while state.autoTrain and gui.Parent do
-            callRemote("StartTraining")
-            callRemote("DoubleRep")
-            pcall(triggerX2)
-            task.wait(3)
-        end
-        callRemote("StopTraining")
-    end)
-
-toggleCard(pages.Entrenamiento, "Anti-AFK",
-    "Que no te saque el juego mientras pescas o entrenas solo.",
+toggle(pages["Auto Farm"], "Anti-AFK",
+    "Que no te saque el juego mientras farmeas solo.",
     "antiAfk", function()
         while state.antiAfk and gui.Parent do
             pcall(function()
@@ -1687,6 +1190,112 @@ toggleCard(pages.Entrenamiento, "Anti-AFK",
         end
     end)
 
+-- ---------- Animales ----------
+toggle(pages.Animales, "Equipar los mejores automatico",
+    "Llena tu corral con tus animales mas fuertes, solo.",
+    "autoEquip", function()
+        while state.autoEquip and gui.Parent do
+            callRemote("FillPen")
+            task.wait(10)
+        end
+    end)
+toggle(pages.Animales, "Hatch automatico",
+    "Abre huevos solo cuando el boton Hatch este visible. Nunca Insta ni Robux.",
+    "autoHatch", function()
+        while state.autoHatch and gui.Parent do
+            hatchOnce()
+            task.wait(10)
+        end
+    end)
+
+-- ---------- Mejoras ----------
+toggle(pages.Mejoras, "Mejorar corral y barra automatico",
+    "Compra la mejora en cuanto te alcance el Cash, sin pulsar.",
+    "autoUpgrade", function()
+        while state.autoUpgrade and gui.Parent do
+            callRemote("BuyTier", "Pen")
+            task.wait(1)
+            callRemote("BuyTier", "Bar")
+            task.wait(8)
+        end
+    end)
+toggle(pages.Mejoras, "x2 Entrenamiento automatico",
+    "Activa el x2 de pull-ups solo cuando aparezca.",
+    "autoX2", function()
+        while state.autoX2 and gui.Parent do
+            callRemote("DoubleRep")
+            pcall(triggerX2)
+            task.wait(5)
+        end
+    end)
+toggle(pages.Mejoras, "Comprar caña automatico",
+    "Compra caña con Cash si la tienda esta abierta. Nunca Robux.",
+    "autoBuyRod", function()
+        while state.autoBuyRod and gui.Parent do
+            buyOnce({ "rod", "caña", "cana" })
+            task.wait(20)
+        end
+    end)
+toggle(pages.Mejoras, "Comprar carnada automatico",
+    "Compra carnada con Cash si la tienda esta abierta. Nunca Robux.",
+    "autoBuyBait", function()
+        while state.autoBuyBait and gui.Parent do
+            buyOnce({ "bait", "carnada", "worm" })
+            task.wait(20)
+        end
+    end)
+
+-- ---------- Admin ----------
+local _, adminDesc = card(pages.Admin, "Admin ahora", "Revisando...")
+toggle(pages.Admin, "Avisarme cuando empiece",
+    "Te avisa en pantalla en cuanto salga el letrero del admin.",
+    "adminAlert", function()
+        local last = ""
+        while state.adminAlert and gui.Parent do
+            local text = visibleSummary(ADMIN_GUIS, "")
+            if text ~= "" and text ~= last then
+                setStatus("Admin bro: " .. text)
+                pcall(function()
+                    StarterGui:SetCore("SendNotification", {
+                        Title = "STAR BABY",
+                        Text = "Admin: " .. text,
+                        Duration = 6,
+                    })
+                end)
+            end
+            last = text
+            task.wait(3)
+        end
+    end)
+
+-- ---------- Eventos ----------
+local _, eventDesc = card(pages.Eventos, "Evento ahora", "Revisando...")
+toggle(pages.Eventos, "Reclamar todo automatico",
+    "Reclama diaria, offline, regalos, index y eventos solo. Nunca compra nada.",
+    "autoClaim", function()
+        while state.autoClaim and gui.Parent do
+            claimOnce()
+            task.wait(15)
+        end
+    end)
+action(pages.Eventos, "Canjear codigos",
+    "Envia los 13 codigos activos. Cada uno una vez por cuenta.",
+    "CANJEAR", redeemCodes)
+
+-- Textos en vivo, un solo loop.
+task.spawn(function()
+    while gui.Parent do
+        statsDesc.Text = leaderText()
+        sessionDesc.Text = "Perfect casts " .. sessionPerfect
+            .. "  |  Capturas " .. sessionCatches
+        farmDesc.Text = farmStatus
+        adminDesc.Text = visibleSummary(ADMIN_GUIS,
+            "Ninguno activo ahorita.")
+        eventDesc.Text = visibleSummary(EVENT_GUIS,
+            "Ninguno activo ahorita.")
+        task.wait(1)
+    end
+end)
+
 showPage("Inicio")
-setStatus("Borrador - sin anunciar")
 print("[STAR BABY] Fish for Secret Animals cargado (borrador)")
