@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v78 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v79 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 78
+local HUB_VERSION = 79
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,7 +90,7 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "+1 Drink Water for Treasure", desc = "#1 NUEVO | BLAST Universal | ESP, Aimbot, Fly y Speed universal.", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Universal-Script-BLAST-Universal-Keyless-OPEN-SOURCE-238875"}, -- PlaceId 111355853384866, universe 10777275525; pedido id32 Tu_bot485 2026-12-20; Maddura cambiado 2026-12-20 porque su Discord de key no es valido; no hay dedicado en ScriptBlox/web, BLAST universal SIN KEY codigo legible 68,590 B sin HttpGet/webhook, honesto universal, sin probar en juego; cambiar cuando salga uno dedicado
+    {name = "+1 Drink Water for Treasure", desc = "#1 NUEVO | STAR BABY | Auto beber, Tesoros, Mejoras y Codigos.", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/drink-water-for-treasure-star-baby.lua"}, -- PlaceId 111355853384866, universe 10777275525; pedido id32 Tu_bot485 2026-12-20; Brandon rechazo BLAST universal 2026-12-20 'no es para ese juego'; busqueda profunda sin dedicado verificado (solo Drain/Drink the Ocean, otro juego); script propio STAR BABY plantilla principal, auto beber/tesoros/mejoras/codigos, SIN KEY, sin probar en juego
     {name = "Horror One Block [GUNS]", desc = "#2 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 83267598392288, universe 10780095983; pedido id31 estiven223111 2026-12-20 (Horror de un bloque [armas]); no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, payload ofuscado 157,056 B HTTP 200, sin probar en juego; cambiar cuando salga uno dedicado
     {name = "Huss For Eggs", desc = "#3 NUEVO | STAR BABY | Robar huevos, Mejoras automaticas, Admin y Eventos", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/huss-for-eggs-star-baby.lua"}, -- PlaceId 116567001489742, universe 10777966915; script propio STAR BABY aprobado por Brandon 2026-12-19, reemplaza ValueHat Hub; probado por Brandon en juego
     {name = "Road to Area 51", desc = "Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
@@ -5660,4 +5660,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v78 cargado.")
+print("STAR BABY SCRIPTS Hub v79 cargado.")
