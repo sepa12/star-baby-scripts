@@ -10,7 +10,12 @@
 -- gasta por cast, corral = Cash/s pasivo, huevos->pets en nido,
 -- fusion 5 iguales, trails, index/aquarium, codigos, admin
 -- abuse semanal y eventos (Advent/Xmas/Pirate/Frozen/GhostSea).
--- Paginas por sistema: Inicio/Pesca/Entrenamiento/Animales/
+-- Set tipo Sena (Brandon 2026-12-19: 'copeale a Sena hub'):
+-- Auto Farm maestro con sliders, perfect/collect/skip, stall
+-- recovery, sell extras, buy rod/bait, status en vivo, configs.
+-- Implementacion propia, plantilla STAR BABY. Sena no publica
+-- su lista de Fish; set contrastado con Reef/Soraness/School.
+-- Paginas: Inicio/Auto Farm/Pesca/Entrenamiento/Animales/
 -- Huevos/Mejoras/Recompensas/Admin/Eventos. Nada generico.
 -- SIN velocidad/salto/Jugador: Brandon dijo que no sirven aqui.
 -- SOLO lo verificado en script publico legible (ValueHat, el que
@@ -38,6 +43,8 @@ local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
 
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -63,7 +70,45 @@ local state = {
     autoTrail = false,
     autoLock = false,
     rareAlert = true,
+    autoFarm = false,
+    sellWhileFishing = false,
+    autoBuyRod = false,
+    autoBuyBait = false,
 }
+-- Sliders tipo Sena (valores numericos, se guardan en config).
+local cfg = { catches = 10, trainSec = 30, castDelay = 4,
+    sellEvery = 20, buyEvery = 15 }
+local CONFIG_FILE = "star-baby-fish-config.json"
+local function saveConfig()
+    if type(writefile) ~= "function" then return "Sin writefile bro" end
+    local ok = pcall(writefile, CONFIG_FILE, HttpService:JSONEncode(
+        { state = state, cfg = cfg }))
+    return ok and "Config guardada bro" or "No se pudo guardar"
+end
+local function loadConfig()
+    if type(readfile) ~= "function" then return end
+    local ok, raw = pcall(readfile, CONFIG_FILE)
+    if not ok or type(raw) ~= "string" then return end
+    local ok2, data = pcall(function()
+        return HttpService:JSONDecode(raw) end)
+    if not ok2 or type(data) ~= "table" then return end
+    if type(data.cfg) == "table" then
+        for k, v in pairs(data.cfg) do
+            if cfg[k] ~= nil and type(v) == "number" then cfg[k] = v end
+        end
+    end
+    if type(data.state) == "table" then
+        for k, v in pairs(data.state) do
+            -- Los farm/pesca/entrenar NO arrancan solos al cargar.
+            if state[k] ~= nil and type(v) == "boolean"
+                and k ~= "autoFish" and k ~= "autoFarm"
+                and k ~= "autoTrain" and k ~= "autoCycle" then
+                state[k] = v
+            end
+        end
+    end
+end
+loadConfig()
 local statusCallback = nil
 local function setStatusEarly(text)
     if statusCallback then statusCallback(text) end
@@ -265,7 +310,7 @@ local BAD_BUTTON_WORDS = { "robux", "buy", "comprar", "sell", "vender",
     "close", "cerrar", "insta", "instant", "skip", "saltar",
     "trade", "gift to", "regalar", "delete", "borrar" }
 
-local function clickGuiButtons(guiNames, words, maxClicks)
+local function clickGuiButtons(guiNames, words, maxClicks, allowBuy)
     local clicked = 0
     for _, guiName in ipairs(guiNames) do
         local guiObj = playerGui:FindFirstChild(guiName)
@@ -275,7 +320,14 @@ local function clickGuiButtons(guiNames, words, maxClicks)
                     local hay = buttonHaystack(desc)
                     local bad = false
                     for _, w in ipairs(BAD_BUTTON_WORDS) do
-                        if hay:find(w, 1, true) then bad = true break end
+                        if hay:find(w, 1, true)
+                            and not (allowBuy
+                                and (w == "buy" or w == "comprar")) then
+                            bad = true break
+                        end
+                    end
+                    if allowBuy and hay:find("robux", 1, true) then
+                        bad = true
                     end
                     if not bad then
                         for _, w in ipairs(words) do
@@ -341,6 +393,9 @@ local function redeemAllCodes()
 end
 
 local sessionPerfect, sessionCatches = 0, 0
+local sessionStart = os.clock()
+local togglePainters = {}
+local farmStatus = "Auto Farm apagado"
 local function visibleGuiSummary(guiNames, fallback)
     local seen = {}
     local parts = {}
@@ -607,7 +662,7 @@ mk("Frame", sidebar, {
 local pages = {}
 local navButtons = {}
 -- 6 paginas: abre en Inicio. Menu con scroll.
-local navNames = { "Inicio", "Pesca", "Entrenamiento", "Animales", "Huevos", "Mejoras", "Recompensas", "Admin", "Eventos" }
+local navNames = { "Inicio", "Auto Farm", "Pesca", "Entrenamiento", "Animales", "Huevos", "Mejoras", "Recompensas", "Admin", "Eventos" }
 
 -- Navegacion igual al principal: ScrollingFrame desde y=68,
 -- botones 36px adentro del sidebar, nunca se salen del panel.
@@ -889,8 +944,11 @@ local sessionDesc = cardDescription(card(pages.Inicio, "Sesion STAR BABY", "..."
 task.spawn(function()
     while gui.Parent do
         if sessionDesc then
+            local mins = math.max(1, (os.clock() - sessionStart) / 60)
             sessionDesc.Text = "Perfect casts: " .. sessionPerfect
-                .. "  |  Capturas saltadas: " .. sessionCatches
+                .. "  |  Capturas: " .. sessionCatches
+                .. "  |  " .. string.format("%.1f", sessionCatches / mins)
+                .. " capturas/min  |  " .. farmStatus
         end
         task.wait(2)
     end
@@ -899,6 +957,30 @@ end)
 action(pages.Inicio, "Canjear codigos",
     "13 codigos activos: Rainbow Worms, Jackpot Bait y Neptune Pearls. Una vez por cuenta.",
     "CANJEAR", redeemAllCodes)
+
+action(pages.Inicio, "Guardar config",
+    "Guarda tus toggles y sliders de Auto Farm para la proxima vez.",
+    "GUARDAR", saveConfig)
+
+action(pages.Inicio, "Apagar todo",
+    "Apaga Auto Farm, pesca, entrenar y todos los automaticos.",
+    "APAGAR", function()
+        for key in pairs(state) do
+            if type(state[key]) == "boolean" then state[key] = false end
+        end
+        farmStatus = "Auto Farm apagado"
+        for _, paint in pairs(togglePainters) do pcall(paint) end
+        return "Todo apagado bro"
+    end)
+
+action(pages.Inicio, "Rejoin",
+    "Vuelve a entrar al mismo juego (server nuevo).",
+    "REJOIN", function()
+        pcall(function()
+            TeleportService:Teleport(game.PlaceId, LocalPlayer)
+        end)
+        return "Rejoin..."
+    end)
 
 action(pages.Inicio, "Diagnostico",
     "Copia remotes y pantallas reales para ajustar el script.",
@@ -929,6 +1011,7 @@ local function toggleCard(page, heading, desc, key, loopFn)
             or Color3.fromRGB(255, 255, 255)
     end
     paint()
+    togglePainters[key] = paint
     btn.MouseButton1Click:Connect(function()
         state[key] = not state[key]
         paint()
@@ -937,6 +1020,35 @@ local function toggleCard(page, heading, desc, key, loopFn)
     end)
     if state[key] and loopFn then task.spawn(loopFn) end
     return btn
+end
+
+-- Slider tipo Sena con - / + (sin arrastrar, facil en celular).
+local function stepperCard(page, heading, desc, key, minV, maxV, step, suffix)
+    local frame = card(page, heading, desc)
+    local val = label(frame, tostring(cfg[key]) .. (suffix or ""), 13, true)
+    val.AnchorPoint = Vector2.new(1, 0.5)
+    val.Position = UDim2.new(1, -10, 0.5, 0)
+    val.Size = UDim2.new(0, 44, 0, 22)
+    val.TextXAlignment = Enum.TextXAlignment.Right
+    local function mkStep(text, xOff, delta)
+        local b = mk("TextButton", frame, {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, xOff, 0.5, 0),
+            Size = UDim2.new(0, 30, 0, 30),
+            BackgroundColor3 = Color3.fromRGB(45, 45, 50),
+            Font = Enum.Font.GothamBold, Text = text, TextSize = 15,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            BorderSizePixel = 0,
+        })
+        corner(b, 8)
+        b.MouseButton1Click:Connect(function()
+            cfg[key] = math.clamp(cfg[key] + delta, minV, maxV)
+            val.Text = tostring(cfg[key]) .. (suffix or "")
+            setStatus(heading .. ": " .. val.Text)
+        end)
+    end
+    mkStep("-", -92, -step)
+    mkStep("+", -58, step)
 end
 
 
@@ -1109,7 +1221,8 @@ local function waitPerfectCast()
     local deadline = os.clock() + 8
     local prevCenter, prevTime = nil, nil
     local sawBar = false
-    while state.autoFish and gui.Parent and os.clock() < deadline do
+    while (state.autoFish or state.autoFarm or state.autoCycle)
+        and gui.Parent and os.clock() < deadline do
         local center, barTop, barH, greenFrac = readCast()
         if not center then
             if sawBar then return true end
@@ -1169,51 +1282,140 @@ local function waitPerfectCast()
     return false
 end
 
--- ---------- Pesca ----------
+-- ---------- Pesca / Auto Farm tipo Sena ----------
+local function equipRodTool()
+    local char, hum = characterParts()
+    if not char or not hum then return end
+    if char:FindFirstChildOfClass("Tool") then return end
+    local pack = LocalPlayer:FindFirstChildOfClass("Backpack")
+    if pack then
+        for _, tool in ipairs(pack:GetChildren()) do
+            if tool:IsA("Tool") then
+                pcall(function() hum:EquipTool(tool) end)
+                return
+            end
+        end
+    end
+end
+
+-- Un cast completo: ir al ledge, tap, perfect hasta arriba,
+-- collect/skip. Stall recovery si no sale barra ni captura.
+local function fishOnce()
+    equipRodTool()
+    if skipCatchScreens() then
+        sessionCatches = sessionCatches + 1
+        task.wait(0.4)
+        return true
+    end
+    if findCastBar() then
+        waitPerfectCast()
+        task.wait(cfg.castDelay / 10)
+        return true
+    end
+    clickCenter()
+    task.wait(0.35)
+    if findCastBar() then
+        waitPerfectCast()
+        task.wait(cfg.castDelay / 10)
+        return true
+    end
+    local tapText = false
+    for _, guiName in ipairs(CAST_GUIS) do
+        local g = playerGui:FindFirstChild(guiName)
+        if g then
+            for _, d in ipairs(g:GetDescendants()) do
+                if d:IsA("TextLabel") and isShown(d)
+                    and d.Text:upper():find("TAP TO CAST", 1, true) then
+                    tapText = true
+                end
+            end
+        end
+    end
+    if tapText then
+        task.wait(0.85)
+        tapScreen(0.3, 0.5)
+        setStatus("Tap por tiempo bro (barra no leida)")
+        task.wait(0.4)
+        return true
+    end
+    -- Stall: no paso nada, regresar al ledge y reintentar.
+    farmStatus = "Stall recovery: regresando al ledge"
+    teleportTo(FISH_POS)
+    task.wait(1)
+    return false
+end
+
+local function trainFor(seconds, stillOn)
+    local untilTrain = os.clock() + seconds
+    while stillOn() and gui.Parent and os.clock() < untilTrain do
+        callRemote("StartTraining")
+        callRemote("DoubleRep")
+        pcall(triggerX2)
+        task.wait(3)
+    end
+    callRemote("StopTraining")
+end
+
 toggleCard(pages.Pesca, "Auto pescar perfecto",
-    "Pesca solo y para la barra arriba en lo verde para agarrar el mejor (+21).",
+    "Pesca solo: va al ledge, para la barra arriba en lo verde (+21), collect y skip solo.",
     "autoFish", function()
         teleportTo(FISH_POS)
         task.wait(1)
         while state.autoFish and gui.Parent do
-            if skipCatchScreens() then
-                sessionCatches = sessionCatches + 1
-                task.wait(0.4)
-            elseif findCastBar() then
-                waitPerfectCast()
-                task.wait(0.4)
-            else
-                clickCenter()
-                task.wait(0.35)
-                if findCastBar() then
-                    waitPerfectCast()
-                else
-                    -- Respaldo: si se ve TAP TO CAST pero la barra
-                    -- no se pudo leer, tocar por tiempo.
-                    local tapText = false
-                    for _, guiName in ipairs(CAST_GUIS) do
-                        local g = playerGui:FindFirstChild(guiName)
-                        if g then
-                            for _, d in ipairs(g:GetDescendants()) do
-                                if d:IsA("TextLabel") and isShown(d)
-                                    and d.Text:upper():find("TAP TO CAST", 1, true) then
-                                    tapText = true
-                                end
-                            end
-                        end
-                    end
-                    if tapText then
-                        task.wait(0.85)
-                        tapScreen(0.3, 0.5)
-                        setStatus("Tap por tiempo bro (barra no leida)")
-                    end
-                end
-                task.wait(0.4)
-            end
+            fishOnce()
         end
     end)
 
-
+-- Auto Farm maestro tipo Sena: N capturas -> entrenar -> loop.
+local farmDesc = cardDescription(card(pages["Auto Farm"],
+    "Estado Auto Farm", farmStatus))
+task.spawn(function()
+    while gui.Parent do
+        if farmDesc then farmDesc.Text = farmStatus end
+        task.wait(1)
+    end
+end)
+toggleCard(pages["Auto Farm"], "Auto Farm",
+    "Como Sena: pesca perfecto, equipa mejores, entrena en tu barra y repite solo.",
+    "autoFarm", function()
+        while state.autoFarm and gui.Parent do
+            teleportTo(FISH_POS)
+            task.wait(1)
+            local done = 0
+            while state.autoFarm and gui.Parent
+                and done < cfg.catches do
+                farmStatus = "Pescando " .. (done + 1)
+                    .. "/" .. cfg.catches
+                if fishOnce() then
+                    done = done + 1
+                    if state.sellWhileFishing
+                        and done % math.max(1, cfg.sellEvery) == 0 then
+                        callRemote("FillPen")
+                        task.wait(1)
+                        callRemote("SellAll")
+                    end
+                end
+            end
+            if not state.autoFarm then break end
+            callRemote("FillPen")
+            farmStatus = "Entrenando " .. cfg.trainSec .. "s"
+            trainFor(cfg.trainSec, function()
+                return state.autoFarm end)
+            callRemote("FillPen")
+        end
+        farmStatus = "Auto Farm apagado"
+    end)
+stepperCard(pages["Auto Farm"], "Capturas antes de entrenar",
+    "Cuantas capturas pesca antes de ir a pull-ups.", "catches", 1, 100, 1)
+stepperCard(pages["Auto Farm"], "Entrenar por",
+    "Segundos en tu barra cada ciclo.", "trainSec", 5, 300, 5, "s")
+stepperCard(pages["Auto Farm"], "Cast delay",
+    "Espera entre casts (decimas de segundo).", "castDelay", 0, 30, 1)
+toggleCard(pages["Auto Farm"], "Vender extras pescando",
+    "OFF: cada N capturas equipa tus mejores y vende los extras. Los del corral quedan.",
+    "sellWhileFishing", nil)
+stepperCard(pages["Auto Farm"], "Vender cada",
+    "Capturas entre cada venta de extras.", "sellEvery", 5, 200, 5)
 
 toggleCard(pages.Pesca, "Secret / Lucky Cast automatico",
     "Toca solo el minijuego Secret y salta la revelacion. Nunca compra con Robux.",
@@ -1227,25 +1429,20 @@ toggleCard(pages.Pesca, "Secret / Lucky Cast automatico",
     end)
 
 toggleCard(pages.Pesca, "Ciclo pescar + entrenar",
-    "30s pescando perfecto y 30s en pull-ups, solo. Apaga Auto pescar/entrenar al usarlo.",
+    "Usa los sliders de Auto Farm: capturas pescando y segundos en pull-ups.",
     "autoCycle", function()
         while state.autoCycle and gui.Parent do
-            state.autoFish = true
-            setStatus("Ciclo: pescando 30s")
-            task.wait(30)
-            state.autoFish = false
-            if not state.autoCycle then break end
-            setStatus("Ciclo: entrenando 30s")
-            local untilTrain = os.clock() + 30
-            while state.autoCycle and os.clock() < untilTrain do
-                callRemote("StartTraining")
-                callRemote("DoubleRep")
-                pcall(triggerX2)
-                task.wait(3)
+            teleportTo(FISH_POS)
+            task.wait(1)
+            local done = 0
+            while state.autoCycle and gui.Parent
+                and done < cfg.catches do
+                if fishOnce() then done = done + 1 end
             end
-            callRemote("StopTraining")
+            if not state.autoCycle then break end
+            trainFor(cfg.trainSec, function()
+                return state.autoCycle end)
         end
-        state.autoFish = false
     end)
 
 toggleCard(pages.Pesca, "Aviso de captura rara",
@@ -1382,14 +1579,28 @@ toggleCard(pages.Mejoras, "x2 Entrenamiento automatico",
     end)
 
 
-toggleCard(pages.Mejoras, "Comprar cana/carnada automatico",
-    "OFF: compra con Cash la siguiente cana/carnada si el boton real esta visible. Nunca Robux.",
-    "autoBuy", function()
-        while state.autoBuy and gui.Parent do
-            clickGuiButtons({ "ShopGui" }, { "buy", "comprar" }, 2)
-            task.wait(15)
+toggleCard(pages.Mejoras, "Comprar siguiente cana automatico",
+    "OFF: compra con Cash la siguiente cana si el boton real esta visible. Nunca Robux.",
+    "autoBuyRod", function()
+        while state.autoBuyRod and gui.Parent do
+            clickGuiButtons({ "ShopGui" },
+                { "buy rod", "next rod", "rod" }, 1, true)
+            task.wait(math.max(5, cfg.buyEvery))
         end
     end)
+
+toggleCard(pages.Mejoras, "Comprar carnada automatico",
+    "OFF: restock de carnada con Cash si el boton real esta visible. Nunca Robux.",
+    "autoBuyBait", function()
+        while state.autoBuyBait and gui.Parent do
+            clickGuiButtons({ "ShopGui" },
+                { "buy bait", "bait", "carnada" }, 1, true)
+            task.wait(math.max(5, cfg.buyEvery))
+        end
+    end)
+
+stepperCard(pages.Mejoras, "Comprar cada",
+    "Segundos entre intentos de compra cana/carnada.", "buyEvery", 5, 120, 5, "s")
 
 toggleCard(pages.Mejoras, "Trail automatico",
     "OFF: equipa el mejor trail visible con Cash. Nunca Robux.",
