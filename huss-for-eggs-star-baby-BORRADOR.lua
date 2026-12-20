@@ -135,6 +135,7 @@ local state = {
     eggEsp = false,
     adminAlert = true,
     autoClaim = false,
+    autoSleigh = false,
     speedOn = false,
     jumpOn = false,
     autoEquip = true,
@@ -1150,8 +1151,198 @@ local function nearestEventObject()
     return best
 end
 
-local function clearEventEsp()
+
+-- ---------- evento tren / trineo (regalos) ----------
+-- Brandon (2026-12-19 9:43 PM): un tren lo llevo a otro mapa
+-- donde hay que agarrar regalos y llevarlos a un trineo.
+-- Deteccion generica por nombre real del objeto/prompt, sin
+-- inventar remotes: regalo = gift/present/regalo, trineo =
+-- sleigh/sled/trineo. Se usa el ProximityPrompt real de cada
+-- uno (agarrar en el regalo, entregar en el trineo).
+local GIFT_WORDS = { "gift", "present", "regalo" }
+local SLEIGH_WORDS = { "sleigh", "sled", "trineo" }
+local function nameHasWord(obj, words)
+    local name = string.lower(obj.Name)
+    for _, word in ipairs(words) do
+        if string.find(name, word, 1, true) then return true end
+    end
+    return false
+end
+
+local function giftObjects()
+    local out = {}
     for _, item in ipairs(eventObjects()) do
+        if nameHasWord(item.obj, GIFT_WORDS) then
+            out[#out + 1] = item
+        end
+    end
+    return out
+end
+
+local function sleighObjects()
+    local out, seen = {}, {}
+    for _, desc in ipairs(Workspace:GetDescendants()) do
+        if (desc:IsA("Model") or desc:IsA("BasePart"))
+            and nameHasWord(desc, SLEIGH_WORDS) then
+            local top = desc
+            while top.Parent and top.Parent ~= Workspace
+                and not top.Parent:IsA("Folder") do
+                top = top.Parent
+            end
+            local cf = objectCFrame(top)
+            local inCharacter = false
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr.Character and top:IsDescendantOf(plr.Character) then
+                    inCharacter = true
+                    break
+                end
+            end
+            if cf and not seen[top] and not inCharacter then
+                seen[top] = true
+                out[#out + 1] = { obj = top, cf = cf }
+            end
+        end
+    end
+    return out
+end
+
+local function nearestOf(items)
+    local _, _, root = characterParts()
+    local best, bestDist = nil, math.huge
+    for _, item in ipairs(items) do
+        local dist = root
+            and (item.cf.Position - root.Position).Magnitude or 0
+        if dist < bestDist then best, bestDist = item, dist end
+    end
+    return best, bestDist
+end
+
+-- Prompt real dentro del objeto: primero el que diga la
+-- palabra buscada (take/pick/grab o deliver/drop/place),
+-- si no, el primer prompt encendido que tenga.
+local function promptInObject(obj, words)
+    local fallback = nil
+    for _, desc in ipairs(obj:GetDescendants()) do
+        if desc:IsA("ProximityPrompt") and desc.Enabled then
+            if not fallback then fallback = desc end
+            local txt = string.lower(tostring(desc.ActionText or "")
+                .. " " .. tostring(desc.ObjectText or "")
+                .. " " .. desc.Name)
+            for _, word in ipairs(words) do
+                if string.find(txt, word, 1, true) then
+                    return desc
+                end
+            end
+        end
+    end
+    if obj:IsA("BasePart") then
+        local own = obj:FindFirstChildWhichIsA("ProximityPrompt")
+        if own and own.Enabled then return own end
+    end
+    return fallback
+end
+
+-- Ya trae un regalo encima? (modelo/tool en su personaje o
+-- en la mochila con nombre de regalo)
+local function carryingGift()
+    local char = LocalPlayer.Character
+    local roots = {}
+    if char then roots[#roots + 1] = char end
+    local pack = LocalPlayer:FindFirstChild("Backpack")
+    if pack then roots[#roots + 1] = pack end
+    for _, rootObj in ipairs(roots) do
+        for _, desc in ipairs(rootObj:GetDescendants()) do
+            if (desc:IsA("Model") or desc:IsA("Tool")
+                or desc:IsA("BasePart"))
+                and nameHasWord(desc, GIFT_WORDS) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- Ir al objeto y mantener su prompt. Un solo disparo por
+-- intento: si tras el hold sigue igual (regalo en el suelo /
+-- todavia cargando), fireproximityprompt una vez como
+-- respaldo. Nunca re-disparar pegado (soltaria el regalo).
+local function goAndHold(item, words, doneFn)
+    if not item then return false end
+    if not teleport(item.cf * CFrame.new(0, 3, 4)) then
+        return false
+    end
+    task.wait(0.2)
+    local prompt = promptInObject(item.obj, words)
+    if not prompt then return false end
+    holdPrompt(prompt, doneFn)
+    local grace = os.clock()
+    while os.clock() - grace < 1 and not doneFn() do
+        task.wait()
+    end
+    if not doneFn() and prompt.Parent and prompt.Enabled
+        and type(fireproximityprompt) == "function" then
+        pcall(fireproximityprompt, prompt)
+        local grace2 = os.clock()
+        while os.clock() - grace2 < 1 and not doneFn() do
+            task.wait()
+        end
+    end
+    return doneFn()
+end
+
+local function grabNearestGift()
+    local gifts = giftObjects()
+    if #gifts == 0 then
+        return false, "No se ven regalos del tren ahorita"
+    end
+    local item = nearestOf(gifts)
+    local ok = goAndHold(item,
+        { "take", "pick", "grab", "collect", "gift", "regalo" },
+        function()
+            return carryingGift()
+                or not item.obj.Parent
+        end)
+    if ok then
+        return true, "Regalo agarrado, llevalo al trineo"
+    end
+    return false, "No se dejo agarrar el regalo, pica otra vez"
+end
+
+local function deliverToSleigh()
+    local sleighs = sleighObjects()
+    if #sleighs == 0 then
+        return false, "No se ve el trineo ahorita"
+    end
+    local item = nearestOf(sleighs)
+    local ok = goAndHold(item,
+        { "deliver", "drop", "place", "deposit", "gift",
+            "sleigh", "entregar" },
+        function() return not carryingGift() end)
+    if ok then
+        return true, "Regalo entregado en el trineo"
+    end
+    return false, "En el trineo, entrega el regalo ahi"
+end
+
+-- Un ciclo completo: si no trae regalo agarra el mas
+-- cercano, si ya trae lo entrega en el trineo.
+local function sleighCycleOnce()
+    if carryingGift() then
+        return deliverToSleigh()
+    end
+    local ok, msg = grabNearestGift()
+    if ok and carryingGift() then
+        return deliverToSleigh()
+    end
+    return ok, msg
+end
+
+local function clearEventEsp()
+    local marked = eventObjects()
+    for _, item in ipairs(sleighObjects()) do
+        marked[#marked + 1] = item
+    end
+    for _, item in ipairs(marked) do
         local hl = item.obj:FindFirstChild("StarBabyEventEsp")
         if hl then hl:Destroy() end
     end
@@ -1159,7 +1350,11 @@ end
 
 local function loopEventEsp()
     while state.eventEsp do
-        for _, item in ipairs(eventObjects()) do
+        local marked = eventObjects()
+        for _, item in ipairs(sleighObjects()) do
+            marked[#marked + 1] = item
+        end
+        for _, item in ipairs(marked) do
             if not item.obj:FindFirstChild("StarBabyEventEsp") then
                 local hl = Instance.new("Highlight")
                 hl.Name = "StarBabyEventEsp"
@@ -2171,10 +2366,14 @@ task.spawn(function()
         if eventLiveDesc and pages.Eventos.Visible then
             local name = activeEventName()
             local count = #eventObjects()
+            local gifts = #giftObjects()
+            local sleigh = #sleighObjects() > 0
             eventLiveDesc.Text = (name
                 and ("Activo: " .. name)
                 or "Ningun evento activo ahorita.")
                 .. "\nObjetos del evento en el mapa: " .. count
+                .. "\nTren: " .. gifts .. " regalos, trineo "
+                .. (sleigh and "si se ve" or "no se ve")
         end
         task.wait(3)
     end
@@ -2198,6 +2397,32 @@ action(pages.Eventos, "Ir al candy/regalo mas cercano",
 pageToggle(pages.Eventos, "Marcar objetos del evento",
     "Marca en blanco candy canes y regalos del mapa.",
     "eventEsp", loopEventEsp)
+
+action(pages.Eventos, "Tren: agarrar regalo",
+    "Va al regalo mas cercano del mapa del tren y lo agarra.", "AGARRAR",
+    function()
+        local _, msg = grabNearestGift()
+        return msg
+    end)
+
+action(pages.Eventos, "Tren: entregar al trineo",
+    "Va al trineo y entrega el regalo que traes.", "ENTREGAR",
+    function()
+        local _, msg = deliverToSleigh()
+        return msg
+    end)
+
+-- Automatico del tren: arranca en OFF para no teleportarlo
+-- en el mapa normal; Brandon lo enciende en el mapa del tren.
+pageToggle(pages.Eventos, "Tren automatico (regalos)",
+    "Solo agarra regalos y los entrega al trineo, uno tras otro.",
+    "autoSleigh", function()
+        while gui.Parent and state.autoSleigh do
+            local ok, msg = sleighCycleOnce()
+            setCycleStatus(msg)
+            task.wait(ok and 0.5 or 3)
+        end
+    end)
 
 action(pages.Eventos, "Reclamar todo ahora",
     "Diaria, index, offline, regalo y animal gratis de una vez.", "RECLAMAR",
