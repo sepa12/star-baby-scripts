@@ -69,6 +69,14 @@
 -- atlas), y ROBAR se para junto al ProximityPrompt real, lo
 -- mantiene presionado (InputHoldBegin/HoldDuration/InputHoldEnd)
 -- y reintenta hasta que BattleStart confirme la pelea.
+-- Correccion Brandon 2026-12-19 noche: ya agarrado el animal
+-- (foto RUN!/Guard is coming, animal cargado) NO se iba a la
+-- base o tardaba: el regreso era en pasos de 18 studs con
+-- espera de 0.12s por paso + escaneo de la base al final +
+-- 4 intentos de entrega de 2s. Ahora la base se busca ANTES
+-- de robar, el hold del Take se suelta en cuanto ya lo trae
+-- cargando y al agarrarlo teleporta DIRECTO a la base en el
+-- mismo momento, sin pasos lentos.
 -- Sin probar en juego todavia: la prueba de Brandon manda.
 
 local Players = game:GetService("Players")
@@ -214,11 +222,13 @@ end
 
 -- Prompts de entrega cerca del jugador al llegar a la base/corral.
 -- Solo busca en Map (Lobby/SafeStrip), no en todo el Workspace.
-local function triggerBasePrompts(radius)
+local function triggerBasePrompts(radius, shouldStop)
     local _, _, root = characterParts()
     local map = Workspace:FindFirstChild("Map")
     if not root or not map then return 0 end
-    local count = 0
+    -- Solo los prompts mas cercanos (max 3): antes mantenia
+    -- TODOS los de la zona uno por uno y eso tardaba segundos.
+    local near = {}
     for _, desc in ipairs(map:GetDescendants()) do
         if desc:IsA("ProximityPrompt") and desc.Enabled then
             local parent = desc.Parent
@@ -228,16 +238,31 @@ local function triggerBasePrompts(radius)
             elseif parent and parent:IsA("Attachment") then
                 pos = parent.WorldPosition
             end
-            if pos and (pos - root.Position).Magnitude <= radius then
-                count = count + 1
-                pcall(function()
-                    desc:InputHoldBegin()
-                    task.wait(math.min(
-                        math.max(desc.HoldDuration, 0.2), 3) + 0.15)
-                    desc:InputHoldEnd()
-                end)
+            if pos then
+                local d = (pos - root.Position).Magnitude
+                if d <= radius then
+                    near[#near + 1] = { prompt = desc, dist = d }
+                end
             end
         end
+    end
+    table.sort(near, function(a, b) return a.dist < b.dist end)
+    local count = 0
+    for i = 1, math.min(#near, 3) do
+        if shouldStop and shouldStop() then break end
+        local desc = near[i].prompt
+        count = count + 1
+        pcall(function()
+            desc:InputHoldBegin()
+            local t0 = os.clock()
+            local need = math.min(
+                math.max(desc.HoldDuration, 0.2), 3) + 0.05
+            while os.clock() - t0 < need do
+                if shouldStop and shouldStop() then break end
+                task.wait()
+            end
+            desc:InputHoldEnd()
+        end)
     end
     return count
 end
@@ -589,10 +614,18 @@ end
 -- Mantener presionado el prompt como un dedo en el celular:
 -- InputHoldBegin, esperar HoldDuration completo, InputHoldEnd.
 -- fireproximityprompt solo, sin hold, no empezaba la pelea.
-local function holdPrompt(prompt)
+local function holdPrompt(prompt, shouldStop)
     pcall(function()
         prompt:InputHoldBegin()
-        task.wait(math.min(math.max(prompt.HoldDuration, 0.2), 3) + 0.2)
+        local t0 = os.clock()
+        local need = math.min(
+            math.max(prompt.HoldDuration, 0.2), 3) + 0.05
+        while os.clock() - t0 < need do
+            -- Si ya lo trae cargando, soltar de una: no esperar
+            -- el resto del hold con el guardia encima.
+            if shouldStop and shouldStop() then break end
+            task.wait()
+        end
         prompt:InputHoldEnd()
     end)
 end
@@ -622,6 +655,9 @@ local function stealSpecificEgg(model, zoneN)
                 return
             end
             local fallback = root.CFrame
+            -- Base buscada ANTES de robar: al agarrar el animal
+            -- no se pierde tiempo escaneando el mapa.
+            local baseCF = ownBaseCFrame(fallback)
             local eggName = eggDisplayName(model)
             local prompts = eggPrompts(model)
             local promptPos = prompts[1]
@@ -762,6 +798,7 @@ local function stealSpecificEgg(model, zoneN)
             setCycleStatus("Esperando agarrar " .. eggName .. "...")
             local grabStart = os.clock()
             local lastClaim = 0
+            local cachedTake = nil
             while not isCarrying()
                 and os.clock() - grabStart < 30 do
                 -- El animal ya salio: su prompt es "Take"
@@ -770,7 +807,13 @@ local function stealSpecificEgg(model, zoneN)
                 local _, _, rootG = characterParts()
                 local nearPos = rootG and rootG.Position
                     or dest.Position
-                local takePrompt = findTakePrompt(nearPos)
+                if cachedTake and (not cachedTake.Parent
+                    or not cachedTake.Enabled) then
+                    cachedTake = nil
+                end
+                local takePrompt = cachedTake
+                    or findTakePrompt(nearPos)
+                cachedTake = takePrompt
                 if takePrompt then
                     local pPos = promptWorldPosition(takePrompt)
                     if pPos then
@@ -784,14 +827,18 @@ local function stealSpecificEgg(model, zoneN)
                         dest = CFrame.lookAt(dp, Vector3.new(
                             pPos.X, dp.Y, pPos.Z))
                         teleport(dest)
-                        task.wait(0.15)
+                        task.wait()
                     end
                     setCycleStatus("Agarrando el animal (Take)...")
-                    holdPrompt(takePrompt)
+                    holdPrompt(takePrompt, isCarrying)
                     if not isCarrying()
                         and type(fireproximityprompt) == "function" then
                         pcall(fireproximityprompt, takePrompt)
-                        task.wait(0.4)
+                        local t3 = os.clock()
+                        while not isCarrying()
+                            and os.clock() - t3 < 0.4 do
+                            task.wait()
+                        end
                     end
                 elseif model.Parent then
                     local mcf = objectCFrame(model)
@@ -812,7 +859,7 @@ local function stealSpecificEgg(model, zoneN)
                         teleport(dest)
                     end
                     for _, prompt in ipairs(promptsNow) do
-                        holdPrompt(prompt)
+                        holdPrompt(prompt, isCarrying)
                         if isCarrying() then break end
                     end
                 end
@@ -821,7 +868,7 @@ local function stealSpecificEgg(model, zoneN)
                     callRemote("BattleClaim")
                 end
                 fireBattleTapStrong()
-                task.wait(0.25)
+                if not isCarrying() then task.wait() end
             end
             -- El huevo desaparece al salir el animal, eso NO
             -- significa que ya lo trae: solo cuenta cargando.
@@ -835,31 +882,34 @@ local function stealSpecificEgg(model, zoneN)
             hold:Disconnect()
             setCycleStatus("Ya lo agarraste, llevando " .. eggName
                 .. " a tu base...")
-            local baseCF = ownBaseCFrame(fallback)
-            -- Llevarlo en pasos cortos (no un teleportazo) para
-            -- que el animal/huevo cargado no se caiga.
-            local _, _, rootNow = characterParts()
-            if rootNow and baseCF then
-                local from = rootNow.Position
-                local to = baseCF.Position
-                local dist = (to - from).Magnitude
-                local steps = math.max(1, math.ceil(dist / 18))
-                for i = 1, steps do
-                    local pos = from:Lerp(to, i / steps)
-                    teleport(CFrame.new(pos + Vector3.new(0, 2, 0))
-                        * (baseCF - baseCF.Position))
-                    task.wait(0.12)
-                end
-            end
-            for _ = 1, 4 do
-                teleport(baseCF)
-                task.wait(0.5)
-                triggerBasePrompts(14)
-                local waitStart = os.clock()
-                while os.clock() - waitStart < 2 and not delivered do
-                    task.wait(0.1)
-                end
+            -- DIRECTO a la base en el mismo momento de agarrarlo
+            -- (Brandon: 'lo tiene que agarrar y irse rapido a la
+            -- base'). Sin pasos cortos ni esperas: el animal va
+            -- cargado encima (foto RUN!/DROP) y el guardia viene.
+            -- Se repite el teleport 2 frames por si el servidor
+            -- lo regresa, ya estando en la zona segura.
+            teleport(baseCF)
+            for _ = 1, 2 do
+                task.wait()
                 if delivered then break end
+                teleport(baseCF)
+            end
+            -- La entrega suele ser sola al entrar a la base:
+            -- esperar poquito y solo si no llega, prompts cercanos.
+            local waitStart = os.clock()
+            while os.clock() - waitStart < 0.6 and not delivered do
+                task.wait()
+            end
+            for _ = 1, 3 do
+                if delivered then break end
+                triggerBasePrompts(14, function()
+                    return delivered
+                end)
+                local t4 = os.clock()
+                while os.clock() - t4 < 0.75 and not delivered do
+                    task.wait()
+                end
+                if not delivered then teleport(baseCF) end
             end
             callRemote("EquipBest")
             if delivered then
