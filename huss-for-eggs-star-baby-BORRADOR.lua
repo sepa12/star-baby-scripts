@@ -1740,7 +1740,7 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- expone el requisito, no se inventa: se muestra con
 -- "requisito no se ve" y boton blanco normal.
 action(pages.Huevos, "Huevos que puedes robar",
-    "Los mejores arriba, solo los que te alcanza tu Huss.",
+    "Mejor zona arriba, Zona 1 abajo. Solo los que te alcanza tu Huss.",
     "ACTUALIZAR", function()
         if refreshEggList then refreshEggList(true) end
         return "Lista de huevos actualizada"
@@ -1777,11 +1777,11 @@ refreshEggList = function(force)
             }
         end
     end
-    -- Brandon (2026-12-19): "pon los mejores arriba". Orden:
-    -- mayor valor primero, luego mayor rareza, luego el que
-    -- ocupa mas Huss (suele ser el mejor de su zona) y zona
-    -- mas alta. Sin valor expuesto no se inventa: manda la
-    -- rareza y el requisito de Huss reales del letrero.
+    -- Brandon (2026-12-19): "los de la zona 1 abajo y los de
+    -- la zona mejor arriba". Orden principal: zona mayor a
+    -- menor (la mejor zona arriba, Zona 1 hasta abajo).
+    -- Dentro de cada zona: mayor valor, mayor rareza y mayor
+    -- requisito de Huss. Sin valor expuesto no se inventa.
     local rarityRank = {
         common = 1, uncommon = 2, rare = 3, ["super rare"] = 4,
         ["ultra rare"] = 5, epic = 6, legendary = 7, mythic = 8,
@@ -1792,14 +1792,14 @@ refreshEggList = function(force)
         return rarityRank[tostring(entry.rarity or ""):lower()] or 0
     end
     table.sort(entries, function(a, b)
+        if a.zone ~= b.zone then return a.zone > b.zone end
         local va, vb = a.value or 0, b.value or 0
         if va ~= vb then return va > vb end
         local ra, rb = rankOf(a), rankOf(b)
         if ra ~= rb then return ra > rb end
         local ha, hb = a.hussReq or 0, b.hussReq or 0
         if ha ~= hb then return ha > hb end
-        if a.zone ~= b.zone then return a.zone > b.zone end
-        return a.name < b.name
+        return tostring(a.name or "") < tostring(b.name or "")
     end)
     -- Solo los que SI puede robar: se esconden los que ocupan
     -- mas Speed o mas Huss del que tiene ahorita. Sin requisito
