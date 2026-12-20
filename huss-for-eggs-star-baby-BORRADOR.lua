@@ -768,6 +768,8 @@ local function stealSpecificEgg(model, zoneN)
                 carryBeatAt = os.clock()
             end)
             local takeAnimal = nil
+            local takeFired = false
+            local grabbedOverride = false
             local function dropButtonVisible()
                 local gui = playerGui:FindFirstChild("Drop")
                 if not gui then return false end
@@ -782,12 +784,17 @@ local function stealSpecificEgg(model, zoneN)
             end
             local dropBefore = dropButtonVisible()
             local function isCarrying()
+                -- SOLO despues de disparar el Take: CarryBeat y
+                -- otros beats suenan DURANTE la pelea, y eso hacia
+                -- creer que ya cargaba al ganar (HUSSED!) y lo
+                -- mandaba a la safezone sin el animal.
+                if grabbedOverride then return true end
+                if not takeFired then return false end
                 local char = LocalPlayer.Character
                 if char and model.Parent
                     and model:IsDescendantOf(char) then
                     return true
                 end
-                if os.clock() - carryBeatAt < 2 then return true end
                 if not dropBefore and dropButtonVisible() then
                     return true
                 end
@@ -806,13 +813,6 @@ local function stealSpecificEgg(model, zoneN)
                             end
                         end
                     end
-                    local _, _, rNow = characterParts()
-                    local acf = objectCFrame(takeAnimal)
-                    if rNow and acf
-                        and (acf.Position - rNow.Position).Magnitude < 7
-                        and acf.Position.Y > rNow.Position.Y - 1 then
-                        return true
-                    end
                 end
                 local pack = LocalPlayer:FindFirstChild("Backpack")
                 for _, rootObj in ipairs({ char, pack }) do
@@ -823,21 +823,6 @@ local function stealSpecificEgg(model, zoneN)
                                 return true
                             end
                         end
-                        local ok, attrs = pcall(function()
-                            return rootObj:GetAttributes()
-                        end)
-                        if ok and attrs then
-                            for k, v in pairs(attrs) do
-                                local lk = tostring(k):lower()
-                                if (lk:find("carry")
-                                    or lk:find("holding")
-                                    or lk:find("egg"))
-                                    and v ~= nil and v ~= false
-                                    and v ~= "" and v ~= 0 then
-                                    return true
-                                end
-                            end
-                        end
                     end
                 end
                 return false
@@ -846,7 +831,6 @@ local function stealSpecificEgg(model, zoneN)
             while os.clock() - start < 25 do
                 fireBattleTapStrong()
                 if battleEnded then break end
-                if isCarrying() then break end
                 task.wait()
             end
             -- ESPERAR Y AGARRAR el animal/huevo: NO irse a la
@@ -886,6 +870,7 @@ local function stealSpecificEgg(model, zoneN)
                     -- inmediato SOLTABA el animal (loop del
                     -- video). Alterna hold / fire solo entre
                     -- intentos, con gracia para detectar carga.
+                    takeFired = true
                     if attempt % 2 == 1
                         or type(fireproximityprompt) ~= "function" then
                         holdPrompt(takePrompt, isCarrying)
@@ -921,7 +906,7 @@ local function stealSpecificEgg(model, zoneN)
                             local _, _, r2 = characterParts()
                             if acf2 and r2 and acf2.Position.Y
                                 > r2.Position.Y - 1 then
-                                carryBeatAt = os.clock()
+                                grabbedOverride = true
                             end
                         end
                     end
@@ -945,6 +930,7 @@ local function stealSpecificEgg(model, zoneN)
                         task.wait()
                     end
                     if promptsNow[1] then
+                        takeFired = true
                         holdPrompt(promptsNow[1], isCarrying)
                     end
                     local grace2 = os.clock()
@@ -1744,7 +1730,7 @@ action(pages.Inicio, "Diagnostico", "Copia datos reales para ajustar el script."
 -- expone el requisito, no se inventa: se muestra con
 -- "requisito no se ve" y boton blanco normal.
 action(pages.Huevos, "Huevos que puedes robar",
-    "Solo los que te alcanza tu Speed y tu Huss, con su boton ROBAR.",
+    "Solo los que te alcanza tu Huss, con su boton ROBAR.",
     "ACTUALIZAR", function()
         if refreshEggList then refreshEggList(true) end
         return "Lista de huevos actualizada"
@@ -1794,9 +1780,11 @@ refreshEggList = function(force)
     local totalEggs = #entries
     local reachable = {}
     for _, entry in ipairs(entries) do
-        local faltaSpeed = entry.speedReq and entry.speedReq > mySpeed
+        -- Solo Huss filtra: la Speed recomendada de la zona
+        -- (40K en Desert con 91 Speed) escondia casi todos
+        -- los huevos aunque su Huss si alcanzaba.
         local faltaHuss = entry.hussReq and entry.hussReq > myHuss
-        if not faltaSpeed and not faltaHuss then
+        if not faltaHuss then
             reachable[#reachable + 1] = entry
         end
     end
@@ -1811,7 +1799,7 @@ refreshEggList = function(force)
     end
     if #entries == 0 then
         local emptyText = totalEggs > 0
-            and "Ningun huevo te alcanza ahorita. Sube tu Speed o entrena Huss."
+            and "Ningun huevo te alcanza ahorita. Entrena Huss."
             or "No se ven huevos ahorita."
         local empty = label(eggList, emptyText, 12, false,
             Color3.fromRGB(185, 185, 185))
@@ -1897,14 +1885,10 @@ refreshEggList = function(force)
         price.Position = UDim2.new(0, 74, 0, 26)
         price.Size = UDim2.new(1, -174, 0, 18)
         local reqText = "Zone" .. entry.zone
-        if entry.speedReq then
-            reqText = reqText .. "  |  Ocupa " .. formatReq(entry.speedReq)
-                .. " Speed (tienes " .. formatReq(mySpeed) .. ")"
-        end
         if entry.hussReq then
             reqText = reqText .. "  |  " .. formatReq(entry.hussReq) .. " Huss"
         end
-        if not entry.speedReq and not entry.hussReq then
+        if not entry.hussReq then
             reqText = reqText .. "  |  requisito no se ve"
         end
         local d = label(frame, reqText, 11, false,
