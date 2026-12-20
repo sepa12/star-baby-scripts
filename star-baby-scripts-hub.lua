@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v76 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v77 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 76
+local HUB_VERSION = 77
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Horror One Block [GUNS]", desc = "#1 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 83267598392288, universe 10780095983; pedido id31 estiven223111 2026-12-20 (Horror de un bloque [armas]); no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, payload ofuscado 157,056 B HTTP 200, sin probar en juego; cambiar cuando salga uno dedicado
-    {name = "Huss For Eggs", desc = "#2 NUEVO | STAR BABY | Robar huevos, Mejoras automaticas, Admin y Eventos", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/huss-for-eggs-star-baby.lua"}, -- PlaceId 116567001489742, universe 10777966915; script propio STAR BABY aprobado por Brandon 2026-12-19, reemplaza ValueHat Hub; probado por Brandon en juego
-    {name = "Road to Area 51", desc = "#3 NUEVO | Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
+    {name = "+1 Drink Water for Treasure", desc = "#1 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 111355853384866, universe 10777275525; pedido id32 Tu_bot485 2026-12-20 ([W5] +1 Drink Water for Treasure); no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, sin probar en juego; cambiar cuando salga uno dedicado
+    {name = "Horror One Block [GUNS]", desc = "#2 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 83267598392288, universe 10780095983; pedido id31 estiven223111 2026-12-20 (Horror de un bloque [armas]); no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, payload ofuscado 157,056 B HTTP 200, sin probar en juego; cambiar cuando salga uno dedicado
+    {name = "Huss For Eggs", desc = "#3 NUEVO | STAR BABY | Robar huevos, Mejoras automaticas, Admin y Eventos", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/huss-for-eggs-star-baby.lua"}, -- PlaceId 116567001489742, universe 10777966915; script propio STAR BABY aprobado por Brandon 2026-12-19, reemplaza ValueHat Hub; probado por Brandon en juego
+    {name = "Road to Area 51", desc = "Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
     {name = "Hyper Realistic Ragdoll", desc = "Godmode, Infinite KOs, Kill Aura y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Hyper-Realistic-Ragdoll-Godmode-Infinite-KOs-Free-gamepasses-Kill-aura-238304"}, -- PlaceId 101277003916102, universe 10773618503; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 56 B, 124582 jugando al revisar, sin probar en juego
     {name = "Build an AI", desc = "Rift | Auto Build, Training y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Build-an-AI-KEYLESS-Rift-or-Auto-Build-Open-Boxes-Training-and-ESP-243740"}, -- PlaceId 125668991074299, universe 10776505075; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 99873 jugando al revisar, sin probar en juego
     {name = "Volleyball Legends", desc = "VALOR HUB | Auto Play, Auto Spike y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/UPD-Volleyball-Legends-VALOR-HUB-or-Auto-Play-AI-Auto-Spike-Auto-Serve-or-Free-Key-239325"}, -- PlaceId 73956553001240, universe 6931042565; ScriptBlox reciente/tendencia 2026-12-19, listado, listado CON KEY, loader HTTP 200 111 B, 85364 jugando al revisar, sin probar en juego
@@ -194,6 +195,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [111355853384866] = "+1 Drink Water for Treasure",
     [83267598392288] = "Horror One Block [GUNS]",
     [115862955981341] = "Road to Area 51",
     [74927646465737] = "Hyper Realistic Ragdoll",
@@ -755,6 +757,10 @@ scriptsList.detectAliases = {
     ["fight 999999 noobs"] = "FIGHT 999999 NOOBS",
     ["lucha contra 999999 novatos"] = "FIGHT 999999 NOOBS",
     ["lucha 999999 novatos"] = "FIGHT 999999 NOOBS",
+    ["1 drink water treasure"] = "+1 Drink Water for Treasure",
+    ["drink water for treasure"] = "+1 Drink Water for Treasure",
+    ["1 bebe agua tesoro"] = "+1 Drink Water for Treasure",
+    ["bebe agua por tesoro"] = "+1 Drink Water for Treasure",
     ["horror one block"] = "Horror One Block [GUNS]",
     ["horror one block guns"] = "Horror One Block [GUNS]",
     ["horror un bloque"] = "Horror One Block [GUNS]",
@@ -1418,6 +1424,7 @@ scriptsList.GAME_NAMES = {
     ["Your Bizarre Adventure"] = {es = "Tu aventura bizarra", pt = "Sua aventura bizarra"},
     ["Flood Escape 2"] = {es = "Escape de la inundacion 2", pt = "Fuga da inundacao 2"},
     ["FIGHT 999999 NOOBS"] = {es = "Lucha contra 999999 novatos", pt = "Lute contra 999999 novatos"},
+    ["+1 Drink Water for Treasure"] = {es = "+1 Bebe agua por un tesoro", pt = "+1 Beba agua por um tesouro"},
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Huss For Eggs"] = {es = "Huss para huevos", pt = "Huss para Ovos"},
     ["Fish for Secret Animals!"] = {es = "Peces para animales secretos", pt = "Peixes para Animais Secretos"},
@@ -4552,6 +4559,7 @@ scriptsList.gameIcons = {
     ["Your Bizarre Adventure"] = 1016936714,
     ["Flood Escape 2"] = 323675642,
     ["FIGHT 999999 NOOBS"] = 10775817418,
+    ["+1 Drink Water for Treasure"] = 10777275525,
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Huss For Eggs"] = 10777966915,
     ["Fish for Secret Animals!"] = 10774303559,
@@ -5652,4 +5660,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v76 cargado.")
+print("STAR BABY SCRIPTS Hub v77 cargado.")
