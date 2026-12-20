@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v74 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v75 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 74
+local HUB_VERSION = 75
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Road to Area 51", desc = "#1 NUEVO | Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
-    {name = "Hyper Realistic Ragdoll", desc = "#2 NUEVO | Godmode, Infinite KOs, Kill Aura y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Hyper-Realistic-Ragdoll-Godmode-Infinite-KOs-Free-gamepasses-Kill-aura-238304"}, -- PlaceId 101277003916102, universe 10773618503; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 56 B, 124582 jugando al revisar, sin probar en juego
-    {name = "Build an AI", desc = "#3 NUEVO | Rift | Auto Build, Training y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Build-an-AI-KEYLESS-Rift-or-Auto-Build-Open-Boxes-Training-and-ESP-243740"}, -- PlaceId 125668991074299, universe 10776505075; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 99873 jugando al revisar, sin probar en juego
+    {name = "Huss For Eggs", desc = "#1 NUEVO | STAR BABY | Robar huevos, Mejoras automaticas, Admin y Eventos", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/huss-for-eggs-star-baby.lua"}, -- PlaceId 116567001489742, universe 10777966915; script propio STAR BABY aprobado por Brandon 2026-12-19, reemplaza ValueHat Hub; probado por Brandon en juego
+    {name = "Road to Area 51", desc = "#2 NUEVO | Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
+    {name = "Hyper Realistic Ragdoll", desc = "#3 NUEVO | Godmode, Infinite KOs, Kill Aura y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/Hyper-Realistic-Ragdoll-Godmode-Infinite-KOs-Free-gamepasses-Kill-aura-238304"}, -- PlaceId 101277003916102, universe 10773618503; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 56 B, 124582 jugando al revisar, sin probar en juego
+    {name = "Build an AI", desc = "Rift | Auto Build, Training y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Build-an-AI-KEYLESS-Rift-or-Auto-Build-Open-Boxes-Training-and-ESP-243740"}, -- PlaceId 125668991074299, universe 10776505075; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 99873 jugando al revisar, sin probar en juego
     {name = "Volleyball Legends", desc = "VALOR HUB | Auto Play, Auto Spike y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/UPD-Volleyball-Legends-VALOR-HUB-or-Auto-Play-AI-Auto-Spike-Auto-Serve-or-Free-Key-239325"}, -- PlaceId 73956553001240, universe 6931042565; ScriptBlox reciente/tendencia 2026-12-19, listado, listado CON KEY, loader HTTP 200 111 B, 85364 jugando al revisar, sin probar en juego
     {name = "Catalog Avatar Creator", desc = "ReefHub | Copia avatares y guarda outfits", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Catalog-Avatar-Creator-ReefHub-or-KEYLESS-Avatar-Copier-Save-Outfits-and-Much-More-238945"}, -- PlaceId 7041939546, universe 2711375305; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 179 B, 80839 jugando al revisar, sin probar en juego
     {name = "Practical Basketball", desc = "Rift | Auto Green, Auto Dunk y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/ALPHA-Practical-Basketball-Rift-or-Auto-Green-Auto-Guard-Auto-Dunk-Auto-Farm-and-ESP-240274"}, -- PlaceId 80681221431821, universe 7529591378; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 59 B, 69931 jugando al revisar, sin probar en juego
@@ -122,7 +123,6 @@ scriptsList.games = {
     {name = "Your Bizarre Adventure", desc = "MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
     {name = "Flood Escape 2", desc = "Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
     {name = "FIGHT 999999 NOOBS", desc = "Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
-    {name = "Huss For Eggs", desc = "ValueHat Hub | Auto Huss, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ValueHat-Script/Valuehat-script/refs/heads/main/HussForEggs.lua"}, -- PlaceId 116567001489742, universe 10777966915, Natrix Games; pedido id29 huevito_KR8 2026-12-19 (Huss para huevos); ValueHat Hub listado SIN KEY, codigo legible 13,238 B sin sistema de key, sin probar en juego
     {name = "Fish for Secret Animals!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
     {name = "Kick a Lucky Block", desc = " Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
     {name = "Toilet Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
@@ -5643,4 +5643,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v74 cargado.")
+print("STAR BABY SCRIPTS Hub v75 cargado.")
