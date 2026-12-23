@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v82 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v83 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 82
+local HUB_VERSION = 83
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Build to Defend Loot", desc = "#1 NUEVO | Tora Hub | Auto Farm, Instant Steal, Walk Speed, Inf Jump", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/gumanba/Scripts/main/BuildtoDefendLoot"}, -- PlaceId 96280251181127, universe 9496852407, sub-lugar New Players 101840804580458; pedido id43 Tu_bot485 2026-12-23; Tora Hub/gumanba dedicado listado SIN KEY, raw HTTP 200 Lua obfuscado 48121 B, sin probar en juego por Brandon
-    {name = "Eat 1 Million Cookies", desc = "#2 NUEVO | taco feet | Auto Eat, Auto Deposit, Auto Upgrade y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://rscripts.net/raw/taco-feet-or-eat-a-million-cookies-or-auto-farm-no-key_1797500801667_IAsBN9zbeV.txt"}, -- PlaceId 128798909540153, universe 10775760200; pedido id34 Tu_bot485 2026-12-20; taco feet dedicado listado SIN KEY en rscripts (keySystem=false, publicado 2026-12-18), raw HTTP 200, probado por autor en PC, movil sin probar; sin probar en juego por Brandon
-    {name = "Horror One Block [GUNS]", desc = "#3 NUEVO | Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 83267598392288, universe 10780095983; pedido id31 estiven223111 2026-12-20 (Horror de un bloque [armas]); no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, payload ofuscado 157,056 B HTTP 200, sin probar en juego; cambiar cuando salga uno dedicado
+    {name = "Flood a House", desc = "#1 NUEVO | Undocalls Hub | Auto Fill, Auto Pour, Auto Buy y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/PETS-Flood-a-House-Undocalls-Hub-or-Auto-Fill-Auto-Pour-and-Auto-Buy-240402"}, -- PlaceId 137903283126131, universe 10774945867; pedido id44 Tu_bot485 2026-12-23 ([🎄] Inundar una casa); Undocalls Hub dedicado listado CON KEY en ScriptBlox (gameId 137903283126131, no universal, no patched), loader HTTP 200 117 B a raw GitHub 208,004 B ofuscado, sin probar en juego por Brandon
+    {name = "Build to Defend Loot", desc = "#2 NUEVO | Tora Hub | Auto Farm, Instant Steal, Walk Speed, Inf Jump", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/gumanba/Scripts/main/BuildtoDefendLoot"}, -- PlaceId 96280251181127, universe 9496852407, sub-lugar New Players 101840804580458; pedido id43 Tu_bot485 2026-12-23; Tora Hub/gumanba dedicado listado SIN KEY, raw HTTP 200 Lua obfuscado 48121 B, sin probar en juego por Brandon
+    {name = "Eat 1 Million Cookies", desc = "#3 NUEVO | taco feet | Auto Eat, Auto Deposit, Auto Upgrade y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://rscripts.net/raw/taco-feet-or-eat-a-million-cookies-or-auto-farm-no-key_1797500801667_IAsBN9zbeV.txt"}, -- PlaceId 128798909540153, universe 10775760200; pedido id34 Tu_bot485 2026-12-20; taco feet dedicado listado SIN KEY en rscripts (keySystem=false, publicado 2026-12-18), raw HTTP 200, probado por autor en PC, movil sin probar; sin probar en juego por Brandon
+    {name = "Horror One Block [GUNS]", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 83267598392288, universe 10780095983; pedido id31 estiven223111 2026-12-20 (Horror de un bloque [armas]); no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, payload ofuscado 157,056 B HTTP 200, sin probar en juego; cambiar cuando salga uno dedicado
     {name = "Huss For Eggs", desc = "STAR BABY | Robar huevos, Mejoras automaticas, Admin y Eventos", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/huss-for-eggs-star-baby.lua"}, -- PlaceId 116567001489742, universe 10777966915; script propio STAR BABY aprobado por Brandon 2026-12-19, reemplaza ValueHat Hub; probado por Brandon en juego
     {name = "Road to Area 51", desc = "Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
     {name = "Hyper Realistic Ragdoll", desc = "Godmode, Infinite KOs, Kill Aura y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Hyper-Realistic-Ragdoll-Godmode-Infinite-KOs-Free-gamepasses-Kill-aura-238304"}, -- PlaceId 101277003916102, universe 10773618503; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 56 B, 124582 jugando al revisar, sin probar en juego
@@ -196,6 +197,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [137903283126131] = "Flood a House",
     [96280251181127] = "Build to Defend Loot",
     [101840804580458] = "Build to Defend Loot", -- sub-lugar "Build to Defend Loot [New Players]" (pedido id43 en espanol)
     [128798909540153] = "Eat 1 Million Cookies",
@@ -790,6 +792,11 @@ scriptsList.detectAliases = {
     ["come 1 millon de galletas"] = "Eat 1 Million Cookies",
     ["come un millon de galletas"] = "Eat 1 Million Cookies",
     ["comer 1 millon de galletas"] = "Eat 1 Million Cookies",
+    ["flood a house"] = "Flood a House",
+    ["flood house"] = "Flood a House",
+    ["inundar una casa"] = "Flood a House",
+    ["inunda una casa"] = "Flood a House",
+    ["inundar la casa"] = "Flood a House",
     ["huss for eggs"] = "Huss For Eggs",
     ["huss para huevos"] = "Huss For Eggs",
     ["fish secret animals"] = "Fish for Secret Animals!",
@@ -1463,6 +1470,7 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["Flood a House"] = {es = "Inundar una casa", pt = "Inundar uma casa"},
     ["Huss For Eggs"] = {es = "Huss para huevos", pt = "Huss para Ovos"},
     ["Fish for Secret Animals!"] = {es = "Peces para animales secretos", pt = "Peixes para Animais Secretos"},
     ["Kick a Lucky Block"] = {es = "Patea un bloque de la suerte", pt = "Chute um bloco da sorte"},
@@ -4599,6 +4607,7 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["Flood a House"] = 10774945867,
     ["Huss For Eggs"] = 10777966915,
     ["Fish for Secret Animals!"] = 10774303559,
     ["Kick a Lucky Block"] = 10004244222,
