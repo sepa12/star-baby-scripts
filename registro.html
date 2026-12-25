@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STAR BABY — Registro</title>
+<meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STAR BABY">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#050505;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:430px;margin:0 auto;padding:34px 22px 44px;text-align:center;min-height:100vh;
+        background:radial-gradient(circle at 50% -80px,#3a3a3a,#050505 55%)}
+  .logo{width:132px;height:132px;border-radius:50%;border:3px solid #fff;object-fit:cover}
+  h2{letter-spacing:2px;margin:18px 0 12px}
+  .pill{display:inline-block;background:#fff;color:#000;font-weight:800;border-radius:999px;padding:7px 18px;font-size:14px}
+  h1{font-size:31px;margin:24px 0 10px}
+  p{color:#bdbdbd;line-height:1.45;font-size:17px}
+  .btn{display:block;width:100%;padding:17px;border-radius:18px;font-size:18px;font-weight:700;margin:14px 0;
+       border:2px solid #5a5a5a;background:#171717;color:#fff;cursor:pointer}
+  .btn:active{transform:scale(.99)}
+  .btn[disabled]{opacity:.45}
+  .white{background:#fff;color:#000;border-color:#fff}
+  .div{display:flex;align-items:center;gap:14px;color:#999;margin:24px 0 6px}
+  .div:before,.div:after{content:"";flex:1;height:1px;background:#444}
+  input{width:100%;padding:17px;border-radius:18px;border:2px solid #5a5a5a;background:#101010;color:#fff;font-size:17px;margin:10px 0}
+  input.code{text-align:center;letter-spacing:8px;font-size:24px;font-weight:800}
+  #msg{display:none;background:#1c1c1c;border:1px solid #666;border-radius:16px;padding:14px;color:#eee;line-height:1.45;margin-top:18px;text-align:left}
+  #demoBanner{display:none;background:#fff;color:#000;font-weight:800;border-radius:14px;padding:12px;margin-bottom:20px;line-height:1.4}
+  small{color:#888;display:block;margin-top:24px;line-height:1.5}
+  .foot{color:#666;font-weight:700;letter-spacing:2px;margin-top:34px;font-size:13px}
+  .card{background:#141414;border:2px solid #444;border-radius:22px;padding:18px;text-align:left;margin:20px 0}
+  .card h3{margin:0 0 10px;font-size:19px}
+  .card ol{margin:0;padding-left:22px;color:#ddd;line-height:1.65;font-size:16px}
+  .notif{background:#232323;border:1px solid #555;border-radius:20px;padding:16px;text-align:left;margin:20px 0}
+  .notif .top{display:flex;justify-content:space-between;color:#aaa;font-size:14px;margin-bottom:8px}
+  .notif .title{font-weight:800;font-size:18px}
+  .linkbtn{background:none;border:0;color:#aaa;text-decoration:underline;font-size:16px;cursor:pointer;margin-top:14px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="demoBanner">VISTA PREVIA — todavía no está conectado.<br>Los botones aún no registran de verdad.</div>
+
+  <img class="logo" src="logo.png" alt="STAR BABY">
+  <h2>STAR BABY</h2>
+  <span class="pill">DELTA iOS</span>
+
+  <!-- ============ PANTALLA 1: REGISTRO OBLIGATORIO ============ -->
+  <section id="screenRegister">
+    <h1>Regístrate para entrar</h1>
+    <p>Crea tu cuenta gratis y acepta los avisos para que te llegue una
+       notificación cuando salga una actualización de Delta,
+       <strong style="color:#fff">aunque no estés en la página</strong>.</p>
+
+    <button class="btn white" id="btnGoogle">Continuar con Google</button>
+    <button class="btn" id="btnDiscord" hidden>Continuar con Discord</button>
+
+    <div class="div">o con tu correo</div>
+    <input type="email" id="email" placeholder="tu@correo.com" autocomplete="email" inputmode="email">
+    <button class="btn" id="btnEmail">Enviarme el enlace</button>
+
+    <div id="codeBox" hidden>
+      <input class="code" id="code" placeholder="------" autocomplete="one-time-code"
+             inputmode="numeric" maxlength="6">
+      <button class="btn white" id="btnCode">Entrar con el código</button>
+    </div>
+
+    <button class="linkbtn" id="btnDemoNext" hidden>Ver la pantalla de notificaciones (vista previa)</button>
+
+    <small>Sin contraseña. Nunca te la vamos a pedir aquí.<br>
+    Solo queda guardado tu nombre, foto y correo.<br>
+    Al continuar aceptas la <a href="privacy.html" style="color:#fff">política de privacidad</a>.</small>
+  </section>
+
+  <!-- ============ PANTALLA 2: ACTIVAR NOTIFICACIONES ============ -->
+  <section id="screenNotify" hidden>
+    <h1>¡Ya estás dentro!</h1>
+    <p id="helloUser"></p>
+    <p>Acepta las notificaciones y te avisamos en el celular en cuanto
+       salga Delta nuevo. Te llega <strong style="color:#fff">aunque tengas
+       la página cerrada</strong>, no tienes que estar adentro.</p>
+
+    <div class="notif" aria-hidden="true">
+      <div class="top"><span>STAR BABY</span><span>ahora</span></div>
+      <div class="title">Ya salió Delta iOS nuevo</div>
+      <div style="color:#c9c9c9;margin-top:4px">Toca para instalar la actualización.</div>
+    </div>
+
+    <!-- iPhone sin agregar a pantalla de inicio: Apple no deja push -->
+    <div class="card" id="iosSteps" hidden>
+      <h3>En iPhone haz esto primero:</h3>
+      <ol>
+        <li>Abre esta página en <strong>Safari</strong>.</li>
+        <li>Toca <strong>Compartir</strong> (el cuadrito con la flecha).</li>
+        <li>Toca <strong>Agregar a pantalla de inicio</strong>.</li>
+        <li>Abre <strong>STAR BABY</strong> desde el icono nuevo.</li>
+        <li>Ya adentro, toca <strong>Activar notificaciones</strong> y acepta.</li>
+      </ol>
+      <p style="margin:12px 0 0;font-size:15px">Si solo estás en una pestaña de Safari,
+      Apple no deja que te lleguen los avisos fuera de la página.</p>
+    </div>
+
+    <p id="androidNote" hidden>En Android se activa directo desde Chrome:
+       toca el botón y acepta el permiso.</p>
+
+    <button class="btn white" id="btnNotify">Activar notificaciones</button>
+    <button class="btn" id="btnEnterDelta">Entrar a Delta</button>
+    <button class="linkbtn" id="btnLogout">Cerrar sesión</button>
+  </section>
+
+  <div id="msg" role="status"></div>
+  <div class="foot">STAR BABY SCRIPTS</div>
+</div>
+
+<script src="registro-config.js"></script>
+<!-- Supabase Auth (Google / Discord / código por correo).
+     Solo se usa si config.js ya trae URL + anon key reales. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+  var cfg = window.STAR_BABY_CONFIG || {};
+  var isPlaceholder = function (v) { return !v || String(v).indexOf("PEGA_AQUI") === 0; };
+  var authReady = !isPlaceholder(cfg.supabaseUrl) && !isPlaceholder(cfg.supabaseAnonKey);
+  var pushReady = !isPlaceholder(cfg.oneSignalAppId);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $("msg");
+  function show(text) {
+    msg.style.display = "block";
+    msg.textContent = text;
+    msg.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function showScreen(name) {
+    $("screenRegister").hidden = name !== "register";
+    $("screenNotify").hidden = name !== "notify";
+    window.scrollTo(0, 0);
+  }
+
+  // ---- Detección iPhone / Android / app en pantalla de inicio ----
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+                     window.navigator.standalone === true;
+  if (isIOS && !isStandalone) $("iosSteps").hidden = false;
+  if (!isIOS) $("androidNote").hidden = false;
+
+  // ---- Modo vista previa (placeholders sin rellenar) ----
+  if (!authReady) {
+    $("demoBanner").style.display = "block";
+    $("btnDemoNext").hidden = false;
+    var demo = function (what) {
+      show("Vista previa: aquí se abriría " + what +
+           " para elegir tu cuenta. Tu contraseña nunca se escribe en esta página. " +
+           "Falta conectar Supabase (ver README).");
+    };
+    $("btnGoogle").onclick = function () { demo("Google"); };
+    $("btnDiscord").onclick = function () { demo("Discord"); };
+    $("btnEmail").onclick = function () {
+      $("codeBox").hidden = false;
+      show("Vista previa: aquí te llegaría un código de 6 números a tu correo. " +
+           "Falta conectar Supabase (ver README).");
+    };
+    $("btnCode").onclick = function () {
+      show("Vista previa: el código todavía no se puede comprobar. Falta conectar Supabase.");
+    };
+    $("btnDemoNext").onclick = function () { showScreen("notify"); };
+  }
+
+  // ---- Supabase Auth real (cuando config.js esté relleno) ----
+  var supabase = null, currentUser = null;
+  if (authReady && window.supabase) {
+    supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+    var oauth = function (provider) {
+      return function () {
+        supabase.auth.signInWithOAuth({
+          provider: provider,
+          options: { redirectTo: window.location.href.split("#")[0] }
+        }).then(function (r) {
+          if (r.error) show("No se pudo abrir " + provider + ": " + r.error.message +
+                            " Si estás dentro de TikTok/WhatsApp, abre la página en Safari o Chrome.");
+        });
+      };
+    };
+    $("btnGoogle").onclick = oauth("google");
+    $("btnDiscord").onclick = oauth("discord");
+
+    $("btnEmail").onclick = function () {
+      var email = $("email").value.trim();
+      if (!email) { show("Escribe tu correo primero."); return; }
+      supabase.auth.signInWithOtp({
+        email: email,
+        options: { emailRedirectTo: window.location.href.split("#")[0] }
+      }).then(function (r) {
+        if (r.error) { show("No se pudo enviar el enlace: " + r.error.message); return; }
+        show("Te mandamos un enlace a " + email + ". Ábrelo en este mismo celular para entrar. Revisa también spam.");
+      });
+    };
+    $("btnCode").onclick = function () {
+      supabase.auth.verifyOtp({
+        email: $("email").value.trim(),
+        token: $("code").value.trim(),
+        type: "email"
+      }).then(function (r) {
+        if (r.error) show("Ese código no jaló: " + r.error.message);
+        // Si jala, onAuthStateChange cambia a la pantalla de notificaciones.
+      });
+    };
+
+    var applySession = function (session) {
+      currentUser = session && session.user ? session.user : null;
+      if (currentUser) {
+        var meta = currentUser.user_metadata || {};
+        var name = meta.full_name || meta.name || meta.user_name || currentUser.email || "";
+        $("helloUser").textContent = name ? ("Hola, " + name + ".") : "";
+        showScreen("notify");
+        initPush();
+      } else {
+        showScreen("register");
+      }
+    };
+    supabase.auth.getSession().then(function (r) { applySession(r.data.session); });
+    supabase.auth.onAuthStateChange(function (_e, session) { applySession(session); });
+
+    $("btnLogout").onclick = function () {
+      supabase.auth.signOut().then(function () { showScreen("register"); });
+    };
+  } else {
+    $("btnLogout").onclick = function () { showScreen("register"); };
+  }
+
+  $("btnEnterDelta").onclick = function () {
+    window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html";
+  };
+
+  // ---- OneSignal push (cuando config.js traiga el App ID) ----
+  var pushInitStarted = false;
+  function initPush() {
+    if (!pushReady || pushInitStarted) return;
+    pushInitStarted = true;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    var s = document.createElement("script");
+    s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+    s.defer = true;
+    document.head.appendChild(s);
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      await OneSignal.init({
+        appId: cfg.oneSignalAppId,
+        // Al subir a vivo, OneSignalSDKWorker.js debe quedar en la raíz
+        // del sitio para que el aviso cubra toda la página de Delta.
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "./" },
+        notifyButton: { enable: false },
+        welcomeNotification: {
+          title: "STAR BABY",
+          message: "Listo. Te avisaremos cuando salga Delta nuevo."
+        }
+      });
+      // Liga la suscripción push con la cuenta registrada (opcional,
+      // sirve para mandar avisos solo a registrados).
+      if (currentUser && OneSignal.login) {
+        try { await OneSignal.login(currentUser.id); } catch (e) { /* no bloquea */ }
+      }
+      refreshNotifyButton(OneSignal);
+    });
+  }
+  function refreshNotifyButton(OneSignal) {
+    var granted = OneSignal.Notifications && OneSignal.Notifications.permission;
+    if (granted) $("btnNotify").textContent = "Notificaciones activadas ✓";
+  }
+
+  $("btnNotify").onclick = function () {
+    if (isIOS && !isStandalone) {
+      show("Primero agrega STAR BABY a tu pantalla de inicio y ábrelo desde el icono. " +
+           "En una pestaña de Safari Apple no deja que te lleguen los avisos fuera de la página.");
+      $("iosSteps").hidden = false;
+      $("iosSteps").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (!pushReady) {
+      show("Vista previa: aquí el celular te pediría permiso de notificaciones. " +
+           "Falta conectar OneSignal (ver README). Ya aceptado, el aviso te llega " +
+           "aunque tengas la página cerrada.");
+      return;
+    }
+    initPush();
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      var ok = await OneSignal.Notifications.requestPermission();
+      if (ok) {
+        try { await OneSignal.User.PushSubscription.optIn(); } catch (e) { /* ya suscrito */ }
+        $("btnNotify").textContent = "Notificaciones activadas ✓";
+        show("Listo. Cuando salga Delta nuevo te llega el aviso aunque no estés en la página.");
+      } else {
+        show("No aceptaste el permiso. Si cambias de idea, actívalo en los ajustes " +
+             "de notificaciones de tu celular para STAR BABY.");
+      }
+    });
+  };
+
+  // Si ya hay sesión guardada al abrir desde el icono, initPush corre
+  // desde applySession. En vista previa no se registra ningún worker.
+})();
+</script>
+</body>
+</html>
