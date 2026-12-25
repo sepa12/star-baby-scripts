@@ -200,6 +200,51 @@
     body.entering .foot::before, body.entering .foot::after { width:30px; }
   }
 
+
+  /* Corrección v2: fondo exacto de la foto de Brandon; solo texto/barra/% son dinámicos */
+  body.entering .wrap { display:block; max-width:none; min-height:100svh; padding:0; background:#000; overflow:visible; }
+  body.entering .wrap::before { display:none; }
+  body.entering .sb-loading-art {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:#000 url('star-baby-loading.jpg') center top / cover no-repeat;
+  }
+  body.entering .sb-loading-art > * { display:none !important; }
+  body.entering .sb-brand-lockup, body.entering .foot { display:none !important; }
+  body.entering #screenNotify {
+    position:relative; z-index:1; width:100%; min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding:73svh 20px 42px;
+  }
+  body.entering #screenNotify h1 {
+    position:absolute; top:52.1%; left:0; right:0; margin:0; text-align:center;
+    font-size:clamp(32px,9.4vw,45px); font-style:italic; font-weight:950; letter-spacing:-1.2px;
+    color:#e7edf5; text-shadow:0 3px 0 rgba(0,0,0,.9),0 0 18px rgba(148,197,255,.35);
+    animation:none;
+  }
+  body.entering #screenNotify h1 .sb-delta-word {
+    background:none; -webkit-background-clip:initial; background-clip:initial; color:#0090ff;
+    text-shadow:0 3px 0 rgba(0,0,0,.9),0 0 18px rgba(0,144,255,.95);
+  }
+  body.entering .loader {
+    position:absolute; top:59.5%; left:calc(50% - min(37.5vw,177px));
+    width:min(75vw,355px); height:20px; margin:0; transform:none; animation:none;
+  }
+  body.entering #loadPct {
+    position:absolute; top:63.6%; left:0; right:0; margin:0; text-align:center;
+    font-size:20px; color:#fff;
+  }
+  body.entering:not(.sb-loading) #screenNotify h1,
+  body.entering:not(.sb-loading) .loader,
+  body.entering:not(.sb-loading) #loadPct,
+  body.sb-loading #screenNotify .sub,
+  body.sb-loading #helloUser { display:none !important; }
+  body.entering #screenNotify .sub {
+    margin:0 auto; padding:11px 15px; border:1px solid rgba(96,165,250,.35); border-radius:16px;
+    background:rgba(0,2,12,.68); backdrop-filter:blur(8px);
+  }
+  body.entering #screenNotify .btn { margin-top:16px; }
+  body.entering #screenNotify .card { margin-top:16px; }
+
 </style>
 </head>
 <body>
@@ -321,7 +366,7 @@
     $("screenRegister").hidden = name !== "register";
     $("screenNotify").hidden = name !== "notify";
     if (name === "notify") {
-      document.body.classList.add("entering"); enteringAt = Date.now();
+      document.body.classList.add("entering"); document.body.classList.add("sb-loading"); enteringAt = Date.now();
       var pctEl = $("loadPct");
       if (pctEl) {
         pctEl.textContent = "0%";
@@ -408,7 +453,7 @@
     };
 
     var enteringDelta = false;
-    var startEntrance = function () {
+    var startEntrance = function () { document.body.classList.add("sb-loading");
       var loader = document.querySelector("#screenNotify .loader");
       var pctEl = $("loadPct");
       if (loader) {
@@ -451,7 +496,7 @@
         var canPrompt = pushReady && (!isIOS || isStandalone) && perm === "default";
         var sub = document.querySelector("#screenNotify .sub");
         var loaderEl = document.querySelector("#screenNotify .loader");
-        if (canPrompt) {
+        if (canPrompt) { document.body.classList.remove("sb-loading");
           // iPhone exige un toque para pedir el permiso: un solo botón la
           // primera vez. Ya aceptado, nunca vuelve a salir y entra directo
           // con la animación de 5 segundos.
@@ -478,7 +523,7 @@
               startEntrance();
             });
           };
-        } else if (perm === "denied" && (!isIOS || isStandalone)) {
+        } else if (perm === "denied" && (!isIOS || isStandalone)) { document.body.classList.remove("sb-loading");
           // Permiso rechazado y STAR BABY no aparece en Ajustes: la salida
           // es borrar el icono y agregarlo otra vez para que vuelva a pedir.
           if (loaderEl) loaderEl.hidden = true;
@@ -488,7 +533,7 @@
         } else if (perm === "granted") {
           if (sub) sub.textContent = "Avisos activados ✓ Entrando a Delta…";
           setTimeout(goDelta, 5050);
-        } else if (isIOS && !isStandalone) {
+        } else if (isIOS && !isStandalone) { document.body.classList.remove("sb-loading");
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
           $("iosSteps").hidden = false;
