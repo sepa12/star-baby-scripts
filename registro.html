@@ -81,12 +81,10 @@
   <!-- ============ PANTALLA 2: ACTIVAR NOTIFICACIONES ============ -->
   <section id="screenNotify" hidden>
     <h1>Entrando a Delta…</h1>
-    <p id="helloUser"></p>
-    <p>Si te sale el permiso de notificaciones, toca <strong style="color:#fff">Permitir</strong>
-       y te mandamos directo a Delta. Así te llega el aviso cuando salga
-       una actualización, aunque no estés en la página.</p>
+    <p id="helloUser" hidden></p>
+    <p>Un momento…</p>
 
-    <div class="notif" aria-hidden="true">
+    <div class="notif" aria-hidden="true" hidden>
       <div class="top"><span>STAR BABY</span><span>ahora</span></div>
       <div class="title">Ya salió Delta iOS nuevo</div>
       <div style="color:#c9c9c9;margin-top:4px">Toca para instalar la actualización.</div>
@@ -109,9 +107,9 @@
     <p id="androidNote" hidden>En Android se activa directo desde Chrome:
        toca el botón y acepta el permiso.</p>
 
-    <button class="btn white" id="btnNotify">Activar notificaciones</button>
-    <button class="btn" id="btnEnterDelta">Entrar a Delta</button>
-    <button class="linkbtn" id="btnLogout">Cerrar sesión</button>
+    <button class="btn white" id="btnNotify" hidden>Activar notificaciones</button>
+    <button class="btn" id="btnEnterDelta" hidden>Entrar a Delta</button>
+    <button class="linkbtn" id="btnLogout" hidden>Cerrar sesión</button>
   </section>
 
   <div id="msg" role="status"></div>
@@ -247,6 +245,7 @@
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
           $("iosSteps").hidden = false;
+          $("btnEnterDelta").hidden = false;
         } else {
           setTimeout(goDelta, 900);
         }
@@ -326,8 +325,8 @@
         $("btnNotify").textContent = "Notificaciones activadas ✓";
         show("Listo. Cuando salga Delta nuevo te llega el aviso aunque no estés en la página.");
       } else {
-        show("No aceptaste el permiso. Si cambias de idea, actívalo en los ajustes " +
-             "de notificaciones de tu celular para STAR BABY.");
+        show("Sin avisos por ahora. Entrando a Delta…");
+        setTimeout(function () { window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html"; }, 700);
       }
     });
   };
