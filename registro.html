@@ -318,19 +318,22 @@
           var btn = $("btnNotify");
           btn.textContent = "Activar notificaciones y entrar";
           btn.hidden = false;
-          btn.onclick = async function () {
+          btn.onclick = function () {
             btn.hidden = true;
-            var ok = false;
-            try { ok = (await Notification.requestPermission()) === "granted"; } catch (e) {}
-            if (ok) {
-              window.OneSignalDeferred.push(async function (OneSignal) {
+            if (sub) sub.textContent = "Acepta Permitir en el aviso del iPhone…";
+            // Pedir el permiso por OneSignal (no solo el nativo) para que
+            // la suscripción quede creada como Subscribed, no opted out.
+            window.OneSignalDeferred.push(async function (OneSignal) {
+              var ok = false;
+              try { ok = await OneSignal.Notifications.requestPermission(); } catch (e) {}
+              if (ok) {
                 try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
-              });
-              if (sub) sub.textContent = "Un momento…";
-            } else {
-              if (sub) sub.textContent = "Sin avisos por ahora. Entrando a Delta…";
-            }
-            startEntrance();
+              }
+              if (sub) sub.textContent = ok
+                ? "Avisos activados ✓ Entrando a Delta…"
+                : "Permiso no aceptado. Entrando a Delta…";
+              startEntrance();
+            });
           };
         } else if (perm === "denied" && (!isIOS || isStandalone)) {
           // Permiso rechazado y STAR BABY no aparece en Ajustes: la salida
