@@ -41,6 +41,23 @@
   .notif .title{font-weight:800;font-size:18px}
   .linkbtn{background:none;border:0;color:#aaa;text-decoration:underline;font-size:16px;cursor:pointer;margin-top:14px}
   [hidden]{display:none!important}
+
+  /* Animación de entrada STAR BABY (blanco y negro) */
+  body { animation: pageIn .55s ease both; transition: opacity .28s ease, transform .28s ease; }
+  body.leaving { opacity: 0; transform: scale(.985); }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .logo { animation: logoIn .85s cubic-bezier(.2,1.4,.3,1) both, logoGlow 2.2s ease-in-out .9s infinite; }
+  @keyframes logoIn { 0% { opacity: 0; transform: scale(.55) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.06) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+  @keyframes logoGlow { 0%,100% { box-shadow: 0 0 0 rgba(255,255,255,0); } 50% { box-shadow: 0 0 34px rgba(255,255,255,.35); } }
+  .brand, .pill, h1, .sub { animation: riseIn .65s ease both; }
+  .pill { animation-delay: .12s; } h1 { animation-delay: .2s; } .sub { animation-delay: .3s; }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .loader { width: 190px; height: 5px; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
+  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: loadSlide 1.05s ease-in-out infinite; }
+  @keyframes loadSlide { 0% { transform: translateX(-110%); } 55% { transform: translateX(95%); } 100% { transform: translateX(240%); } }
+  .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -82,7 +99,8 @@
   <section id="screenNotify" hidden>
     <h1>Entrando a Delta…</h1>
     <p id="helloUser" hidden></p>
-    <p>Un momento…</p>
+    <p class="sub">Un momento<span class="dots"></span></p>
+    <div class="loader" aria-hidden="true"><span></span></div>
 
     <div class="notif" aria-hidden="true" hidden>
       <div class="top"><span>STAR BABY</span><span>ahora</span></div>
@@ -217,7 +235,10 @@
     var goDelta = function () {
       if (enteringDelta) return;
       enteringDelta = true;
-      window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html";
+      document.body.classList.add("leaving");
+      setTimeout(function () {
+        window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html";
+      }, 290);
     };
     var applySession = function (session) {
       currentUser = session && session.user ? session.user : null;
@@ -247,7 +268,7 @@
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
         } else {
-          setTimeout(goDelta, 900);
+          setTimeout(goDelta, 1500);
         }
       } else {
         showScreen("register");
