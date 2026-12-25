@@ -342,6 +342,9 @@
           $("loadPct").hidden = true;
           if (sub) sub.textContent = "El permiso de notificaciones está apagado. Borra este icono de tu pantalla, agrégalo otra vez desde Safari y toca Permitir cuando te lo pida.";
           $("btnEnterDelta").hidden = false;
+        } else if (perm === "granted") {
+          if (sub) sub.textContent = "Avisos activados ✓ Entrando a Delta…";
+          setTimeout(goDelta, 20050);
         } else if (isIOS && !isStandalone) {
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
@@ -379,12 +382,13 @@
     s.defer = true;
     document.head.appendChild(s);
     window.OneSignalDeferred.push(async function (OneSignal) {
+     try {
       await OneSignal.init({
         appId: cfg.oneSignalAppId,
         // Al subir a vivo, OneSignalSDKWorker.js debe quedar en la raíz
         // del sitio para que el aviso cubra toda la página de Delta.
-        serviceWorkerPath: "OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "./" },
+        serviceWorkerPath: "star-baby-scripts/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/star-baby-scripts/" },
         notifyButton: { enable: false },
         welcomeNotification: {
           title: "STAR BABY",
@@ -404,6 +408,10 @@
         }
       } catch (e) { /* no bloquea la entrada a Delta */ }
       refreshNotifyButton(OneSignal);
+     } catch (e) {
+      var subEl = document.querySelector("#screenNotify .sub");
+      if (subEl) subEl.textContent = "No se pudieron activar los avisos. Entrando a Delta…";
+     }
     });
   }
   function refreshNotifyButton(OneSignal) {
