@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v88 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v89 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 88
+local HUB_VERSION = 89
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Realistic Bike Crashes", desc = "#1 NUEVO | ReefHub | Money Farm, Anti Crash, Auto Wheelie, Speed Boost y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://rscripts.net/raw/reefhub-or-money-farm-anti-crash-speed-boost-and-much-more_1796697253347_P8Gz0F1fT8.txt"}, -- PlaceId 86643068378208, universe 10778887318; pedido id51 no192411 2026-12-25 (Accidentes de bicicleta realistas); ReefHub dedicado listado SIN KEY en Rscripts 2026-12-08 (repost 2026-12-19, mismas funciones: noclip trafico/policia, speed boost, wheelie assist/auto wheelie/auto tricks, crash proof/auto repair, police ESP, auto claim, teleports; Auto Farm completo es Lifetime de pago, lo gratis no pide key); loader rscripts HTTP 200 (461 B, host ya permitido) -> gist ReefHubOfficial HTTP 200 payload 249,829 B ofuscado con universe 10778887318 y wheelie, sin key system visible; alternativa COMBO_WICK CON KEY actualizada 2026-12-21 quedo de respaldo si ReefHub falla; sin probar en juego por Brandon
-    {name = "+1 Speed Keyboard Escape", desc = "#2 NUEVO | VALOR HUB | Auto Farm Wins, Rebirth, Auto Buy, Mundos 1-4 y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/X50-1-Speed-Keyboard-Escape-or-Candy-and-Chocolate-VALOR-HUB-or-Auto-Farm-Wins-Rebirth-Auto-Buy-or-Free-Key-243305"}, -- PlaceId 95082159892680, sub-lugar 118941584817777, universe 9584852943; pedido id50 huevito_KR8 2026-12-25 ([MUNDO 4] +1 Velocidad de Escape del Teclado); VALOR HUB dedicado listado CON KEY (free key) en ScriptBlox, publicado 2026-12-13 actualizado 2026-12-20, mundos 1-4, raw HTTP 200 loader 111 B a raw GitHub 469,345 B ofuscado; sin SIN KEY verificado reciente (los keyless son viejos/sin verificar), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
-    {name = "Hypershot", desc = "#3 NUEVO | VYN HUB | Silent Aim, Rapid Fire, No Recoil, ESP y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://vynhub.cc/script"}, -- PlaceId 17516596118, universe 5995470825; pedido id49 huevito_KR8 2026-12-24 ([NAVIDAD!] Disparo Hiper); reemplazo 2026-12-25 por reportes huevito_KR8 SB-1798180592-608 y SB-1798182678-676 'no abre': el anterior Silent Aim Open Source no trae menu/GUI, solo engancha GetMousePos (raw legible HTTP 200) y depende de PlayerGui.GameUI.GameUIMod + ReplicatedStorage.Modules.GlobalStuff; VYN HUB de starky (ScriptBlox 239217, verificado, actualizado 2026-12-24, creator-checked 2026-12-22) lista Hypershot explicito SIN KEY con silent aim, projectile prediction, auto/rapid fire, no reload/spread/recoil y ESP; loader Lua vynhub.cc -> api.luarmor.net (ya permitido) -> cdn.luarmor.net, payload ofuscado, sin probar en juego por Brandon; Snowy Hub CON KEY quedo de respaldo local v87 por si VYN falla
+    {name = "Free Fire Zone (MAX)", desc = "#1 NUEVO | Brazilian Exploits | Aimbot, ESP, Hitbox, Fly y mas (menu en portugues)", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/BrazilianExploits-lol/FF-MAX/refs/heads/main/FFMAX.lua"}, -- PlaceId 128305027942532, sub-lugares 75450087092333 (Isla Social) y 90382297581647 (DE CLASIFICATORIA), universe 10778274769; pedido id52 no192411 2026-12-25 (Zona de fuego libre (MAXIMA)); los dedicados listados (CM HUB/Nevalium/MeGirlMaker CON KEY, Kimkung silent aim SIN KEY sin menu) apuntan al place viejo 99610146753435 ya borrado o son hubs sin verificar; Brazilian Exploits FFMAX es codigo legible SIN KEY con menu WindUI (Aimbot/Auto Shoot/ESP caja-linea-esqueleto/Hitbox/Fullbright/velocidad/salto/Fly/Noclip, menu en portugues, funciones genericas de shooter sin remotes del juego, no venderlo como dedicado de remotes); raw HTTP 200 17,621 B sin key system y WindUI HTTP 200; sin probar en juego por Brandon; si reportan que no abre o no jala, cambiar por un dedicado CON KEY verificado del place actual
+    {name = "Realistic Bike Crashes", desc = "#2 NUEVO | ReefHub | Money Farm, Anti Crash, Auto Wheelie, Speed Boost y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://rscripts.net/raw/reefhub-or-money-farm-anti-crash-speed-boost-and-much-more_1796697253347_P8Gz0F1fT8.txt"}, -- PlaceId 86643068378208, universe 10778887318; pedido id51 no192411 2026-12-25 (Accidentes de bicicleta realistas); ReefHub dedicado listado SIN KEY en Rscripts 2026-12-08 (repost 2026-12-19, mismas funciones: noclip trafico/policia, speed boost, wheelie assist/auto wheelie/auto tricks, crash proof/auto repair, police ESP, auto claim, teleports; Auto Farm completo es Lifetime de pago, lo gratis no pide key); loader rscripts HTTP 200 (461 B, host ya permitido) -> gist ReefHubOfficial HTTP 200 payload 249,829 B ofuscado con universe 10778887318 y wheelie, sin key system visible; alternativa COMBO_WICK CON KEY actualizada 2026-12-21 quedo de respaldo si ReefHub falla; sin probar en juego por Brandon
+    {name = "+1 Speed Keyboard Escape", desc = "#3 NUEVO | VALOR HUB | Auto Farm Wins, Rebirth, Auto Buy, Mundos 1-4 y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/X50-1-Speed-Keyboard-Escape-or-Candy-and-Chocolate-VALOR-HUB-or-Auto-Farm-Wins-Rebirth-Auto-Buy-or-Free-Key-243305"}, -- PlaceId 95082159892680, sub-lugar 118941584817777, universe 9584852943; pedido id50 huevito_KR8 2026-12-25 ([MUNDO 4] +1 Velocidad de Escape del Teclado); VALOR HUB dedicado listado CON KEY (free key) en ScriptBlox, publicado 2026-12-13 actualizado 2026-12-20, mundos 1-4, raw HTTP 200 loader 111 B a raw GitHub 469,345 B ofuscado; sin SIN KEY verificado reciente (los keyless son viejos/sin verificar), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
+    {name = "Hypershot", desc = "VYN HUB | Silent Aim, Rapid Fire, No Recoil, ESP y mas", icon = "★", key = "SIN KEY", url = "https://vynhub.cc/script"}, -- PlaceId 17516596118, universe 5995470825; pedido id49 huevito_KR8 2026-12-24 ([NAVIDAD!] Disparo Hiper); reemplazo 2026-12-25 por reportes huevito_KR8 SB-1798180592-608 y SB-1798182678-676 'no abre': el anterior Silent Aim Open Source no trae menu/GUI, solo engancha GetMousePos (raw legible HTTP 200) y depende de PlayerGui.GameUI.GameUIMod + ReplicatedStorage.Modules.GlobalStuff; VYN HUB de starky (ScriptBlox 239217, verificado, actualizado 2026-12-24, creator-checked 2026-12-22) lista Hypershot explicito SIN KEY con silent aim, projectile prediction, auto/rapid fire, no reload/spread/recoil y ESP; loader Lua vynhub.cc -> api.luarmor.net (ya permitido) -> cdn.luarmor.net, payload ofuscado, sin probar en juego por Brandon; Snowy Hub CON KEY quedo de respaldo local v87 por si VYN falla
     {name = "+1 Power Fruit Evolution", desc = "GoldHub | Auto Farm, Instant Kill, Auto Stage, Auto Train y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/1-Power-Fruit-Evolution-AUTOFARM-INSTANT-KILLAUTO-STAGE-AUTO-TRAIN-AND-MORE-235353"}, -- PlaceId 109238145423218, universe 10767749891; pedido id48 huevito_KR8 2026-12-24; GoldHub dedicado listado CON KEY en ScriptBlox (gameId 109238145423218, no universal, no patched), loader HTTP 200 a pasteblox 1,127,009 B con key system de GoldHub para este juego, sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
     {name = "Kings of the Path", desc = "Infinite Yield Universal | Admin universal: fly, speed, teleport y mas (no dedicado)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"}, -- PlaceId 99616101604926, universe 10787278834; pedido id47 no192411 2026-12-24 (Reyes del Camino [Beta], antes Kings of the Road); no hay script dedicado en ScriptBlox/web, universal Infinite Yield SIN KEY etiquetado honesto como universal (no dedicado, NO Maddura porque su key route esta rota), raw HTTP 200 Lua 508,173 B, sin probar en juego por Brandon; cambiar cuando salga uno dedicado
     {name = "Natural Disaster Survival", desc = "Luna.dev Forecast | Auto Survive, ESP, deteccion de desastres y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Natural-Disaster-Survival-Lunadev-or-Forecast-or-Auto-Survive-ESP-and-More-Open-Source-238857"}, -- PlaceId 189707, universe 65241; pedido id45 no192411 2026-12-23 (Supervivencia de desastres naturales); Luna.dev Forecast dedicado open source listado SIN KEY en ScriptBlox, codigo legible 76,769 B HTTP 200 con chequeo PlaceId 189707, sin probar en juego por Brandon
@@ -203,6 +204,9 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [128305027942532] = "Free Fire Zone (MAX)",
+    [75450087092333] = "Free Fire Zone (MAX)", -- sub-lugar "Isla Social" del mismo universo 10778274769
+    [90382297581647] = "Free Fire Zone (MAX)", -- sub-lugar "DE CLASIFICATORIA" del mismo universo 10778274769
     [86643068378208] = "Realistic Bike Crashes",
     [95082159892680] = "+1 Speed Keyboard Escape",
     [118941584817777] = "+1 Speed Keyboard Escape", -- sub-lugar del mismo universo 9584852943
@@ -722,6 +726,13 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["free fire zone max"] = "Free Fire Zone (MAX)",
+    ["free fire zone maxima"] = "Free Fire Zone (MAX)",
+    ["free fire zone"] = "Free Fire Zone (MAX)",
+    ["zona de fuego libre maxima"] = "Free Fire Zone (MAX)",
+    ["zona fuego libre maxima"] = "Free Fire Zone (MAX)",
+    ["zona de fuego libre"] = "Free Fire Zone (MAX)",
+    ["zona fuego libre"] = "Free Fire Zone (MAX)",
     ["realistic bike crashes"] = "Realistic Bike Crashes",
     ["bike crashes"] = "Realistic Bike Crashes",
     ["accidentes bicicleta realistas"] = "Realistic Bike Crashes",
@@ -1507,6 +1518,7 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["Free Fire Zone (MAX)"] = {es = "Zona de fuego libre (MAXIMA)", pt = "Free Fire Zone (MAX)"},
     ["+1 Speed Keyboard Escape"] = {es = "+1 Velocidad de Escape del Teclado", pt = "+1 Velocidade de Fuga do Teclado"},
     ["Realistic Bike Crashes"] = {es = "Accidentes de bicicleta realistas", pt = "Acidentes de bicicleta realistas"},
     ["Hypershot"] = {es = "Disparo Hiper", pt = "Hypershot"},
@@ -4652,6 +4664,7 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["Free Fire Zone (MAX)"] = 10778274769,
     ["+1 Speed Keyboard Escape"] = 9584852943,
     ["Realistic Bike Crashes"] = 10778887318,
     ["Hypershot"] = 5995470825,
@@ -5758,4 +5771,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v88 cargado.")
+print("STAR BABY SCRIPTS Hub v89 cargado.")
