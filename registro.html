@@ -352,6 +352,13 @@
       if (currentUser && OneSignal.login) {
         try { await OneSignal.login(currentUser.id); } catch (e) { /* no bloquea */ }
       }
+      // Si el permiso ya está aceptado (o Brandon lo activó en Ajustes
+      // después de haberlo rechazado), reactivar la suscripción solo.
+      try {
+        if (("Notification" in window) && Notification.permission === "granted") {
+          await OneSignal.User.PushSubscription.optIn();
+        }
+      } catch (e) { /* no bloquea la entrada a Delta */ }
       refreshNotifyButton(OneSignal);
     });
   }
