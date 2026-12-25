@@ -841,6 +841,39 @@ header::after {
   padding: 1.2rem 1rem 2rem;
 }
 
+
+/* ===== Reseñas STAR BABY ===== */
+.sb-reviews-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:20px;text-align:left;backdrop-filter:blur(14px)}
+.sb-reviews-card h2{margin:0 0 6px;font-size:1.35rem}
+.sb-reviews-sub{color:var(--muted);margin:0 0 14px;line-height:1.45}
+.sb-avg{font-size:1.05rem;font-weight:800;margin:10px 0 16px}
+.sb-avg .sb-stars-static{color:#ffd54a;letter-spacing:2px}
+.sb-star-row{display:flex;gap:6px;margin:8px 0 14px}
+.sb-star{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.28);font-size:2.15rem;line-height:1;padding:2px;cursor:pointer;transition:transform .15s ease,color .15s ease}
+.sb-star.on{color:#ffd54a;transform:scale(1.08)}
+.sb-input,.sb-textarea{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;padding:13px 14px;font:inherit;margin:0 0 12px;outline:none}
+.sb-input:focus,.sb-textarea:focus{border-color:rgba(50,240,208,.75)}
+.sb-textarea{min-height:96px;resize:vertical}
+.sb-review-btn{width:100%;border:0;border-radius:999px;padding:14px 18px;font:inherit;font-weight:850;color:#02120f;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(50,240,208,.82) 52%,rgba(104,168,255,.8));cursor:pointer}
+.sb-review-btn:disabled{opacity:.55;cursor:wait}
+.sb-review-msg{min-height:1.4em;margin:12px 2px 0;color:var(--muted);line-height:1.4}
+.sb-review-list{display:grid;gap:12px;margin-top:18px}
+.sb-review{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:15px 16px}
+.sb-review-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sb-review-name{font-weight:850;overflow-wrap:anywhere}
+.sb-review-date{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.sb-review-stars{color:#ffd54a;letter-spacing:2px;margin:5px 0 7px}
+.sb-review-text{margin:0;color:#e8f4ff;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.sb-review-empty{color:var(--muted);text-align:center;padding:18px 8px}
+.sb-review-popup{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:rgba(8,15,22,.94);border:1px solid rgba(50,240,208,.45);border-radius:22px;padding:17px;box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(16px);transform:translateY(140%);transition:transform .45s cubic-bezier(.2,1.2,.3,1)}
+.sb-review-popup.show{transform:translateY(0)}
+.sb-review-popup h3{margin:0 0 6px;font-size:1.12rem}
+.sb-review-popup p{margin:0 0 14px;color:var(--muted);line-height:1.45}
+.sb-review-popup .sb-popup-stars{color:#ffd54a;letter-spacing:3px;font-size:1.25rem;margin-bottom:8px}
+.sb-popup-actions{display:flex;gap:10px}
+.sb-popup-actions button{flex:1;border-radius:999px;padding:12px 14px;font:inherit;font-weight:850;cursor:pointer}
+.sb-popup-rate{border:0;color:#02120f;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(50,240,208,.85) 55%,rgba(104,168,255,.82))}
+.sb-popup-later{border:1px solid rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.07)}
   </style>
 </head>
 <body>
@@ -856,6 +889,7 @@ header::after {
     <nav class="tabs">
       <button class="tab-button active" type="button" data-tab="inicio">Inicio</button>
       <button class="tab-button" type="button" data-tab="scripts">Scripts</button>
+      <button class="tab-button" type="button" data-tab="resenas">Reseñas</button>
     </nav>
   </header>
 
@@ -939,9 +973,40 @@ header::after {
         </div>
         <p class="scripts-note">Para entrar al hub necesitas una key. Escribe key en el canal #consigue-tu-key de nuestro Discord. <a class="scripts-discord" href="https://discord.gg/UHyqnW2cE7">Únete a nuestro Discord</a></p>
       </section>
+
+      <section class="block links hidden" id="tab-resenas">
+        <div class="sb-reviews-card">
+          <h2>⭐ Reseñas</h2>
+          <p class="sb-reviews-sub">¿Te jaló Delta? Deja tu calificación y una reseña para la comunidad STAR BABY.</p>
+          <div class="sb-avg" id="sbAvg">Cargando reseñas…</div>
+          <div class="sb-star-row" id="sbStarRow" role="radiogroup" aria-label="Calificación">
+            <button class="sb-star" type="button" data-rating="1" aria-label="1 estrella">★</button>
+            <button class="sb-star" type="button" data-rating="2" aria-label="2 estrellas">★</button>
+            <button class="sb-star" type="button" data-rating="3" aria-label="3 estrellas">★</button>
+            <button class="sb-star" type="button" data-rating="4" aria-label="4 estrellas">★</button>
+            <button class="sb-star" type="button" data-rating="5" aria-label="5 estrellas">★</button>
+          </div>
+          <input class="sb-input" id="sbReviewName" type="text" maxlength="40" placeholder="Tu nombre o usuario (opcional)" autocomplete="nickname">
+          <textarea class="sb-textarea" id="sbReviewText" maxlength="300" placeholder="Escribe tu reseña… Ej: Me jaló en iPhone con SK Ecoplant 🔥"></textarea>
+          <button class="sb-review-btn" id="sbReviewSubmit" type="button">Publicar reseña</button>
+          <p class="sb-review-msg" id="sbReviewMsg" role="status"></p>
+          <div class="sb-review-list" id="sbReviewList"></div>
+        </div>
+      </section>
       <p class="page-foot">STAR BABY &mdash; Delta para iPhone y iPad</p>
     </div>
-  </main>
+  
+  <div class="sb-review-popup" id="sbReviewPopup" role="dialog" aria-label="Califica STAR BABY">
+    <div class="sb-popup-stars">★★★★★</div>
+    <h3>¿Te jaló Delta?</h3>
+    <p>Déjanos tu calificación y una reseña. Tu opinión ayuda a más gente de STAR BABY.</p>
+    <div class="sb-popup-actions">
+      <button class="sb-popup-rate" id="sbPopupRate" type="button">Calificar ahora</button>
+      <button class="sb-popup-later" id="sbPopupLater" type="button">Ahora no</button>
+    </div>
+  </div>
+</main>
+<script src="registro-config.js"></script>
 <script>
 (function(){
   var buttons = document.querySelectorAll('.tab-button');
@@ -949,10 +1014,138 @@ header::after {
     buttons.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === name); });
     document.getElementById('tab-inicio').classList.toggle('hidden', name !== 'inicio');
     document.getElementById('tab-scripts').classList.toggle('hidden', name !== 'scripts');
+    document.getElementById('tab-resenas').classList.toggle('hidden', name !== 'resenas');
+    if (name === 'resenas') loadReviews();
   }
   buttons.forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
   });
+
+  // ===== Reseñas compartidas (Supabase) =====
+  var cfg = window.STAR_BABY_CONFIG || {};
+  var selectedRating = 0;
+  var reviewsLoaded = false;
+  var starButtons = document.querySelectorAll('.sb-star');
+  var avgEl = document.getElementById('sbAvg');
+  var listEl = document.getElementById('sbReviewList');
+  var msgEl = document.getElementById('sbReviewMsg');
+  var submitBtn = document.getElementById('sbReviewSubmit');
+
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function starsText(n){
+    n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+    return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+  }
+  function paintStars(){
+    starButtons.forEach(function(b){
+      b.classList.toggle('on', Number(b.getAttribute('data-rating')) <= selectedRating);
+    });
+  }
+  starButtons.forEach(function(b){
+    b.addEventListener('click', function(){
+      selectedRating = Number(b.getAttribute('data-rating'));
+      paintStars();
+      msgEl.textContent = 'Calificación: ' + selectedRating + ' de 5 estrellas.';
+    });
+  });
+
+  function reviewsUrl(){
+    return cfg.supabaseUrl + '/rest/v1/star_baby_reviews';
+  }
+  function reviewsHeaders(){
+    return {
+      'apikey': cfg.supabaseAnonKey,
+      'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
+      'Content-Type': 'application/json'
+    };
+  }
+  function loadReviews(){
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      avgEl.textContent = 'Reseñas no disponibles por ahora.';
+      return;
+    }
+    fetch(reviewsUrl() + '?select=name,rating,review,created_at&order=created_at.desc&limit=100', {
+      headers: reviewsHeaders()
+    }).then(function(r){
+      if (!r.ok) throw new Error('load');
+      return r.json();
+    }).then(function(rows){
+      reviewsLoaded = true;
+      if (!rows.length) {
+        avgEl.innerHTML = '<span class="sb-stars-static">☆☆☆☆☆</span> Sé el primero en dejar tu reseña.';
+        listEl.innerHTML = '<div class="sb-review-empty">Todavía no hay reseñas. ¡Deja la primera! ⭐</div>';
+        return;
+      }
+      var sum = rows.reduce(function(a, r){ return a + (Number(r.rating) || 0); }, 0);
+      var avg = sum / rows.length;
+      avgEl.innerHTML = '<span class="sb-stars-static">' + starsText(avg) + '</span> ' +
+        avg.toFixed(1) + ' de 5 · ' + rows.length + (rows.length >= 100 ? '+' : '') +
+        (rows.length === 1 ? ' reseña' : ' reseñas');
+      listEl.innerHTML = rows.slice(0, 20).map(function(r){
+        var d = new Date(r.created_at);
+        var fecha = isNaN(d) ? '' : d.toLocaleDateString('es', {day:'numeric', month:'short', year:'numeric'});
+        return '<article class="sb-review">' +
+          '<div class="sb-review-head"><span class="sb-review-name">' + esc(r.name || 'Anónimo') + '</span>' +
+          '<span class="sb-review-date">' + esc(fecha) + '</span></div>' +
+          '<div class="sb-review-stars">' + starsText(r.rating) + '</div>' +
+          '<p class="sb-review-text">' + esc(r.review) + '</p></article>';
+      }).join('');
+    }).catch(function(){
+      avgEl.textContent = 'No se pudieron cargar las reseñas. Intenta otra vez.';
+      if (!reviewsLoaded) listEl.innerHTML = '';
+    });
+  }
+
+  submitBtn.addEventListener('click', function(){
+    var name = document.getElementById('sbReviewName').value.trim() || 'Anónimo';
+    var review = document.getElementById('sbReviewText').value.trim();
+    if (!selectedRating) { msgEl.textContent = 'Primero toca las estrellas para calificar ⭐'; return; }
+    if (review.length < 2) { msgEl.textContent = 'Escribe una reseña cortita para publicarla.'; return; }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Publicando…';
+    fetch(reviewsUrl(), {
+      method: 'POST',
+      headers: Object.assign({}, reviewsHeaders(), {'Prefer': 'return=minimal'}),
+      body: JSON.stringify({name: name.slice(0, 40), rating: selectedRating, review: review.slice(0, 300)})
+    }).then(function(r){
+      if (!r.ok) throw new Error('post');
+      try { localStorage.setItem('sb_review_done', '1'); } catch(e) {}
+      document.getElementById('sbReviewText').value = '';
+      msgEl.textContent = '¡Gracias! Tu reseña ya quedó publicada ⭐';
+      loadReviews();
+    }).catch(function(){
+      msgEl.textContent = 'No se pudo publicar. Revisa tu internet e intenta otra vez.';
+    }).finally(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Publicar reseña';
+    });
+  });
+
+  // ===== Aviso en pantalla para calificar =====
+  var popup = document.getElementById('sbReviewPopup');
+  function hidePopup(){ popup.classList.remove('show'); }
+  document.getElementById('sbPopupRate').addEventListener('click', function(){
+    hidePopup();
+    showTab('resenas');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    setTimeout(function(){ document.getElementById('sbReviewName').focus(); }, 450);
+  });
+  document.getElementById('sbPopupLater').addEventListener('click', function(){
+    hidePopup();
+    try { localStorage.setItem('sb_review_popup_at', String(Date.now())); } catch(e) {}
+  });
+  var alreadyReviewed = false, lastPopup = 0;
+  try {
+    alreadyReviewed = localStorage.getItem('sb_review_done') === '1';
+    lastPopup = Number(localStorage.getItem('sb_review_popup_at') || 0);
+  } catch(e) {}
+  if (!alreadyReviewed && Date.now() - lastPopup > 7 * 24 * 60 * 60 * 1000) {
+    setTimeout(function(){ popup.classList.add('show'); }, 6000);
+  }
 })();
 </script>
 </body>
