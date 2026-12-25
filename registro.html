@@ -265,6 +265,26 @@
     };
 
     var enteringDelta = false;
+    var startEntrance = function () {
+      var loader = document.querySelector("#screenNotify .loader");
+      var pctEl = $("loadPct");
+      if (loader) {
+        loader.hidden = false;
+        var bar = loader.querySelector("span");
+        if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+      }
+      if (pctEl) {
+        pctEl.hidden = false;
+        pctEl.textContent = "0%";
+        var tick2 = setInterval(function () {
+          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 200));
+          pctEl.textContent = pct + "%";
+          if (pct >= 100) clearInterval(tick2);
+        }, 200);
+      }
+      enteringAt = Date.now();
+      setTimeout(goDelta, 20050);
+    };
     var goDelta = function () {
       if (enteringDelta) return;
       enteringDelta = true;
@@ -284,20 +304,41 @@
         $("helloUser").textContent = name ? ("Hola, " + name + ".") : "";
         showScreen("notify");
         initPush();
-        var canPrompt = pushReady && (!isIOS || isStandalone) &&
-          ("Notification" in window) && Notification.permission === "default";
+        var perm = ("Notification" in window) ? Notification.permission : "denied";
+        var canPrompt = pushReady && (!isIOS || isStandalone) && perm === "default";
+        var sub = document.querySelector("#screenNotify .sub");
+        var loaderEl = document.querySelector("#screenNotify .loader");
         if (canPrompt) {
-          // El permiso salta solo; al aceptar o rechazar, directo a Delta.
-          // Si el navegador lo bloquea sin toque, el botón queda de respaldo
-          // y a los 25 segundos entra a Delta de todos modos.
-          setTimeout(goDelta, 25000);
-          window.OneSignalDeferred.push(async function (OneSignal) {
-            try {
-              var ok = await OneSignal.Notifications.requestPermission();
-              if (ok) { try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {} }
-            } catch (e) { /* el botón manual sigue disponible */ return; }
-            goDelta();
-          });
+          // iPhone exige un toque para pedir el permiso: un solo botón la
+          // primera vez. Ya aceptado, nunca vuelve a salir y entra directo
+          // con la animación de 20 segundos.
+          if (loaderEl) loaderEl.hidden = true;
+          $("loadPct").hidden = true;
+          if (sub) sub.textContent = "Toca el botón y acepta Permitir para que te lleguen los avisos de Delta nuevo.";
+          var btn = $("btnNotify");
+          btn.textContent = "Activar notificaciones y entrar";
+          btn.hidden = false;
+          btn.onclick = async function () {
+            btn.hidden = true;
+            var ok = false;
+            try { ok = (await Notification.requestPermission()) === "granted"; } catch (e) {}
+            if (ok) {
+              window.OneSignalDeferred.push(async function (OneSignal) {
+                try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+              });
+              if (sub) sub.textContent = "Un momento…";
+            } else {
+              if (sub) sub.textContent = "Sin avisos por ahora. Entrando a Delta…";
+            }
+            startEntrance();
+          };
+        } else if (perm === "denied" && (!isIOS || isStandalone)) {
+          // Permiso rechazado y STAR BABY no aparece en Ajustes: la salida
+          // es borrar el icono y agregarlo otra vez para que vuelva a pedir.
+          if (loaderEl) loaderEl.hidden = true;
+          $("loadPct").hidden = true;
+          if (sub) sub.textContent = "El permiso de notificaciones está apagado. Borra este icono de tu pantalla, agrégalo otra vez desde Safari y toca Permitir cuando te lo pida.";
+          $("btnEnterDelta").hidden = false;
         } else if (isIOS && !isStandalone) {
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
