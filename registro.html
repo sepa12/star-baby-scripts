@@ -71,8 +71,9 @@
   .pill { animation-delay: .12s; } h1 { animation-delay: .2s; } .sub { animation-delay: .3s; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .loader { width: 220px; height: 7px; border: 1px solid #3a3a3a; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
-  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: loadSlide 1.7s ease-in-out infinite; }
-  @keyframes loadSlide { 0% { transform: translateX(-110%); } 55% { transform: translateX(95%); } 100% { transform: translateX(240%); } }
+  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: fillBar 40s linear forwards; transform-origin: left; width: 100%; }
+  @keyframes fillBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  #loadPct { color:#888; font-size:14px; font-weight:700; margin-top:10px; letter-spacing:1px; }
   .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
   @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -119,6 +120,7 @@
     <p id="helloUser" hidden></p>
     <p class="sub">Un momento<span class="dots"></span></p>
     <div class="loader" aria-hidden="true"><span></span></div>
+    <div id="loadPct">0%</div>
 
     <div class="notif" aria-hidden="true" hidden>
       <div class="top"><span>STAR BABY</span><span>ahora</span></div>
@@ -175,7 +177,18 @@
   function showScreen(name) {
     $("screenRegister").hidden = name !== "register";
     $("screenNotify").hidden = name !== "notify";
-    if (name === "notify") { document.body.classList.add("entering"); enteringAt = Date.now(); }
+    if (name === "notify") {
+      document.body.classList.add("entering"); enteringAt = Date.now();
+      var pctEl = $("loadPct");
+      if (pctEl) {
+        pctEl.textContent = "0%";
+        var tick = setInterval(function () {
+          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 400));
+          pctEl.textContent = pct + "%";
+          if (pct >= 100) clearInterval(tick);
+        }, 200);
+      }
+    }
     window.scrollTo(0, 0);
   }
 
@@ -255,7 +268,7 @@
     var goDelta = function () {
       if (enteringDelta) return;
       enteringDelta = true;
-      var wait = Math.max(0, 3600 - (Date.now() - enteringAt));
+      var wait = Math.max(0, 40000 - (Date.now() - enteringAt));
       setTimeout(function () {
         document.body.classList.add("leaving");
         setTimeout(function () {
@@ -291,7 +304,7 @@
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
         } else {
-          setTimeout(goDelta, 3650);
+          setTimeout(goDelta, 40050);
         }
       } else {
         showScreen("register");
