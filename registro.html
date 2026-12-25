@@ -43,8 +43,26 @@
   [hidden]{display:none!important}
 
   /* Animación de entrada STAR BABY (blanco y negro) */
-  body { animation: pageIn .55s ease both; transition: opacity .28s ease, transform .28s ease; }
-  body.leaving { opacity: 0; transform: scale(.985); }
+  html { background: #050505; }
+  body { animation: pageIn .55s ease both; background: #050505; }
+  .wrap { transition: opacity .28s ease, transform .28s ease; }
+  body.leaving { background: #050505; }
+  body.leaving .wrap { opacity: 0; transform: scale(.985); }
+  .wrap::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .55;
+    background:
+      radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 84% 12%, #fff 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 72% 34%, #fff 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 22% 46%, #fff 0 1.1px, transparent 2.1px),
+      radial-gradient(circle at 90% 58%, #fff 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 8% 72%, #fff 0 1.3px, transparent 2.3px),
+      radial-gradient(circle at 64% 82%, #fff 0 1.1px, transparent 2.1px),
+      radial-gradient(circle at 38% 90%, #fff 0 1.5px, transparent 2.5px);
+    animation: twinkle 1.6s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: .22; } to { opacity: .75; } }
+  body.entering .logo { animation: logoIn .9s cubic-bezier(.2,1.4,.3,1) both, logoGlow 1.8s ease-in-out .9s infinite; }
+  body.entering #screenNotify h1 { animation: riseIn .7s .15s ease both; }
+  body.entering .loader { animation: riseIn .7s .3s ease both; }
   @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .logo { animation: logoIn .85s cubic-bezier(.2,1.4,.3,1) both, logoGlow 2.2s ease-in-out .9s infinite; }
   @keyframes logoIn { 0% { opacity: 0; transform: scale(.55) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.06) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
@@ -52,7 +70,7 @@
   .brand, .pill, h1, .sub { animation: riseIn .65s ease both; }
   .pill { animation-delay: .12s; } h1 { animation-delay: .2s; } .sub { animation-delay: .3s; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .loader { width: 190px; height: 5px; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
+  .loader { width: 220px; height: 7px; border: 1px solid #3a3a3a; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
   .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: loadSlide 1.05s ease-in-out infinite; }
   @keyframes loadSlide { 0% { transform: translateX(-110%); } 55% { transform: translateX(95%); } 100% { transform: translateX(240%); } }
   .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
@@ -156,6 +174,7 @@
   function showScreen(name) {
     $("screenRegister").hidden = name !== "register";
     $("screenNotify").hidden = name !== "notify";
+    if (name === "notify") document.body.classList.add("entering");
     window.scrollTo(0, 0);
   }
 
@@ -268,7 +287,7 @@
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
         } else {
-          setTimeout(goDelta, 1500);
+          setTimeout(goDelta, 1950);
         }
       } else {
         showScreen("register");
