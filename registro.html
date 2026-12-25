@@ -58,11 +58,11 @@
       radial-gradient(circle at 8% 72%, #fff 0 1.3px, transparent 2.3px),
       radial-gradient(circle at 64% 82%, #fff 0 1.1px, transparent 2.1px),
       radial-gradient(circle at 38% 90%, #fff 0 1.5px, transparent 2.5px);
-    animation: twinkle 1.6s ease-in-out infinite alternate; }
+    animation: twinkle 2.2s ease-in-out infinite alternate; }
   @keyframes twinkle { from { opacity: .22; } to { opacity: .75; } }
-  body.entering .logo { animation: logoIn .9s cubic-bezier(.2,1.4,.3,1) both, logoGlow 1.8s ease-in-out .9s infinite; }
-  body.entering #screenNotify h1 { animation: riseIn .7s .15s ease both; }
-  body.entering .loader { animation: riseIn .7s .3s ease both; }
+  body.entering .logo { animation: logoIn 1.5s cubic-bezier(.2,1.4,.3,1) both, logoGlow 2.4s ease-in-out 1.5s infinite; }
+  body.entering #screenNotify h1 { animation: riseIn 1s .35s ease both; }
+  body.entering .loader { animation: riseIn 1s .6s ease both; }
   @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .logo { animation: logoIn .85s cubic-bezier(.2,1.4,.3,1) both, logoGlow 2.2s ease-in-out .9s infinite; }
   @keyframes logoIn { 0% { opacity: 0; transform: scale(.55) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.06) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
@@ -71,7 +71,7 @@
   .pill { animation-delay: .12s; } h1 { animation-delay: .2s; } .sub { animation-delay: .3s; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .loader { width: 220px; height: 7px; border: 1px solid #3a3a3a; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
-  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: loadSlide 1.05s ease-in-out infinite; }
+  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: loadSlide 1.7s ease-in-out infinite; }
   @keyframes loadSlide { 0% { transform: translateX(-110%); } 55% { transform: translateX(95%); } 100% { transform: translateX(240%); } }
   .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
   @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
@@ -171,10 +171,11 @@
     msg.textContent = text;
     msg.scrollIntoView({ behavior: "smooth", block: "center" });
   }
+  var enteringAt = 0;
   function showScreen(name) {
     $("screenRegister").hidden = name !== "register";
     $("screenNotify").hidden = name !== "notify";
-    if (name === "notify") document.body.classList.add("entering");
+    if (name === "notify") { document.body.classList.add("entering"); enteringAt = Date.now(); }
     window.scrollTo(0, 0);
   }
 
@@ -254,10 +255,13 @@
     var goDelta = function () {
       if (enteringDelta) return;
       enteringDelta = true;
-      document.body.classList.add("leaving");
+      var wait = Math.max(0, 3600 - (Date.now() - enteringAt));
       setTimeout(function () {
-        window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html";
-      }, 290);
+        document.body.classList.add("leaving");
+        setTimeout(function () {
+          window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html";
+        }, 290);
+      }, wait);
     };
     var applySession = function (session) {
       currentUser = session && session.user ? session.user : null;
@@ -287,7 +291,7 @@
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
         } else {
-          setTimeout(goDelta, 1950);
+          setTimeout(goDelta, 3650);
         }
       } else {
         showScreen("register");
