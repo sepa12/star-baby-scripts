@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 85
+local HUB_VERSION = 86
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Hypershot", desc = "#1 NUEVO | Silent Aim Open Source | Silent Aim y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/UPD!-Hypershot-OPEN-SOURCE-Silent-Aim-239939"}, -- PlaceId 17516596118, universe 5995470825; pedido id49 huevito_KR8 2026-12-24 ([NAVIDAD!] Disparo Hiper); dedicado open source listado SIN KEY y verified en ScriptBlox (gameId 17516596118, no universal, no patched), raw HTTP 200 Lua legible 2,432 B que usa modulos de Hypershot, sin probar en juego por Brandon
-    {name = "+1 Power Fruit Evolution", desc = "#2 NUEVO | GoldHub | Auto Farm, Instant Kill, Auto Stage, Auto Train y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/1-Power-Fruit-Evolution-AUTOFARM-INSTANT-KILLAUTO-STAGE-AUTO-TRAIN-AND-MORE-235353"}, -- PlaceId 109238145423218, universe 10767749891; pedido id48 huevito_KR8 2026-12-24; GoldHub dedicado listado CON KEY en ScriptBlox (gameId 109238145423218, no universal, no patched), loader HTTP 200 a pasteblox 1,127,009 B con key system de GoldHub para este juego, sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
-    {name = "Kings of the Path", desc = "#3 NUEVO | Infinite Yield Universal | Admin universal: fly, speed, teleport y mas (no dedicado)", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"}, -- PlaceId 99616101604926, universe 10787278834; pedido id47 no192411 2026-12-24 (Reyes del Camino [Beta], antes Kings of the Road); no hay script dedicado en ScriptBlox/web, universal Infinite Yield SIN KEY etiquetado honesto como universal (no dedicado, NO Maddura porque su key route esta rota), raw HTTP 200 Lua 508,173 B, sin probar en juego por Brandon; cambiar cuando salga uno dedicado
+    {name = "+1 Speed Keyboard Escape", desc = "#1 NUEVO | VALOR HUB | Auto Farm Wins, Rebirth, Auto Buy, Mundos 1-4 y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/X50-1-Speed-Keyboard-Escape-or-Candy-and-Chocolate-VALOR-HUB-or-Auto-Farm-Wins-Rebirth-Auto-Buy-or-Free-Key-243305"}, -- PlaceId 95082159892680, sub-lugar 118941584817777, universe 9584852943; pedido id50 huevito_KR8 2026-12-25 ([MUNDO 4] +1 Velocidad de Escape del Teclado); VALOR HUB dedicado listado CON KEY (free key) en ScriptBlox, publicado 2026-12-13 actualizado 2026-12-20, mundos 1-4, raw HTTP 200 loader 111 B a raw GitHub 469,345 B ofuscado; sin SIN KEY verificado reciente (los keyless son viejos/sin verificar), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
+    {name = "Hypershot", desc = "#2 NUEVO | Silent Aim Open Source | Silent Aim y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/UPD!-Hypershot-OPEN-SOURCE-Silent-Aim-239939"}, -- PlaceId 17516596118, universe 5995470825; pedido id49 huevito_KR8 2026-12-24 ([NAVIDAD!] Disparo Hiper); dedicado open source listado SIN KEY y verified en ScriptBlox (gameId 17516596118, no universal, no patched), raw HTTP 200 Lua legible 2,432 B que usa modulos de Hypershot, sin probar en juego por Brandon
+    {name = "+1 Power Fruit Evolution", desc = "#3 NUEVO | GoldHub | Auto Farm, Instant Kill, Auto Stage, Auto Train y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/1-Power-Fruit-Evolution-AUTOFARM-INSTANT-KILLAUTO-STAGE-AUTO-TRAIN-AND-MORE-235353"}, -- PlaceId 109238145423218, universe 10767749891; pedido id48 huevito_KR8 2026-12-24; GoldHub dedicado listado CON KEY en ScriptBlox (gameId 109238145423218, no universal, no patched), loader HTTP 200 a pasteblox 1,127,009 B con key system de GoldHub para este juego, sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
+    {name = "Kings of the Path", desc = "Infinite Yield Universal | Admin universal: fly, speed, teleport y mas (no dedicado)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"}, -- PlaceId 99616101604926, universe 10787278834; pedido id47 no192411 2026-12-24 (Reyes del Camino [Beta], antes Kings of the Road); no hay script dedicado en ScriptBlox/web, universal Infinite Yield SIN KEY etiquetado honesto como universal (no dedicado, NO Maddura porque su key route esta rota), raw HTTP 200 Lua 508,173 B, sin probar en juego por Brandon; cambiar cuando salga uno dedicado
     {name = "Natural Disaster Survival", desc = "Luna.dev Forecast | Auto Survive, ESP, deteccion de desastres y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Natural-Disaster-Survival-Lunadev-or-Forecast-or-Auto-Survive-ESP-and-More-Open-Source-238857"}, -- PlaceId 189707, universe 65241; pedido id45 no192411 2026-12-23 (Supervivencia de desastres naturales); Luna.dev Forecast dedicado open source listado SIN KEY en ScriptBlox, codigo legible 76,769 B HTTP 200 con chequeo PlaceId 189707, sin probar en juego por Brandon
     {name = "Flood a House", desc = "Undocalls Hub | Auto Fill, Auto Pour, Auto Buy y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/PETS-Flood-a-House-Undocalls-Hub-or-Auto-Fill-Auto-Pour-and-Auto-Buy-240402"}, -- PlaceId 137903283126131, universe 10774945867; pedido id44 Tu_bot485 2026-12-23 ([🎄] Inundar una casa); Undocalls Hub dedicado listado CON KEY en ScriptBlox (gameId 137903283126131, no universal, no patched), loader HTTP 200 117 B a raw GitHub 208,004 B ofuscado, sin probar en juego por Brandon
     {name = "Build to Defend Loot", desc = "Tora Hub | Auto Farm, Instant Steal, Walk Speed, Inf Jump", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/BuildtoDefendLoot"}, -- PlaceId 96280251181127, universe 9496852407, sub-lugar New Players 101840804580458; pedido id43 Tu_bot485 2026-12-23; Tora Hub/gumanba dedicado listado SIN KEY, raw HTTP 200 Lua obfuscado 48121 B, sin probar en juego por Brandon
@@ -201,6 +202,8 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [95082159892680] = "+1 Speed Keyboard Escape",
+    [118941584817777] = "+1 Speed Keyboard Escape", -- sub-lugar del mismo universo 9584852943
     [17516596118] = "Hypershot",
     [109238145423218] = "+1 Power Fruit Evolution",
     [99616101604926] = "Kings of the Path",
@@ -717,6 +720,11 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["1 speed keyboard escape"] = "+1 Speed Keyboard Escape",
+    ["speed keyboard escape"] = "+1 Speed Keyboard Escape",
+    ["1 velocidad escape teclado"] = "+1 Speed Keyboard Escape",
+    ["velocidad escape teclado"] = "+1 Speed Keyboard Escape",
+    ["escape teclado"] = "+1 Speed Keyboard Escape",
     ["hypershot"] = "Hypershot",
     ["disparo hiper"] = "Hypershot",
     ["hyper shot"] = "Hypershot",
@@ -1492,6 +1500,7 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["+1 Speed Keyboard Escape"] = {es = "+1 Velocidad de Escape del Teclado", pt = "+1 Velocidade de Fuga do Teclado"},
     ["Hypershot"] = {es = "Disparo Hiper", pt = "Hypershot"},
     ["+1 Power Fruit Evolution"] = {es = "+1 Evolucion de Fruta de Poder", pt = "+1 Evolucao de Fruta de Poder"},
     ["Kings of the Path"] = {es = "Reyes del Camino", pt = "Reis da Estrada"},
@@ -4633,6 +4642,7 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["+1 Speed Keyboard Escape"] = 9584852943,
     ["Hypershot"] = 5995470825,
     ["+1 Power Fruit Evolution"] = 10767749891,
     ["Kings of the Path"] = 10787278834,
