@@ -71,12 +71,135 @@
   .pill { animation-delay: .12s; } h1 { animation-delay: .2s; } .sub { animation-delay: .3s; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .loader { width: 220px; height: 7px; border: 1px solid #3a3a3a; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
-  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: fillBar 20s linear forwards; transform-origin: left; width: 100%; }
+  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: fillBar 5s linear forwards; transform-origin: left; width: 100%; }
   @keyframes fillBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   #loadPct { color:#888; font-size:14px; font-weight:700; margin-top:10px; letter-spacing:1px; }
   .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
   @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* Pantalla de entrada estilo foto STAR BABY azul/plata */
+  body.entering { background:#00030a; overflow-x:hidden; }
+  body.entering .wrap {
+    max-width:none; min-height:100svh; position:relative; isolation:isolate; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:max(30px,env(safe-area-inset-top)) 20px max(34px,env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 8% 18%,rgba(0,102,255,.28),transparent 30%),
+      radial-gradient(circle at 92% 12%,rgba(0,174,255,.22),transparent 28%),
+      radial-gradient(circle at 88% 88%,rgba(0,80,255,.30),transparent 34%),
+      radial-gradient(circle at 10% 94%,rgba(0,140,255,.20),transparent 30%),
+      linear-gradient(180deg,#00040d 0%,#00030a 48%,#00040d 100%);
+  }
+  body.entering .logo, body.entering .wrap > h2, body.entering .pill { display:none; }
+  body.entering .wrap::before { z-index:0; opacity:.8; }
+  .sb-loading-art { display:none; }
+  body.entering .sb-loading-art {
+    display:block; position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+    background:
+      radial-gradient(ellipse 55% 22% at 0% 34%,rgba(148,197,255,.20),transparent 68%),
+      radial-gradient(ellipse 60% 24% at 100% 42%,rgba(96,165,250,.16),transparent 70%),
+      radial-gradient(ellipse 65% 26% at 0% 88%,rgba(59,130,246,.20),transparent 72%),
+      radial-gradient(ellipse 60% 24% at 100% 96%,rgba(0,102,255,.24),transparent 72%);
+  }
+  .sb-chain { position:absolute; width:230px; max-width:58vw; opacity:.9; filter:drop-shadow(0 4px 8px rgba(0,0,0,.8)); }
+  .sb-chain-tl { top:-28px; left:-42px; transform:rotate(24deg); }
+  .sb-chain-br { right:-48px; bottom:-24px; transform:rotate(24deg); }
+  .sb-outline-star { position:absolute; width:150px; opacity:.72; filter:drop-shadow(0 0 14px rgba(0,140,255,.75)); }
+  .sb-star-tr { top:34px; right:-34px; transform:rotate(14deg); }
+  .sb-star-bl { left:-38px; bottom:42px; transform:rotate(-12deg); }
+  .sb-spark { position:absolute; color:#dbeafe; text-shadow:0 0 12px #38bdf8,0 0 28px #0066ff; animation:twinkle 1.6s ease-in-out infinite alternate; }
+  .sb-spark-a { left:17%; top:31%; font-size:28px; }
+  .sb-spark-b { right:15%; top:45%; font-size:20px; animation-delay:.5s; }
+  .sb-spark-c { left:24%; bottom:22%; font-size:16px; animation-delay:.9s; }
+  body.entering #screenNotify {
+    position:relative; z-index:1; width:min(100%,460px);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .sb-brand-lockup { display:none; }
+  body.entering .sb-brand-lockup {
+    display:block; position:relative; width:min(94vw,440px); height:205px; margin:0 auto 24px;
+    animation:logoIn 1s cubic-bezier(.2,1.35,.3,1) both;
+    filter:drop-shadow(0 10px 24px rgba(0,80,255,.28));
+  }
+  .sb-brand-star { position:absolute; left:0; top:10px; width:44%; transform:rotate(-7deg); }
+  .sb-brand-words {
+    position:absolute; left:29%; top:34px; display:flex; flex-direction:column; align-items:flex-start;
+    transform:rotate(-3deg); font-style:italic; font-weight:1000; line-height:.78; letter-spacing:-3px;
+    font-size:clamp(62px,17vw,88px); text-transform:uppercase;
+  }
+  .sb-word-star, .sb-word-baby {
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.75)) drop-shadow(0 0 12px rgba(125,211,252,.28));
+  }
+  .sb-word-star { background-image:linear-gradient(180deg,#fff 0%,#e2e8f0 38%,#94a3b8 58%,#f8fafc 100%); }
+  .sb-word-baby { margin-left:.48em; background-image:linear-gradient(180deg,#bae6fd 0%,#38bdf8 35%,#0066ff 72%,#0033cc 100%); }
+  .sb-swoosh {
+    position:absolute; left:-8%; bottom:-34px; width:122%; height:58px; border-bottom:6px solid #dbeafe;
+    border-radius:50%; transform:rotate(-7deg); filter:drop-shadow(0 0 9px rgba(56,189,248,.9));
+  }
+  .sb-crown { position:absolute; right:1%; top:0; width:82px; transform:rotate(13deg); filter:drop-shadow(0 5px 10px rgba(0,0,0,.75)); }
+  body.entering #screenNotify h1 {
+    order:1; margin:4px 0 22px; font-size:clamp(35px,10vw,50px); line-height:1.05;
+    font-style:italic; font-weight:950; letter-spacing:-1.5px; color:#f8fafc;
+    text-shadow:0 3px 0 rgba(0,0,0,.8),0 0 22px rgba(56,189,248,.28);
+  }
+  body.entering #screenNotify h1 .sb-delta-word {
+    background-image:linear-gradient(180deg,#bae6fd,#38bdf8 45%,#0066ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  body.entering .loader {
+    order:2; width:min(79vw,355px); height:20px; margin:0 auto; padding:2px;
+    border:2px solid rgba(186,230,253,.9); background:rgba(0,8,28,.82);
+    box-shadow:0 0 0 1px rgba(0,102,255,.35),0 0 24px rgba(0,102,255,.48),inset 0 2px 8px rgba(0,0,0,.9);
+  }
+  body.entering .loader span {
+    position:relative; overflow:hidden; border-radius:999px;
+    background:linear-gradient(180deg,#bae6fd 0%,#38bdf8 34%,#0066ff 72%,#0033cc 100%);
+    box-shadow:0 0 18px rgba(0,140,255,.95);
+    animation:fillBar 5s linear forwards;
+  }
+  body.entering .loader span::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.75) 48%,transparent 72%);
+    transform:translateX(-120%); animation:sbBarShine 1.15s ease-in-out infinite;
+  }
+  @keyframes sbBarShine { to { transform:translateX(120%); } }
+  body.entering #loadPct {
+    order:3; margin-top:13px; color:#fff; font-size:21px; font-weight:850; letter-spacing:.5px;
+    text-shadow:0 2px 8px rgba(0,102,255,.8);
+  }
+  body.entering #screenNotify .sub {
+    order:4; max-width:390px; margin:16px auto 0; color:#bfdbfe; font-size:15px; line-height:1.45;
+  }
+  body.entering #helloUser { order:0; margin:0 0 8px; color:#dbeafe; }
+  body.entering #screenNotify .card, body.entering #screenNotify .notif,
+  body.entering #screenNotify .btn, body.entering #screenNotify .linkbtn,
+  body.entering #androidNote { order:5; width:min(94vw,400px); }
+  body.entering #screenNotify .card {
+    background:rgba(2,12,34,.78); border-color:rgba(96,165,250,.65);
+    box-shadow:0 18px 45px rgba(0,0,0,.45),0 0 24px rgba(0,102,255,.18); backdrop-filter:blur(10px);
+  }
+  body.entering #btnNotify, body.entering #btnEnterDelta {
+    border-color:#bae6fd; background:linear-gradient(180deg,#fff,#bfdbfe); color:#001233;
+    box-shadow:0 0 26px rgba(0,140,255,.42);
+  }
+  body.entering .foot {
+    position:relative; z-index:1; display:flex; align-items:center; gap:16px;
+    margin-top:52px; color:#e0f2fe; font-size:13px; letter-spacing:5px; white-space:nowrap;
+  }
+  body.entering .foot::before, body.entering .foot::after {
+    content:""; width:52px; height:1px; background:linear-gradient(90deg,transparent,#7dd3fc);
+  }
+  body.entering .foot::after { background:linear-gradient(90deg,#7dd3fc,transparent); }
+  @media (max-width:380px) {
+    body.entering .sb-brand-lockup { height:176px; margin-bottom:16px; }
+    .sb-brand-words { top:28px; }
+    .sb-crown { width:66px; }
+    body.entering .foot { letter-spacing:3px; gap:10px; }
+    body.entering .foot::before, body.entering .foot::after { width:30px; }
+  }
+
 </style>
 </head>
 <body>
@@ -116,7 +239,27 @@
 
   <!-- ============ PANTALLA 2: ACTIVAR NOTIFICACIONES ============ -->
   <section id="screenNotify" hidden>
-    <h1>Entrando a Delta…</h1>
+    <div class="sb-loading-art" aria-hidden="true">
+      <svg class="sb-chain sb-chain-tl" viewBox="0 0 230 92"><g fill="none" stroke="#cbd5e1" stroke-width="8"><ellipse cx="28" cy="48" rx="30" ry="16" transform="rotate(-32 28 48)"/><ellipse cx="76" cy="38" rx="30" ry="16" transform="rotate(-32 76 38)"/><ellipse cx="124" cy="28" rx="30" ry="16" transform="rotate(-32 124 28)"/><ellipse cx="172" cy="18" rx="30" ry="16" transform="rotate(-32 172 18)"/></g></svg>
+      <svg class="sb-chain sb-chain-br" viewBox="0 0 230 92"><g fill="none" stroke="#cbd5e1" stroke-width="8"><ellipse cx="28" cy="48" rx="30" ry="16" transform="rotate(-32 28 48)"/><ellipse cx="76" cy="38" rx="30" ry="16" transform="rotate(-32 76 38)"/><ellipse cx="124" cy="28" rx="30" ry="16" transform="rotate(-32 124 28)"/><ellipse cx="172" cy="18" rx="30" ry="16" transform="rotate(-32 172 18)"/></g></svg>
+      <svg class="sb-outline-star sb-star-tr" viewBox="0 0 100 100"><polygon points="50,3 62,37 98,37 69,58 80,94 50,72 20,94 31,58 2,37 38,37" fill="rgba(0,40,110,.18)" stroke="#0ea5e9" stroke-width="3" stroke-linejoin="round"/></svg>
+      <svg class="sb-outline-star sb-star-bl" viewBox="0 0 100 100"><polygon points="50,3 62,37 98,37 69,58 80,94 50,72 20,94 31,58 2,37 38,37" fill="rgba(0,40,110,.18)" stroke="#0ea5e9" stroke-width="3" stroke-linejoin="round"/></svg>
+      <span class="sb-spark sb-spark-a">✦</span><span class="sb-spark sb-spark-b">✦</span><span class="sb-spark sb-spark-c">✦</span>
+    </div>
+    <div class="sb-brand-lockup" aria-label="STAR BABY">
+      <svg class="sb-brand-star" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="sbSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cbd5e1"/><stop offset=".62" stop-color="#64748b"/><stop offset="1" stop-color="#f8fafc"/></linearGradient></defs>
+        <polygon points="50,3 62,37 98,37 69,58 80,94 50,72 20,94 31,58 2,37 38,37" fill="rgba(0,25,70,.42)" stroke="url(#sbSilver)" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <div class="sb-brand-words" aria-hidden="true"><span class="sb-word-star">STAR</span><span class="sb-word-baby">BABY</span><span class="sb-swoosh"></span></div>
+      <svg class="sb-crown" viewBox="0 0 100 72" aria-hidden="true">
+        <path d="M8 58 L14 22 L34 42 L50 10 L66 42 L86 22 L92 58 Z" fill="rgba(15,23,42,.72)" stroke="url(#sbSilver)" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M12 64 H88" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="14" cy="18" r="6" fill="#e2e8f0"/><circle cx="50" cy="7" r="7" fill="#fff"/><circle cx="86" cy="18" r="6" fill="#e2e8f0"/>
+        <circle cx="32" cy="52" r="4" fill="#38bdf8"/><circle cx="50" cy="47" r="5" fill="#bae6fd"/><circle cx="68" cy="52" r="4" fill="#38bdf8"/>
+      </svg>
+    </div>
+    <h1>Entrando a <span class="sb-delta-word">Delta...</span></h1>
     <p id="helloUser" hidden></p>
     <p class="sub">Un momento<span class="dots"></span></p>
     <div class="loader" aria-hidden="true"><span></span></div>
@@ -183,7 +326,7 @@
       if (pctEl) {
         pctEl.textContent = "0%";
         var tick = setInterval(function () {
-          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 200));
+          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 50));
           pctEl.textContent = pct + "%";
           if (pct >= 100) clearInterval(tick);
         }, 200);
@@ -277,18 +420,18 @@
         pctEl.hidden = false;
         pctEl.textContent = "0%";
         var tick2 = setInterval(function () {
-          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 200));
+          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 50));
           pctEl.textContent = pct + "%";
           if (pct >= 100) clearInterval(tick2);
         }, 200);
       }
       enteringAt = Date.now();
-      setTimeout(goDelta, 20050);
+      setTimeout(goDelta, 5050);
     };
     var goDelta = function () {
       if (enteringDelta) return;
       enteringDelta = true;
-      var wait = Math.max(0, 20000 - (Date.now() - enteringAt));
+      var wait = Math.max(0, 5000 - (Date.now() - enteringAt));
       setTimeout(function () {
         document.body.classList.add("leaving");
         setTimeout(function () {
@@ -311,7 +454,7 @@
         if (canPrompt) {
           // iPhone exige un toque para pedir el permiso: un solo botón la
           // primera vez. Ya aceptado, nunca vuelve a salir y entra directo
-          // con la animación de 20 segundos.
+          // con la animación de 5 segundos.
           if (loaderEl) loaderEl.hidden = true;
           $("loadPct").hidden = true;
           if (sub) sub.textContent = "Toca el botón y acepta Permitir para que te lleguen los avisos de Delta nuevo.";
@@ -344,14 +487,14 @@
           $("btnEnterDelta").hidden = false;
         } else if (perm === "granted") {
           if (sub) sub.textContent = "Avisos activados ✓ Entrando a Delta…";
-          setTimeout(goDelta, 20050);
+          setTimeout(goDelta, 5050);
         } else if (isIOS && !isStandalone) {
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
         } else {
-          setTimeout(goDelta, 20050);
+          setTimeout(goDelta, 5050);
         }
       } else {
         showScreen("register");
