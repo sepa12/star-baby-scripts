@@ -275,6 +275,39 @@
     body.entering:not(.sb-loading) #screenNotify .card ol { font-size:14.5px; line-height:1.42; }
   }
 
+
+  /* Corrección v4: en instrucciones el logo STAR BABY se ve completo arriba */
+  body.entering:not(.sb-loading) .sb-loading-art {
+    filter:brightness(.86) saturate(1);
+    background-color:#00030a;
+    background-size:112% auto;
+    background-position:center -13svh;
+    background-repeat:no-repeat;
+  }
+  body.entering:not(.sb-loading) #screenNotify {
+    min-height:0;
+    padding:38svh 18px 28px;
+  }
+  body.entering:not(.sb-loading) #screenNotify .card {
+    margin-top:0; padding:15px 17px;
+  }
+  body.entering:not(.sb-loading) #screenNotify .card ol {
+    font-size:14.5px; line-height:1.42;
+  }
+  body.entering:not(.sb-loading) #screenNotify .card p {
+    font-size:13.5px !important; margin-top:10px !important;
+  }
+  body.entering:not(.sb-loading) #screenNotify .btn {
+    margin-top:13px; padding:15px;
+  }
+  @media (max-height:720px) {
+    body.entering:not(.sb-loading) .sb-loading-art {
+      background-size:104% auto;
+      background-position:center -16svh;
+    }
+    body.entering:not(.sb-loading) #screenNotify { padding-top:43svh; }
+  }
+
 </style>
 </head>
 <body>
@@ -567,9 +600,7 @@
         } else if (isIOS && !isStandalone) { document.body.classList.remove("sb-loading");
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
-          if (sub) sub.textContent = isInApp
-            ? "Estás dentro de otra app. Abre este link en Safari para agregar STAR BABY a tu pantalla de inicio y recibir avisos."
-            : "Para recibir avisos en iPhone, agrega STAR BABY a tu pantalla de inicio:";
+          if (sub) sub.hidden = true;
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
           setTimeout(function () { window.scrollTo(0, 0); }, 50);
