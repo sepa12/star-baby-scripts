@@ -245,6 +245,36 @@
   body.entering #screenNotify .btn { margin-top:16px; }
   body.entering #screenNotify .card { margin-top:16px; }
 
+
+  /* Corrección v3: pantalla de instrucciones/botón legible en Safari y dentro de WhatsApp */
+  body.entering:not(.sb-loading) .sb-loading-art {
+    filter:brightness(.5) saturate(.92);
+    background-position:center top;
+  }
+  body.entering:not(.sb-loading) #screenNotify {
+    padding:37svh 18px 34px;
+  }
+  body.entering:not(.sb-loading) #screenNotify .sub {
+    width:min(94vw,400px); max-width:400px; margin:0 auto;
+    font-size:15px; line-height:1.4; text-align:center;
+    background:rgba(0,2,14,.82); border-color:rgba(96,165,250,.55);
+  }
+  body.entering:not(.sb-loading) #screenNotify .card {
+    width:min(94vw,400px); margin-top:14px; padding:17px 18px;
+    background:rgba(0,5,22,.9); border:1px solid rgba(96,165,250,.7);
+    border-radius:20px; box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 24px rgba(0,102,255,.18);
+  }
+  body.entering:not(.sb-loading) #screenNotify .card h3 { font-size:19px; margin-bottom:9px; }
+  body.entering:not(.sb-loading) #screenNotify .card ol { font-size:15.5px; line-height:1.5; }
+  body.entering:not(.sb-loading) #screenNotify .card p { font-size:14px !important; line-height:1.4; }
+  body.entering:not(.sb-loading) #screenNotify .btn {
+    width:min(94vw,400px); margin-top:14px; padding:16px;
+  }
+  @media (max-height:720px) {
+    body.entering:not(.sb-loading) #screenNotify { padding-top:34svh; }
+    body.entering:not(.sb-loading) #screenNotify .card ol { font-size:14.5px; line-height:1.42; }
+  }
+
 </style>
 </head>
 <body>
@@ -384,6 +414,7 @@
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
               (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isInApp = /WhatsApp|Instagram|FBAN|FBAV|TikTok|Line\//i.test(ua);
   var isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
                      window.navigator.standalone === true;
   if (isIOS && !isStandalone) $("iosSteps").hidden = false;
@@ -536,8 +567,12 @@
         } else if (isIOS && !isStandalone) { document.body.classList.remove("sb-loading");
           // En Safari normal Apple no deja el permiso: se queda el aviso
           // de agregar a pantalla de inicio y el botón Entrar a Delta.
+          if (sub) sub.textContent = isInApp
+            ? "Estás dentro de otra app. Abre este link en Safari para agregar STAR BABY a tu pantalla de inicio y recibir avisos."
+            : "Para recibir avisos en iPhone, agrega STAR BABY a tu pantalla de inicio:";
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
+          setTimeout(function () { window.scrollTo(0, 0); }, 50);
         } else {
           setTimeout(goDelta, 5050);
         }
