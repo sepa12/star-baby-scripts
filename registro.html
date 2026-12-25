@@ -71,7 +71,7 @@
   .pill { animation-delay: .12s; } h1 { animation-delay: .2s; } .sub { animation-delay: .3s; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .loader { width: 220px; height: 7px; border: 1px solid #3a3a3a; margin: 22px auto 4px; border-radius: 999px; background: #262626; overflow: hidden; }
-  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: fillBar 40s linear forwards; transform-origin: left; width: 100%; }
+  .loader span { display: block; width: 42%; height: 100%; border-radius: 999px; background: #fff; animation: fillBar 20s linear forwards; transform-origin: left; width: 100%; }
   @keyframes fillBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   #loadPct { color:#888; font-size:14px; font-weight:700; margin-top:10px; letter-spacing:1px; }
   .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
@@ -183,7 +183,7 @@
       if (pctEl) {
         pctEl.textContent = "0%";
         var tick = setInterval(function () {
-          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 400));
+          var pct = Math.min(100, Math.floor((Date.now() - enteringAt) / 200));
           pctEl.textContent = pct + "%";
           if (pct >= 100) clearInterval(tick);
         }, 200);
@@ -268,7 +268,7 @@
     var goDelta = function () {
       if (enteringDelta) return;
       enteringDelta = true;
-      var wait = Math.max(0, 40000 - (Date.now() - enteringAt));
+      var wait = Math.max(0, 20000 - (Date.now() - enteringAt));
       setTimeout(function () {
         document.body.classList.add("leaving");
         setTimeout(function () {
@@ -304,7 +304,7 @@
           $("iosSteps").hidden = false;
           $("btnEnterDelta").hidden = false;
         } else {
-          setTimeout(goDelta, 40050);
+          setTimeout(goDelta, 20050);
         }
       } else {
         showScreen("register");
