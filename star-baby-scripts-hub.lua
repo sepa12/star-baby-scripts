@@ -1,4 +1,4 @@
--- STAR BABY SCRIPTS | Hub v85 (con KEY del hub)
+-- STAR BABY SCRIPTS | Hub v87 (con KEY del hub)
 -- Para Delta Executor en iPhone.
 -- La key se consigue en Discord escribiendo key en #consigue-tu-key.
 -- Las keys se validan en el servidor, no estan en este archivo.
@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 86
+local HUB_VERSION = 87
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -91,7 +91,7 @@ local scriptsList = {
 -- Universal loader.
 scriptsList.games = {
     {name = "+1 Speed Keyboard Escape", desc = "#1 NUEVO | VALOR HUB | Auto Farm Wins, Rebirth, Auto Buy, Mundos 1-4 y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/X50-1-Speed-Keyboard-Escape-or-Candy-and-Chocolate-VALOR-HUB-or-Auto-Farm-Wins-Rebirth-Auto-Buy-or-Free-Key-243305"}, -- PlaceId 95082159892680, sub-lugar 118941584817777, universe 9584852943; pedido id50 huevito_KR8 2026-12-25 ([MUNDO 4] +1 Velocidad de Escape del Teclado); VALOR HUB dedicado listado CON KEY (free key) en ScriptBlox, publicado 2026-12-13 actualizado 2026-12-20, mundos 1-4, raw HTTP 200 loader 111 B a raw GitHub 469,345 B ofuscado; sin SIN KEY verificado reciente (los keyless son viejos/sin verificar), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
-    {name = "Hypershot", desc = "#2 NUEVO | Silent Aim Open Source | Silent Aim y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/UPD!-Hypershot-OPEN-SOURCE-Silent-Aim-239939"}, -- PlaceId 17516596118, universe 5995470825; pedido id49 huevito_KR8 2026-12-24 ([NAVIDAD!] Disparo Hiper); dedicado open source listado SIN KEY y verified en ScriptBlox (gameId 17516596118, no universal, no patched), raw HTTP 200 Lua legible 2,432 B que usa modulos de Hypershot, sin probar en juego por Brandon
+    {name = "Hypershot", desc = "#2 NUEVO | VYN HUB | Silent Aim, Rapid Fire, No Recoil, ESP y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://vynhub.cc/script"}, -- PlaceId 17516596118, universe 5995470825; pedido id49 huevito_KR8 2026-12-24 ([NAVIDAD!] Disparo Hiper); reemplazo 2026-12-25 por reportes huevito_KR8 SB-1798180592-608 y SB-1798182678-676 'no abre': el anterior Silent Aim Open Source no trae menu/GUI, solo engancha GetMousePos (raw legible HTTP 200) y depende de PlayerGui.GameUI.GameUIMod + ReplicatedStorage.Modules.GlobalStuff; VYN HUB de starky (ScriptBlox 239217, verificado, actualizado 2026-12-24, creator-checked 2026-12-22) lista Hypershot explicito SIN KEY con silent aim, projectile prediction, auto/rapid fire, no reload/spread/recoil y ESP; loader Lua vynhub.cc -> api.luarmor.net (ya permitido) -> cdn.luarmor.net, payload ofuscado, sin probar en juego por Brandon; Snowy Hub CON KEY quedo de respaldo local v87 por si VYN falla
     {name = "+1 Power Fruit Evolution", desc = "#3 NUEVO | GoldHub | Auto Farm, Instant Kill, Auto Stage, Auto Train y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://scriptblox.com/raw/1-Power-Fruit-Evolution-AUTOFARM-INSTANT-KILLAUTO-STAGE-AUTO-TRAIN-AND-MORE-235353"}, -- PlaceId 109238145423218, universe 10767749891; pedido id48 huevito_KR8 2026-12-24; GoldHub dedicado listado CON KEY en ScriptBlox (gameId 109238145423218, no universal, no patched), loader HTTP 200 a pasteblox 1,127,009 B con key system de GoldHub para este juego, sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
     {name = "Kings of the Path", desc = "Infinite Yield Universal | Admin universal: fly, speed, teleport y mas (no dedicado)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"}, -- PlaceId 99616101604926, universe 10787278834; pedido id47 no192411 2026-12-24 (Reyes del Camino [Beta], antes Kings of the Road); no hay script dedicado en ScriptBlox/web, universal Infinite Yield SIN KEY etiquetado honesto como universal (no dedicado, NO Maddura porque su key route esta rota), raw HTTP 200 Lua 508,173 B, sin probar en juego por Brandon; cambiar cuando salga uno dedicado
     {name = "Natural Disaster Survival", desc = "Luna.dev Forecast | Auto Survive, ESP, deteccion de desastres y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Natural-Disaster-Survival-Lunadev-or-Forecast-or-Auto-Survive-ESP-and-More-Open-Source-238857"}, -- PlaceId 189707, universe 65241; pedido id45 no192411 2026-12-23 (Supervivencia de desastres naturales); Luna.dev Forecast dedicado open source listado SIN KEY en ScriptBlox, codigo legible 76,769 B HTTP 200 con chequeo PlaceId 189707, sin probar en juego por Brandon
@@ -3175,6 +3175,8 @@ scriptsList.STATUS_KEYS = {["PENDIENTE"] = "status_pending", ["ENVIADA"] = "stat
 -- de GitHub; es host oficial de GitHub, igual que raw.githubusercontent.
 -- api.luarmor.net se agrego en v21 porque el loader de Ajjans Hub
 -- (Steal an Egg, pedido por Brandon) vive ahi; su codigo va cifrado.
+-- vynhub.cc se agrego en v87 porque el loader VYN HUB de Hypershot
+-- SIN KEY vive ahi y de ahi manda a api.luarmor.net, ya permitido.
 scriptsList.ALLOWED_SCRIPT_HOSTS = {
         ["obfuscatorhub.lol"] = true,
     ["raw.githubusercontent.com"] = true, ["moondiety.com"] = true,
@@ -3182,7 +3184,7 @@ scriptsList.ALLOWED_SCRIPT_HOSTS = {
     ["scriptblox.com"] = true, ["rifton.top"] = true, ["pastebin.com"] = true,
     ["naikoscripts.pages.dev"] = true, ["mythios.online"] = true,
     ["iridiumon.top"] = true, ["files.vapevoidware.xyz"] = true,
-    ["gist.githubusercontent.com"] = true, ["api.luarmor.net"] = true, ["flowauth.net"] = true, ["rscripts.net"] = true,
+    ["gist.githubusercontent.com"] = true, ["api.luarmor.net"] = true, ["flowauth.net"] = true, ["rscripts.net"] = true, ["vynhub.cc"] = true,
 }
 scriptsList.isAllowedScriptUrl = function(u)
     local host = tostring(u or ""):match("^https://([^/]+)")
@@ -5747,4 +5749,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v81 cargado.")
+print("STAR BABY SCRIPTS Hub v87 cargado.")
