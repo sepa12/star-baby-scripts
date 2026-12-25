@@ -80,11 +80,11 @@
 
   <!-- ============ PANTALLA 2: ACTIVAR NOTIFICACIONES ============ -->
   <section id="screenNotify" hidden>
-    <h1>¡Ya estás dentro!</h1>
+    <h1>Entrando a Delta…</h1>
     <p id="helloUser"></p>
-    <p>Acepta las notificaciones y te avisamos en el celular en cuanto
-       salga Delta nuevo. Te llega <strong style="color:#fff">aunque tengas
-       la página cerrada</strong>, no tienes que estar adentro.</p>
+    <p>Si te sale el permiso de notificaciones, toca <strong style="color:#fff">Permitir</strong>
+       y te mandamos directo a Delta. Así te llega el aviso cuando salga
+       una actualización, aunque no estés en la página.</p>
 
     <div class="notif" aria-hidden="true">
       <div class="top"><span>STAR BABY</span><span>ahora</span></div>
@@ -215,6 +215,12 @@
       });
     };
 
+    var enteringDelta = false;
+    var goDelta = function () {
+      if (enteringDelta) return;
+      enteringDelta = true;
+      window.location.href = cfg.deltaUrl || "star-baby-delta-ios.html";
+    };
     var applySession = function (session) {
       currentUser = session && session.user ? session.user : null;
       if (currentUser) {
@@ -223,6 +229,27 @@
         $("helloUser").textContent = name ? ("Hola, " + name + ".") : "";
         showScreen("notify");
         initPush();
+        var canPrompt = pushReady && (!isIOS || isStandalone) &&
+          ("Notification" in window) && Notification.permission === "default";
+        if (canPrompt) {
+          // El permiso salta solo; al aceptar o rechazar, directo a Delta.
+          // Si el navegador lo bloquea sin toque, el botón queda de respaldo
+          // y a los 25 segundos entra a Delta de todos modos.
+          setTimeout(goDelta, 25000);
+          window.OneSignalDeferred.push(async function (OneSignal) {
+            try {
+              var ok = await OneSignal.Notifications.requestPermission();
+              if (ok) { try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {} }
+            } catch (e) { /* el botón manual sigue disponible */ return; }
+            goDelta();
+          });
+        } else if (isIOS && !isStandalone) {
+          // En Safari normal Apple no deja el permiso: se queda el aviso
+          // de agregar a pantalla de inicio y el botón Entrar a Delta.
+          $("iosSteps").hidden = false;
+        } else {
+          setTimeout(goDelta, 900);
+        }
       } else {
         showScreen("register");
       }
