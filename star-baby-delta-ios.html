@@ -865,7 +865,7 @@ header::after {
 .sb-review-stars{color:#ffd54a;letter-spacing:2px;margin:5px 0 7px}
 .sb-review-text{margin:0;color:#e8f4ff;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .sb-review-empty{color:var(--muted);text-align:center;padding:18px 8px}
-.sb-review-popup{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:rgba(8,15,22,.94);border:1px solid rgba(50,240,208,.45);border-radius:22px;padding:17px;box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(16px);transform:translateY(140%);transition:transform .45s cubic-bezier(.2,1.2,.3,1)}
+.sb-review-popup{max-height:92dvh;overflow-y:auto;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:rgba(8,15,22,.94);border:1px solid rgba(50,240,208,.45);border-radius:22px;padding:17px;box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(16px);transform:translateY(140%);transition:transform .45s cubic-bezier(.2,1.2,.3,1)}
 .sb-review-popup.show{transform:translateY(0)}
 .sb-review-popup h3{margin:0 0 6px;font-size:1.12rem}
 .sb-review-popup p{margin:0 0 14px;color:var(--muted);line-height:1.45}
@@ -873,7 +873,9 @@ header::after {
 .sb-popup-actions{display:flex;gap:10px}
 .sb-popup-actions button{flex:1;border-radius:999px;padding:12px 14px;font:inherit;font-weight:850;cursor:pointer}
 .sb-popup-rate{border:0;color:#02120f;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(50,240,208,.85) 55%,rgba(104,168,255,.82))}
-.sb-popup-later{border:1px solid rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.07)}
+.sb-popup-later{width:100%;margin-top:10px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:12px 14px;font:inherit;font-weight:850;cursor:pointer;color:#fff;background:rgba(255,255,255,.07)}
+.sb-review-popup .sb-star-row{justify-content:center}
+.sb-review-popup .sb-review-msg{text-align:center}
   </style>
 </head>
 <body>
@@ -977,19 +979,9 @@ header::after {
       <section class="block links hidden" id="tab-resenas">
         <div class="sb-reviews-card">
           <h2>⭐ Reseñas</h2>
-          <p class="sb-reviews-sub">¿Te jaló Delta? Deja tu calificación y una reseña para la comunidad STAR BABY.</p>
           <div class="sb-avg" id="sbAvg">Cargando reseñas…</div>
-          <div class="sb-star-row" id="sbStarRow" role="radiogroup" aria-label="Calificación">
-            <button class="sb-star" type="button" data-rating="1" aria-label="1 estrella">★</button>
-            <button class="sb-star" type="button" data-rating="2" aria-label="2 estrellas">★</button>
-            <button class="sb-star" type="button" data-rating="3" aria-label="3 estrellas">★</button>
-            <button class="sb-star" type="button" data-rating="4" aria-label="4 estrellas">★</button>
-            <button class="sb-star" type="button" data-rating="5" aria-label="5 estrellas">★</button>
-          </div>
-          <input class="sb-input" id="sbReviewName" type="text" maxlength="40" placeholder="Tu nombre o usuario (opcional)" autocomplete="nickname">
-          <textarea class="sb-textarea" id="sbReviewText" maxlength="300" placeholder="Escribe tu reseña… Ej: Me jaló en iPhone con SK Ecoplant 🔥"></textarea>
-          <button class="sb-review-btn" id="sbReviewSubmit" type="button">Publicar reseña</button>
-          <p class="sb-review-msg" id="sbReviewMsg" role="status"></p>
+          <button class="sb-review-btn" id="sbOpenReview" type="button">⭐ Dejar mi reseña</button>
+          <p class="sb-review-msg" id="sbReviewThanks" role="status"></p>
           <div class="sb-review-list" id="sbReviewList"></div>
         </div>
       </section>
@@ -997,13 +989,21 @@ header::after {
     </div>
   
   <div class="sb-review-popup" id="sbReviewPopup" role="dialog" aria-label="Califica STAR BABY">
-    <div class="sb-popup-stars">★★★★★</div>
-    <h3>¿Te jaló Delta?</h3>
-    <p>Déjanos tu calificación y una reseña. Tu opinión ayuda a más gente de STAR BABY.</p>
-    <div class="sb-popup-actions">
-      <button class="sb-popup-rate" id="sbPopupRate" type="button">Calificar ahora</button>
-      <button class="sb-popup-later" id="sbPopupLater" type="button">Ahora no</button>
+    <h3>⭐ ¿Te jaló Delta?</h3>
+    <p>Deja tu calificación y una reseña. Se va a ver en la pestaña Reseñas.</p>
+    <div class="sb-star-row" id="sbStarRow" role="radiogroup" aria-label="Calificación">
+      <button class="sb-star" type="button" data-rating="1" aria-label="1 estrella">★</button>
+      <button class="sb-star" type="button" data-rating="2" aria-label="2 estrellas">★</button>
+      <button class="sb-star" type="button" data-rating="3" aria-label="3 estrellas">★</button>
+      <button class="sb-star" type="button" data-rating="4" aria-label="4 estrellas">★</button>
+      <button class="sb-star" type="button" data-rating="5" aria-label="5 estrellas">★</button>
     </div>
+    <input class="sb-input" id="sbReviewName" type="text" maxlength="40" placeholder="Tu nombre o usuario (opcional)" autocomplete="nickname">
+    <textarea class="sb-textarea" id="sbReviewText" maxlength="300" placeholder="Escribe tu reseña… Ej: Me jaló en iPhone con SK Ecoplant 🔥"></textarea>
+    <button class="sb-review-btn" id="sbReviewSubmit" type="button">Publicar reseña</button>
+    <p class="sb-review-msg" id="sbReviewMsg" role="status"></p>
+    <button class="sb-popup-later" id="sbPopupLater" type="button">Ahora no</button>
+  </div>
   </div>
 </main>
 <script src="registro-config.js"></script>
@@ -1115,8 +1115,14 @@ header::after {
       if (!r.ok) throw new Error('post');
       try { localStorage.setItem('sb_review_done', '1'); } catch(e) {}
       document.getElementById('sbReviewText').value = '';
-      msgEl.textContent = '¡Gracias! Tu reseña ya quedó publicada ⭐';
-      loadReviews();
+      msgEl.textContent = '';
+      hidePopup();
+      var thanks = document.getElementById('sbReviewThanks');
+      if (thanks) thanks.textContent = '¡Gracias! Tu reseña ya quedó publicada ⭐';
+      var openBtn = document.getElementById('sbOpenReview');
+      if (openBtn) openBtn.style.display = 'none';
+      showTab('resenas');
+      window.scrollTo({top: 0, behavior: 'smooth'});
     }).catch(function(){
       msgEl.textContent = 'No se pudo publicar. Revisa tu internet e intenta otra vez.';
     }).finally(function(){
@@ -1128,11 +1134,8 @@ header::after {
   // ===== Aviso en pantalla para calificar =====
   var popup = document.getElementById('sbReviewPopup');
   function hidePopup(){ popup.classList.remove('show'); }
-  document.getElementById('sbPopupRate').addEventListener('click', function(){
-    hidePopup();
-    showTab('resenas');
-    window.scrollTo({top: 0, behavior: 'smooth'});
-    setTimeout(function(){ document.getElementById('sbReviewName').focus(); }, 450);
+  document.getElementById('sbOpenReview').addEventListener('click', function(){
+    popup.classList.add('show');
   });
   document.getElementById('sbPopupLater').addEventListener('click', function(){
     hidePopup();
@@ -1143,6 +1146,7 @@ header::after {
     alreadyReviewed = localStorage.getItem('sb_review_done') === '1';
     lastPopup = Number(localStorage.getItem('sb_review_popup_at') || 0);
   } catch(e) {}
+  if (alreadyReviewed) document.getElementById('sbOpenReview').style.display = 'none';
   if (!alreadyReviewed && Date.now() - lastPopup > 7 * 24 * 60 * 60 * 1000) {
     setTimeout(function(){ popup.classList.add('show'); }, 6000);
   }
