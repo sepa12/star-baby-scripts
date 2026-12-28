@@ -10,15 +10,15 @@
 -- No hay script publico ni remotes publicos verificados de este
 -- juego, asi que NO se inventan remotes: todo trabaja con objetos
 -- reales que ya estan en el mapa del jugador:
---   Auto comida: busca en TODO el mapa objetos reales con
+--   Auto comida: busca en TODO el servidor objetos reales con
 --     ProximityPrompt "Pick Up" y peso en kg en el texto
---     (ej. "92.4B kg"), elige el de MAYOR kg que NO pase el
---     kg de tu cabeza (sin limite de distancia ni de zona),
---     va/teletransporta hasta ahi por UNO, activa el prompt
---     (fireproximityprompt / mantener), se regresa a la
---     base/plot propia y repite. Si TODOS pasan tu cabeza,
---     va por el de MENOR kg y avisa. Si no detecta base,
---     vuelve a la posicion donde arranco el Auto comida.
+--     (ej. "92.4B kg"), elige el de MAYOR kg de todo el
+--     servidor, SIN limite del kg de tu cabeza, de distancia
+--     ni de zona, va/teletransporta hasta ahi por UNO, activa
+--     el prompt (fireproximityprompt / mantener), se regresa
+--     a la base/plot propia (a la cabeza, como estaba) y
+--     repite. El estado avisa nombre y kg del elegido. Si no
+--     detecta base, vuelve a la posicion donde arranco.
 --   Auto entrenar: busca la caminadora real mas cercana, se
 --     para encima y camina hacia adelante para entrenar.
 --   Auto reclamar: dispara ProximityPrompts reales de
@@ -756,37 +756,28 @@ local function playerSpeed()
     return hum and hum.WalkSpeed or 16
 end
 
--- TODO el mapa, solo manda el kg: objeto Pick Up con
--- kg <= kg de tu cabeza (758 kg), aunque este lejos o su
--- zona pida mas Speed. El limite de distancia anterior
--- dejaba fuera 36 objetos y Auto comida no se movia.
--- Si TODOS pasan tu cabeza, se elige el de MENOR kg y se
--- avisa (segundo valor "pesado"); la serpiente puede
--- quitarlo, y ahi si entra la blacklist de 3 minutos.
+-- TODO el servidor, manda el mayor kg: objeto Pick Up de
+-- MAYOR kg en todo el servidor, SIN limite del kg de tu
+-- cabeza, de distancia ni de zona (orden de Brandon: "que
+-- agarre lo mas bueno que esta en el servidor"). En empate
+-- de kg gana el mas cercano. Solo si ninguno trae kg se usa
+-- el mejor por score como respaldo. Si la serpiente quita
+-- el elegido, entra la blacklist de 3 minutos y el siguiente
+-- ciclo va por el siguiente mayor kg disponible.
 local function bestFood(list, root, skip, homeCf)
-    local headKg = guiHud()
-    local speed = playerSpeed()
-    local bestOk, bestHeavy, bestPlain = nil, nil, nil
-    local nHeavy, nBlack, nOk = 0, 0, 0
+    local bestKgItem, bestPlain = nil, nil
+    local nKg, nBlack = 0, 0
     for _, item in ipairs(list) do
         if (skip and skip[item.obj]) or isBlacklisted(item) then
             nBlack = nBlack + 1
         elseif item.kg and item.kg > 0 then
+            nKg = nKg + 1
             local dist = (item.cf.Position - root.Position).Magnitude
-            if headKg and item.kg <= headKg then
-                nOk = nOk + 1
-                if not bestOk or item.kg > bestOk.kg
-                    or (item.kg == bestOk.kg and dist < bestOk.dist) then
-                    item.dist = dist
-                    bestOk = item
-                end
-            else
-                nHeavy = nHeavy + 1
-                if not bestHeavy or item.kg < bestHeavy.kg
-                    or (item.kg == bestHeavy.kg and dist < bestHeavy.dist) then
-                    item.dist = dist
-                    bestHeavy = item
-                end
+            if not bestKgItem or item.kg > bestKgItem.kg
+                or (item.kg == bestKgItem.kg
+                    and dist < bestKgItem.dist) then
+                item.dist = dist
+                bestKgItem = item
             end
         else
             local dist = (item.cf.Position - root.Position).Magnitude
@@ -797,12 +788,11 @@ local function bestFood(list, root, skip, homeCf)
             end
         end
     end
-    lastBestDebug = "cabeza " .. (headKg and formatKg(headKg) or "--")
-        .. ", Speed " .. tostring(math.floor(speed))
-        .. " | en todo el mapa: " .. nOk .. " a tu kg, pesados "
-        .. nHeavy .. ", espera " .. nBlack
-    if bestOk then return bestOk, "ok" end
-    if bestHeavy then return bestHeavy, "pesado" end
+    lastBestDebug = "en todo el servidor: " .. nKg
+        .. " con kg, espera " .. nBlack
+        .. (bestKgItem and (", mayor " .. bestKgItem.obj.Name
+            .. " (" .. formatKg(bestKgItem.kg) .. ")") or "")
+    if bestKgItem then return bestKgItem, "mayor" end
     if bestPlain then return bestPlain, "ok" end
     return nil, nil
 end
@@ -1371,7 +1361,7 @@ task.spawn(function()
                         .. "de regreso a tu base")
                     task.wait(1)
                 else
-                    local best, bestMode = bestFood(findFood(), root, nil,
+                    local best = bestFood(findFood(), root, nil,
                         autoFoodStart)
                     if best then
                         local detail = best.obj.Name
@@ -1382,13 +1372,8 @@ task.spawn(function()
                         elseif best.rarity ~= "" then
                             detail = detail .. " (" .. best.rarity .. ")"
                         end
-                        if bestMode == "pesado" then
-                            setStatus("Auto comida: todos pasan tu cabeza, "
-                                .. "voy por el menor, " .. detail)
-                        else
-                            setStatus("Auto comida: por el mayor kg a tu "
-                                .. "cabeza en todo el mapa, " .. detail)
-                        end
+                        setStatus("Auto comida: lo mas bueno del "
+                            .. "servidor, " .. detail)
                         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
                         task.wait(0.2)
                         if best.prompt then
@@ -1398,8 +1383,8 @@ task.spawn(function()
                             task.wait(0.45)
                         end
                         -- Solo se suelta si el juego/serpiente lo
-                        -- quita; el menor kg aunque pase tu cabeza
-                        -- se intenta cargar igual hasta la base.
+                        -- quita; el mayor kg del servidor se
+                        -- intenta cargar igual hasta la base.
                         if lastPickupTooSlow or snakeWarningVisible() then
                             -- Demasiado pesado: soltar, blacklist
                             -- 3 minutos y de regreso a la base.
@@ -1410,7 +1395,7 @@ task.spawn(function()
                             if root2 and autoFoodStart then
                                 teleportRoot(root2, autoFoodStart)
                             end
-                            setStatus("Auto comida: " .. best.obj.Name
+                            setStatus("Auto comida: " .. detail
                                 .. " demasiado pesado, lo dejo 3 min "
                                 .. "y de regreso a tu base")
                         else
@@ -1423,7 +1408,8 @@ task.spawn(function()
                             local _, _, root2 = characterParts()
                             if root2 and autoFoodStart then
                                 teleportRoot(root2, autoFoodStart)
-                                setStatus("Auto comida: de regreso a tu base")
+                                setStatus("Auto comida: de regreso a tu "
+                                    .. "base con " .. detail)
                             end
                         end
                         task.wait(0.6)
@@ -2118,7 +2104,7 @@ live.stats = statsCard
 live.incomeFill = addIncomeBar(statsCard)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Busca en todo el mapa el mayor kg que no pase tu cabeza, lo agarra y se regresa a tu base.", "autoFood")
+toggle(inicio, "Auto comida", "Agarra lo mas bueno del servidor: el mayor kg en todo el servidor, sin limite de tu cabeza, y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 end
 
@@ -2133,21 +2119,19 @@ live.incomeFill = addIncomeBar(live.tracker)
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Todo el mapa: mayor kg sin pasar tu cabeza, activa su Pick Up, agarra uno y vuelve a tu base. Si todos pesan mas, va por el menor.", "autoFood")
+toggle(comida, "Auto comida", "Lo mas bueno del servidor: mayor kg en todo el servidor, sin limite de tu cabeza, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
-button(comida, "Ir a la comida mas chida", "Mayor kg a tu cabeza en todo el mapa, una vez y de regreso a tu base.", function()
+button(comida, "Ir a la comida mas chida", "Lo mas bueno del servidor: mayor kg en todo el servidor, una vez y de regreso a tu base.", function()
     local char, hum, root = characterParts()
     if not root then return end
     local startCf = root.CFrame
     local base0 = findOwnBase(root)
     local homeCf = base0 and (base0.cf * CFrame.new(0, 4, 0)) or startCf
-    local best, bestMode = bestFood(findFood(), root, nil, homeCf)
+    local best = bestFood(findFood(), root, nil, homeCf)
     if best then
-        if bestMode == "pesado" then
-            setStatus("Todos pasan tu cabeza, voy por el menor: "
-                .. best.obj.Name .. " (" .. formatKg(best.kg or 0) .. ")")
-        end
+        setStatus("Lo mas bueno del servidor: " .. best.obj.Name
+            .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
         task.wait(0.2)
         if best.prompt then
@@ -2161,10 +2145,11 @@ button(comida, "Ir a la comida mas chida", "Mayor kg a tu cabeza en todo el mapa
             dropCarried(best)
             teleportRoot(root, homeCf)
             setStatus("Demasiado pesado: " .. best.obj.Name
+                .. (best.kg and " (" .. formatKg(best.kg) .. ")" or "")
                 .. ", de regreso a tu base")
         else
             teleportRoot(root, homeCf)
-            setStatus("Comida mas chida a tu kg: " .. best.obj.Name
+            setStatus("Lo mas bueno del servidor: " .. best.obj.Name
                 .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
         end
     else
