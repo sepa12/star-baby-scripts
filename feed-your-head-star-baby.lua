@@ -10,14 +10,15 @@
 -- No hay script publico ni remotes publicos verificados de este
 -- juego, asi que NO se inventan remotes: todo trabaja con objetos
 -- reales que ya estan en el mapa del jugador:
---   Auto comida: busca objetos reales con ProximityPrompt
---     "Pick Up" y peso en kg en el texto (ej. "92.4B kg"),
---     elige el de MAYOR kg que NO pase el kg de tu cabeza
---     ni la velocidad recomendada de su zona, va por UNO,
---     activa el prompt
+--   Auto comida: busca en TODO el mapa objetos reales con
+--     ProximityPrompt "Pick Up" y peso en kg en el texto
+--     (ej. "92.4B kg"), elige el de MAYOR kg que NO pase el
+--     kg de tu cabeza (sin limite de distancia ni de zona),
+--     va/teletransporta hasta ahi por UNO, activa el prompt
 --     (fireproximityprompt / mantener), se regresa a la
---     base/plot propia y repite. Si no detecta base, vuelve
---     a la posicion donde arranco el Auto comida.
+--     base/plot propia y repite. Si TODOS pasan tu cabeza,
+--     va por el de MENOR kg y avisa. Si no detecta base,
+--     vuelve a la posicion donde arranco el Auto comida.
 --   Auto entrenar: busca la caminadora real mas cercana, se
 --     para encima y camina hacia adelante para entrenar.
 --   Auto reclamar: dispara ProximityPrompts reales de
@@ -40,6 +41,23 @@ local TweenService = game:GetService("TweenService")
 
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Si el script se ejecuta otra vez, la corrida anterior se
+-- apaga sola (sus loops revisan el token) y su GUI se borra:
+-- sin eso quedaban dos menus/tarjetas encimados peleando.
+local runEnv = nil
+pcall(function() runEnv = getgenv and getgenv() or nil end)
+if type(runEnv) ~= "table" then runEnv = _G end
+runEnv.StarBabyFeedYourHeadRun = (runEnv.StarBabyFeedYourHeadRun or 0) + 1
+local myRun = runEnv.StarBabyFeedYourHeadRun
+local function isCurrentRun()
+    return runEnv.StarBabyFeedYourHeadRun == myRun
+end
+for _, child in ipairs(playerGui:GetChildren()) do
+    if child.Name == "StarBabyFeedYourHead" then child:Destroy() end
+end
+local oldEsp = Workspace:FindFirstChild("StarBabyFoodEsp")
+if oldEsp then oldEsp:Destroy() end
 
 local state = {
     autoFood = true,
@@ -240,6 +258,15 @@ local function guiHud()
         end
     end
     local function hudScore(obj)
+        -- El HUD real vive a la IZQUIERDA (Cash 1.3M$ / 169 /
+        -- 758 kg); el kg de arriba y el del prompt no cuentan.
+        local score = 0
+        local okPos, absPos = pcall(function() return obj.AbsolutePosition end)
+        local cam = Workspace.CurrentCamera
+        if okPos and absPos and cam then
+            if absPos.X < cam.ViewportSize.X * 0.35 then score = score + 20 end
+            if absPos.Y > cam.ViewportSize.Y * 0.35 then score = score + 5 end
+        end
         -- + si un ancestro chico (el marco del HUD) tambien
         -- trae el Cash $; el prompt/zona no lo trae.
         local cur, depth = obj.Parent, 0
@@ -249,13 +276,13 @@ local function guiHud()
                 for _, d in ipairs(desc) do
                     if (d:IsA("TextLabel") or d:IsA("TextButton"))
                         and string.find(tostring(d.Text or ""), "$", 1, true) then
-                        return 10 - depth
+                        return score + 10 - depth
                     end
                 end
             end
             cur, depth = cur.Parent, depth + 1
         end
-        return 0
+        return score
     end
     local bestKg, bestScore, bestObj = nil, -1, nil
     for _, c in ipairs(kgCandidates) do
@@ -729,62 +756,55 @@ local function playerSpeed()
     return hum and hum.WalkSpeed or 16
 end
 
--- Alcanzable de verdad: kg <= kg de tu cabeza, cerca de tu
--- base segun tu Speed, y zona con Recommended Speed no
--- mayor que tu Speed. Sin kg de cabeza no se va a ciegas.
-local function foodReachable(item, anchorPos, headKg, speed)
-    if isBlacklisted(item) then return false, "blacklist" end
-    local distHome = (item.cf.Position - anchorPos).Magnitude
-    local maxDist = math.min(180 + speed, 420)
-    if distHome > maxDist then return false, "lejos" end
-    if item.kg and item.kg > 0 then
-        if not headKg then return false, "sin kg cabeza" end
-        if item.kg > headKg then return false, "mas pesado que tu cabeza" end
-    elseif distHome > 180 then
-        return false, "lejos"
-    end
-    local rec = recommendedSpeedFor(item)
-    if rec and rec > speed then return false, "zona pide " .. fmtSpeed(rec) end
-    return true, nil
-end
-
+-- TODO el mapa, solo manda el kg: objeto Pick Up con
+-- kg <= kg de tu cabeza (758 kg), aunque este lejos o su
+-- zona pida mas Speed. El limite de distancia anterior
+-- dejaba fuera 36 objetos y Auto comida no se movia.
+-- Si TODOS pasan tu cabeza, se elige el de MENOR kg y se
+-- avisa (segundo valor "pesado"); la serpiente puede
+-- quitarlo, y ahi si entra la blacklist de 3 minutos.
 local function bestFood(list, root, skip, homeCf)
-    local best, bestRank = nil, -math.huge
     local headKg = guiHud()
     local speed = playerSpeed()
-    local anchor = homeCf and homeCf.Position or root.Position
-    local nKg, nFar, nZone, nBlack = 0, 0, 0, 0
+    local bestOk, bestHeavy, bestPlain = nil, nil, nil
+    local nHeavy, nBlack, nOk = 0, 0, 0
     for _, item in ipairs(list) do
-        if skip and skip[item.obj] then
+        if (skip and skip[item.obj]) or isBlacklisted(item) then
             nBlack = nBlack + 1
-        else
-            local ok, why = foodReachable(item, anchor, headKg, speed)
-            if not ok then
-                if why == "lejos" then nFar = nFar + 1
-                elseif why == "blacklist" then nBlack = nBlack + 1
-                elseif why and string.find(why, "zona", 1, true) then
-                    nZone = nZone + 1
-                else nKg = nKg + 1 end
-            else
-                local dist = (item.cf.Position - root.Position).Magnitude
-                local rank
-                if item.kg and item.kg > 0 then
-                    -- Mayor kg alcanzable; distancia desempata.
-                    rank = 1000000
-                        + math.log(item.kg + 1) / math.log(10) * 10000
-                        - dist * 0.05
-                else
-                    rank = (item.score or 0) - dist * 0.08
+        elseif item.kg and item.kg > 0 then
+            local dist = (item.cf.Position - root.Position).Magnitude
+            if headKg and item.kg <= headKg then
+                nOk = nOk + 1
+                if not bestOk or item.kg > bestOk.kg
+                    or (item.kg == bestOk.kg and dist < bestOk.dist) then
+                    item.dist = dist
+                    bestOk = item
                 end
-                if rank > bestRank then best, bestRank = item, rank end
+            else
+                nHeavy = nHeavy + 1
+                if not bestHeavy or item.kg < bestHeavy.kg
+                    or (item.kg == bestHeavy.kg and dist < bestHeavy.dist) then
+                    item.dist = dist
+                    bestHeavy = item
+                end
+            end
+        else
+            local dist = (item.cf.Position - root.Position).Magnitude
+            local rank = (item.score or 0) - dist * 0.01
+            if not bestPlain or rank > bestPlain.rank then
+                item.rank = rank
+                bestPlain = item
             end
         end
     end
     lastBestDebug = "cabeza " .. (headKg and formatKg(headKg) or "--")
         .. ", Speed " .. tostring(math.floor(speed))
-        .. " | pesados " .. nKg .. ", lejos " .. nFar
-        .. ", zona " .. nZone .. ", espera " .. nBlack
-    return best
+        .. " | en todo el mapa: " .. nOk .. " a tu kg, pesados "
+        .. nHeavy .. ", espera " .. nBlack
+    if bestOk then return bestOk, "ok" end
+    if bestHeavy then return bestHeavy, "pesado" end
+    if bestPlain then return bestPlain, "ok" end
+    return nil, nil
 end
 
 local BASE_WORDS = {
@@ -1179,9 +1199,16 @@ local function realStats()
     local out = {}
     for key in pairs(STAT_DEFS) do out[key] = findRealStat(key) end
     local hudKg, hudCash = guiHud()
-    if out.food == nil and hudKg then out.food = hudKg end
-    if out.head == nil and hudKg then out.head = hudKg end
-    if out.cash == nil and hudCash then out.cash = hudCash end
+    -- El HUD izquierdo manda: 758 kg. Antes un stat en 0
+    -- (Food/Head de leaderstats) tapaba ese kg y la tarjeta
+    -- decia Food 0 kg | Head Growth 0 kg con el HUD en 758.
+    if hudKg and hudKg > 0 then
+        out.food = hudKg
+        out.head = hudKg
+    end
+    if (out.cash == nil or out.cash == 0) and hudCash then
+        out.cash = hudCash
+    end
     local mins = math.max((os.clock() - sessionStart) / 60, 0.01)
     if type(out.cash) == "number" then
         if sessionBase.cash == nil then sessionBase.cash = out.cash end
@@ -1190,7 +1217,8 @@ local function realStats()
         end
     end
     for _, key in ipairs({ "food", "head", "speed" }) do
-        if type(out[key]) == "number" and sessionBase[key] == nil then
+        if type(out[key]) == "number" and out[key] > 0
+            and sessionBase[key] == nil then
             sessionBase[key] = out[key]
         end
     end
@@ -1251,15 +1279,15 @@ local function refreshEsp()
     local _, _, root = characterParts()
     if not root then return end
     local headKg = guiHud()
-    local speed = playerSpeed()
-    -- Solo alcanzables y cercanos (kg <= tu cabeza, zona ok),
+    -- Solo cercanos a la vista y a tu kg (kg <= tu cabeza),
     -- maximo 8, el mejor primero. Nada de cajas negras
-    -- enormes tapando la pantalla en celular.
+    -- enormes tapando la pantalla en celular. (Auto comida
+    -- si busca en todo el mapa; el ESP es solo visual.)
     local shown = {}
     for _, item in ipairs(findFood()) do
         local dist = (item.cf.Position - root.Position).Magnitude
-        if dist <= 350
-            and foodReachable(item, root.Position, headKg, speed) then
+        if dist <= 350 and not isBlacklisted(item)
+            and (not item.kg or not headKg or item.kg <= headKg) then
             shown[#shown + 1] = { item = item, dist = dist }
         end
     end
@@ -1307,11 +1335,20 @@ local function refreshEsp()
     end
 end
 
+-- Teletransporte seguro: llegar sin velocidad acumulada
+-- para no salir volando ni caer al vacio al llegar lejos.
+local function teleportRoot(root, cf)
+    if not root or not cf then return end
+    root.CFrame = cf
+    pcall(function() root.AssemblyLinearVelocity = Vector3.new(0, 0, 0) end)
+    pcall(function() root.AssemblyAngularVelocity = Vector3.new(0, 0, 0) end)
+end
+
 -- ---------- loops automaticos ----------
 local autoFoodStart = nil
 local lastSnakeReturn = 0
 task.spawn(function()
-    while true do
+    while isCurrentRun() do
         task.wait(0.35)
         if not state.autoFood then
             autoFoodStart = nil
@@ -1329,12 +1366,12 @@ task.spawn(function()
                     and os.clock() - lastSnakeReturn > 3 then
                     lastSnakeReturn = os.clock()
                     dropCarried(nil)
-                    root.CFrame = autoFoodStart
+                    teleportRoot(root, autoFoodStart)
                     setStatus("Auto comida: demasiado pesado, "
                         .. "de regreso a tu base")
                     task.wait(1)
                 else
-                    local best = bestFood(findFood(), root, nil,
+                    local best, bestMode = bestFood(findFood(), root, nil,
                         autoFoodStart)
                     if best then
                         local detail = best.obj.Name
@@ -1345,9 +1382,14 @@ task.spawn(function()
                         elseif best.rarity ~= "" then
                             detail = detail .. " (" .. best.rarity .. ")"
                         end
-                        setStatus("Auto comida: por la mas chida alcanzable, "
-                            .. detail)
-                        root.CFrame = best.cf * CFrame.new(0, 2, 0)
+                        if bestMode == "pesado" then
+                            setStatus("Auto comida: todos pasan tu cabeza, "
+                                .. "voy por el menor, " .. detail)
+                        else
+                            setStatus("Auto comida: por el mayor kg a tu "
+                                .. "cabeza en todo el mapa, " .. detail)
+                        end
+                        teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
                         task.wait(0.2)
                         if best.prompt then
                             activatePickup(best)
@@ -1355,9 +1397,10 @@ task.spawn(function()
                             touchObject(best.obj, root)
                             task.wait(0.45)
                         end
-                        local headKg = guiHud()
-                        if lastPickupTooSlow or snakeWarningVisible()
-                            or (best.kg and headKg and best.kg > headKg) then
+                        -- Solo se suelta si el juego/serpiente lo
+                        -- quita; el menor kg aunque pase tu cabeza
+                        -- se intenta cargar igual hasta la base.
+                        if lastPickupTooSlow or snakeWarningVisible() then
                             -- Demasiado pesado: soltar, blacklist
                             -- 3 minutos y de regreso a la base.
                             blacklistFood(best, 180)
@@ -1365,7 +1408,7 @@ task.spawn(function()
                             lastSnakeReturn = os.clock()
                             local _, _, root2 = characterParts()
                             if root2 and autoFoodStart then
-                                root2.CFrame = autoFoodStart
+                                teleportRoot(root2, autoFoodStart)
                             end
                             setStatus("Auto comida: " .. best.obj.Name
                                 .. " demasiado pesado, lo dejo 3 min "
@@ -1379,13 +1422,13 @@ task.spawn(function()
                             end
                             local _, _, root2 = characterParts()
                             if root2 and autoFoodStart then
-                                root2.CFrame = autoFoodStart
+                                teleportRoot(root2, autoFoodStart)
                                 setStatus("Auto comida: de regreso a tu base")
                             end
                         end
                         task.wait(0.6)
                     else
-                        setStatus("Auto comida: nada alcanzable cerca ("
+                        setStatus("Auto comida: no hay objetos Pick Up ("
                             .. lastBestDebug .. ")")
                         task.wait(1)
                     end
@@ -1396,7 +1439,7 @@ task.spawn(function()
 end)
 
 task.spawn(function()
-    while true do
+    while isCurrentRun() do
         task.wait(1)
         if state.autoTrain and not state.autoFood then
             local char, hum, root = characterParts()
@@ -1421,7 +1464,7 @@ task.spawn(function()
 end)
 
 task.spawn(function()
-    while true do
+    while isCurrentRun() do
         task.wait(60)
         if state.antiAfk then
             pcall(function()
@@ -1433,6 +1476,7 @@ task.spawn(function()
 end)
 
 RunService.Heartbeat:Connect(function()
+    if not isCurrentRun() then return end
     local char, hum = characterParts()
     if hum then
         if state.speedOn then hum.WalkSpeed = state.speed end
@@ -1881,7 +1925,14 @@ mk("UIListLayout", pageFrame, {
     SortOrder = Enum.SortOrder.LayoutOrder,
 })
 mk("UIPadding", pageFrame, { PaddingBottom = UDim.new(0, 10) })
+local pageGen = 0
 local function showPage(name)
+    -- Una sola pagina a la vez: se oculta mientras se limpia
+    -- y se vuelve a renderizar, para que las tarjetas de la
+    -- pagina anterior no se vean encimadas con las nuevas.
+    pageGen = pageGen + 1
+    local gen = pageGen
+    pageFrame.Visible = false
     for _, child in ipairs(pageFrame:GetChildren()) do
         if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
             child:Destroy()
@@ -1896,6 +1947,8 @@ local function showPage(name)
     end
     title.Text = name == "Inicio" and "乂 DELTA X" or name
     if renderers[name] then renderers[name](pageFrame) end
+    if gen ~= pageGen then return end
+    pageFrame.Visible = true
     -- 5) Pagina entrando deslizando + tarjetas creciendo en orden.
     pageFrame.Position = UDim2.new(0, 44, 0, 80)
     tween(pageFrame, 0.28, { Position = UDim2.new(0, 18, 0, 80) })
@@ -1905,7 +1958,9 @@ local function showPage(name)
             idx = idx + 1
             local sc = mk("UIScale", child, { Scale = 0.97 })
             task.delay(math.min(idx * 0.035, 0.25), function()
-                if sc.Parent then tween(sc, 0.22, { Scale = 1 }) end
+                if gen == pageGen and sc.Parent then
+                    tween(sc, 0.22, { Scale = 1 })
+                end
             end)
         end
     end
@@ -1936,7 +1991,7 @@ local function card(page, text, sub)
         LayoutOrder = order,
         Size = UDim2.new(1, 0, 0, sub and 62 or 44),
         BackgroundColor3 = Color3.fromRGB(18, 18, 20),
-        BackgroundTransparency = 0.25,
+        BackgroundTransparency = 0.05,
         BorderSizePixel = 0,
     })
     corner(frame, 12)
@@ -2063,7 +2118,7 @@ live.stats = statsCard
 live.incomeFill = addIncomeBar(statsCard)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Va por el objeto alcanzable de mayor kg (sin pasar tu cabeza), lo agarra y se regresa a tu base.", "autoFood")
+toggle(inicio, "Auto comida", "Busca en todo el mapa el mayor kg que no pase tu cabeza, lo agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 end
 
@@ -2078,18 +2133,22 @@ live.incomeFill = addIncomeBar(live.tracker)
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Elige el mayor kg alcanzable segun tu cabeza y Speed, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
-toggle(comida, "Marcar comida (ESP)", "Marca solo la alcanzable y cercana, chiquita.", "foodEsp",
+toggle(comida, "Auto comida", "Todo el mapa: mayor kg sin pasar tu cabeza, activa su Pick Up, agarra uno y vuelve a tu base. Si todos pesan mas, va por el menor.", "autoFood")
+toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
-button(comida, "Ir a la comida mas chida", "La alcanzable, una sola vez y de regreso a tu base.", function()
+button(comida, "Ir a la comida mas chida", "Mayor kg a tu cabeza en todo el mapa, una vez y de regreso a tu base.", function()
     local char, hum, root = characterParts()
     if not root then return end
     local startCf = root.CFrame
     local base0 = findOwnBase(root)
     local homeCf = base0 and (base0.cf * CFrame.new(0, 4, 0)) or startCf
-    local best = bestFood(findFood(), root, nil, homeCf)
+    local best, bestMode = bestFood(findFood(), root, nil, homeCf)
     if best then
-        root.CFrame = best.cf * CFrame.new(0, 2, 0)
+        if bestMode == "pesado" then
+            setStatus("Todos pasan tu cabeza, voy por el menor: "
+                .. best.obj.Name .. " (" .. formatKg(best.kg or 0) .. ")")
+        end
+        teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
         task.wait(0.2)
         if best.prompt then
             activatePickup(best)
@@ -2100,16 +2159,16 @@ button(comida, "Ir a la comida mas chida", "La alcanzable, una sola vez y de reg
         if lastPickupTooSlow or snakeWarningVisible() then
             blacklistFood(best, 180)
             dropCarried(best)
-            root.CFrame = homeCf
+            teleportRoot(root, homeCf)
             setStatus("Demasiado pesado: " .. best.obj.Name
                 .. ", de regreso a tu base")
         else
-            root.CFrame = homeCf
-            setStatus("Comida mas chida alcanzable: " .. best.obj.Name
+            teleportRoot(root, homeCf)
+            setStatus("Comida mas chida a tu kg: " .. best.obj.Name
                 .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
         end
     else
-        setStatus("Nada alcanzable cerca (" .. lastBestDebug .. ")")
+        setStatus("No hay objetos Pick Up (" .. lastBestDebug .. ")")
     end
 end)
 
@@ -2191,7 +2250,7 @@ end
 task.spawn(function()
     local shown = {}
     local animGen = 0
-    while gui.Parent do
+    while gui.Parent and isCurrentRun() do
         task.wait(1)
         local st = realStats()
         animGen = animGen + 1
