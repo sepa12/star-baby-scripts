@@ -1545,8 +1545,9 @@ task.spawn(function()
                         elseif best.rarity ~= "" then
                             detail = detail .. " (" .. best.rarity .. ")"
                         end
-                        setStatus("Auto comida zona " .. (state.foodZone or "Todas")
-                            .. ": lo mas bueno, " .. detail)
+                        setStatus("Auto comida: etapa "
+                            .. (state.foodZone or "Todas")
+                            .. ", lo mas bueno, " .. detail)
                         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
                         task.wait(0.05)
                         if best.prompt then
@@ -1581,14 +1582,17 @@ task.spawn(function()
                             local _, _, root2 = characterParts()
                             if root2 and autoFoodStart then
                                 teleportRoot(root2, autoFoodStart)
-                                setStatus("Auto comida: de regreso a tu "
-                                    .. "base con " .. detail)
+                                setStatus("Auto comida: etapa "
+                                    .. (state.foodZone or "Todas")
+                                    .. ", de regreso a tu base con "
+                                    .. detail)
                             end
                         end
                         task.wait(0.1)
                     else
-                        setStatus("Auto comida zona " .. (state.foodZone or "Todas")
-                            .. ": no hay objetos Pick Up ("
+                        setStatus("Auto comida: etapa "
+                            .. (state.foodZone or "Todas")
+                            .. ", no hay objetos Pick Up ("
                             .. lastBestDebug .. ")")
                         task.wait(0.25)
                     end
@@ -2281,7 +2285,8 @@ card(inicio, "Alimenta tu cabeza",
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Mayor kg solo en la etapa elegida abajo (Todas = todo el servidor), agarra uno y vuelve a tu base.", "autoFood")
+-- Primero eliges la etapa y abajo prendes Auto comida:
+-- va solo a la etapa seleccionada (Todas = todo el servidor).
 -- Una sola tarjeta con todos los nombres juntos; la elegida
 -- va entre [ ] y un solo boton pasa a la siguiente etapa.
 local zones = { "Todas" }
@@ -2322,10 +2327,19 @@ zoneBtn.MouseButton1Click:Connect(function()
     state.foodZone = zones[idx % #zones + 1]
     saveConfig({ uiX = main.Position.X.Offset,
         uiY = main.Position.Y.Offset })
-    setStatus("Auto comida zona " .. state.foodZone
-        .. ": etapa elegida")
+    -- Si Auto comida ya esta prendido, el siguiente ciclo
+    -- usa la nueva etapa (bestFood lee state.foodZone).
+    setStatus("Auto comida: etapa " .. state.foodZone)
     showPage("Comida")
 end)
+toggle(comida, "Auto comida",
+    "Va solo a la etapa elegida arriba (Todas = todo el servidor), agarra el de mayor kg y vuelve a tu base.",
+    "autoFood", function(on)
+        if on then
+            setStatus("Auto comida: etapa "
+                .. (state.foodZone or "Todas"))
+        end
+    end)
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
 end
