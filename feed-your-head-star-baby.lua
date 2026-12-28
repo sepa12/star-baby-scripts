@@ -945,28 +945,15 @@ local function activatePickup(item)
     return isCarrying(item)
 end
 
--- Soltar lo cargado en un punto dado (la entrada de la
--- base): Tool o modelo cargado se pasa al mapa ahi mismo,
--- sin llevarlo hasta la cabeza ni alimentarla.
-local function dropCarried(item, atCf)
-    local _, hum, root = characterParts()
-    local function place(obj)
-        if atCf then
-            pcall(function()
-                if obj:IsA("Model") then obj:PivotTo(atCf)
-                elseif obj:IsA("BasePart") then obj.CFrame = atCf end
-            end)
-        end
-    end
-    if item and item.obj and item.obj.Parent then
-        local backpack = LocalPlayer:FindFirstChild("Backpack")
-        if isOwnCharacter(item.obj)
-            or (backpack and item.obj:IsDescendantOf(backpack)) then
-            local obj = item.obj
-            pcall(function() obj.Parent = Workspace end)
-            place(obj)
-            return obj.Parent == Workspace
-        end
+-- Soltar lo cargado si el juego dice que es demasiado
+-- pesado: Tool equipada se suelta al mapa; un modelo
+-- soldado no se destruye, regresar a base lo resuelve.
+local function dropCarried(item)
+    local _, hum = characterParts()
+    if item and item.obj and item.obj:IsA("Tool")
+        and isOwnCharacter(item.obj) then
+        pcall(function() item.obj.Parent = Workspace end)
+        return true
     end
     if hum then
         local char = LocalPlayer.Character
@@ -974,42 +961,10 @@ local function dropCarried(item, atCf)
         if tool then
             pcall(function() hum:UnequipTools() end)
             pcall(function() tool.Parent = Workspace end)
-            place(tool)
-            return tool.Parent == Workspace
+            return true
         end
     end
     return false
-end
-
--- Orilla/entrada de la base: borde del plot del lado de
--- donde viene el objeto (hacia el mapa), no el centro
--- donde esta la cabeza. Asi se suelta ahi sin alimentar.
-local function baseEdgeCf(base, fromPos)
-    if not base or not base.cf then return nil end
-    local center = base.cf.Position
-    local dir = fromPos and (fromPos - center) or Vector3.new(0, 0, 1)
-    dir = Vector3.new(dir.X, 0, dir.Z)
-    if dir.Magnitude < 1 then dir = Vector3.new(0, 0, 1) end
-    dir = dir.Unit
-    local hx, hz = 20, 20
-    pcall(function()
-        if base.obj:IsA("Model") then
-            local _, size = base.obj:GetBoundingBox()
-            hx, hz = size.X / 2, size.Z / 2
-        elseif base.obj:IsA("BasePart") then
-            hx, hz = base.obj.Size.X / 2, base.obj.Size.Z / 2
-        end
-    end)
-    hx = math.clamp(hx, 8, 120)
-    hz = math.clamp(hz, 8, 120)
-    -- Distancia al borde del rectangulo en esa direccion.
-    local t = math.huge
-    if math.abs(dir.X) > 0.01 then t = math.min(t, hx / math.abs(dir.X)) end
-    if math.abs(dir.Z) > 0.01 then t = math.min(t, hz / math.abs(dir.Z)) end
-    if t == math.huge then t = math.max(hx, hz) end
-    local edge = center + dir * (t + 4)
-    return CFrame.new(edge.X, center.Y + 4, edge.Z)
-        * (base.cf - base.cf.Position)
 end
 
 local function findTreadmills()
@@ -1391,21 +1346,18 @@ end
 
 -- ---------- loops automaticos ----------
 local autoFoodStart = nil
-local autoFoodBase = nil
 local lastSnakeReturn = 0
 task.spawn(function()
     while isCurrentRun() do
         task.wait(0.35)
         if not state.autoFood then
             autoFoodStart = nil
-            autoFoodBase = nil
         else
             local char, hum, root = characterParts()
             if root then
                 if not autoFoodStart then
-                    autoFoodBase = findOwnBase(root)
-                    autoFoodStart = autoFoodBase
-                        and (autoFoodBase.cf * CFrame.new(0, 4, 0))
+                    local base0 = findOwnBase(root)
+                    autoFoodStart = base0 and (base0.cf * CFrame.new(0, 4, 0))
                         or root.CFrame
                 end
                 -- La serpiente ya te quito uno: a la base y no
@@ -1468,28 +1420,10 @@ task.spawn(function()
                                 and not isOwnCharacter(best.obj) then
                                 blacklistFood(best, 4)
                             end
-                            -- NO hasta la cabeza: se detiene en
-                            -- la orilla/entrada de la base (lado
-                            -- del mapa) y suelta el objeto ahi,
-                            -- sin alimentar la cabeza.
                             local _, _, root2 = characterParts()
                             if root2 and autoFoodStart then
-                                local edgeCf = baseEdgeCf(autoFoodBase,
-                                    best.cf and best.cf.Position)
-                                    or autoFoodStart
-                                teleportRoot(root2, edgeCf)
-                                task.wait(0.3)
-                                local dropped = dropCarried(best, edgeCf)
-                                blacklistFood(best, 60)
-                                if dropped then
-                                    setStatus("Auto comida: " .. best.obj.Name
-                                        .. " soltado en la entrada de tu "
-                                        .. "base, sin alimentar la cabeza")
-                                else
-                                    setStatus("Auto comida: en la entrada "
-                                        .. "de tu base con " .. best.obj.Name
-                                        .. ", sueltalo ahi")
-                                end
+                                teleportRoot(root2, autoFoodStart)
+                                setStatus("Auto comida: de regreso a tu base")
                             end
                         end
                         task.wait(0.6)
@@ -2184,7 +2118,7 @@ live.stats = statsCard
 live.incomeFill = addIncomeBar(statsCard)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Busca en todo el mapa el mayor kg que no pase tu cabeza, lo agarra y lo suelta en la entrada de tu base, sin alimentar la cabeza.", "autoFood")
+toggle(inicio, "Auto comida", "Busca en todo el mapa el mayor kg que no pase tu cabeza, lo agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 end
 
@@ -2199,7 +2133,7 @@ live.incomeFill = addIncomeBar(live.tracker)
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Todo el mapa: mayor kg sin pasar tu cabeza, activa su Pick Up, agarra uno y lo suelta en la orilla/entrada de tu base. No lo lleva a la cabeza ni la alimenta. Si todos pesan mas, va por el menor.", "autoFood")
+toggle(comida, "Auto comida", "Todo el mapa: mayor kg sin pasar tu cabeza, activa su Pick Up, agarra uno y vuelve a tu base. Si todos pesan mas, va por el menor.", "autoFood")
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
 button(comida, "Ir a la comida mas chida", "Mayor kg a tu cabeza en todo el mapa, una vez y de regreso a tu base.", function()
