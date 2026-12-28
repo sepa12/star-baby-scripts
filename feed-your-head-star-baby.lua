@@ -1,0 +1,733 @@
+-- STAR BABY | Feed Your Head / Alimenta tu cabeza
+-- Plantilla principal STAR BABY (sidebar 19% + foto de fondo + tarjetas B/N).
+-- PlaceId 115613318691380 | universe 10781810773 | xFrozen Admins
+-- SIN KEY. Sin probar en juego: la prueba de Brandon manda.
+--
+-- Mecanicas reales del juego (descripcion oficial): entrenar para
+-- ganar velocidad, atrapar la comida que vuela por el mapa para
+-- alimentar tu cabeza, la cabeza genera Cash y sigue ganando
+-- offline. Hay caminadoras, slots de cabeza, mejoras y rebirth.
+-- No hay script publico ni remotes publicos verificados de este
+-- juego, asi que NO se inventan remotes: todo trabaja con objetos
+-- reales que ya estan en el mapa del jugador:
+--   Auto comida: busca comida real en Workspace (nombres de
+--     comida), va a la mas cercana y la toca (firetouchinterest
+--     si el ejecutor lo trae, si no se para encima).
+--   Auto entrenar: busca la caminadora real mas cercana, se
+--     para encima y camina hacia adelante para entrenar.
+--   Auto reclamar: dispara ProximityPrompts reales de
+--     reclamar/recoger que ya existan cerca.
+--   Mejoras/Rebirth: solo pulsa botones reales de la GUI del
+--     juego con ese texto (firesignal), arranca APAGADO porque
+--     gasta Cash / reinicia progreso.
+--   ESP comida, Anti-AFK, velocidad/salto del cliente.
+-- Si no encuentra comida/caminadora, lo dice en el estado.
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local VirtualUser = game:GetService("VirtualUser")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local state = {
+    autoFood = true,
+    autoTrain = false,
+    autoClaim = true,
+    autoUpgrade = false,
+    foodEsp = false,
+    antiAfk = true,
+    speedOn = false,
+    jumpOn = false,
+    speed = 32,
+    jump = 75,
+}
+
+local statusCallback = nil
+local function setStatus(text)
+    if statusCallback then statusCallback(text) end
+end
+
+local function characterParts()
+    local char = LocalPlayer.Character
+    if not char then return nil, nil, nil end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not hum or not root or hum.Health <= 0 then return nil, nil, nil end
+    return char, hum, root
+end
+
+local function objectCFrame(obj)
+    if not obj or not obj.Parent then return nil end
+    if obj:IsA("BasePart") then return obj.CFrame end
+    if obj:IsA("Model") then
+        local part = obj.PrimaryPart or obj:FindFirstChild("HumanoidRootPart")
+            or obj:FindFirstChildWhichIsA("BasePart", true)
+        if part then return part.CFrame end
+        local ok, pivot = pcall(function() return obj:GetPivot() end)
+        if ok then return pivot end
+    end
+    return nil
+end
+
+local function isOwnCharacter(obj)
+    local char = LocalPlayer.Character
+    return char and obj:IsDescendantOf(char)
+end
+
+local FOOD_WORDS = {
+    "burger", "hamburg", "food", "comida", "snack", "pizza",
+    "taco", "donut", "dona", "cake", "pastel", "apple", "manzana",
+    "fries", "papas", "hotdog", "sandwich", "cookie", "galleta",
+    "candy", "dulce", "sushi", "ramen", "chicken", "pollo",
+    "steak", "cheese", "queso", "banana", "platano", "melon",
+    "orange", "naranja", "strawberry", "fresa", "icecream",
+    "helado", "popcorn", "palomitas", "burrito", "nachos",
+}
+local function isFoodName(name)
+    local n = string.lower(name)
+    for _, w in ipairs(FOOD_WORDS) do
+        if string.find(n, w, 1, true) then return true end
+    end
+    return false
+end
+
+local function findFood()
+    local out = {}
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if (obj:IsA("Model") or obj:IsA("BasePart"))
+            and isFoodName(obj.Name) and not isOwnCharacter(obj) then
+            local cf = objectCFrame(obj)
+            if cf then out[#out + 1] = { obj = obj, cf = cf } end
+        end
+    end
+    return out
+end
+
+local function nearest(list, root)
+    local best, bestDist = nil, math.huge
+    for _, item in ipairs(list) do
+        local d = (item.cf.Position - root.Position).Magnitude
+        if d < bestDist then best, bestDist = item, d end
+    end
+    return best, bestDist
+end
+
+local function touchObject(obj, root)
+    local part = obj:IsA("BasePart") and obj
+        or obj:FindFirstChildWhichIsA("BasePart", true)
+    if part and firetouchinterest then
+        pcall(function() firetouchinterest(root, part, 0) end)
+        task.wait(0.05)
+        pcall(function() firetouchinterest(root, part, 1) end)
+        return true
+    end
+    return false
+end
+
+local function findTreadmills()
+    local out = {}
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        local n = string.lower(obj.Name)
+        if (obj:IsA("Model") or obj:IsA("BasePart"))
+            and (string.find(n, "treadmill", 1, true)
+                or string.find(n, "caminadora", 1, true))
+            and not isOwnCharacter(obj) then
+            local cf = objectCFrame(obj)
+            if cf then out[#out + 1] = { obj = obj, cf = cf } end
+        end
+    end
+    return out
+end
+
+local function claimPrompts()
+    local count = 0
+    local char, hum, root = characterParts()
+    if not root then return 0 end
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt") and obj.Enabled then
+            local text = string.lower(obj.Name .. " " .. (obj.ActionText or "")
+                .. " " .. (obj.ObjectText or "")
+                .. " " .. (obj.Parent and obj.Parent.Name or ""))
+            if string.find(text, "claim", 1, true)
+                or string.find(text, "collect", 1, true)
+                or string.find(text, "reclamar", 1, true)
+                or string.find(text, "recoger", 1, true)
+                or string.find(text, "cash", 1, true) then
+                local cf = obj.Parent and objectCFrame(obj.Parent)
+                if cf and (cf.Position - root.Position).Magnitude <= 30 then
+                    if fireproximityprompt then
+                        pcall(function() fireproximityprompt(obj) end)
+                        count = count + 1
+                    end
+                end
+            end
+        end
+    end
+    return count
+end
+
+local function clickGuiButtons(words)
+    local clicked = 0
+    if not firesignal then return 0 end
+    for _, obj in ipairs(playerGui:GetDescendants()) do
+        if obj:IsA("TextButton") and obj.Visible then
+            local t = string.lower(obj.Text or "")
+            for _, w in ipairs(words) do
+                if string.find(t, w, 1, true) then
+                    pcall(function() firesignal(obj.MouseButton1Click) end)
+                    clicked = clicked + 1
+                    break
+                end
+            end
+        end
+    end
+    return clicked
+end
+
+local function statValue(names)
+    local stats = LocalPlayer:FindFirstChild("leaderstats")
+    if stats then
+        for _, child in ipairs(stats:GetChildren()) do
+            local n = string.lower(child.Name)
+            for _, w in ipairs(names) do
+                if string.find(n, w, 1, true) then
+                    return tostring(child.Value)
+                end
+            end
+        end
+    end
+    return "?"
+end
+
+-- ---------- ESP comida ----------
+local espFolder = nil
+local function clearEsp()
+    if espFolder then espFolder:Destroy() espFolder = nil end
+end
+local function refreshEsp()
+    clearEsp()
+    if not state.foodEsp then return end
+    espFolder = Instance.new("Folder")
+    espFolder.Name = "StarBabyFoodEsp"
+    espFolder.Parent = Workspace
+    for _, item in ipairs(findFood()) do
+        local hl = Instance.new("Highlight")
+        hl.FillColor = Color3.fromRGB(255, 255, 255)
+        hl.FillTransparency = 0.6
+        hl.OutlineColor = Color3.fromRGB(0, 0, 0)
+        hl.Adornee = item.obj
+        hl.Parent = espFolder
+    end
+end
+
+-- ---------- loops automaticos ----------
+task.spawn(function()
+    while true do
+        task.wait(0.35)
+        if state.autoFood then
+            local char, hum, root = characterParts()
+            if root then
+                local food = findFood()
+                local best = nearest(food, root)
+                if best then
+                    root.CFrame = best.cf * CFrame.new(0, 2, 0)
+                    touchObject(best.obj, root)
+                    setStatus("Auto comida: " .. best.obj.Name)
+                else
+                    setStatus("Auto comida: no se ve comida en el mapa")
+                end
+            end
+        end
+    end
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(1)
+        if state.autoTrain and not state.autoFood then
+            local char, hum, root = characterParts()
+            if root and hum then
+                local best = nearest(findTreadmills(), root)
+                if best then
+                    root.CFrame = best.cf * CFrame.new(0, 4, 0)
+                    hum:Move(Vector3.new(0, 0, -1), true)
+                    setStatus("Auto entrenar: " .. best.obj.Name)
+                else
+                    setStatus("Auto entrenar: no se ve caminadora")
+                end
+            end
+        end
+        if state.autoClaim then claimPrompts() end
+        if state.autoUpgrade then
+            clickGuiButtons({ "upgrade", "mejorar" })
+        end
+        if state.foodEsp then refreshEsp() end
+    end
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(60)
+        if state.antiAfk then
+            pcall(function()
+                VirtualUser:CaptureController()
+                VirtualUser:ClickButton2(Vector2.new(0, 0))
+            end)
+        end
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    local char, hum = characterParts()
+    if hum then
+        if state.speedOn then hum.WalkSpeed = state.speed end
+        if state.jumpOn then
+            hum.UseJumpPower = true
+            hum.JumpPower = state.jump
+        end
+    end
+end)
+
+-- ---------- plantilla principal STAR BABY ----------
+local function mk(className, parent, props)
+    local obj = Instance.new(className)
+    for k, v in pairs(props or {}) do obj[k] = v end
+    obj.Parent = parent
+    return obj
+end
+local function corner(parent, radius)
+    return mk("UICorner", parent, { CornerRadius = UDim.new(0, radius) })
+end
+local function label(parent, text, size, bold, color)
+    return mk("TextLabel", parent, {
+        BackgroundTransparency = 1,
+        Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham,
+        Text = text,
+        TextSize = size,
+        TextColor3 = color or Color3.fromRGB(255, 255, 255),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        BorderSizePixel = 0,
+    })
+end
+
+local gui = mk("ScreenGui", playerGui, {
+    Name = "StarBabyFeedYourHead",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+})
+local main = mk("Frame", gui, {
+    Name = "Main",
+    AnchorPoint = Vector2.new(0, 0),
+    BackgroundColor3 = Color3.fromRGB(12, 12, 12),
+    BorderSizePixel = 0,
+    Active = true,
+    ClipsDescendants = true,
+    ZIndex = 10,
+})
+corner(main, 18)
+mk("UIStroke", main, {
+    Color = Color3.fromRGB(255, 255, 255),
+    Thickness = 1,
+    Transparency = 0.6,
+})
+local bg = mk("ImageLabel", main, {
+    Name = "BackgroundPhoto",
+    Position = UDim2.new(0.19, -14, 0, 0),
+    Size = UDim2.new(0.81, 14, 1, 0),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://112005693878234",
+    ScaleType = Enum.ScaleType.Crop,
+    BorderSizePixel = 0,
+    ZIndex = 0,
+    ClipsDescendants = true,
+})
+corner(bg, 18)
+local veil = mk("Frame", main, {
+    Position = UDim2.new(0.19, -14, 0, 0),
+    Size = UDim2.new(0.81, 14, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.25,
+    BorderSizePixel = 0,
+    ZIndex = 0,
+    ClipsDescendants = true,
+})
+corner(veil, 18)
+
+do
+    local function snapMain(center)
+        local cam = Workspace.CurrentCamera
+        if not cam then return end
+        local vp = cam.ViewportSize
+        if type(vp) ~= "userdata" or type(vp.X) ~= "number" then
+            main.Size = UDim2.new(0, 820, 0, 460)
+            return
+        end
+        local w = math.floor(math.min(vp.X * 0.88, 820) + 0.5)
+        local h = math.floor(math.min(vp.Y * 0.84, 460) + 0.5)
+        main.Size = UDim2.new(0, w, 0, h)
+        local pos = main.Position
+        local x = center and math.floor((vp.X - w) / 2 + 0.5)
+            or math.floor(pos.X.Scale * vp.X + pos.X.Offset + 0.5)
+        local y = center and math.floor((vp.Y - h) / 2 + 0.5)
+            or math.floor(pos.Y.Scale * vp.Y + pos.Y.Offset + 0.5)
+        x = math.max(0, math.min(x, math.max(0, vp.X - w)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - h)))
+        main.Position = UDim2.new(0, x, 0, y)
+    end
+    snapMain(true)
+    local cam = Workspace.CurrentCamera
+    if cam then
+        cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            snapMain()
+        end)
+    end
+end
+
+local sidebar = mk("Frame", main, {
+    Size = UDim2.new(0.19, 0, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+})
+corner(sidebar, 18)
+mk("Frame", sidebar, {
+    Position = UDim2.new(1, -14, 0, 0),
+    Size = UDim2.new(0, 14, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+    BorderSizePixel = 0,
+})
+local thumb = mk("ImageLabel", sidebar, {
+    Position = UDim2.new(0, 10, 0, 14),
+    Size = UDim2.new(0, 28, 0, 28),
+    BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+    Image = "rbxassetid://112005693878234",
+    ScaleType = Enum.ScaleType.Crop,
+    BorderSizePixel = 0,
+})
+corner(thumb, 8)
+local nameLbl = label(sidebar, "STAR BABY", 13, true)
+nameLbl.Position = UDim2.new(0, 44, 0, 14)
+nameLbl.Size = UDim2.new(1, -46, 0, 18)
+local subLbl = label(sidebar, "SCRIPTS", 11, true, Color3.fromRGB(190, 190, 190))
+subLbl.Position = UDim2.new(0, 44, 0, 32)
+subLbl.Size = UDim2.new(1, -46, 0, 14)
+local gameLbl = label(sidebar, "Feed Your Head", 11, false, Color3.fromRGB(170, 170, 170))
+gameLbl.Position = UDim2.new(0, 44, 0, 46)
+gameLbl.Size = UDim2.new(1, -50, 0, 14)
+mk("Frame", sidebar, {
+    Position = UDim2.new(0, 10, 0, 64),
+    Size = UDim2.new(1, -20, 0, 1),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.88,
+    BorderSizePixel = 0,
+})
+
+local pages = {}
+local navButtons = {}
+local navNames = { "Inicio", "Comida", "Entrenar", "Mejoras", "Jugador" }
+local nav = mk("ScrollingFrame", sidebar, {
+    Name = "NavScroll",
+    Position = UDim2.new(0, 0, 0, 68),
+    Size = UDim2.new(1, 0, 1, -112),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+    ScrollBarImageTransparency = 0.35,
+    ScrollingDirection = Enum.ScrollingDirection.Y,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ClipsDescendants = true,
+})
+local sectionLbl = label(nav, "MAIN", 10, true, Color3.fromRGB(120, 120, 125))
+sectionLbl.Position = UDim2.new(0, 12, 0, 4)
+sectionLbl.Size = UDim2.new(1, -22, 0, 14)
+local commName = label(sidebar, LocalPlayer.Name, 11, true)
+commName.Position = UDim2.new(0, 12, 1, -36)
+commName.Size = UDim2.new(1, -24, 0, 14)
+local commSub = label(sidebar, "Free", 9, true, Color3.fromRGB(150, 190, 255))
+commSub.Position = UDim2.new(0, 12, 1, -20)
+commSub.Size = UDim2.new(1, -24, 0, 14)
+
+local content = mk("Frame", main, {
+    Position = UDim2.new(0.19, 0, 0, 0),
+    Size = UDim2.new(0.81, 0, 1, 0),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+})
+local title = label(content, "Feed Your Head", 16, true)
+title.Position = UDim2.new(0, 18, 0, 14)
+title.Size = UDim2.new(1, -90, 0, 22)
+local status = label(content, "STAR BABY | Alimenta tu cabeza", 11, false,
+    Color3.fromRGB(200, 200, 200))
+status.Position = UDim2.new(0, 18, 0, 36)
+status.Size = UDim2.new(1, -90, 0, 14)
+statusCallback = function(text) status.Text = text end
+
+local minBtn = mk("TextButton", content, {
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -64, 0, 10),
+    Size = UDim2.new(0, 24, 0, 24),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    Text = "-",
+    TextSize = 14,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+})
+local closeBtn = mk("TextButton", content, {
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -36, 0, 10),
+    Size = UDim2.new(0, 24, 0, 24),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    Text = "X",
+    TextSize = 14,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+})
+local floatBtn = mk("ImageButton", gui, {
+    Position = UDim2.new(0, 10, 0, 60),
+    Size = UDim2.new(0, 56, 0, 56),
+    BackgroundColor3 = Color3.fromRGB(12, 12, 12),
+    Image = "rbxassetid://133893797792932",
+    ScaleType = Enum.ScaleType.Crop,
+    Visible = false,
+    BorderSizePixel = 0,
+})
+corner(floatBtn, 12)
+minBtn.MouseButton1Click:Connect(function()
+    main.Visible = false
+    floatBtn.Visible = true
+end)
+floatBtn.MouseButton1Click:Connect(function()
+    main.Visible = true
+    floatBtn.Visible = false
+end)
+closeBtn.MouseButton1Click:Connect(function()
+    for key in pairs(state) do
+        if type(state[key]) == "boolean" then state[key] = false end
+    end
+    clearEsp()
+    gui:Destroy()
+end)
+
+local dragging, dragStart, frameStart = false, nil, nil
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        local relY = input.Position.Y - main.AbsolutePosition.Y
+        if relY >= 0 and relY <= 52 then
+            dragging = true
+            dragStart = input.Position
+            frameStart = main.Position
+        end
+    end
+end)
+main.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        local cam = Workspace.CurrentCamera
+        local vp = cam and cam.ViewportSize or Vector2.new(9999, 9999)
+        local x = frameStart.X.Scale * vp.X + frameStart.X.Offset + delta.X
+        local y = frameStart.Y.Scale * vp.Y + frameStart.Y.Offset + delta.Y
+        x = math.max(0, math.min(x, math.max(0, vp.X - main.AbsoluteSize.X)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - main.AbsoluteSize.Y)))
+        main.Position = UDim2.new(0, math.floor(x + 0.5), 0, math.floor(y + 0.5))
+    end
+end)
+
+local function makePage(name)
+    local page = mk("ScrollingFrame", content, {
+        Name = name,
+        Position = UDim2.new(0, 18, 0, 80),
+        Size = UDim2.new(1, -36, 1, -124),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 5,
+        ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+        ScrollBarImageTransparency = 0.35,
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        Visible = false,
+        ClipsDescendants = true,
+    })
+    mk("UIListLayout", page, {
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    mk("UIPadding", page, { PaddingBottom = UDim.new(0, 10) })
+    pages[name] = page
+    return page
+end
+
+local function showPage(name)
+    for pageName, page in pairs(pages) do
+        page.Visible = pageName == name
+    end
+    for pageName, btn in pairs(navButtons) do
+        btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+        btn.BackgroundTransparency = pageName == name and 0 or 1
+    end
+    title.Text = name == "Inicio" and "Feed Your Head" or name
+end
+
+for i, name in ipairs(navNames) do
+    local btn = mk("TextButton", nav, {
+        LayoutOrder = i,
+        Position = UDim2.new(0, 6, 0, 22 + (i - 1) * 40),
+        Size = UDim2.new(1, -16, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(38, 38, 42),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        Text = name,
+        TextSize = 14,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+    })
+    corner(btn, 10)
+    navButtons[name] = btn
+    btn.MouseButton1Click:Connect(function() showPage(name) end)
+end
+
+local order = 0
+local function card(page, text, sub)
+    order = order + 1
+    local frame = mk("Frame", page, {
+        LayoutOrder = order,
+        Size = UDim2.new(1, 0, 0, sub and 62 or 44),
+        BackgroundColor3 = Color3.fromRGB(18, 18, 20),
+        BackgroundTransparency = 0.25,
+        BorderSizePixel = 0,
+    })
+    corner(frame, 12)
+    local t = label(frame, text, 14, true)
+    t.Position = UDim2.new(0, 14, 0, 8)
+    t.Size = UDim2.new(1, -28, 0, 20)
+    if sub then
+        local s = label(frame, sub, 11, false, Color3.fromRGB(190, 190, 190))
+        s.Position = UDim2.new(0, 14, 0, 30)
+        s.Size = UDim2.new(1, -28, 0, 26)
+        s.TextWrapped = true
+    end
+    return frame
+end
+
+local function toggle(page, text, sub, key, onChange)
+    local frame = card(page, text, sub)
+    local btn = mk("TextButton", frame, {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.new(0, 64, 0, 30),
+        BackgroundColor3 = Color3.fromRGB(38, 38, 42),
+        Font = Enum.Font.GothamBold,
+        Text = state[key] and "ON" or "OFF",
+        TextSize = 13,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+    })
+    corner(btn, 10)
+    btn.MouseButton1Click:Connect(function()
+        state[key] = not state[key]
+        btn.Text = state[key] and "ON" or "OFF"
+        if onChange then onChange(state[key]) end
+    end)
+    return btn
+end
+
+local function button(page, text, sub, fn)
+    local frame = card(page, text, sub)
+    local btn = mk("TextButton", frame, {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.new(0, 86, 0, 30),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        Font = Enum.Font.GothamBold,
+        Text = "IR",
+        TextSize = 13,
+        TextColor3 = Color3.fromRGB(0, 0, 0),
+        BorderSizePixel = 0,
+    })
+    corner(btn, 10)
+    btn.MouseButton1Click:Connect(fn)
+    return btn
+end
+
+local inicio = makePage("Inicio")
+local statsCard = card(inicio, "Tus stats", "Cash ? | Speed ?")
+task.spawn(function()
+    while gui.Parent do
+        task.wait(2)
+        local labels = statsCard:GetChildren()
+        for _, child in ipairs(labels) do
+            if child:IsA("TextLabel") and child.TextSize == 11 then
+                child.Text = "Cash " .. statValue({ "cash", "dinero", "money" })
+                    .. " | Speed " .. statValue({ "speed", "velocidad" })
+                    .. " | Comida en mapa " .. tostring(#findFood())
+            end
+        end
+    end
+end)
+card(inicio, "Alimenta tu cabeza",
+    "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
+toggle(inicio, "Auto comida", "Va solo a la comida mas cercana y la atrapa.", "autoFood")
+toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
+
+local comida = makePage("Comida")
+toggle(comida, "Auto comida", "Atrapa comida solo, una tras otra.", "autoFood")
+toggle(comida, "Marcar comida (ESP)", "Marca la comida que hay en el mapa.", "foodEsp",
+    function(on) if on then refreshEsp() else clearEsp() end end)
+button(comida, "Ir a la comida mas cercana", "Una sola vez.", function()
+    local char, hum, root = characterParts()
+    if not root then return end
+    local best = nearest(findFood(), root)
+    if best then
+        root.CFrame = best.cf * CFrame.new(0, 2, 0)
+        touchObject(best.obj, root)
+        setStatus("Comida: " .. best.obj.Name)
+    else
+        setStatus("No se ve comida en el mapa")
+    end
+end)
+
+local entrenar = makePage("Entrenar")
+toggle(entrenar, "Auto entrenar",
+    "Se para en la caminadora y camina solo. Apaga Auto comida primero.", "autoTrain")
+button(entrenar, "Ir a la caminadora", "La mas cercana.", function()
+    local char, hum, root = characterParts()
+    if not root then return end
+    local best = nearest(findTreadmills(), root)
+    if best then
+        root.CFrame = best.cf * CFrame.new(0, 4, 0)
+        setStatus("Caminadora: " .. best.obj.Name)
+    else
+        setStatus("No se ve caminadora en el mapa")
+    end
+end)
+
+local mejoras = makePage("Mejoras")
+toggle(mejoras, "Auto reclamar", "Reclama Cash/recompensas cercanas solo.", "autoClaim")
+toggle(mejoras, "Auto mejorar (gasta Cash)",
+    "Pulsa los botones Upgrade/Mejorar de la GUI del juego.", "autoUpgrade")
+button(mejoras, "Reclamar ahora", "Lo que haya cerca.", function()
+    setStatus("Reclamados: " .. tostring(claimPrompts()))
+end)
+
+local jugador = makePage("Jugador")
+toggle(jugador, "Velocidad", "32. El juego puede regresarla.", "speedOn")
+toggle(jugador, "Salto", "75.", "jumpOn")
+toggle(jugador, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
+
+showPage("Inicio")
+print("STAR BABY | Feed Your Head cargado (SIN KEY, sin probar).")

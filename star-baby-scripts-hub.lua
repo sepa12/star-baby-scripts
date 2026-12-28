@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 93
+local HUB_VERSION = 94
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Dragon Ball Rage", desc = "#1 NUEVO | afyzone | Auto Farm de stats, Auto Zenkai Boost, Auto Transform, Anti-AFK y mas (sin menu, arranca solo)", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/afyzone/lua/refs/heads/main/Dragon%20Ball%20Rage/AutoFarm.lua"}, -- PlaceId 71315343, sub-lugares Yardrat 1357512648, Time Chamber 1362482151, Beerus Planet 3336119605, Gravity Chamber 3371469539, HFIL 15669378828, Admin Event 102432987635197/116421598222230, Plushenza 105326626626130, universe 98929893; pedido id61 no192411 2026-12-26 ([INVIERNO] Furia de las Esferas del Dragon); afyzone dedicado SIN KEY, codigo legible sin key system ni webhook, verificado en ScriptBlox (etocats, afyW), actualizado 2026-08-11, raw HTTP 200 12,302 B (host ya permitido); sin menu: arranca solo con Auto Farm/Auto Zenkai/Auto Transform/Anti-AFK, Dragon Ball Finder apagado por defecto; sin probar en juego por Brandon; 10x Hub SIN KEY descartado por viejo (2021)
-    {name = "Charge Your Phone With Potatoes", desc = "#2 NUEVO | COMBO_WICK | Auto Perfect Squeeze, Auto Sell Power, Auto Buy Upgrades y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 106690540783420, sub-lugar Main Game 136049748095325, universe 10774737741; pedido id58 Tu_bot485 2026-12-25 ([Navidad] Carga tu telefono con patatas); COMBO_WICK dedicado CON KEY (key gratis 8h/premium, keys.combowick.com, actualizado 2026-11-20), sin SIN KEY dedicado verificado (solo universal Infinite Yield en guias, no usado); loader raw GitHub HTTP 200 25,906 B ofuscado multi-juego (host ya permitido), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
-    {name = "Real Plane Damage", desc = "#3 NUEVO | COMBO_WICK | Instant Cash, No Crash, Auto Smash, Auto Buy Planes y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 91523653293303, universe 10778312932; pedido id57 no192411 2026-12-25 (Dano real del avion [fisica de colision]); COMBO_WICK dedicado CON KEY (key gratis 8h/premium, keys.combowick.com, actualizado 2026-12-16), sin SIN KEY dedicado verificado (chesa/anthonyami/Yuri tambien CON KEY; rscripts 2026-12-25 sin autor/key verificable); loader raw GitHub HTTP 200 25,906 B ofuscado multi-juego (host ya permitido), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
+    {name = "Feed Your Head", desc = "#1 NUEVO | STAR BABY | Auto comida, Auto entrenar, Auto reclamar, ESP comida y Anti-AFK", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/feed-your-head-star-baby.lua"}, -- PlaceId 115613318691380, universe 10781810773, xFrozen Admins; pedido id63 Tu_bot485 2026-12-28 (Alimenta tu cabeza), sin script dedicado publico SIN/CON KEY, Brandon ordeno crear uno propio con su plantilla; mecanicas oficiales entrenar velocidad/atrapar comida/cabeza gana Cash offline, sin remotes inventados: auto comida y caminadora por objetos reales del mapa, auto reclamar prompts, mejoras por botones reales GUI; SIN KEY, sin probar en juego por Brandon
+    {name = "Dragon Ball Rage", desc = "#2 NUEVO | afyzone | Auto Farm de stats, Auto Zenkai Boost, Auto Transform, Anti-AFK y mas (sin menu, arranca solo)", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/afyzone/lua/refs/heads/main/Dragon%20Ball%20Rage/AutoFarm.lua"}, -- PlaceId 71315343, sub-lugares Yardrat 1357512648, Time Chamber 1362482151, Beerus Planet 3336119605, Gravity Chamber 3371469539, HFIL 15669378828, Admin Event 102432987635197/116421598222230, Plushenza 105326626626130, universe 98929893; pedido id61 no192411 2026-12-26 ([INVIERNO] Furia de las Esferas del Dragon); afyzone dedicado SIN KEY, codigo legible sin key system ni webhook, verificado en ScriptBlox (etocats, afyW), actualizado 2026-08-11, raw HTTP 200 12,302 B (host ya permitido); sin menu: arranca solo con Auto Farm/Auto Zenkai/Auto Transform/Anti-AFK, Dragon Ball Finder apagado por defecto; sin probar en juego por Brandon; 10x Hub SIN KEY descartado por viejo (2021)
+    {name = "Charge Your Phone With Potatoes", desc = "#3 NUEVO | COMBO_WICK | Auto Perfect Squeeze, Auto Sell Power, Auto Buy Upgrades y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 106690540783420, sub-lugar Main Game 136049748095325, universe 10774737741; pedido id58 Tu_bot485 2026-12-25 ([Navidad] Carga tu telefono con patatas); COMBO_WICK dedicado CON KEY (key gratis 8h/premium, keys.combowick.com, actualizado 2026-11-20), sin SIN KEY dedicado verificado (solo universal Infinite Yield en guias, no usado); loader raw GitHub HTTP 200 25,906 B ofuscado multi-juego (host ya permitido), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
+    {name = "Real Plane Damage", desc = "COMBO_WICK | Instant Cash, No Crash, Auto Smash, Auto Buy Planes y mas", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 91523653293303, universe 10778312932; pedido id57 no192411 2026-12-25 (Dano real del avion [fisica de colision]); COMBO_WICK dedicado CON KEY (key gratis 8h/premium, keys.combowick.com, actualizado 2026-12-16), sin SIN KEY dedicado verificado (chesa/anthonyami/Yuri tambien CON KEY; rscripts 2026-12-25 sin autor/key verificable); loader raw GitHub HTTP 200 25,906 B ofuscado multi-juego (host ya permitido), sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
     {name = "BloxNG", desc = "Robscript Team | Auto Farm de choques, reparacion automatica, Speed Boost y mas (menu en ingles)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BloxNG"}, -- PlaceId 83784149502814, sub-lugares Crash Grid 77019638238008, Cliff 86231769908437, Race Circuit 89382767232752, Desert Valley 90557900160929, City Map 92257771499690, Jump Map 97581945586425, Canyon 103800687246333, universe 10770604649; pedidos id55 e id56 no192411 2026-12-25 (BloxNG [Fisica de colision]); Robscript Team dedicado SIN KEY, codigo legible sin key system, Auto Farm de choques con reparacion y reingreso al carro, Car Mods velocidad/manejo, menu en ingles, UI Airflow raw GitHub (host ya permitido); probado por autor en PC/movil 2026-11-20/25, sin probar en juego por Brandon; uso: spawnear carro, sentarse de conductor y prender Auto Farm (The Pit o Capture Spot); alternativas ReefHub SIN KEY actualizado 2026-12-22 y London pastebin ofuscado quedaron de respaldo si Robscript no abre
     {name = "Survive Your Ideas", desc = "Robscript Team | Palabra en vivo, catalogo de palabras, torres seguras y mas (menu en ingles, ejecutar en partida)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/SurviveYourIdeas"}, -- PlaceId lobby 77900175935766, arena/sub-lugar 109001332046330, universe 10769671316; pedidos id53 (🎄 Sobrevive a tus ideas) e id54 (Juego (sublugar)) no192411 2026-12-25; Robscript Team dedicado SIN KEY, codigo legible sin key system, UI Airflow raw GitHub (host ya permitido), vista previa de la palabra mientras escriben, catalogo, alertas y marcadores de torres/bunkers; probado por autor en PC 2026-11-06, menu en ingles y toggle de teclado, sin probar en juego/movil por Brandon; alternativas ReefHub/XVC SIN KEY listadas pero payload ofuscado quedaron de respaldo si Robscript no abre en movil
     {name = "Free Fire Zone (MAX)", desc = "Brazilian Exploits | Aimbot, ESP, Hitbox, Fly y mas (menu en portugues)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/BrazilianExploits-lol/FF-MAX/refs/heads/main/FFMAX.lua"}, -- PlaceId 128305027942532, sub-lugares 75450087092333 (Isla Social) y 90382297581647 (DE CLASIFICATORIA), universe 10778274769; pedido id52 no192411 2026-12-25 (Zona de fuego libre (MAXIMA)); los dedicados listados (CM HUB/Nevalium/MeGirlMaker CON KEY, Kimkung silent aim SIN KEY sin menu) apuntan al place viejo 99610146753435 ya borrado o son hubs sin verificar; Brazilian Exploits FFMAX es codigo legible SIN KEY con menu WindUI (Aimbot/Auto Shoot/ESP caja-linea-esqueleto/Hitbox/Fullbright/velocidad/salto/Fly/Noclip, menu en portugues, funciones genericas de shooter sin remotes del juego, no venderlo como dedicado de remotes); raw HTTP 200 17,621 B sin key system y WindUI HTTP 200; sin probar en juego por Brandon; si reportan que no abre o no jala, cambiar por un dedicado CON KEY verificado del place actual
@@ -209,6 +210,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [115613318691380] = "Feed Your Head",
     [71315343] = "Dragon Ball Rage",
     [1357512648] = "Dragon Ball Rage", -- sub-lugar Yardrat
     [1362482151] = "Dragon Ball Rage", -- sub-lugar Time Chamber
@@ -753,6 +755,9 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["feed your head"] = "Feed Your Head",
+    ["alimenta tu cabeza"] = "Feed Your Head",
+    ["alimenta cabeza"] = "Feed Your Head",
     ["dragon ball rage"] = "Dragon Ball Rage",
     ["winter dragon ball rage"] = "Dragon Ball Rage",
     ["furia de las esferas del dragon"] = "Dragon Ball Rage",
@@ -1565,6 +1570,7 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["Feed Your Head"] = {es = "Alimenta tu cabeza", pt = "Alimente sua cabeca"},
     ["Dragon Ball Rage"] = {es = "Furia de las Esferas del Dragon", pt = "Furia das Esferas do Dragao"},
     ["BloxNG"] = {es = "BloxNG [Fisica de colision]", pt = "BloxNG [Fisica de colisao]"},
     ["Survive Your Ideas"] = {es = "Sobrevive a tus ideas", pt = "Sobreviva as suas ideias"},
@@ -4714,6 +4720,7 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["Feed Your Head"] = 10781810773,
     ["Dragon Ball Rage"] = 98929893,
     ["Charge Your Phone With Potatoes"] = 10774737741,
     ["Real Plane Damage"] = 10778312932,
@@ -5826,4 +5833,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v93 cargado.")
+print("STAR BABY SCRIPTS Hub v94 cargado.")
