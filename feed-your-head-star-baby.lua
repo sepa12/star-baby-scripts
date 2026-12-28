@@ -30,6 +30,9 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local VirtualUser = game:GetService("VirtualUser")
+local Stats = game:GetService("Stats")
+local StarterGui = game:GetService("StarterGui")
+local HttpService = game:GetService("HttpService")
 local UserInputService = game:GetService("UserInputService")
 
 local LocalPlayer = Players.LocalPlayer
@@ -46,6 +49,8 @@ local state = {
     jumpOn = false,
     speed = 32,
     jump = 75,
+    uiScale = 1,
+    notify = true,
 }
 
 local statusCallback = nil
@@ -694,19 +699,172 @@ local function clickGuiButtons(words)
 end
 
 local function statValue(names)
-    local stats = LocalPlayer:FindFirstChild("leaderstats")
-    if stats then
-        for _, child in ipairs(stats:GetChildren()) do
-            local n = string.lower(child.Name)
-            for _, w in ipairs(names) do
-                if string.find(n, w, 1, true) then
-                    return tostring(child.Value)
+    return fmtStat(findRealStat(names[1]))
+end
+
+
+-- ---------- stats reales / trackers (sin inventar) ----------
+local sessionStart = os.clock()
+local sessionBase = {}
+local fpsValue = 0
+local frames, fpsClock = 0, os.clock()
+RunService.RenderStepped:Connect(function()
+    frames = frames + 1
+    local now = os.clock()
+    if now - fpsClock >= 1 then
+        fpsValue = math.floor(frames / (now - fpsClock) + 0.5)
+        frames, fpsClock = 0, now
+    end
+end)
+local function notify(text)
+    setStatus(text)
+    if state.notify then
+        pcall(function()
+            StarterGui:SetCore("SendNotification", {
+                Title = "乂 DELTA X", Text = text, Duration = 3,
+            })
+        end)
+    end
+end
+local STAT_DEFS = {
+    cash = { "cash", "dinero", "money", "coins", "monedas" },
+    speed = { "speed", "velocidad", "walkspeed" },
+    food = { "food", "comida", "foodcollected", "collected" },
+    head = { "headgrowth", "head growth", "crecimientocabeza", "headsize", "head size", "cabeza" },
+    slots = { "headslots", "head slots", "espacioscabeza", "slots" },
+    income = { "income", "ganancias", "cashperminute", "perminute", "porminuto" },
+    luck = { "luck", "suerte" },
+}
+local function normText(t)
+    return string.gsub(string.lower(tostring(t or "")), "[%s_%-]", "")
+end
+local function valueFromObject(obj, words)
+    local n = normText(obj.Name)
+    for _, w in ipairs(words) do
+        if string.find(n, normText(w), 1, true) then
+            if obj:IsA("ValueBase") then return obj.Value end
+            local ok, v = pcall(function() return obj.Value end)
+            if ok and v ~= nil then return v end
+        end
+    end
+    return nil
+end
+local function findRealStat(key)
+    local words = STAT_DEFS[key]
+    if not words then return nil end
+    -- leaderstats y carpetas de datos del jugador
+    for _, rootObj in ipairs({ LocalPlayer:FindFirstChild("leaderstats"),
+        LocalPlayer:FindFirstChild("Data"), LocalPlayer:FindFirstChild("Stats"),
+        LocalPlayer:FindFirstChild("PlayerData") }) do
+        if rootObj then
+            for _, child in ipairs(rootObj:GetDescendants()) do
+                local v = valueFromObject(child, words)
+                if v ~= nil then return v end
+            end
+        end
+    end
+    -- atributos del jugador
+    local ok, attrs = pcall(function() return LocalPlayer:GetAttributes() end)
+    if ok and type(attrs) == "table" then
+        for k, v in pairs(attrs) do
+            local nk = normText(k)
+            for _, w in ipairs(words) do
+                if string.find(nk, normText(w), 1, true) then return v end
+            end
+        end
+    end
+    -- GUI del juego: etiqueta que nombra el stat con numero
+    for _, obj in ipairs(playerGui:GetDescendants()) do
+        if (obj:IsA("TextLabel") or obj:IsA("TextButton"))
+            and not obj:IsDescendantOf(playerGui:FindFirstChild("StarBabyFeedYourHead") or playerGui) then
+            local text = tostring(obj.Text or "")
+            local nt = normText(text)
+            for _, w in ipairs(words) do
+                if string.find(nt, normText(w), 1, true) then
+                    local num = parseNumber(string.match(text, "[:=]%s*(.+)$") or text)
+                    if num then return num end
                 end
             end
         end
     end
-    return "?"
+    if key == "speed" then
+        local _, hum = characterParts()
+        if hum then return hum.WalkSpeed end
+    end
+    return nil
 end
+local function fmtStat(v)
+    if v == nil then return "--" end
+    if type(v) == "number" then
+        local a = math.abs(v)
+        if a >= 1e12 then return string.format("%.2fT", v / 1e12) end
+        if a >= 1e9 then return string.format("%.2fB", v / 1e9) end
+        if a >= 1e6 then return string.format("%.2fM", v / 1e6) end
+        if a >= 1e3 then return string.format("%.1fK", v / 1e3) end
+        return tostring(math.floor(v * 100 + 0.5) / 100)
+    end
+    return tostring(v)
+end
+local function realStats()
+    local out = {}
+    for key in pairs(STAT_DEFS) do out[key] = findRealStat(key) end
+    local mins = math.max((os.clock() - sessionStart) / 60, 0.01)
+    if type(out.cash) == "number" then
+        if sessionBase.cash == nil then sessionBase.cash = out.cash end
+        if out.income == nil then
+            out.income = math.max(out.cash - sessionBase.cash, 0) / mins
+        end
+    end
+    for _, key in ipairs({ "food", "head", "speed" }) do
+        if type(out[key]) == "number" and sessionBase[key] == nil then
+            sessionBase[key] = out[key]
+        end
+    end
+    out.sessionMins = mins
+    return out
+end
+local function deltaText(stats, key)
+    if type(stats[key]) ~= "number" or type(sessionBase[key]) ~= "number" then
+        return "--"
+    end
+    return "+" .. fmtStat(stats[key] - sessionBase[key])
+end
+local function pingMs()
+    local ok, ping = pcall(function() return LocalPlayer:GetNetworkPing() end)
+    if ok and type(ping) == "number" then return math.floor(ping * 1000 + 0.5) end
+    local ok2, item = pcall(function()
+        return Stats.Network.ServerStatsItem["Data Ping"]
+    end)
+    if ok2 and item then
+        local ok3, v = pcall(function() return item:GetValue() end)
+        if ok3 and type(v) == "number" then return math.floor(v + 0.5) end
+    end
+    return nil
+end
+-- Config guardada (writefile del executor si existe)
+local CONFIG_FILE = "delta-x-feed-your-head.json"
+local function saveConfig(extra)
+    if not writefile then return false end
+    local data = {}
+    for k, v in pairs(state) do data[k] = v end
+    if extra then for k, v in pairs(extra) do data[k] = v end end
+    local ok = pcall(function()
+        writefile(CONFIG_FILE, HttpService:JSONEncode(data))
+    end)
+    return ok
+end
+local function loadConfig()
+    if not (readfile and isfile and isfile(CONFIG_FILE)) then return nil end
+    local ok, data = pcall(function()
+        return HttpService:JSONDecode(readfile(CONFIG_FILE))
+    end)
+    if not ok or type(data) ~= "table" then return nil end
+    for k, v in pairs(data) do
+        if state[k] ~= nil and type(v) == type(state[k]) then state[k] = v end
+    end
+    return data
+end
+local loadedConfig = loadConfig()
 
 -- ---------- ESP comida ----------
 local espFolder = nil
@@ -879,7 +1037,7 @@ local main = mk("Frame", gui, {
 })
 corner(main, 18)
 mk("UIStroke", main, {
-    Color = Color3.fromRGB(255, 255, 255),
+    Color = Color3.fromRGB(139, 92, 246),
     Thickness = 1,
     Transparency = 0.6,
 })
@@ -958,13 +1116,13 @@ local thumb = mk("ImageLabel", sidebar, {
     BorderSizePixel = 0,
 })
 corner(thumb, 8)
-local nameLbl = label(sidebar, "STAR BABY", 13, true)
+local nameLbl = label(sidebar, "乂 DELTA X", 13, true, Color3.fromRGB(167, 139, 250))
 nameLbl.Position = UDim2.new(0, 44, 0, 14)
 nameLbl.Size = UDim2.new(1, -46, 0, 18)
-local subLbl = label(sidebar, "SCRIPTS", 11, true, Color3.fromRGB(190, 190, 190))
+local subLbl = label(sidebar, "FEED YOUR HEAD", 10, true, Color3.fromRGB(196, 181, 253))
 subLbl.Position = UDim2.new(0, 44, 0, 32)
 subLbl.Size = UDim2.new(1, -46, 0, 14)
-local gameLbl = label(sidebar, "Feed Your Head", 11, false, Color3.fromRGB(170, 170, 170))
+local gameLbl = label(sidebar, "STAR BABY", 11, false, Color3.fromRGB(170, 170, 170))
 gameLbl.Position = UDim2.new(0, 44, 0, 46)
 gameLbl.Size = UDim2.new(1, -50, 0, 14)
 mk("Frame", sidebar, {
@@ -977,7 +1135,7 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
-local navNames = { "Inicio", "Comida", "Entrenar", "Mejoras", "Jugador" }
+local navNames = { "Inicio", "Stats", "Trackers", "Comida", "Entrenar", "Mejoras", "Jugador", "Sistema" }
 local nav = mk("ScrollingFrame", sidebar, {
     Name = "NavScroll",
     Position = UDim2.new(0, 0, 0, 68),
@@ -1009,10 +1167,10 @@ local content = mk("Frame", main, {
     BorderSizePixel = 0,
     ClipsDescendants = true,
 })
-local title = label(content, "Feed Your Head", 16, true)
+local title = label(content, "乂 DELTA X", 16, true, Color3.fromRGB(167, 139, 250))
 title.Position = UDim2.new(0, 18, 0, 14)
 title.Size = UDim2.new(1, -90, 0, 22)
-local status = label(content, "STAR BABY | Alimenta tu cabeza", 11, false,
+local status = label(content, "FEED YOUR HEAD", 11, false,
     Color3.fromRGB(200, 200, 200))
 status.Position = UDim2.new(0, 18, 0, 36)
 status.Size = UDim2.new(1, -90, 0, 14)
@@ -1127,10 +1285,10 @@ local function showPage(name)
         page.Visible = pageName == name
     end
     for pageName, btn in pairs(navButtons) do
-        btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+        btn.BackgroundColor3 = Color3.fromRGB(76, 29, 149)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
-    title.Text = name == "Inicio" and "Feed Your Head" or name
+    title.Text = name == "Inicio" and "乂 DELTA X" or name
 end
 
 for i, name in ipairs(navNames) do
@@ -1180,7 +1338,7 @@ local function toggle(page, text, sub, key, onChange)
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -14, 0.5, 0),
         Size = UDim2.new(0, 64, 0, 30),
-        BackgroundColor3 = Color3.fromRGB(38, 38, 42),
+        BackgroundColor3 = Color3.fromRGB(109, 40, 217),
         Font = Enum.Font.GothamBold,
         Text = state[key] and "ON" or "OFF",
         TextSize = 13,
@@ -1191,6 +1349,7 @@ local function toggle(page, text, sub, key, onChange)
     btn.MouseButton1Click:Connect(function()
         state[key] = not state[key]
         btn.Text = state[key] and "ON" or "OFF"
+        saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
         if onChange then onChange(state[key]) end
     end)
     return btn
@@ -1202,11 +1361,11 @@ local function button(page, text, sub, fn)
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -14, 0.5, 0),
         Size = UDim2.new(0, 86, 0, 30),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundColor3 = Color3.fromRGB(139, 92, 246),
         Font = Enum.Font.GothamBold,
         Text = "IR",
         TextSize = 13,
-        TextColor3 = Color3.fromRGB(0, 0, 0),
+        TextColor3 = Color3.fromRGB(255, 255, 255),
         BorderSizePixel = 0,
     })
     corner(btn, 10)
@@ -1215,16 +1374,17 @@ local function button(page, text, sub, fn)
 end
 
 local inicio = makePage("Inicio")
-local statsCard = card(inicio, "Tus stats", "Cash ? | Speed ?")
+local statsCard = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
 task.spawn(function()
     while gui.Parent do
         task.wait(2)
         local labels = statsCard:GetChildren()
         for _, child in ipairs(labels) do
             if child:IsA("TextLabel") and child.TextSize == 11 then
-                child.Text = "Cash " .. statValue({ "cash", "dinero", "money" })
-                    .. " | Speed " .. statValue({ "speed", "velocidad" })
-                    .. " | Comida " .. tostring(#findFood()) .. " (" .. lastFoodDebug .. ")"
+                local st = realStats()
+                child.Text = "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
+                    .. " | Food " .. fmtStat(st.food) .. " | Head " .. fmtStat(st.head)
+                    .. " | Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income)
             end
         end
     end
@@ -1233,6 +1393,34 @@ card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
 toggle(inicio, "Auto comida", "Va por el objeto de mayor kg (Pick Up), lo agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
+
+
+local statsPage = makePage("Stats")
+local playerStatsCard = card(statsPage, "PLAYER STATS", "Cash -- | Speed -- | Food -- | Head Growth -- | Head Slots -- | Income --")
+local trackersPage = makePage("Trackers")
+local trackerCard = card(trackersPage, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
+task.spawn(function()
+    while gui.Parent do
+        task.wait(1)
+        local st = realStats()
+        for _, child in ipairs(playerStatsCard:GetChildren()) do
+            if child:IsA("TextLabel") and child.TextSize == 11 then
+                child.Text = "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
+                    .. " | Food " .. fmtStat(st.food) .. " | Head Growth " .. fmtStat(st.head)
+                    .. " | Head Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income)
+            end
+        end
+        for _, child in ipairs(trackerCard:GetChildren()) do
+            if child:IsA("TextLabel") and child.TextSize == 11 then
+                child.Text = "Food " .. deltaText(st, "food") .. " | Cash " .. deltaText(st, "cash")
+                    .. " | Head " .. deltaText(st, "head") .. " | Training " .. deltaText(st, "speed")
+                    .. " | Income/min " .. fmtStat(st.income)
+                    .. " | Session " .. string.format("%.1f min", st.sessionMins)
+                    .. " | Luck " .. fmtStat(st.luck)
+            end
+        end
+    end
+end)
 
 local comida = makePage("Comida")
 toggle(comida, "Auto comida", "Elige el de mayor kg, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
@@ -1289,5 +1477,54 @@ toggle(jugador, "Velocidad", "32. El juego puede regresarla.", "speedOn")
 toggle(jugador, "Salto", "75.", "jumpOn")
 toggle(jugador, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 
+
+local sistema = makePage("Sistema")
+local sysCard = card(sistema, "FPS / Ping / Server", "FPS -- | Ping -- | Server --")
+task.spawn(function()
+    while gui.Parent do
+        task.wait(1)
+        for _, child in ipairs(sysCard:GetChildren()) do
+            if child:IsA("TextLabel") and child.TextSize == 11 then
+                child.Text = "FPS " .. tostring(fpsValue)
+                    .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
+                    .. " | Players " .. tostring(#Players:GetPlayers())
+                    .. " | PlaceId " .. tostring(game.PlaceId)
+                    .. " | JobId " .. tostring(game.JobId ~= "" and game.JobId or "--")
+            end
+        end
+    end
+end)
+toggle(sistema, "Notificaciones", "Avisos de DELTA X.", "notify")
+button(sistema, "Guardar configuracion", "Toggles, posicion y tamano.", function()
+    local ok = saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+    notify(ok and "Configuracion guardada" or "Este executor no permite guardar archivos")
+end)
+button(sistema, "Tamano +", "Menu mas grande (movil).", function()
+    state.uiScale = math.min(state.uiScale + 0.1, 1.3)
+    main.Size = UDim2.new(0, math.floor(main.AbsoluteSize.X * 1.1), 0, math.floor(main.AbsoluteSize.Y * 1.1))
+    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+end)
+button(sistema, "Tamano -", "Menu mas chico (movil).", function()
+    state.uiScale = math.max(state.uiScale - 0.1, 0.7)
+    main.Size = UDim2.new(0, math.floor(main.AbsoluteSize.X * 0.9), 0, math.floor(main.AbsoluteSize.Y * 0.9))
+    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+end)
+button(sistema, "Centrar menu", "Posicion al centro.", function()
+    local cam = Workspace.CurrentCamera
+    if cam then
+        local vp = cam.ViewportSize
+        main.Position = UDim2.new(0, math.floor((vp.X - main.AbsoluteSize.X) / 2),
+            0, math.floor((vp.Y - main.AbsoluteSize.Y) / 2))
+    end
+    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+end)
+if loadedConfig and type(loadedConfig.uiX) == "number" and type(loadedConfig.uiY) == "number" then
+    main.Position = UDim2.new(0, loadedConfig.uiX, 0, loadedConfig.uiY)
+end
+if state.uiScale ~= 1 then
+    main.Size = UDim2.new(0, math.floor(main.AbsoluteSize.X * state.uiScale),
+        0, math.floor(main.AbsoluteSize.Y * state.uiScale))
+end
+
 showPage("Inicio")
-print("STAR BABY | Feed Your Head cargado (SIN KEY, sin probar).")
+print("乂 DELTA X | FEED YOUR HEAD cargado (SIN KEY, sin probar).")
