@@ -72,7 +72,6 @@ local state = {
     jump = 75,
     uiScale = 1,
     notify = true,
-    foodZone = "Todas",
 }
 
 local statusCallback = nil
@@ -178,18 +177,18 @@ local VALUE_WORDS = {
     "nivel", "tier",
 }
 
+-- Sufijos del juego: K/M/B/T y los grandes Qa/Qi/Sx/Sp
+-- (etapas Galaxy 10Qa, Spirit Blossom 585.9Qa, Balrog 14.8Sx).
+local SUFFIX_MULT = { k = 1e3, m = 1e6, b = 1e9, t = 1e12,
+    qa = 1e15, qi = 1e18, sx = 1e21, sp = 1e24 }
 local function parseNumber(text)
     if type(text) == "number" then return text end
     if type(text) ~= "string" then return nil end
     local clean = string.gsub(string.lower(text), ",", "")
-    local num, suffix = string.match(clean, "([%d%.]+)%s*([kmbt]?)")
+    local num, suffix = string.match(clean, "([%d%.]+)%s*([a-z]*)")
     num = tonumber(num)
     if not num then return nil end
-    if suffix == "k" then num = num * 1000
-    elseif suffix == "m" then num = num * 1000000
-    elseif suffix == "b" then num = num * 1000000000
-    elseif suffix == "t" then num = num * 1000000000000 end
-    return num
+    return num * (SUFFIX_MULT[suffix] or 1)
 end
 
 -- Peso visible tipo "92.4B kg", "297.5B kg", "1,250 kg", "5K kg".
@@ -197,13 +196,10 @@ local function parseKg(text)
     if type(text) ~= "string" then return nil end
     local clean = string.gsub(string.lower(text), ",", "")
     local best = nil
-    for num, suffix in string.gmatch(clean, "([%d%.]+)%s*([kmbt]?)%s*kg") do
+    for num, suffix in string.gmatch(clean, "([%d%.]+)%s*([a-z]*)%s*kg") do
         local value = tonumber(num)
         if value then
-            if suffix == "k" then value = value * 1000
-            elseif suffix == "m" then value = value * 1000000
-            elseif suffix == "b" then value = value * 1000000000
-            elseif suffix == "t" then value = value * 1000000000000 end
+            value = value * (SUFFIX_MULT[suffix] or 1)
             if not best or value > best then best = value end
         end
     end
@@ -212,7 +208,8 @@ end
 
 local function formatKg(kg)
     if not kg or kg <= 0 then return "" end
-    local units = { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } }
+    local units = { { 1e21, "Sx" }, { 1e18, "Qi" }, { 1e15, "Qa" },
+        { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } }
     for _, u in ipairs(units) do
         if kg >= u[1] then
             return string.format("%.1f%s kg", kg / u[1], u[2])
@@ -306,7 +303,7 @@ local function guiHud()
                         and d.Visible and not inOwnGui(d) then
                         local t = string.gsub(tostring(d.Text or ""), "^%s+", "")
                         t = string.gsub(t, "%s+$", "")
-                        if string.match(t, "^[%d%,%.]+[kmbtKMBT]?$") then
+                        if string.match(t, "^[%d%,%.]+%a?%a?$") then
                             local n = parseNumber(t)
                             if n and n > 0 and (not speed or n > speed) then
                                 speed = n
@@ -813,18 +810,58 @@ local function recommendedSpeedFor(item)
 end
 -- Velocidad real del jugador: HUD (169) antes que WalkSpeed;
 -- nunca la recomendada de zona ni la de tienda.
+local realSpeedStat = nil
 local function playerSpeed()
     local _, _, hudSpeed = guiHud()
     if hudSpeed and hudSpeed > 0 then return hudSpeed end
+    if realSpeedStat then
+        local v = realSpeedStat()
+        if v and v > 0 then return v end
+    end
     local _, hum = characterParts()
     return hum and hum.WalkSpeed or 16
 end
 
 -- Zonas reales del juego, en orden del mapa (video de
--- Brandon). El selector usa SOLO estos nombres; nunca el
--- folder tecnico "ZoneObjects" que salia antes.
+-- Brandon). Solo estos nombres; nunca el folder tecnico
+-- "ZoneObjects" que salia antes.
 local ZONE_NAMES = { "Forest", "Desert", "Winter", "Jurassic",
     "Ocean", "Volcano", "Galaxy", "Spirit Blossom", "Balrog Cave" }
+-- Speed recomendada de cada etapa (letreros del juego):
+-- Forest 8, Desert 5K, Winter 1M, Jurassic 100M, Ocean
+-- 750B, Volcano 100T, Galaxy 10Qa, Spirit Blossom 585.9Qa,
+-- Balrog Cave 14.8Sx.
+local ZONE_MIN_SPEED = { 8, 5e3, 1e6, 100e6, 750e9, 100e12,
+    10e15, 585.9e15, 14.8e21 }
+-- Etapa automatica: la mas alta que alcance tu Speed real.
+local function zoneForSpeed(speed)
+    local chosen = ZONE_NAMES[1]
+    if type(speed) == "number" then
+        for i, minSpeed in ipairs(ZONE_MIN_SPEED) do
+            if speed >= minSpeed then chosen = ZONE_NAMES[i] end
+        end
+    end
+    return chosen
+end
+local autoZoneCache = nil
+local function currentAutoZone()
+    if autoZoneCache and os.clock() - autoZoneCache.at < 1 then
+        return autoZoneCache.zone, autoZoneCache.speed
+    end
+    local speed = playerSpeed()
+    local zone = zoneForSpeed(speed)
+    autoZoneCache = { at = os.clock(), zone = zone, speed = speed }
+    return zone, speed
+end
+-- Todos los nombres juntos, la etapa actual entre [ ].
+local function zoneNamesText(chosenZone)
+    local parts = {}
+    for _, zname in ipairs(ZONE_NAMES) do
+        parts[#parts + 1] = zname == chosenZone
+            and ("[" .. zname .. "]") or zname
+    end
+    return table.concat(parts, " • ")
+end
 local function fixedZoneFromText(text)
     local low = string.lower(tostring(text or ""))
     if string.find(low, "zoneobjects", 1, true) then return nil end
@@ -911,24 +948,11 @@ local function itemZone(item)
     item.zone = bestName or false
     return item.zone
 end
--- Selector de Comida: Todas + las 9 zonas reales, siempre.
-local function detectedZones()
-    local out = {}
-    for _, name in ipairs(ZONE_NAMES) do out[#out + 1] = name end
-    return out
-end
--- Config vieja pudo guardar "ZoneObjects": se descarta.
-if state.foodZone ~= "Todas"
-    and not fixedZoneFromText(state.foodZone) then
-    state.foodZone = "Todas"
-elseif state.foodZone ~= "Todas" then
-    state.foodZone = fixedZoneFromText(state.foodZone)
-end
 
--- TODO el servidor, manda el mayor kg: objeto Pick Up de
--- MAYOR kg en todo el servidor, SIN limite del kg de tu
--- cabeza, de distancia ni de zona (orden de Brandon: "que
--- agarre lo mas bueno que esta en el servidor"). En empate
+-- Manda el mayor kg de TU etapa: la etapa sale sola de tu
+-- Speed real (la mas alta que alcances) y ahi agarra el
+-- objeto Pick Up de MAYOR kg, sin limite del kg de tu
+-- cabeza ni de distancia. En empate
 -- de kg gana el mas cercano. Solo si ninguno trae kg se usa
 -- el mejor por score como respaldo. Si la serpiente quita
 -- el elegido, entra la blacklist de 3 minutos y el siguiente
@@ -936,9 +960,9 @@ end
 local function bestFood(list, root, skip, homeCf)
     local bestKgItem, bestPlain = nil, nil
     local nKg, nBlack, nZone = 0, 0, 0
-    local chosenZone = state.foodZone or "Todas"
+    local chosenZone, mySpeed = currentAutoZone()
     for _, item in ipairs(list) do
-        if chosenZone ~= "Todas" and itemZone(item) ~= chosenZone then
+        if itemZone(item) ~= chosenZone then
             nZone = nZone + 1
         elseif (skip and skip[item.obj]) or isBlacklisted(item) then
             nBlack = nBlack + 1
@@ -965,9 +989,9 @@ local function bestFood(list, root, skip, homeCf)
         .. ", espera " .. nBlack
         .. (bestKgItem and (", mayor " .. bestKgItem.obj.Name
             .. " (" .. formatKg(bestKgItem.kg) .. ")") or "")
-    if bestKgItem then return bestKgItem, "mayor" end
-    if bestPlain then return bestPlain, "ok" end
-    return nil, nil
+    if bestKgItem then return bestKgItem, "mayor", chosenZone, mySpeed end
+    if bestPlain then return bestPlain, "ok", chosenZone, mySpeed end
+    return nil, nil, chosenZone, mySpeed
 end
 
 local BASE_WORDS = {
@@ -1346,10 +1370,19 @@ local function findRealStat(key)
     end
     return nil
 end
+realSpeedStat = function()
+    local v = findRealStat("speed")
+    if type(v) == "string" then v = parseNumber(v) end
+    if type(v) == "number" and v > 0 then return v end
+    return nil
+end
 local function fmtStat(v)
     if v == nil then return "--" end
     if type(v) == "number" then
         local a = math.abs(v)
+        if a >= 1e21 then return string.format("%.2fSx", v / 1e21) end
+        if a >= 1e18 then return string.format("%.2fQi", v / 1e18) end
+        if a >= 1e15 then return string.format("%.2fQa", v / 1e15) end
         if a >= 1e12 then return string.format("%.2fT", v / 1e12) end
         if a >= 1e9 then return string.format("%.2fB", v / 1e9) end
         if a >= 1e6 then return string.format("%.2fM", v / 1e6) end
@@ -1534,8 +1567,8 @@ task.spawn(function()
                         .. "de regreso a tu base")
                     task.wait(0.3)
                 else
-                    local best = bestFood(findFood(), root, nil,
-                        autoFoodStart)
+                    local best, _, autoZone = bestFood(findFood(), root,
+                        nil, autoFoodStart)
                     if best then
                         local detail = best.obj.Name
                         if best.kg and best.kg > 0 then
@@ -1545,8 +1578,7 @@ task.spawn(function()
                         elseif best.rarity ~= "" then
                             detail = detail .. " (" .. best.rarity .. ")"
                         end
-                        setStatus("Auto comida: etapa "
-                            .. (state.foodZone or "Todas")
+                        setStatus("Auto comida: etapa " .. autoZone
                             .. ", lo mas bueno, " .. detail)
                         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
                         task.wait(0.05)
@@ -1582,16 +1614,14 @@ task.spawn(function()
                             local _, _, root2 = characterParts()
                             if root2 and autoFoodStart then
                                 teleportRoot(root2, autoFoodStart)
-                                setStatus("Auto comida: etapa "
-                                    .. (state.foodZone or "Todas")
+                                setStatus("Auto comida: etapa " .. autoZone
                                     .. ", de regreso a tu base con "
                                     .. detail)
                             end
                         end
                         task.wait(0.1)
                     else
-                        setStatus("Auto comida: etapa "
-                            .. (state.foodZone or "Todas")
+                        setStatus("Auto comida: etapa " .. autoZone
                             .. ", no hay objetos Pick Up ("
                             .. lastBestDebug .. ")")
                         task.wait(0.25)
@@ -2281,63 +2311,33 @@ live.stats = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
 live.incomeFill = addIncomeBar(live.stats)
 live.tracker = card(inicio, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
 card(inicio, "Alimenta tu cabeza",
-    "En Comida eliges la etapa y prendes Auto comida. Entrena en Entrenar.")
+    "Auto comida va solo a la etapa que alcance tu velocidad. Entrena en Entrenar.")
 end
 
 renderers.Comida = function(comida)
--- Primero eliges la etapa y abajo prendes Auto comida:
--- va solo a la etapa seleccionada (Todas = todo el servidor).
--- Una sola tarjeta con todos los nombres juntos; la elegida
--- va entre [ ] y un solo boton pasa a la siguiente etapa.
-local zones = { "Todas" }
-for _, zname in ipairs(ZONE_NAMES) do zones[#zones + 1] = zname end
-local chosenZone = state.foodZone or "Todas"
-local zoneParts = {}
-for _, zname in ipairs(zones) do
-    zoneParts[#zoneParts + 1] = zname == chosenZone
-        and ("[" .. zname .. "]") or zname
-end
-local zoneCard = card(comida, "Etapa elegida: " .. chosenZone,
-    table.concat(zoneParts, " • "))
-zoneCard.Size = UDim2.new(1, 0, 0, 118)
+-- Etapa AUTOMATICA por tu velocidad: la mas alta que
+-- alcance tu Speed real. Una sola tarjeta con todos los
+-- nombres juntos, la tuya entre [ ], sin boton manual.
+local autoZone, mySpeed = currentAutoZone()
+local zoneCard = card(comida,
+    "Etapa por tu velocidad: " .. autoZone
+        .. " (Speed " .. fmtStat(mySpeed) .. ")",
+    zoneNamesText(autoZone))
+zoneCard.Size = UDim2.new(1, 0, 0, 92)
 for _, child in ipairs(zoneCard:GetChildren()) do
     if child:IsA("TextLabel") and child.TextSize == 11 then
-        child.Size = UDim2.new(1, -28, 0, 42)
+        child.Size = UDim2.new(1, -28, 0, 52)
         child.TextYAlignment = Enum.TextYAlignment.Top
     end
 end
-local zoneBtn = mk("TextButton", zoneCard, {
-    AnchorPoint = Vector2.new(1, 1),
-    Position = UDim2.new(1, -14, 1, -10),
-    Size = UDim2.new(0, 150, 0, 32),
-    BackgroundColor3 = Color3.fromRGB(139, 92, 246),
-    Font = Enum.Font.GothamBold,
-    Text = "Cambiar etapa",
-    TextSize = 13,
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    BorderSizePixel = 0,
-})
-corner(zoneBtn, 10)
-pressAnim(zoneBtn)
-zoneBtn.MouseButton1Click:Connect(function()
-    local idx = 1
-    for i, zname in ipairs(zones) do
-        if zname == chosenZone then idx = i break end
-    end
-    state.foodZone = zones[idx % #zones + 1]
-    saveConfig({ uiX = main.Position.X.Offset,
-        uiY = main.Position.Y.Offset })
-    -- Si Auto comida ya esta prendido, el siguiente ciclo
-    -- usa la nueva etapa (bestFood lee state.foodZone).
-    setStatus("Auto comida: etapa " .. state.foodZone)
-    showPage("Comida")
-end)
+live.zoneCard = zoneCard
 toggle(comida, "Auto comida",
-    "Va solo a la etapa elegida arriba (Todas = todo el servidor), agarra el de mayor kg y vuelve a tu base.",
+    "Va solo a la etapa de tu velocidad, agarra el de mayor kg y vuelve a tu base.",
     "autoFood", function(on)
         if on then
-            setStatus("Auto comida: etapa "
-                .. (state.foodZone or "Todas"))
+            local zone, speed = currentAutoZone()
+            setStatus("Auto comida: etapa " .. zone
+                .. " (Speed " .. fmtStat(speed) .. ")")
         end
     end)
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
@@ -2437,6 +2437,17 @@ task.spawn(function()
                 .. " | Session " .. string.format("%.1f min", cur.sessionMins)
                 .. " | Luck " .. fmtStat(cur.luck))
             if step < 7 then task.wait(0.04) end
+        end
+        if live.zoneCard and live.zoneCard.Parent then
+            local zone, speed = currentAutoZone()
+            for _, child in ipairs(live.zoneCard:GetChildren()) do
+                if child:IsA("TextLabel") and child.TextSize == 14 then
+                    child.Text = "Etapa por tu velocidad: " .. zone
+                        .. " (Speed " .. fmtStat(speed) .. ")"
+                elseif child:IsA("TextLabel") and child.TextSize == 11 then
+                    child.Text = zoneNamesText(zone)
+                end
+            end
         end
         setSub(live.sys, "FPS " .. tostring(fpsValue)
             .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
