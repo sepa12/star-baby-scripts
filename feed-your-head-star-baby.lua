@@ -10,11 +10,12 @@
 -- No hay script publico ni remotes publicos verificados de este
 -- juego, asi que NO se inventan remotes: todo trabaja con objetos
 -- reales que ya estan en el mapa del jugador:
---   Auto comida: busca comida real en Workspace (nombres de
---     comida), elige la mas chida por valor/precio visible,
---     rareza y tamano, va por UNA, la agarra/toca, se regresa
---     a la base/plot propia y repite. Si no detecta base,
---     vuelve a la posicion donde arranco el Auto comida.
+--   Auto comida: busca objetos reales con ProximityPrompt
+--     "Pick Up" y peso en kg en el texto (ej. "92.4B kg"),
+--     elige el de MAYOR kg, va por UNO, activa el prompt
+--     (fireproximityprompt / mantener), se regresa a la
+--     base/plot propia y repite. Si no detecta base, vuelve
+--     a la posicion donde arranco el Auto comida.
 --   Auto entrenar: busca la caminadora real mas cercana, se
 --     para encima y camina hacia adelante para entrenar.
 --   Auto reclamar: dispara ProximityPrompts reales de
@@ -141,6 +142,35 @@ local function parseNumber(text)
     elseif suffix == "b" then num = num * 1000000000
     elseif suffix == "t" then num = num * 1000000000000 end
     return num
+end
+
+-- Peso visible tipo "92.4B kg", "297.5B kg", "1,250 kg", "5K kg".
+local function parseKg(text)
+    if type(text) ~= "string" then return nil end
+    local clean = string.gsub(string.lower(text), ",", "")
+    local best = nil
+    for num, suffix in string.gmatch(clean, "([%d%.]+)%s*([kmbt]?)%s*kg") do
+        local value = tonumber(num)
+        if value then
+            if suffix == "k" then value = value * 1000
+            elseif suffix == "m" then value = value * 1000000
+            elseif suffix == "b" then value = value * 1000000000
+            elseif suffix == "t" then value = value * 1000000000000 end
+            if not best or value > best then best = value end
+        end
+    end
+    return best
+end
+
+local function formatKg(kg)
+    if not kg or kg <= 0 then return "" end
+    local units = { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } }
+    for _, u in ipairs(units) do
+        if kg >= u[1] then
+            return string.format("%.1f%s kg", kg / u[1], u[2])
+        end
+    end
+    return tostring(math.floor(kg)) .. " kg"
 end
 
 local function hasValueWord(text)
@@ -293,12 +323,115 @@ local function reasonableSize(obj)
         and size.X * size.Y * size.Z <= 120000
 end
 
+local PICKUP_WORDS = {
+    "pick up", "pickup", "recoger", "agarrar", "levantar", "take",
+}
+local function isPickupPrompt(prompt)
+    local text = string.lower((prompt.ActionText or "") .. " "
+        .. (prompt.Name or ""))
+    return hasWord(text, PICKUP_WORDS)
+end
+
+-- kg del prompt: primero su propio texto (ObjectText trae
+-- "Clothes Rack (92.4B kg)"), luego etiquetas del objeto.
+local function promptKg(prompt)
+    local kg = parseKg((prompt.ObjectText or "") .. " "
+        .. (prompt.ActionText or "") .. " " .. prompt.Name)
+    if kg then return kg end
+    local cur = prompt.Parent
+    for _ = 1, 4 do
+        if not cur or cur == Workspace then break end
+        kg = parseKg(cur.Name)
+        if kg then return kg end
+        local okAttrs, attrs = pcall(function() return cur:GetAttributes() end)
+        if okAttrs and type(attrs) == "table" then
+            for key, value in pairs(attrs) do
+                kg = parseKg(tostring(key) .. " " .. tostring(value))
+                if kg then return kg end
+            end
+        end
+        -- Etiquetas solo si este nivel es UN objeto (un solo
+        -- prompt Pick Up), no una zona con muchos objetos.
+        local prompts = 0
+        for _, d in ipairs(cur:GetDescendants()) do
+            if d:IsA("ProximityPrompt") and isPickupPrompt(d) then
+                prompts = prompts + 1
+            end
+        end
+        if prompts <= 1 then
+            for _, d in ipairs(cur:GetDescendants()) do
+                if d:IsA("TextLabel") or d:IsA("TextButton") then
+                    kg = parseKg(d.Text or "")
+                    if kg then return kg end
+                elseif d:IsA("ValueBase") then
+                    kg = parseKg(d.Name .. " " .. tostring(d.Value))
+                    if kg then return kg end
+                end
+            end
+        end
+        if cur:IsA("Model") then break end
+        cur = cur.Parent
+    end
+    return nil
+end
+
+-- Objeto dueno del prompt: primer Model arriba que no sea zona.
+local ZONE_WORDS = { "zone", "zona", "area", "map", "mapa", "ocean",
+    "spirit", "blossom", "island", "isla", "world", "mundo" }
+local function pickupRoot(prompt)
+    local cur = prompt.Parent
+    local fallback = cur
+    for _ = 1, 5 do
+        if not cur or cur == Workspace then break end
+        if cur:IsA("Model") and not hasWord(cur.Name, ZONE_WORDS)
+            and reasonableSize(cur) then
+            return cur
+        end
+        cur = cur.Parent
+    end
+    return fallback
+end
+
 local function findFood()
     local candidates, scanned = {}, 0
+    -- Primero lo seguro: prompts Pick Up con kg en el texto.
+    -- Los objetos no son comida por nombre (Clothes Rack,
+    -- Big Sun Lounger...), el peso en kg es la senal real.
+    for _, prompt in ipairs(Workspace:GetDescendants()) do
+        if prompt:IsA("ProximityPrompt") and prompt.Enabled
+            and isPickupPrompt(prompt) and not inPlayerCharacter(prompt) then
+            scanned = scanned + 1
+            local kg = promptKg(prompt)
+            local rootObj = pickupRoot(prompt)
+            if kg and kg > 0 and rootObj and not isOwnCharacter(rootObj) then
+                local cf = prompt.Parent and objectCFrame(prompt.Parent)
+                    or objectCFrame(rootObj)
+                if cf then
+                    candidates[#candidates + 1] = {
+                        obj = rootObj, cf = cf, signal = 1000,
+                        prompt = prompt, kg = kg,
+                    }
+                end
+            end
+        end
+    end
+    local pickupObjs = {}
+    for _, item in ipairs(candidates) do pickupObjs[item.obj] = true end
     for _, obj in ipairs(Workspace:GetDescendants()) do
         if obj:IsA("Model") or obj:IsA("BasePart") or obj:IsA("Tool") then
             scanned = scanned + 1
-            if not isOwnCharacter(obj) and not inPlayerCharacter(obj)
+            local inPickup = pickupObjs[obj]
+            if not inPickup then
+                for rootObj in pairs(pickupObjs) do
+                    if obj:IsDescendantOf(rootObj)
+                        or rootObj:IsDescendantOf(obj) then
+                        inPickup = true
+                        break
+                    end
+                end
+            end
+            if not inPickup and not isOwnCharacter(obj)
+                and not inPlayerCharacter(obj)
                 and not isExcludedName(obj.Name) and reasonableSize(obj) then
                 local cf = objectCFrame(obj)
                 if cf then
@@ -347,6 +480,7 @@ local function findFood()
         if not nested then
             local score, value, rarity = foodScore(item.obj)
             item.score = score + item.signal
+                + (item.kg and math.log(item.kg + 1) / math.log(10) * 1000 or 0)
             item.value, item.rarity = value, rarity
             out[#out + 1] = item
         end
@@ -373,7 +507,14 @@ local function bestFood(list, root, skip)
     for _, item in ipairs(list) do
         if not (skip and skip[item.obj]) then
             local dist = (item.cf.Position - root.Position).Magnitude
-            local rank = (item.score or 0) - dist * 0.08
+            local rank
+            if item.kg and item.kg > 0 then
+                -- Manda el mayor kg; distancia solo desempata.
+                rank = 1000000 + math.log(item.kg + 1) / math.log(10) * 10000
+                    - dist * 0.01
+            else
+                rank = (item.score or 0) - dist * 0.08
+            end
             if rank > bestRank then best, bestRank = item, rank end
         end
     end
@@ -468,6 +609,28 @@ local function touchObject(obj, root)
     return false
 end
 
+-- Agarrar de verdad: disparar el prompt Pick Up; si el objeto
+-- sigue ahi, mantenerlo como lo haria el jugador.
+local function activatePickup(item)
+    local prompt = item.prompt
+    if not prompt or not prompt.Parent then return false end
+    if fireproximityprompt then
+        pcall(function() fireproximityprompt(prompt) end)
+        task.wait(0.4)
+        if isOwnCharacter(item.obj) or not item.obj.Parent
+            or not prompt.Parent or not prompt.Enabled then
+            return true
+        end
+    end
+    local ok = pcall(function()
+        prompt:InputHoldBegin()
+        task.wait((prompt.HoldDuration or 0) + 0.15)
+        prompt:InputHoldEnd()
+    end)
+    task.wait(0.3)
+    return ok
+end
+
 local function findTreadmills()
     local out = {}
     for _, obj in ipairs(Workspace:GetDescendants()) do
@@ -492,7 +655,9 @@ local function claimPrompts()
             local text = string.lower(obj.Name .. " " .. (obj.ActionText or "")
                 .. " " .. (obj.ObjectText or "")
                 .. " " .. (obj.Parent and obj.Parent.Name or ""))
-            if string.find(text, "claim", 1, true)
+            if isPickupPrompt(obj) and promptKg(obj) then
+                -- Es comida/objeto del Auto comida, no reclamar.
+            elseif string.find(text, "claim", 1, true)
                 or string.find(text, "collect", 1, true)
                 or string.find(text, "reclamar", 1, true)
                 or string.find(text, "recoger", 1, true)
@@ -588,7 +753,9 @@ task.spawn(function()
                 local best = bestFood(findFood(), root, skip)
                 if best then
                     local detail = best.obj.Name
-                    if best.value and best.value > 0 then
+                    if best.kg and best.kg > 0 then
+                        detail = detail .. " (" .. formatKg(best.kg) .. ")"
+                    elseif best.value and best.value > 0 then
                         detail = detail .. " ($" .. tostring(best.value) .. ")"
                     elseif best.rarity ~= "" then
                         detail = detail .. " (" .. best.rarity .. ")"
@@ -596,8 +763,12 @@ task.spawn(function()
                     setStatus("Auto comida: por la mas chida, " .. detail)
                     root.CFrame = best.cf * CFrame.new(0, 2, 0)
                     task.wait(0.2)
-                    touchObject(best.obj, root)
-                    task.wait(0.45)
+                    if best.prompt then
+                        activatePickup(best)
+                    else
+                        touchObject(best.obj, root)
+                        task.wait(0.45)
+                    end
                     -- Si sigue ahi y no la traemos cargando, se
                     -- salta unos segundos para no atorarse con ella.
                     if best.obj.Parent and not isOwnCharacter(best.obj) then
@@ -1060,11 +1231,11 @@ task.spawn(function()
 end)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Va por la comida mas chida, la agarra y se regresa a tu base.", "autoFood")
+toggle(inicio, "Auto comida", "Va por el objeto de mayor kg (Pick Up), lo agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 
 local comida = makePage("Comida")
-toggle(comida, "Auto comida", "Elige la mas chida por valor/rareza/tamano, agarra una y vuelve a tu base.", "autoFood")
+toggle(comida, "Auto comida", "Elige el de mayor kg, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
 toggle(comida, "Marcar comida (ESP)", "Marca la comida que hay en el mapa.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
 button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.", function()
@@ -1075,11 +1246,16 @@ button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.
     if best then
         root.CFrame = best.cf * CFrame.new(0, 2, 0)
         task.wait(0.2)
-        touchObject(best.obj, root)
-        task.wait(0.45)
+        if best.prompt then
+            activatePickup(best)
+        else
+            touchObject(best.obj, root)
+            task.wait(0.45)
+        end
         local base = findOwnBase(root)
         root.CFrame = base and (base.cf * CFrame.new(0, 4, 0)) or startCf
-        setStatus("Comida mas chida: " .. best.obj.Name)
+        setStatus("Comida mas chida: " .. best.obj.Name
+            .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
     else
         setStatus("0 comida (" .. lastFoodDebug .. ")")
     end
