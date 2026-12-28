@@ -178,6 +178,31 @@ local function formatKg(kg)
     return tostring(math.floor(kg)) .. " kg"
 end
 
+local function inOwnGui(obj)
+    local cur = obj
+    while cur and cur ~= playerGui do
+        if cur.Name == "StarBabyFeedYourHead" then return true end
+        cur = cur.Parent
+    end
+    return false
+end
+local function guiHud()
+    local kg, cash = nil, nil
+    for _, obj in ipairs(playerGui:GetDescendants()) do
+        if (obj:IsA("TextLabel") or obj:IsA("TextButton")) and obj.Visible
+            and not inOwnGui(obj) then
+            local text = tostring(obj.Text or "")
+            local k = parseKg(text)
+            if k and (not kg or k > kg) then kg = k end
+            if string.find(text, "$", 1, true) then
+                local n = parseNumber(text)
+                if n and (not cash or n > cash) then cash = n end
+            end
+        end
+    end
+    return kg, cash
+end
+
 local function hasValueWord(text)
     local n = string.lower(text or "")
     for _, w in ipairs(VALUE_WORDS) do
@@ -507,10 +532,19 @@ end
 -- La mas chida: manda valor/precio visible, luego rareza y
 -- tamano; la distancia solo desempata para no cruzar todo el
 -- mapa por una comida casi igual.
-local function bestFood(list, root, skip)
+local function bestFood(list, root, skip, homeCf)
     local best, bestRank = nil, -math.huge
+    local headKg = guiHud()
+    local _, hum = characterParts()
+    local walk = hum and hum.WalkSpeed or 16
+    local maxDist = math.min(300 + walk * 3, 900)
+    local maxKg = headKg and math.max(headKg * 3, 1000) or nil
+    local anchor = homeCf and homeCf.Position or root.Position
     for _, item in ipairs(list) do
-        if not (skip and skip[item.obj]) then
+        local distHome = (item.cf.Position - anchor).Magnitude
+        local reachable = distHome <= maxDist
+            and not (maxKg and item.kg and item.kg > maxKg)
+        if reachable and not (skip and skip[item.obj]) then
             local dist = (item.cf.Position - root.Position).Magnitude
             local rank
             if item.kg and item.kg > 0 then
@@ -596,9 +630,10 @@ local function findOwnBase(root)
             end
         end
     end
-    -- Solo se usa si parece propia o si es la unica base/plot
-    -- razonable cerca; si no, el loop vuelve al punto inicial.
-    if best and bestRank > -200 then return best end
+    if best then
+        local dist = (best.cf.Position - root.Position).Magnitude
+        if bestRank >= 500 or dist <= 250 then return best end
+    end
     return nil
 end
 
@@ -616,24 +651,40 @@ end
 
 -- Agarrar de verdad: disparar el prompt Pick Up; si el objeto
 -- sigue ahi, mantenerlo como lo haria el jugador.
+local function isCarrying(item)
+    if not item.obj.Parent then return true end
+    if isOwnCharacter(item.obj) then return true end
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if backpack and item.obj:IsDescendantOf(backpack) then return true end
+    if item.prompt and (not item.prompt.Parent or not item.prompt.Enabled) then
+        return true
+    end
+    return false
+end
 local function activatePickup(item)
     local prompt = item.prompt
     if not prompt or not prompt.Parent then return false end
-    if fireproximityprompt then
-        pcall(function() fireproximityprompt(prompt) end)
-        task.wait(0.4)
-        if isOwnCharacter(item.obj) or not item.obj.Parent
-            or not prompt.Parent or not prompt.Enabled then
-            return true
+    for _ = 1, 3 do
+        if isCarrying(item) then return true end
+        if fireproximityprompt then
+            pcall(function() fireproximityprompt(prompt) end)
+            task.wait(0.35)
+            if isCarrying(item) then return true end
         end
+        pcall(function()
+            prompt:InputHoldBegin()
+            local hold = math.max(prompt.HoldDuration or 0, 0.4)
+            local waited = 0
+            while waited < hold + 0.6 and not isCarrying(item) do
+                task.wait(0.1)
+                waited = waited + 0.1
+            end
+            prompt:InputHoldEnd()
+        end)
+        task.wait(0.3)
+        if isCarrying(item) then return true end
     end
-    local ok = pcall(function()
-        prompt:InputHoldBegin()
-        task.wait((prompt.HoldDuration or 0) + 0.15)
-        prompt:InputHoldEnd()
-    end)
-    task.wait(0.3)
-    return ok
+    return isCarrying(item)
 end
 
 local function findTreadmills()
@@ -645,32 +696,71 @@ local function findTreadmills()
                 or string.find(n, "caminadora", 1, true))
             and not isOwnCharacter(obj) then
             local cf = objectCFrame(obj)
-            if cf then out[#out + 1] = { obj = obj, cf = cf } end
+            if cf then
+                out[#out + 1] = { obj = obj, cf = cf, owner = ownerScore(obj) }
+            end
         end
     end
     return out
 end
 
+local function bestTreadmill(root, homeCf)
+    local anchor = homeCf and homeCf.Position or root.Position
+    local best, bestRank = nil, -math.huge
+    for _, item in ipairs(findTreadmills()) do
+        local dist = (item.cf.Position - anchor).Magnitude
+        if dist <= 300 then
+            local rank = (item.owner or 0) - dist
+            if rank > bestRank then best, bestRank = item, rank end
+        end
+    end
+    return best
+end
+
+local CLAIM_WORDS = { "claim", "collect", "reclamar", "recoger",
+    "cash", "reward", "recompensa", "gift", "regalo", "ready",
+    "listo", "bonus", "free", "gratis" }
 local function claimPrompts()
     local count = 0
     local char, hum, root = characterParts()
     if not root then return 0 end
     for _, obj in ipairs(Workspace:GetDescendants()) do
-        if obj:IsA("ProximityPrompt") and obj.Enabled then
+        if obj:IsA("ProximityPrompt") and obj.Enabled
+            and not inPlayerCharacter(obj) then
             local text = string.lower(obj.Name .. " " .. (obj.ActionText or "")
                 .. " " .. (obj.ObjectText or "")
                 .. " " .. (obj.Parent and obj.Parent.Name or ""))
             if isPickupPrompt(obj) and promptKg(obj) then
-                -- Es comida/objeto del Auto comida, no reclamar.
-            elseif string.find(text, "claim", 1, true)
-                or string.find(text, "collect", 1, true)
-                or string.find(text, "reclamar", 1, true)
-                or string.find(text, "recoger", 1, true)
-                or string.find(text, "cash", 1, true) then
+                -- objeto de Auto comida, no reclamar
+            elseif hasWord(text, CLAIM_WORDS) then
                 local cf = obj.Parent and objectCFrame(obj.Parent)
-                if cf and (cf.Position - root.Position).Magnitude <= 30 then
+                local maxD = math.max(obj.MaxActivationDistance or 10, 10) + 15
+                if cf and (cf.Position - root.Position).Magnitude <= math.min(maxD, 45) then
+                    local fired = false
                     if fireproximityprompt then
-                        pcall(function() fireproximityprompt(obj) end)
+                        fired = pcall(function() fireproximityprompt(obj) end)
+                    end
+                    if not fired then
+                        fired = pcall(function()
+                            obj:InputHoldBegin()
+                            task.wait((obj.HoldDuration or 0) + 0.15)
+                            obj:InputHoldEnd()
+                        end)
+                    end
+                    if fired then count = count + 1 end
+                end
+            end
+        end
+    end
+    if firesignal then
+        for _, obj in ipairs(playerGui:GetDescendants()) do
+            if obj:IsA("TextButton") and obj.Visible and not inOwnGui(obj) then
+                local t = string.lower(obj.Text or "")
+                if (string.find(t, "claim", 1, true)
+                    or string.find(t, "reclamar", 1, true)
+                    or string.find(t, "ready!", 1, true))
+                    and not string.find(t, "shop", 1, true) then
+                    if pcall(function() firesignal(obj.MouseButton1Click) end) then
                         count = count + 1
                     end
                 end
@@ -776,7 +866,7 @@ local function findRealStat(key)
     -- GUI del juego: etiqueta que nombra el stat con numero
     for _, obj in ipairs(playerGui:GetDescendants()) do
         if (obj:IsA("TextLabel") or obj:IsA("TextButton"))
-            and not obj:IsDescendantOf(playerGui:FindFirstChild("StarBabyFeedYourHead") or playerGui) then
+            and not inOwnGui(obj) then
             local text = tostring(obj.Text or "")
             local nt = normText(text)
             for _, w in ipairs(words) do
@@ -808,6 +898,10 @@ end
 local function realStats()
     local out = {}
     for key in pairs(STAT_DEFS) do out[key] = findRealStat(key) end
+    local hudKg, hudCash = guiHud()
+    if out.food == nil and hudKg then out.food = hudKg end
+    if out.head == nil and hudKg then out.head = hudKg end
+    if out.cash == nil and hudCash then out.cash = hudCash end
     local mins = math.max((os.clock() - sessionStart) / 60, 0.01)
     if type(out.cash) == "number" then
         if sessionBase.cash == nil then sessionBase.cash = out.cash end
@@ -879,11 +973,34 @@ local function refreshEsp()
     espFolder.Parent = Workspace
     for _, item in ipairs(findFood()) do
         local hl = Instance.new("Highlight")
-        hl.FillColor = Color3.fromRGB(255, 255, 255)
-        hl.FillTransparency = 0.6
-        hl.OutlineColor = Color3.fromRGB(0, 0, 0)
+        hl.FillColor = Color3.fromRGB(168, 85, 247)
+        hl.FillTransparency = 0.45
+        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+        hl.OutlineTransparency = 0
+        pcall(function() hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop end)
         hl.Adornee = item.obj
         hl.Parent = espFolder
+        local part = item.obj:IsA("BasePart") and item.obj
+            or item.obj:FindFirstChildWhichIsA("BasePart", true)
+        if part then
+            local bill = Instance.new("BillboardGui")
+            bill.Name = "FoodEspText"
+            bill.Size = UDim2.new(0, 180, 0, 44)
+            bill.StudsOffset = Vector3.new(0, 4, 0)
+            bill.AlwaysOnTop = true
+            bill.Adornee = part
+            bill.Parent = espFolder
+            local txt = Instance.new("TextLabel")
+            txt.Size = UDim2.new(1, 0, 1, 0)
+            txt.BackgroundTransparency = 0.35
+            txt.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+            txt.Font = Enum.Font.GothamBold
+            txt.TextSize = 15
+            txt.TextColor3 = Color3.fromRGB(255, 255, 255)
+            txt.Text = item.obj.Name
+                .. (item.kg and ("\n" .. formatKg(item.kg)) or "")
+            txt.Parent = bill
+        end
     end
 end
 
@@ -898,7 +1015,11 @@ task.spawn(function()
         else
             local char, hum, root = characterParts()
             if root then
-                if not autoFoodStart then autoFoodStart = root.CFrame end
+                if not autoFoodStart then
+                    local base0 = findOwnBase(root)
+                    autoFoodStart = base0 and (base0.cf * CFrame.new(0, 4, 0))
+                        or root.CFrame
+                end
                 local now = os.clock()
                 local skip = {}
                 for obj, untilTime in pairs(foodSkipUntil) do
@@ -908,7 +1029,7 @@ task.spawn(function()
                         foodSkipUntil[obj] = nil
                     end
                 end
-                local best = bestFood(findFood(), root, skip)
+                local best = bestFood(findFood(), root, skip, autoFoodStart)
                 if best then
                     local detail = best.obj.Name
                     if best.kg and best.kg > 0 then
@@ -933,19 +1054,13 @@ task.spawn(function()
                         foodSkipUntil[best.obj] = os.clock() + 4
                     end
                     local _, _, root2 = characterParts()
-                    if root2 then
-                        local base = findOwnBase(root2)
-                        if base then
-                            root2.CFrame = base.cf * CFrame.new(0, 4, 0)
-                            setStatus("Auto comida: de regreso a tu base")
-                        else
-                            root2.CFrame = autoFoodStart
-                            setStatus("Auto comida: de regreso al inicio")
-                        end
+                    if root2 and autoFoodStart then
+                        root2.CFrame = autoFoodStart
+                        setStatus("Auto comida: de regreso a tu base")
                     end
                     task.wait(0.6)
                 else
-                    setStatus("Auto comida: 0 comida (" .. lastFoodDebug .. ")")
+                    setStatus("Auto comida: nada alcanzable cerca (" .. lastFoodDebug .. ")")
                 end
             end
         end
@@ -958,13 +1073,14 @@ task.spawn(function()
         if state.autoTrain and not state.autoFood then
             local char, hum, root = characterParts()
             if root and hum then
-                local best = nearest(findTreadmills(), root)
+                local base0 = findOwnBase(root)
+                local best = bestTreadmill(root, base0 and base0.cf or root.CFrame)
                 if best then
                     root.CFrame = best.cf * CFrame.new(0, 4, 0)
                     hum:Move(Vector3.new(0, 0, -1), true)
                     setStatus("Auto entrenar: " .. best.obj.Name)
                 else
-                    setStatus("Auto entrenar: no se ve caminadora")
+                    setStatus("Auto entrenar: no hay caminadora cerca de tu base")
                 end
             end
         end
@@ -1057,7 +1173,7 @@ local veil = mk("Frame", main, {
     Position = UDim2.new(0.19, -14, 0, 0),
     Size = UDim2.new(0.81, 14, 1, 0),
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 0.25,
+    BackgroundTransparency = 0.05,
     BorderSizePixel = 0,
     ZIndex = 0,
     ClipsDescendants = true,
@@ -1256,39 +1372,42 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
-local function makePage(name)
-    local page = mk("ScrollingFrame", content, {
-        Name = name,
-        Position = UDim2.new(0, 18, 0, 80),
-        Size = UDim2.new(1, -36, 1, -124),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 5,
-        ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
-        ScrollBarImageTransparency = 0.35,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        Visible = false,
-        ClipsDescendants = true,
-    })
-    mk("UIListLayout", page, {
-        Padding = UDim.new(0, 8),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    })
-    mk("UIPadding", page, { PaddingBottom = UDim.new(0, 10) })
-    pages[name] = page
-    return page
-end
-
+local order = 0
+local renderers = {}
+local live = {}
+local pageFrame = mk("ScrollingFrame", content, {
+    Name = "Page",
+    Position = UDim2.new(0, 18, 0, 80),
+    Size = UDim2.new(1, -36, 1, -124),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 5,
+    ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+    ScrollBarImageTransparency = 0.35,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ClipsDescendants = true,
+})
+mk("UIListLayout", pageFrame, {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+})
+mk("UIPadding", pageFrame, { PaddingBottom = UDim.new(0, 10) })
 local function showPage(name)
-    for pageName, page in pairs(pages) do
-        page.Visible = pageName == name
+    for _, child in ipairs(pageFrame:GetChildren()) do
+        if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+            child:Destroy()
+        end
     end
+    live = {}
+    order = 0
+    pageFrame.CanvasPosition = Vector2.new(0, 0)
     for pageName, btn in pairs(navButtons) do
         btn.BackgroundColor3 = Color3.fromRGB(76, 29, 149)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
     title.Text = name == "Inicio" and "乂 DELTA X" or name
+    if renderers[name] then renderers[name](pageFrame) end
 end
 
 for i, name in ipairs(navNames) do
@@ -1309,7 +1428,6 @@ for i, name in ipairs(navNames) do
     btn.MouseButton1Click:Connect(function() showPage(name) end)
 end
 
-local order = 0
 local function card(page, text, sub)
     order = order + 1
     local frame = mk("Frame", page, {
@@ -1373,56 +1491,24 @@ local function button(page, text, sub, fn)
     return btn
 end
 
-local inicio = makePage("Inicio")
+renderers.Inicio = function(inicio)
 local statsCard = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
-task.spawn(function()
-    while gui.Parent do
-        task.wait(2)
-        local labels = statsCard:GetChildren()
-        for _, child in ipairs(labels) do
-            if child:IsA("TextLabel") and child.TextSize == 11 then
-                local st = realStats()
-                child.Text = "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
-                    .. " | Food " .. fmtStat(st.food) .. " | Head " .. fmtStat(st.head)
-                    .. " | Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income)
-            end
-        end
-    end
-end)
+live.stats = statsCard
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
 toggle(inicio, "Auto comida", "Va por el objeto de mayor kg (Pick Up), lo agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
+end
 
 
-local statsPage = makePage("Stats")
-local playerStatsCard = card(statsPage, "PLAYER STATS", "Cash -- | Speed -- | Food -- | Head Growth -- | Head Slots -- | Income --")
-local trackersPage = makePage("Trackers")
-local trackerCard = card(trackersPage, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
-task.spawn(function()
-    while gui.Parent do
-        task.wait(1)
-        local st = realStats()
-        for _, child in ipairs(playerStatsCard:GetChildren()) do
-            if child:IsA("TextLabel") and child.TextSize == 11 then
-                child.Text = "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
-                    .. " | Food " .. fmtStat(st.food) .. " | Head Growth " .. fmtStat(st.head)
-                    .. " | Head Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income)
-            end
-        end
-        for _, child in ipairs(trackerCard:GetChildren()) do
-            if child:IsA("TextLabel") and child.TextSize == 11 then
-                child.Text = "Food " .. deltaText(st, "food") .. " | Cash " .. deltaText(st, "cash")
-                    .. " | Head " .. deltaText(st, "head") .. " | Training " .. deltaText(st, "speed")
-                    .. " | Income/min " .. fmtStat(st.income)
-                    .. " | Session " .. string.format("%.1f min", st.sessionMins)
-                    .. " | Luck " .. fmtStat(st.luck)
-            end
-        end
-    end
-end)
+renderers.Stats = function(statsPage)
+live.playerStats = card(statsPage, "PLAYER STATS", "Cash -- | Speed -- | Food -- | Head Growth -- | Head Slots -- | Income --")
+end
+renderers.Trackers = function(trackersPage)
+live.tracker = card(trackersPage, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
+end
 
-local comida = makePage("Comida")
+renderers.Comida = function(comida)
 toggle(comida, "Auto comida", "Elige el de mayor kg, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
 toggle(comida, "Marcar comida (ESP)", "Marca la comida que hay en el mapa.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
@@ -1430,7 +1516,9 @@ button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.
     local char, hum, root = characterParts()
     if not root then return end
     local startCf = root.CFrame
-    local best = bestFood(findFood(), root)
+    local base0 = findOwnBase(root)
+    local homeCf = base0 and (base0.cf * CFrame.new(0, 4, 0)) or startCf
+    local best = bestFood(findFood(), root, nil, homeCf)
     if best then
         root.CFrame = best.cf * CFrame.new(0, 2, 0)
         task.wait(0.2)
@@ -1440,8 +1528,7 @@ button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.
             touchObject(best.obj, root)
             task.wait(0.45)
         end
-        local base = findOwnBase(root)
-        root.CFrame = base and (base.cf * CFrame.new(0, 4, 0)) or startCf
+        root.CFrame = homeCf
         setStatus("Comida mas chida: " .. best.obj.Name
             .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
     else
@@ -1449,13 +1536,16 @@ button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.
     end
 end)
 
-local entrenar = makePage("Entrenar")
+end
+
+renderers.Entrenar = function(entrenar)
 toggle(entrenar, "Auto entrenar",
     "Se para en la caminadora y camina solo. Apaga Auto comida primero.", "autoTrain")
 button(entrenar, "Ir a la caminadora", "La mas cercana.", function()
     local char, hum, root = characterParts()
     if not root then return end
-    local best = nearest(findTreadmills(), root)
+    local base0 = findOwnBase(root)
+    local best = bestTreadmill(root, base0 and base0.cf or root.CFrame)
     if best then
         root.CFrame = best.cf * CFrame.new(0, 4, 0)
         setStatus("Caminadora: " .. best.obj.Name)
@@ -1464,7 +1554,9 @@ button(entrenar, "Ir a la caminadora", "La mas cercana.", function()
     end
 end)
 
-local mejoras = makePage("Mejoras")
+end
+
+renderers.Mejoras = function(mejoras)
 toggle(mejoras, "Auto reclamar", "Reclama Cash/recompensas cercanas solo.", "autoClaim")
 toggle(mejoras, "Auto mejorar (gasta Cash)",
     "Pulsa los botones Upgrade/Mejorar de la GUI del juego.", "autoUpgrade")
@@ -1472,28 +1564,19 @@ button(mejoras, "Reclamar ahora", "Lo que haya cerca.", function()
     setStatus("Reclamados: " .. tostring(claimPrompts()))
 end)
 
-local jugador = makePage("Jugador")
+end
+
+renderers.Jugador = function(jugador)
 toggle(jugador, "Velocidad", "32. El juego puede regresarla.", "speedOn")
 toggle(jugador, "Salto", "75.", "jumpOn")
 toggle(jugador, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 
 
-local sistema = makePage("Sistema")
+end
+
+renderers.Sistema = function(sistema)
 local sysCard = card(sistema, "FPS / Ping / Server", "FPS -- | Ping -- | Server --")
-task.spawn(function()
-    while gui.Parent do
-        task.wait(1)
-        for _, child in ipairs(sysCard:GetChildren()) do
-            if child:IsA("TextLabel") and child.TextSize == 11 then
-                child.Text = "FPS " .. tostring(fpsValue)
-                    .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
-                    .. " | Players " .. tostring(#Players:GetPlayers())
-                    .. " | PlaceId " .. tostring(game.PlaceId)
-                    .. " | JobId " .. tostring(game.JobId ~= "" and game.JobId or "--")
-            end
-        end
-    end
-end)
+live.sys = sysCard
 toggle(sistema, "Notificaciones", "Avisos de DELTA X.", "notify")
 button(sistema, "Guardar configuracion", "Toggles, posicion y tamano.", function()
     local ok = saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
@@ -1518,6 +1601,8 @@ button(sistema, "Centrar menu", "Posicion al centro.", function()
     end
     saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
 end)
+end
+
 if loadedConfig and type(loadedConfig.uiX) == "number" and type(loadedConfig.uiY) == "number" then
     main.Position = UDim2.new(0, loadedConfig.uiX, 0, loadedConfig.uiY)
 end
@@ -1526,5 +1611,34 @@ if state.uiScale ~= 1 then
         0, math.floor(main.AbsoluteSize.Y * state.uiScale))
 end
 
+task.spawn(function()
+    while gui.Parent do
+        task.wait(1)
+        local st = realStats()
+        local function setSub(frame, text)
+            if not frame or not frame.Parent then return end
+            for _, child in ipairs(frame:GetChildren()) do
+                if child:IsA("TextLabel") and child.TextSize == 11 then
+                    child.Text = text
+                end
+            end
+        end
+        setSub(live.stats, "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
+            .. " | Food " .. fmtStat(st.food) .. " kg | Head " .. fmtStat(st.head)
+            .. " kg | Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income))
+        setSub(live.playerStats, "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
+            .. " | Food " .. fmtStat(st.food) .. " kg | Head Growth " .. fmtStat(st.head)
+            .. " kg | Head Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income))
+        setSub(live.tracker, "Food " .. deltaText(st, "food") .. " | Cash " .. deltaText(st, "cash")
+            .. " | Head " .. deltaText(st, "head") .. " | Training " .. deltaText(st, "speed")
+            .. " | Income/min " .. fmtStat(st.income)
+            .. " | Session " .. string.format("%.1f min", st.sessionMins)
+            .. " | Luck " .. fmtStat(st.luck))
+        setSub(live.sys, "FPS " .. tostring(fpsValue)
+            .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
+            .. " | Players " .. tostring(#Players:GetPlayers())
+            .. " | PlaceId " .. tostring(game.PlaceId))
+    end
+end)
 showPage("Inicio")
 print("乂 DELTA X | FEED YOUR HEAD cargado (SIN KEY, sin probar).")
