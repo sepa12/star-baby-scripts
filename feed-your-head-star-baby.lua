@@ -68,7 +68,7 @@ local state = {
     antiAfk = true,
     speedOn = false,
     jumpOn = false,
-    speed = 32,
+    speed = 100,
     jump = 75,
     uiScale = 1,
     notify = true,
@@ -820,40 +820,109 @@ local function playerSpeed()
     return hum and hum.WalkSpeed or 16
 end
 
--- Zona/etapa real de un objeto: letrero de zona con nombre
--- mas cercano; si no hay, su ancestro real en el mapa.
+-- Zonas reales del juego, en orden del mapa (video de
+-- Brandon). El selector usa SOLO estos nombres; nunca el
+-- folder tecnico "ZoneObjects" que salia antes.
+local ZONE_NAMES = { "Forest", "Desert", "Winter", "Jurassic",
+    "Ocean", "Volcano", "Galaxy", "Spirit Blossom", "Balrog Cave" }
+local function fixedZoneFromText(text)
+    local low = string.lower(tostring(text or ""))
+    if string.find(low, "zoneobjects", 1, true) then return nil end
+    for _, name in ipairs(ZONE_NAMES) do
+        if string.find(low, string.lower(name), 1, true) then
+            return name
+        end
+    end
+    -- Nombres cortos sueltos en letreros/ancestros.
+    if string.find(low, "balrog", 1, true) then return "Balrog Cave" end
+    if string.find(low, "spirit", 1, true)
+        or string.find(low, "blossom", 1, true) then
+        return "Spirit Blossom"
+    end
+    return nil
+end
+-- Letreros de zona agrupados y ordenados sobre el eje
+-- principal del mapa: el letrero i-esimo es la zona i-esima
+-- de ZONE_NAMES aunque su texto no traiga el nombre.
+local zoneClustersCache, zoneClustersAt = nil, 0
+local function zoneClusters()
+    if zoneClustersCache and os.clock() - zoneClustersAt < 5 then
+        return zoneClustersCache
+    end
+    local pts = {}
+    for _, sign in ipairs(zoneSigns()) do
+        if sign.pos then
+            pts[#pts + 1] = { pos = sign.pos,
+                name = fixedZoneFromText(sign.name) }
+        end
+    end
+    local clusters = {}
+    if #pts > 0 then
+        local minX, maxX, minZ, maxZ = math.huge, -math.huge,
+            math.huge, -math.huge
+        for _, pt in ipairs(pts) do
+            minX = math.min(minX, pt.pos.X); maxX = math.max(maxX, pt.pos.X)
+            minZ = math.min(minZ, pt.pos.Z); maxZ = math.max(maxZ, pt.pos.Z)
+        end
+        local axis = (maxX - minX) >= (maxZ - minZ) and "X" or "Z"
+        table.sort(pts, function(a, b) return a.pos[axis] < b.pos[axis] end)
+        for _, pt in ipairs(pts) do
+            local last = clusters[#clusters]
+            if last and math.abs(pt.pos[axis] - last.axisPos) <= 60 then
+                last.n = last.n + 1
+                last.pos = last.pos + (pt.pos - last.pos) / last.n
+                last.axisPos = last.pos[axis]
+                if pt.name then last.name = pt.name end
+            else
+                clusters[#clusters + 1] = { pos = pt.pos, n = 1,
+                    axisPos = pt.pos[axis], name = pt.name }
+            end
+        end
+        -- Sin nombre en el letrero: manda su lugar en el eje.
+        for i, c in ipairs(clusters) do
+            if not c.name then
+                local idx = #clusters == 1 and 1
+                    or math.floor((i - 1) * (#ZONE_NAMES - 1)
+                        / (#clusters - 1) + 0.5) + 1
+                c.name = ZONE_NAMES[math.max(1,
+                    math.min(#ZONE_NAMES, idx))]
+            end
+        end
+    end
+    zoneClustersCache, zoneClustersAt = clusters, os.clock()
+    return clusters
+end
+-- Zona de un objeto: nombre fijo en sus ancestros/letrero;
+-- si no, el letrero de zona mas cercano sobre el mapa.
 local function itemZone(item)
     if item.zone ~= nil then return item.zone end
-    local bestDist, bestName = math.huge, nil
-    for _, sign in ipairs(zoneSigns()) do
-        if sign.pos and sign.name then
-            local d = (sign.pos - item.cf.Position).Magnitude
-            if d < bestDist then bestDist, bestName = d, sign.name end
-        end
+    local cur = item.obj and item.obj.Parent
+    for _ = 1, 10 do
+        if not cur or cur == Workspace then break end
+        local name = fixedZoneFromText(cur.Name)
+        if name then item.zone = name return name end
+        cur = cur.Parent
     end
-    item.zone = bestName or ancestorZoneName(item.obj) or false
+    local bestDist, bestName = math.huge, nil
+    for _, c in ipairs(zoneClusters()) do
+        local d = (c.pos - item.cf.Position).Magnitude
+        if d < bestDist then bestDist, bestName = d, c.name end
+    end
+    item.zone = bestName or false
     return item.zone
 end
-
--- Zonas/etapas detectadas en el servidor (nombres reales de
--- letreros/ancestros), para el selector de Comida.
-local zonesCache, zonesCacheAt = nil, 0
+-- Selector de Comida: Todas + las 9 zonas reales, siempre.
 local function detectedZones()
-    if zonesCache and os.clock() - zonesCacheAt < 10 then
-        return zonesCache
-    end
-    local seen, out = {}, {}
-    local function add(name)
-        if name and name ~= "Todas" and not seen[name] then
-            seen[name] = true
-            out[#out + 1] = name
-        end
-    end
-    for _, sign in ipairs(zoneSigns()) do add(sign.name) end
-    for _, item in ipairs(findFood()) do add(itemZone(item)) end
-    table.sort(out)
-    zonesCache, zonesCacheAt = out, os.clock()
+    local out = {}
+    for _, name in ipairs(ZONE_NAMES) do out[#out + 1] = name end
     return out
+end
+-- Config vieja pudo guardar "ZoneObjects": se descarta.
+if state.foodZone ~= "Todas"
+    and not fixedZoneFromText(state.foodZone) then
+    state.foodZone = "Todas"
+elseif state.foodZone ~= "Todas" then
+    state.foodZone = fixedZoneFromText(state.foodZone)
 end
 
 -- TODO el servidor, manda el mayor kg: objeto Pick Up de
@@ -1015,21 +1084,21 @@ local function activatePickup(item)
         if isCarrying(item) then return true end
         if fireproximityprompt then
             pcall(function() fireproximityprompt(prompt) end)
-            task.wait(0.35)
+            task.wait(0.08)
             if isCarrying(item) then return true end
         end
         pcall(function()
             prompt:InputHoldBegin()
             local hold = math.max(prompt.HoldDuration or 0, 0.4)
             local waited = 0
-            while waited < hold + 0.6 and not isCarrying(item)
+            while waited < hold + 0.15 and not isCarrying(item)
                 and not snakeWarningVisible() do
-                task.wait(0.1)
-                waited = waited + 0.1
+                task.wait(0.03)
+                waited = waited + 0.03
             end
             prompt:InputHoldEnd()
         end)
-        task.wait(0.3)
+        task.wait(0.05)
         if snakeWarningVisible() then
             lastPickupTooSlow = true
             return false
@@ -1117,7 +1186,7 @@ local function claimPrompts()
                     if not fired then
                         fired = pcall(function()
                             obj:InputHoldBegin()
-                            task.wait((obj.HoldDuration or 0) + 0.15)
+                            task.wait((obj.HoldDuration or 0) + 0.02)
                             obj:InputHoldEnd()
                         end)
                     end
@@ -1443,7 +1512,7 @@ local autoFoodStart = nil
 local lastSnakeReturn = 0
 task.spawn(function()
     while isCurrentRun() do
-        task.wait(0.35)
+        task.wait(0.05)
         if not state.autoFood then
             autoFoodStart = nil
         else
@@ -1463,7 +1532,7 @@ task.spawn(function()
                     teleportRoot(root, autoFoodStart)
                     setStatus("Auto comida: demasiado pesado, "
                         .. "de regreso a tu base")
-                    task.wait(1)
+                    task.wait(0.3)
                 else
                     local best = bestFood(findFood(), root, nil,
                         autoFoodStart)
@@ -1479,12 +1548,12 @@ task.spawn(function()
                         setStatus("Auto comida zona " .. (state.foodZone or "Todas")
                             .. ": lo mas bueno, " .. detail)
                         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
-                        task.wait(0.2)
+                        task.wait(0.05)
                         if best.prompt then
                             activatePickup(best)
                         else
                             touchObject(best.obj, root)
-                            task.wait(0.45)
+                            task.wait(0.1)
                         end
                         -- Solo se suelta si el juego/serpiente lo
                         -- quita; el mayor kg del servidor se
@@ -1516,12 +1585,12 @@ task.spawn(function()
                                     .. "base con " .. detail)
                             end
                         end
-                        task.wait(0.6)
+                        task.wait(0.1)
                     else
                         setStatus("Auto comida zona " .. (state.foodZone or "Todas")
                             .. ": no hay objetos Pick Up ("
                             .. lastBestDebug .. ")")
-                        task.wait(1)
+                        task.wait(0.25)
                     end
                 end
             end
@@ -1531,7 +1600,7 @@ end)
 
 task.spawn(function()
     while isCurrentRun() do
-        task.wait(1)
+        task.wait(0.5)
         if state.autoTrain and not state.autoFood then
             local char, hum, root = characterParts()
             if root and hum then
@@ -1611,13 +1680,13 @@ end
 local function pressAnim(btn)
     local scale = mk("UIScale", btn, { Scale = 1 })
     btn.MouseButton1Down:Connect(function()
-        tween(scale, 0.12, { Scale = 1.08 })
+        tween(scale, 0.06, { Scale = 1.08 })
     end)
     btn.MouseButton1Up:Connect(function()
-        tween(scale, 0.16, { Scale = 1 })
+        tween(scale, 0.08, { Scale = 1 })
     end)
     btn.MouseLeave:Connect(function()
-        tween(scale, 0.16, { Scale = 1 })
+        tween(scale, 0.08, { Scale = 1 })
     end)
     return scale
 end
@@ -1795,7 +1864,7 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
-local navNames = { "Inicio", "Stats", "Trackers", "Comida", "Entrenar", "Mejoras", "Jugador", "Sistema" }
+local navNames = { "Inicio", "Comida", "Entrenar", "Mejoras", "Jugador", "Sistema" }
 local nav = mk("ScrollingFrame", sidebar, {
     Name = "NavScroll",
     Position = UDim2.new(0, 0, 0, 68),
@@ -1889,11 +1958,11 @@ do
         toastText.Text = text
         toast.Visible = true
         toast.Position = UDim2.new(1, 230, 0, 56)
-        tween(toast, 0.35, { Position = UDim2.new(1, -12, 0, 56) })
-        task.delay(3, function()
+        tween(toast, 0.18, { Position = UDim2.new(1, -12, 0, 56) })
+        task.delay(2, function()
             if gen ~= toastGen or not toast.Parent then return end
-            tween(toast, 0.3, { Position = UDim2.new(1, 230, 0, 56) })
-            task.delay(0.32, function()
+            tween(toast, 0.15, { Position = UDim2.new(1, 230, 0, 56) })
+            task.delay(0.16, function()
                 if gen == toastGen and toast.Parent then
                     toast.Visible = false
                 end
@@ -2042,15 +2111,15 @@ local function showPage(name)
     pageFrame.Visible = true
     -- 5) Pagina entrando deslizando + tarjetas creciendo en orden.
     pageFrame.Position = UDim2.new(0, 44, 0, 80)
-    tween(pageFrame, 0.28, { Position = UDim2.new(0, 18, 0, 80) })
+    tween(pageFrame, 0.14, { Position = UDim2.new(0, 18, 0, 80) })
     local idx = 0
     for _, child in ipairs(pageFrame:GetChildren()) do
         if child:IsA("Frame") then
             idx = idx + 1
             local sc = mk("UIScale", child, { Scale = 0.97 })
-            task.delay(math.min(idx * 0.035, 0.25), function()
+            task.delay(math.min(idx * 0.015, 0.1), function()
                 if gen == pageGen and sc.Parent then
-                    tween(sc, 0.22, { Scale = 1 })
+                    tween(sc, 0.12, { Scale = 1 })
                 end
             end)
         end
@@ -2140,15 +2209,15 @@ local function toggle(page, text, sub, key, onChange)
         state[key] = not state[key]
         local on = state[key]
         stateLbl.Text = on and "ON" or "OFF"
-        tween(knob, 0.22, {
+        tween(knob, 0.12, {
             Position = on and UDim2.new(1, -27, 0.5, 0)
                 or UDim2.new(0, 3, 0.5, 0),
         })
-        tween(stateLbl, 0.22, {
+        tween(stateLbl, 0.12, {
             Position = on and UDim2.new(0, 18, 0.5, 0)
                 or UDim2.new(1, -18, 0.5, 0),
         })
-        tween(btn, 0.22, {
+        tween(btn, 0.12, {
             BackgroundColor3 = on and Color3.fromRGB(109, 40, 217)
                 or Color3.fromRGB(55, 55, 62),
         })
@@ -2158,7 +2227,7 @@ local function toggle(page, text, sub, key, onChange)
     return btn
 end
 
-local function button(page, text, sub, fn)
+local function button(page, text, sub, fn, btnText)
     local frame = card(page, text, sub)
     local btn = mk("TextButton", frame, {
         AnchorPoint = Vector2.new(1, 0.5),
@@ -2166,7 +2235,7 @@ local function button(page, text, sub, fn)
         Size = UDim2.new(0, 86, 0, 30),
         BackgroundColor3 = Color3.fromRGB(139, 92, 246),
         Font = Enum.Font.GothamBold,
-        Text = "IR",
+        Text = btnText or "IR",
         TextSize = 13,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         BorderSizePixel = 0,
@@ -2204,157 +2273,68 @@ local function addIncomeBar(frame)
 end
 
 renderers.Inicio = function(inicio)
-local statsCard = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
-live.stats = statsCard
-live.incomeFill = addIncomeBar(statsCard)
+live.stats = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
+live.incomeFill = addIncomeBar(live.stats)
+live.tracker = card(inicio, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
 card(inicio, "Alimenta tu cabeza",
-    "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Agarra el mayor kg en la etapa/zona que elijas en Comida (Todas = todo el servidor) y se regresa a tu base.", "autoFood")
-toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
-end
-
-
-renderers.Stats = function(statsPage)
-live.playerStats = card(statsPage, "PLAYER STATS", "Cash -- | Speed -- | Food -- | Head Growth -- | Head Slots -- | Income --")
-live.incomeFill = addIncomeBar(live.playerStats)
-end
-renderers.Trackers = function(trackersPage)
-live.tracker = card(trackersPage, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
-live.incomeFill = addIncomeBar(live.tracker)
+    "En Comida eliges la etapa y prendes Auto comida. Entrena en Entrenar.")
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Mayor kg solo en la etapa/zona elegida abajo (Todas = todo el servidor), activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
-card(comida, "Etapa / zona elegida: " .. (state.foodZone or "Todas"),
-    "Toca una zona real detectada en el servidor. Auto comida solo agarra ahi. Todas = todo el servidor.")
-local zoneChoices = { "Todas" }
-local zoneSeen = { Todas = true }
-if state.foodZone and not zoneSeen[state.foodZone] then
-    zoneSeen[state.foodZone] = true
-    zoneChoices[#zoneChoices + 1] = state.foodZone
-end
-for _, zname in ipairs(detectedZones()) do
-    if not zoneSeen[zname] then
-        zoneSeen[zname] = true
-        zoneChoices[#zoneChoices + 1] = zname
-    end
-end
-for _, zname in ipairs(zoneChoices) do
+toggle(comida, "Auto comida", "Mayor kg solo en la etapa elegida abajo (Todas = todo el servidor), agarra uno y vuelve a tu base.", "autoFood")
+card(comida, "Etapa elegida: " .. (state.foodZone or "Todas"),
+    "Toca una etapa. Auto comida solo agarra ahi.")
+for _, zname in ipairs({ "Todas", "Forest", "Desert", "Winter",
+    "Jurassic", "Ocean", "Volcano", "Galaxy", "Spirit Blossom",
+    "Balrog Cave" }) do
     local chosen = (state.foodZone or "Todas") == zname
     button(comida, (chosen and "> " or "") .. zname,
-        chosen and "ELEGIDA: Auto comida agarra solo en esta zona."
-            or "Toca IR para agarrar solo en esta zona.",
+        chosen and "ELEGIDA" or "Toca ELEGIR para agarrar solo aqui.",
         function()
             state.foodZone = zname
             saveConfig({ uiX = main.Position.X.Offset,
                 uiY = main.Position.Y.Offset })
-            setStatus("Auto comida zona " .. zname
-                .. ": etapa elegida guardada")
+            setStatus("Auto comida zona " .. zname .. ": etapa elegida")
             showPage("Comida")
-        end)
+        end, chosen and "ELEGIDA" or "ELEGIR")
 end
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
-button(comida, "Ir a la comida mas chida", "Mayor kg en la etapa/zona elegida, una vez y de regreso a tu base.", function()
-    local char, hum, root = characterParts()
-    if not root then return end
-    local startCf = root.CFrame
-    local base0 = findOwnBase(root)
-    local homeCf = base0 and (base0.cf * CFrame.new(0, 4, 0)) or startCf
-    local best = bestFood(findFood(), root, nil, homeCf)
-    if best then
-        setStatus("Zona " .. (state.foodZone or "Todas") .. ": lo mas bueno, " .. best.obj.Name
-            .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
-        teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
-        task.wait(0.2)
-        if best.prompt then
-            activatePickup(best)
-        else
-            touchObject(best.obj, root)
-            task.wait(0.45)
-        end
-        if lastPickupTooSlow or snakeWarningVisible() then
-            blacklistFood(best, 180)
-            dropCarried(best)
-            teleportRoot(root, homeCf)
-            setStatus("Demasiado pesado: " .. best.obj.Name
-                .. (best.kg and " (" .. formatKg(best.kg) .. ")" or "")
-                .. ", de regreso a tu base")
-        else
-            teleportRoot(root, homeCf)
-            setStatus("Zona " .. (state.foodZone or "Todas") .. ": lo mas bueno, " .. best.obj.Name
-                .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
-        end
-    else
-        setStatus("Zona " .. (state.foodZone or "Todas") .. ": no hay objetos Pick Up (" .. lastBestDebug .. ")")
-    end
-end)
-
 end
 
 renderers.Entrenar = function(entrenar)
 toggle(entrenar, "Auto entrenar",
     "Se para en la caminadora y camina solo. Apaga Auto comida primero.", "autoTrain")
-button(entrenar, "Ir a la caminadora", "La mas cercana.", function()
-    local char, hum, root = characterParts()
-    if not root then return end
-    local base0 = findOwnBase(root)
-    local best = bestTreadmill(root, base0 and base0.cf or root.CFrame)
-    if best then
-        root.CFrame = best.cf * CFrame.new(0, 4, 0)
-        setStatus("Caminadora: " .. best.obj.Name)
-    else
-        setStatus("No se ve caminadora en el mapa")
-    end
-end)
-
 end
 
 renderers.Mejoras = function(mejoras)
 toggle(mejoras, "Auto reclamar", "Reclama Cash/recompensas cercanas solo.", "autoClaim")
 toggle(mejoras, "Auto mejorar (gasta Cash)",
     "Pulsa los botones Upgrade/Mejorar de la GUI del juego.", "autoUpgrade")
-button(mejoras, "Reclamar ahora", "Lo que haya cerca.", function()
-    setStatus("Reclamados: " .. tostring(claimPrompts()))
-end)
-
 end
 
 renderers.Jugador = function(jugador)
-toggle(jugador, "Velocidad", "32. El juego puede regresarla.", "speedOn")
+toggle(jugador, "Velocidad", tostring(state.speed) .. ". El juego puede regresarla.", "speedOn")
+button(jugador, "Velocidad +25", "Ahora: " .. tostring(state.speed) .. " (max 500).", function()
+    state.speed = math.min(state.speed + 25, 500)
+    state.speedOn = true
+    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+    setStatus("Velocidad: " .. tostring(state.speed))
+    showPage("Jugador")
+end, "+25")
+button(jugador, "Velocidad -25", "Ahora: " .. tostring(state.speed) .. " (min 16).", function()
+    state.speed = math.max(state.speed - 25, 16)
+    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+    setStatus("Velocidad: " .. tostring(state.speed))
+    showPage("Jugador")
+end, "-25")
 toggle(jugador, "Salto", "75.", "jumpOn")
 toggle(jugador, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
-
-
 end
 
 renderers.Sistema = function(sistema)
-local sysCard = card(sistema, "FPS / Ping / Server", "FPS -- | Ping -- | Server --")
-live.sys = sysCard
+live.sys = card(sistema, "FPS / Ping / Server", "FPS -- | Ping -- | Server --")
 toggle(sistema, "Notificaciones", "Avisos de DELTA X.", "notify")
-button(sistema, "Guardar configuracion", "Toggles, posicion y tamano.", function()
-    local ok = saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
-    notify(ok and "Configuracion guardada" or "Este executor no permite guardar archivos")
-end)
-button(sistema, "Tamano +", "Menu mas grande (movil).", function()
-    state.uiScale = math.min(state.uiScale + 0.1, 1.3)
-    main.Size = UDim2.new(0, math.floor(main.AbsoluteSize.X * 1.1), 0, math.floor(main.AbsoluteSize.Y * 1.1))
-    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
-end)
-button(sistema, "Tamano -", "Menu mas chico (movil).", function()
-    state.uiScale = math.max(state.uiScale - 0.1, 0.7)
-    main.Size = UDim2.new(0, math.floor(main.AbsoluteSize.X * 0.9), 0, math.floor(main.AbsoluteSize.Y * 0.9))
-    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
-end)
-button(sistema, "Centrar menu", "Posicion al centro.", function()
-    local cam = Workspace.CurrentCamera
-    if cam then
-        local vp = cam.ViewportSize
-        main.Position = UDim2.new(0, math.floor((vp.X - main.AbsoluteSize.X) / 2),
-            0, math.floor((vp.Y - main.AbsoluteSize.Y) / 2))
-    end
-    saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
-end)
 end
 
 if loadedConfig and type(loadedConfig.uiX) == "number" and type(loadedConfig.uiY) == "number" then
@@ -2386,7 +2366,7 @@ task.spawn(function()
             local inc = st.income or 0
             local pct = inc > 0 and (inc / (inc + 1000)) or 0
             pct = math.max(0, math.min(pct, 1))
-            tween(live.incomeFill, 0.8, { Size = UDim2.new(pct, 0, 1, 0) })
+            tween(live.incomeFill, 0.35, { Size = UDim2.new(pct, 0, 1, 0) })
         end
         -- 9) Numeros de stats subiendo animados hasta el valor real.
         local from = {}
@@ -2409,15 +2389,12 @@ task.spawn(function()
             setSub(live.stats, "Cash " .. fmtStat(cur.cash) .. " | Speed " .. fmtStat(cur.speed)
                 .. " | Food " .. fmtStat(cur.food) .. " kg | Head " .. fmtStat(cur.head)
                 .. " kg | Slots " .. fmtStat(cur.slots) .. " | Income/min " .. fmtStat(cur.income))
-            setSub(live.playerStats, "Cash " .. fmtStat(cur.cash) .. " | Speed " .. fmtStat(cur.speed)
-                .. " | Food " .. fmtStat(cur.food) .. " kg | Head Growth " .. fmtStat(cur.head)
-                .. " kg | Head Slots " .. fmtStat(cur.slots) .. " | Income/min " .. fmtStat(cur.income))
             setSub(live.tracker, "Food " .. deltaText(cur, "food") .. " | Cash " .. deltaText(cur, "cash")
                 .. " | Head " .. deltaText(cur, "head") .. " | Training " .. deltaText(cur, "speed")
                 .. " | Income/min " .. fmtStat(cur.income)
                 .. " | Session " .. string.format("%.1f min", cur.sessionMins)
                 .. " | Luck " .. fmtStat(cur.luck))
-            if step < 7 then task.wait(0.09) end
+            if step < 7 then task.wait(0.04) end
         end
         setSub(live.sys, "FPS " .. tostring(fpsValue)
             .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
