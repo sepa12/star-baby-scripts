@@ -11,8 +11,10 @@
 -- juego, asi que NO se inventan remotes: todo trabaja con objetos
 -- reales que ya estan en el mapa del jugador:
 --   Auto comida: busca comida real en Workspace (nombres de
---     comida), va a la mas cercana y la toca (firetouchinterest
---     si el ejecutor lo trae, si no se para encima).
+--     comida), elige la mas chida por valor/precio visible,
+--     rareza y tamano, va por UNA, la agarra/toca, se regresa
+--     a la base/plot propia y repite. Si no detecta base,
+--     vuelve a la posicion donde arranco el Auto comida.
 --   Auto entrenar: busca la caminadora real mas cercana, se
 --     para encima y camina hacia adelante para entrenar.
 --   Auto reclamar: dispara ProximityPrompts reales de
@@ -94,13 +96,112 @@ local function isFoodName(name)
     return false
 end
 
+local RARITY_WORDS = {
+    { "secret", 900 }, { "secreto", 900 }, { "mythic", 800 },
+    { "mitico", 800 }, { "legendary", 700 }, { "legendario", 700 },
+    { "epic", 550 }, { "epico", 550 }, { "rare", 400 },
+    { "raro", 400 }, { "uncommon", 220 }, { "poco comun", 220 },
+    { "common", 80 }, { "comun", 80 }, { "golden", 500 },
+    { "dorado", 500 }, { "rainbow", 650 }, { "arcoiris", 650 },
+    { "diamond", 750 }, { "diamante", 750 }, { "void", 850 },
+    { "galaxy", 800 }, { "galaxia", 800 }, { "huge", 300 },
+    { "giant", 300 }, { "gigante", 300 }, { "big", 160 },
+    { "grande", 160 }, { "small", 20 }, { "chico", 20 },
+}
+local VALUE_WORDS = {
+    "value", "valor", "price", "precio", "cash", "money",
+    "dinero", "multiplier", "multiplicador", "worth", "points",
+    "puntos", "income", "ganancia", "size", "tamano", "level",
+    "nivel", "tier",
+}
+
+local function parseNumber(text)
+    if type(text) == "number" then return text end
+    if type(text) ~= "string" then return nil end
+    local clean = string.gsub(string.lower(text), ",", "")
+    local num, suffix = string.match(clean, "([%d%.]+)%s*([kmbt]?)")
+    num = tonumber(num)
+    if not num then return nil end
+    if suffix == "k" then num = num * 1000
+    elseif suffix == "m" then num = num * 1000000
+    elseif suffix == "b" then num = num * 1000000000
+    elseif suffix == "t" then num = num * 1000000000000 end
+    return num
+end
+
+local function hasValueWord(text)
+    local n = string.lower(text or "")
+    for _, w in ipairs(VALUE_WORDS) do
+        if string.find(n, w, 1, true) then return true end
+    end
+    return false
+end
+
+local function foodScore(obj)
+    local score, bestValue, rarity = 0, 0, ""
+    local texts = { obj.Name }
+    local okAttrs, attrs = pcall(function() return obj:GetAttributes() end)
+    if okAttrs and type(attrs) == "table" then
+        for key, value in pairs(attrs) do
+            texts[#texts + 1] = tostring(key) .. " " .. tostring(value)
+            if hasValueWord(key) then
+                local num = parseNumber(value)
+                if num and num > bestValue then bestValue = num end
+            end
+        end
+    end
+    for _, child in ipairs(obj:GetDescendants()) do
+        texts[#texts + 1] = child.Name
+        if child:IsA("ValueBase") and hasValueWord(child.Name) then
+            local num = parseNumber(child.Value)
+            if num and num > bestValue then bestValue = num end
+        elseif child:IsA("TextLabel") or child:IsA("TextButton") then
+            texts[#texts + 1] = child.Text or ""
+            local num = parseNumber(child.Text)
+            if num and num > bestValue then bestValue = num end
+        end
+    end
+    local joined = string.lower(table.concat(texts, " "))
+    for _, pair in ipairs(RARITY_WORDS) do
+        if string.find(joined, pair[1], 1, true) and pair[2] > score then
+            score, rarity = pair[2], pair[1]
+        end
+    end
+    local volume = 0
+    if obj:IsA("BasePart") then
+        volume = obj.Size.X * obj.Size.Y * obj.Size.Z
+    elseif obj:IsA("Model") then
+        local ok, _, size = pcall(function() return obj:GetBoundingBox() end)
+        if ok and size then volume = size.X * size.Y * size.Z end
+    end
+    score = score + math.log(bestValue + 1) * 120
+        + math.log(volume + 1) * 18
+    return score, bestValue, rarity, volume
+end
+
+local function hasFoodAncestor(obj)
+    local parent = obj.Parent
+    while parent and parent ~= Workspace do
+        if isFoodName(parent.Name) then return true end
+        parent = parent.Parent
+    end
+    return false
+end
+
 local function findFood()
     local out = {}
     for _, obj in ipairs(Workspace:GetDescendants()) do
         if (obj:IsA("Model") or obj:IsA("BasePart"))
-            and isFoodName(obj.Name) and not isOwnCharacter(obj) then
+            and isFoodName(obj.Name) and not isOwnCharacter(obj)
+            and not hasFoodAncestor(obj) then
             local cf = objectCFrame(obj)
-            if cf then out[#out + 1] = { obj = obj, cf = cf } end
+            if cf then
+                local score, value, rarity = foodScore(obj)
+                out[#out + 1] = {
+                    obj = obj, cf = cf, score = score,
+                    value = value, rarity = rarity,
+                }
+            end
         end
     end
     return out
@@ -113,6 +214,97 @@ local function nearest(list, root)
         if d < bestDist then best, bestDist = item, d end
     end
     return best, bestDist
+end
+
+-- La mas chida: manda valor/precio visible, luego rareza y
+-- tamano; la distancia solo desempata para no cruzar todo el
+-- mapa por una comida casi igual.
+local function bestFood(list, root, skip)
+    local best, bestRank = nil, -math.huge
+    for _, item in ipairs(list) do
+        if not (skip and skip[item.obj]) then
+            local dist = (item.cf.Position - root.Position).Magnitude
+            local rank = (item.score or 0) - dist * 0.08
+            if rank > bestRank then best, bestRank = item, rank end
+        end
+    end
+    return best
+end
+
+local BASE_WORDS = {
+    "base", "plot", "home", "casa", "spawn", "headslot",
+    "head slot", "slot", "stand", "podium", "island", "isla",
+}
+local function isBaseName(name)
+    local n = string.lower(name)
+    for _, w in ipairs(BASE_WORDS) do
+        if string.find(n, w, 1, true) then return true end
+    end
+    return false
+end
+
+local function ownerScore(obj)
+    local score = 0
+    local function check(key, value)
+        local k = string.lower(tostring(key))
+        local v = tostring(value)
+        if string.find(k, "owner", 1, true)
+            or string.find(k, "player", 1, true)
+            or string.find(k, "userid", 1, true)
+            or string.find(k, "dueno", 1, true) then
+            if v == tostring(LocalPlayer.UserId)
+                or string.lower(v) == string.lower(LocalPlayer.Name)
+                or string.lower(v) == string.lower(LocalPlayer.DisplayName) then
+                score = score + 1000
+            else
+                score = score - 500
+            end
+        end
+    end
+    local okAttrs, attrs = pcall(function() return obj:GetAttributes() end)
+    if okAttrs and type(attrs) == "table" then
+        for key, value in pairs(attrs) do check(key, value) end
+    end
+    for _, child in ipairs(obj:GetDescendants()) do
+        if child:IsA("ValueBase") then check(child.Name, child.Value) end
+        if child:IsA("TextLabel") or child:IsA("TextButton") then
+            local t = string.lower(child.Text or "")
+            if t == string.lower(LocalPlayer.Name)
+                or t == string.lower(LocalPlayer.DisplayName) then
+                score = score + 1000
+            end
+        end
+    end
+    if string.lower(obj.Name) == string.lower(LocalPlayer.Name) then
+        score = score + 1000
+    end
+    return score
+end
+
+local function findOwnBase(root)
+    local best, bestRank = nil, -math.huge
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if (obj:IsA("Model") or obj:IsA("BasePart"))
+            and isBaseName(obj.Name) and not isOwnCharacter(obj)
+            and not isFoodName(obj.Name) then
+            local cf = objectCFrame(obj)
+            if cf then
+                local dist = (cf.Position - root.Position).Magnitude
+                local rank = ownerScore(obj) - dist * 0.05
+                if string.find(string.lower(obj.Name), "base", 1, true)
+                    or string.find(string.lower(obj.Name), "plot", 1, true) then
+                    rank = rank + 100
+                end
+                if rank > bestRank then
+                    best, bestRank = { obj = obj, cf = cf }, rank
+                end
+            end
+        end
+    end
+    -- Solo se usa si parece propia o si es la unica base/plot
+    -- razonable cerca; si no, el loop vuelve al punto inicial.
+    if best and bestRank > -200 then return best end
+    return nil
 end
 
 local function touchObject(obj, root)
@@ -224,18 +416,56 @@ local function refreshEsp()
 end
 
 -- ---------- loops automaticos ----------
+local autoFoodStart = nil
+local foodSkipUntil = {}
 task.spawn(function()
     while true do
         task.wait(0.35)
-        if state.autoFood then
+        if not state.autoFood then
+            autoFoodStart = nil
+        else
             local char, hum, root = characterParts()
             if root then
-                local food = findFood()
-                local best = nearest(food, root)
+                if not autoFoodStart then autoFoodStart = root.CFrame end
+                local now = os.clock()
+                local skip = {}
+                for obj, untilTime in pairs(foodSkipUntil) do
+                    if now < untilTime and obj.Parent then
+                        skip[obj] = true
+                    else
+                        foodSkipUntil[obj] = nil
+                    end
+                end
+                local best = bestFood(findFood(), root, skip)
                 if best then
+                    local detail = best.obj.Name
+                    if best.value and best.value > 0 then
+                        detail = detail .. " ($" .. tostring(best.value) .. ")"
+                    elseif best.rarity ~= "" then
+                        detail = detail .. " (" .. best.rarity .. ")"
+                    end
+                    setStatus("Auto comida: por la mas chida, " .. detail)
                     root.CFrame = best.cf * CFrame.new(0, 2, 0)
+                    task.wait(0.2)
                     touchObject(best.obj, root)
-                    setStatus("Auto comida: " .. best.obj.Name)
+                    task.wait(0.45)
+                    -- Si sigue ahi y no la traemos cargando, se
+                    -- salta unos segundos para no atorarse con ella.
+                    if best.obj.Parent and not isOwnCharacter(best.obj) then
+                        foodSkipUntil[best.obj] = os.clock() + 4
+                    end
+                    local _, _, root2 = characterParts()
+                    if root2 then
+                        local base = findOwnBase(root2)
+                        if base then
+                            root2.CFrame = base.cf * CFrame.new(0, 4, 0)
+                            setStatus("Auto comida: de regreso a tu base")
+                        else
+                            root2.CFrame = autoFoodStart
+                            setStatus("Auto comida: de regreso al inicio")
+                        end
+                    end
+                    task.wait(0.6)
                 else
                     setStatus("Auto comida: no se ve comida en el mapa")
                 end
@@ -681,21 +911,26 @@ task.spawn(function()
 end)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Va solo a la comida mas cercana y la atrapa.", "autoFood")
+toggle(inicio, "Auto comida", "Va por la comida mas chida, la agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 
 local comida = makePage("Comida")
-toggle(comida, "Auto comida", "Atrapa comida solo, una tras otra.", "autoFood")
+toggle(comida, "Auto comida", "Elige la mas chida por valor/rareza/tamano, agarra una y vuelve a tu base.", "autoFood")
 toggle(comida, "Marcar comida (ESP)", "Marca la comida que hay en el mapa.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
-button(comida, "Ir a la comida mas cercana", "Una sola vez.", function()
+button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.", function()
     local char, hum, root = characterParts()
     if not root then return end
-    local best = nearest(findFood(), root)
+    local startCf = root.CFrame
+    local best = bestFood(findFood(), root)
     if best then
         root.CFrame = best.cf * CFrame.new(0, 2, 0)
+        task.wait(0.2)
         touchObject(best.obj, root)
-        setStatus("Comida: " .. best.obj.Name)
+        task.wait(0.45)
+        local base = findOwnBase(root)
+        root.CFrame = base and (base.cf * CFrame.new(0, 4, 0)) or startCf
+        setStatus("Comida mas chida: " .. best.obj.Name)
     else
         setStatus("No se ve comida en el mapa")
     end
