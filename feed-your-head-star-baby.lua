@@ -72,6 +72,7 @@ local state = {
     jump = 75,
     uiScale = 1,
     notify = true,
+    foodZone = "Todas",
 }
 
 local statusCallback = nil
@@ -674,6 +675,43 @@ local function fmtSpeed(v)
     if v >= 1000 then return string.format("%.1fK Speed", v / 1000) end
     return tostring(math.floor(v)) .. " Speed"
 end
+-- Nombre real de zona/etapa desde un texto del juego, sin
+-- inventar: se rechazan textos de velocidad/kg/tienda.
+local function cleanZoneName(text)
+    local t = tostring(text or "")
+    t = string.gsub(t, "^%s+", "")
+    t = string.gsub(t, "%s+$", "")
+    if #t < 2 or #t > 40 then return nil end
+    local low = string.lower(t)
+    for _, bad in ipairs({ "recommend", "recomend", "speed", "kg",
+        "pick up", "pickup", "open", "backpack", "upgrade",
+        "claim", "shop", "tienda", "$", "x2", "auto" }) do
+        if string.find(low, bad, 1, true) then return nil end
+    end
+    if not string.find(t, "%a") then return nil end
+    if string.find(t, "%d") then return nil end
+    return t
+end
+local GENERIC_ZONE = { workspace = true, model = true, folder = true,
+    objects = true, object = true, items = true, item = true,
+    food = true, foods = true, pickups = true, props = true,
+    spawns = true, spawn = true, drops = true, parts = true,
+    map = true, mapa = true, zones = true, zonas = true,
+    stages = true, etapas = true, areas = true, worlds = true }
+local function ancestorZoneName(obj)
+    local cur, top = obj and obj.Parent, nil
+    for _ = 1, 8 do
+        if not cur or cur == Workspace then break end
+        local name = cleanZoneName(cur.Name)
+        if name and not GENERIC_ZONE[string.lower(name)] then
+            top = name
+            if hasWord(name, ZONE_WORDS) then return name end
+        end
+        cur = cur.Parent
+    end
+    return top
+end
+
 -- Letreros reales de zona: "Desert / Recommended 5K Speed".
 local zoneSignsCache, zoneSignsAt = nil, 0
 local function zoneSigns()
@@ -697,7 +735,33 @@ local function zoneSigns()
                         if cf then pos = cf.Position break end
                         cur = cur.Parent
                     end
-                    signs[#signs + 1] = { speed = value, pos = pos }
+                    -- Nombre de la zona: otra linea del mismo
+                    -- letrero, etiqueta hermana/cercana o el
+                    -- ancestro real del letrero. Nada inventado.
+                    local zname = nil
+                    for line in string.gmatch(tostring(obj.Text or ""),
+                        "[^\n]+") do
+                        zname = cleanZoneName(line)
+                        if zname then break end
+                    end
+                    if not zname then
+                        local anc = obj.Parent
+                        for _ = 1, 4 do
+                            if not anc or anc == Workspace then break end
+                            for _, d in ipairs(anc:GetDescendants()) do
+                                if d ~= obj and (d:IsA("TextLabel")
+                                    or d:IsA("TextButton")) then
+                                    zname = cleanZoneName(d.Text)
+                                    if zname then break end
+                                end
+                            end
+                            if zname then break end
+                            anc = anc.Parent
+                        end
+                    end
+                    if not zname then zname = ancestorZoneName(obj) end
+                    signs[#signs + 1] = { speed = value, pos = pos,
+                        name = zname }
                 end
             end
         end
@@ -756,6 +820,42 @@ local function playerSpeed()
     return hum and hum.WalkSpeed or 16
 end
 
+-- Zona/etapa real de un objeto: letrero de zona con nombre
+-- mas cercano; si no hay, su ancestro real en el mapa.
+local function itemZone(item)
+    if item.zone ~= nil then return item.zone end
+    local bestDist, bestName = math.huge, nil
+    for _, sign in ipairs(zoneSigns()) do
+        if sign.pos and sign.name then
+            local d = (sign.pos - item.cf.Position).Magnitude
+            if d < bestDist then bestDist, bestName = d, sign.name end
+        end
+    end
+    item.zone = bestName or ancestorZoneName(item.obj) or false
+    return item.zone
+end
+
+-- Zonas/etapas detectadas en el servidor (nombres reales de
+-- letreros/ancestros), para el selector de Comida.
+local zonesCache, zonesCacheAt = nil, 0
+local function detectedZones()
+    if zonesCache and os.clock() - zonesCacheAt < 10 then
+        return zonesCache
+    end
+    local seen, out = {}, {}
+    local function add(name)
+        if name and name ~= "Todas" and not seen[name] then
+            seen[name] = true
+            out[#out + 1] = name
+        end
+    end
+    for _, sign in ipairs(zoneSigns()) do add(sign.name) end
+    for _, item in ipairs(findFood()) do add(itemZone(item)) end
+    table.sort(out)
+    zonesCache, zonesCacheAt = out, os.clock()
+    return out
+end
+
 -- TODO el servidor, manda el mayor kg: objeto Pick Up de
 -- MAYOR kg en todo el servidor, SIN limite del kg de tu
 -- cabeza, de distancia ni de zona (orden de Brandon: "que
@@ -766,9 +866,12 @@ end
 -- ciclo va por el siguiente mayor kg disponible.
 local function bestFood(list, root, skip, homeCf)
     local bestKgItem, bestPlain = nil, nil
-    local nKg, nBlack = 0, 0
+    local nKg, nBlack, nZone = 0, 0, 0
+    local chosenZone = state.foodZone or "Todas"
     for _, item in ipairs(list) do
-        if (skip and skip[item.obj]) or isBlacklisted(item) then
+        if chosenZone ~= "Todas" and itemZone(item) ~= chosenZone then
+            nZone = nZone + 1
+        elseif (skip and skip[item.obj]) or isBlacklisted(item) then
             nBlack = nBlack + 1
         elseif item.kg and item.kg > 0 then
             nKg = nKg + 1
@@ -788,8 +891,9 @@ local function bestFood(list, root, skip, homeCf)
             end
         end
     end
-    lastBestDebug = "en todo el servidor: " .. nKg
-        .. " con kg, espera " .. nBlack
+    lastBestDebug = "zona " .. chosenZone .. ": " .. nKg
+        .. " con kg, fuera de zona " .. nZone
+        .. ", espera " .. nBlack
         .. (bestKgItem and (", mayor " .. bestKgItem.obj.Name
             .. " (" .. formatKg(bestKgItem.kg) .. ")") or "")
     if bestKgItem then return bestKgItem, "mayor" end
@@ -1372,8 +1476,8 @@ task.spawn(function()
                         elseif best.rarity ~= "" then
                             detail = detail .. " (" .. best.rarity .. ")"
                         end
-                        setStatus("Auto comida: lo mas bueno del "
-                            .. "servidor, " .. detail)
+                        setStatus("Auto comida zona " .. (state.foodZone or "Todas")
+                            .. ": lo mas bueno, " .. detail)
                         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
                         task.wait(0.2)
                         if best.prompt then
@@ -1414,7 +1518,8 @@ task.spawn(function()
                         end
                         task.wait(0.6)
                     else
-                        setStatus("Auto comida: no hay objetos Pick Up ("
+                        setStatus("Auto comida zona " .. (state.foodZone or "Todas")
+                            .. ": no hay objetos Pick Up ("
                             .. lastBestDebug .. ")")
                         task.wait(1)
                     end
@@ -2104,7 +2209,7 @@ live.stats = statsCard
 live.incomeFill = addIncomeBar(statsCard)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Agarra lo mas bueno del servidor: el mayor kg en todo el servidor, sin limite de tu cabeza, y se regresa a tu base.", "autoFood")
+toggle(inicio, "Auto comida", "Agarra el mayor kg en la etapa/zona que elijas en Comida (Todas = todo el servidor) y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 end
 
@@ -2119,10 +2224,38 @@ live.incomeFill = addIncomeBar(live.tracker)
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Lo mas bueno del servidor: mayor kg en todo el servidor, sin limite de tu cabeza, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
+toggle(comida, "Auto comida", "Mayor kg solo en la etapa/zona elegida abajo (Todas = todo el servidor), activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
+card(comida, "Etapa / zona elegida: " .. (state.foodZone or "Todas"),
+    "Toca una zona real detectada en el servidor. Auto comida solo agarra ahi. Todas = todo el servidor.")
+local zoneChoices = { "Todas" }
+local zoneSeen = { Todas = true }
+if state.foodZone and not zoneSeen[state.foodZone] then
+    zoneSeen[state.foodZone] = true
+    zoneChoices[#zoneChoices + 1] = state.foodZone
+end
+for _, zname in ipairs(detectedZones()) do
+    if not zoneSeen[zname] then
+        zoneSeen[zname] = true
+        zoneChoices[#zoneChoices + 1] = zname
+    end
+end
+for _, zname in ipairs(zoneChoices) do
+    local chosen = (state.foodZone or "Todas") == zname
+    button(comida, (chosen and "> " or "") .. zname,
+        chosen and "ELEGIDA: Auto comida agarra solo en esta zona."
+            or "Toca IR para agarrar solo en esta zona.",
+        function()
+            state.foodZone = zname
+            saveConfig({ uiX = main.Position.X.Offset,
+                uiY = main.Position.Y.Offset })
+            setStatus("Auto comida zona " .. zname
+                .. ": etapa elegida guardada")
+            showPage("Comida")
+        end)
+end
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
-button(comida, "Ir a la comida mas chida", "Lo mas bueno del servidor: mayor kg en todo el servidor, una vez y de regreso a tu base.", function()
+button(comida, "Ir a la comida mas chida", "Mayor kg en la etapa/zona elegida, una vez y de regreso a tu base.", function()
     local char, hum, root = characterParts()
     if not root then return end
     local startCf = root.CFrame
@@ -2130,7 +2263,7 @@ button(comida, "Ir a la comida mas chida", "Lo mas bueno del servidor: mayor kg 
     local homeCf = base0 and (base0.cf * CFrame.new(0, 4, 0)) or startCf
     local best = bestFood(findFood(), root, nil, homeCf)
     if best then
-        setStatus("Lo mas bueno del servidor: " .. best.obj.Name
+        setStatus("Zona " .. (state.foodZone or "Todas") .. ": lo mas bueno, " .. best.obj.Name
             .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
         teleportRoot(root, best.cf * CFrame.new(0, 2, 0))
         task.wait(0.2)
@@ -2149,11 +2282,11 @@ button(comida, "Ir a la comida mas chida", "Lo mas bueno del servidor: mayor kg 
                 .. ", de regreso a tu base")
         else
             teleportRoot(root, homeCf)
-            setStatus("Lo mas bueno del servidor: " .. best.obj.Name
+            setStatus("Zona " .. (state.foodZone or "Todas") .. ": lo mas bueno, " .. best.obj.Name
                 .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
         end
     else
-        setStatus("No hay objetos Pick Up (" .. lastBestDebug .. ")")
+        setStatus("Zona " .. (state.foodZone or "Todas") .. ": no hay objetos Pick Up (" .. lastBestDebug .. ")")
     end
 end)
 
