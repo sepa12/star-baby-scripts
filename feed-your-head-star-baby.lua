@@ -12,7 +12,9 @@
 -- reales que ya estan en el mapa del jugador:
 --   Auto comida: busca objetos reales con ProximityPrompt
 --     "Pick Up" y peso en kg en el texto (ej. "92.4B kg"),
---     elige el de MAYOR kg, va por UNO, activa el prompt
+--     elige el de MAYOR kg que NO pase el kg de tu cabeza
+--     ni la velocidad recomendada de su zona, va por UNO,
+--     activa el prompt
 --     (fireproximityprompt / mantener), se regresa a la
 --     base/plot propia y repite. Si no detecta base, vuelve
 --     a la posicion donde arranco el Auto comida.
@@ -108,6 +110,26 @@ local FOOD_WORDS = {
     "eat", "edible", "feed", "aliment", "catch", "atrapa",
 }
 local lastFoodDebug = "sin escanear"
+local lastBestDebug = ""
+-- Objetos que la serpiente quito / demasiado pesados: no
+-- volver por ellos por unos minutos (por objeto y por
+-- nombre+kg, por si respawnea como instancia nueva).
+local foodBlacklistUntil = {}
+local function foodKey(item)
+    return string.lower(item.obj.Name) .. "|"
+        .. tostring(math.floor((item.kg or 0) + 0.5))
+end
+local function blacklistFood(item, seconds)
+    local untilTime = os.clock() + (seconds or 180)
+    foodBlacklistUntil[item.obj] = untilTime
+    foodBlacklistUntil[foodKey(item)] = untilTime
+end
+local function isBlacklisted(item)
+    local now = os.clock()
+    local a = foodBlacklistUntil[item.obj]
+    local b = foodBlacklistUntil[foodKey(item)]
+    return (a and now < a) or (b and now < b) or false
+end
 local function isFoodName(name)
     local n = string.lower(name)
     for _, w in ipairs(FOOD_WORDS) do
@@ -186,21 +208,108 @@ local function inOwnGui(obj)
     end
     return false
 end
+-- HUD real del juego: a la izquierda Cash $, Speed (numero
+-- solo, ej. 169) y cabeza en kg (ej. 758 kg). OJO: en pantalla
+-- hay OTROS kg mas grandes (62.5K kg arriba, el objeto 14.3K kg
+-- del prompt Pick Up); agarrar el maximo hacia creer que la
+-- cabeza pesaba muchisimo y Auto comida iba por objetos que
+-- la serpiente quitaba ("too slow to escape Snake").
+-- Se prefiere el kg que vive junto al Cash $ del HUD y, si
+-- hay duda, el MENOR: limite seguro, nunca de mas.
 local function guiHud()
-    local kg, cash = nil, nil
+    local kgCandidates, cash = {}, nil
     for _, obj in ipairs(playerGui:GetDescendants()) do
         if (obj:IsA("TextLabel") or obj:IsA("TextButton")) and obj.Visible
             and not inOwnGui(obj) then
             local text = tostring(obj.Text or "")
+            local low = string.lower(text)
             local k = parseKg(text)
-            if k and (not kg or k > kg) then kg = k end
-            if string.find(text, "$", 1, true) then
+            if k and not string.find(low, "pick up", 1, true)
+                and not string.find(low, "open backpack", 1, true) then
+                kgCandidates[#kgCandidates + 1] = { kg = k, obj = obj }
+            end
+            if string.find(text, "$", 1, true)
+                and not string.find(low, "only", 1, true)
+                and not string.find(low, "shop", 1, true)
+                and not string.find(low, "pack", 1, true) then
                 local n = parseNumber(text)
                 if n and (not cash or n > cash) then cash = n end
             end
         end
     end
-    return kg, cash
+    local function hudScore(obj)
+        -- + si un ancestro chico (el marco del HUD) tambien
+        -- trae el Cash $; el prompt/zona no lo trae.
+        local cur, depth = obj.Parent, 0
+        while cur and cur ~= playerGui and depth < 3 do
+            local desc = cur:GetDescendants()
+            if #desc <= 60 then
+                for _, d in ipairs(desc) do
+                    if (d:IsA("TextLabel") or d:IsA("TextButton"))
+                        and string.find(tostring(d.Text or ""), "$", 1, true) then
+                        return 10 - depth
+                    end
+                end
+            end
+            cur, depth = cur.Parent, depth + 1
+        end
+        return 0
+    end
+    local bestKg, bestScore, bestObj = nil, -1, nil
+    for _, c in ipairs(kgCandidates) do
+        local score = hudScore(c.obj)
+        if score > bestScore
+            or (score == bestScore and (not bestKg or c.kg < bestKg)) then
+            bestKg, bestScore, bestObj = c.kg, score, c.obj
+        end
+    end
+    -- Speed del HUD: numero solo junto a Cash/cabeza (169).
+    -- No "5K Speed" (recomendada de zona) ni "x2 SPEED" (tienda).
+    local speed = nil
+    if bestObj then
+        local cur, depth = bestObj.Parent, 0
+        while cur and cur ~= playerGui and depth < 3 and not speed do
+            local desc = cur:GetDescendants()
+            if #desc <= 60 then
+                for _, d in ipairs(desc) do
+                    if (d:IsA("TextLabel") or d:IsA("TextButton"))
+                        and d.Visible and not inOwnGui(d) then
+                        local t = string.gsub(tostring(d.Text or ""), "^%s+", "")
+                        t = string.gsub(t, "%s+$", "")
+                        if string.match(t, "^[%d%,%.]+[kmbtKMBT]?$") then
+                            local n = parseNumber(t)
+                            if n and n > 0 and (not speed or n > speed) then
+                                speed = n
+                            end
+                        end
+                    end
+                end
+            end
+            cur, depth = cur.Parent, depth + 1
+        end
+    end
+    return bestKg, cash, speed
+end
+
+-- Aviso real del juego cuando el objeto es demasiado pesado
+-- para tu velocidad: "You were too slow to escape Snake!
+-- It took its object back."
+local function snakeWarningVisible()
+    for _, obj in ipairs(playerGui:GetDescendants()) do
+        if (obj:IsA("TextLabel") or obj:IsA("TextButton")) and obj.Visible
+            and not inOwnGui(obj) then
+            local t = string.lower(tostring(obj.Text or ""))
+            if string.find(t, "too slow", 1, true)
+                or string.find(t, "demasiado lento", 1, true)
+                or (string.find(t, "snake", 1, true)
+                    and string.find(t, "took", 1, true))
+                or (string.find(t, "serpiente", 1, true)
+                    and string.find(t, "quito", 1, true)) then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 local function hasValueWord(text)
@@ -532,31 +641,147 @@ end
 -- La mas chida: manda valor/precio visible, luego rareza y
 -- tamano; la distancia solo desempata para no cruzar todo el
 -- mapa por una comida casi igual.
+local function fmtSpeed(v)
+    if v >= 1000 then return string.format("%.1fK Speed", v / 1000) end
+    return tostring(math.floor(v)) .. " Speed"
+end
+-- Letreros reales de zona: "Desert / Recommended 5K Speed".
+local zoneSignsCache, zoneSignsAt = nil, 0
+local function zoneSigns()
+    if zoneSignsCache and os.clock() - zoneSignsAt < 5 then
+        return zoneSignsCache
+    end
+    local signs = {}
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+            local t = string.lower(tostring(obj.Text or ""))
+            if string.find(t, "recommend", 1, true)
+                or string.find(t, "recomend", 1, true) then
+                local num = string.match(t, "([%d%.]+%s*[kmbt]?)%s*speed")
+                    or string.match(t, "speed%D*([%d%.]+%s*[kmbt]?)")
+                local value = num and parseNumber(num) or nil
+                if value and value > 0 then
+                    local cur, pos = obj.Parent, nil
+                    for _ = 1, 6 do
+                        if not cur or cur == Workspace then break end
+                        local cf = objectCFrame(cur)
+                        if cf then pos = cf.Position break end
+                        cur = cur.Parent
+                    end
+                    signs[#signs + 1] = { speed = value, pos = pos }
+                end
+            end
+        end
+    end
+    zoneSignsCache, zoneSignsAt = signs, os.clock()
+    return signs
+end
+local function recommendedSpeedScan(item)
+    -- Primero ancestros del objeto (su zona), luego el letrero
+    -- de zona mas cercano al objeto.
+    local cur = item.obj.Parent
+    for _ = 1, 6 do
+        if not cur or cur == Workspace then break end
+        local desc = cur:GetDescendants()
+        if #desc <= 2000 then
+            for _, d in ipairs(desc) do
+                if d:IsA("TextLabel") or d:IsA("TextButton") then
+                    local t = string.lower(tostring(d.Text or ""))
+                    if string.find(t, "recommend", 1, true)
+                        or string.find(t, "recomend", 1, true) then
+                        local num = string.match(t,
+                            "([%d%.]+%s*[kmbt]?)%s*speed")
+                        local value = num and parseNumber(num) or nil
+                        if value and value > 0 then return value end
+                    end
+                end
+            end
+        end
+        cur = cur.Parent
+    end
+    local bestDist, bestSpeed = math.huge, nil
+    for _, sign in ipairs(zoneSigns()) do
+        if sign.pos then
+            local d = (sign.pos - item.cf.Position).Magnitude
+            if d < bestDist then bestDist, bestSpeed = d, sign.speed end
+        end
+    end
+    if bestDist <= 300 then return bestSpeed end
+    return nil
+end
+
+local recommendedCache = {}
+local function recommendedSpeedFor(item)
+    local cached = recommendedCache[item.obj]
+    if cached and os.clock() - cached.at < 5 then return cached.value end
+    local value = recommendedSpeedScan(item)
+    recommendedCache[item.obj] = { at = os.clock(), value = value }
+    return value
+end
+-- Velocidad real del jugador: HUD (169) antes que WalkSpeed;
+-- nunca la recomendada de zona ni la de tienda.
+local function playerSpeed()
+    local _, _, hudSpeed = guiHud()
+    if hudSpeed and hudSpeed > 0 then return hudSpeed end
+    local _, hum = characterParts()
+    return hum and hum.WalkSpeed or 16
+end
+
+-- Alcanzable de verdad: kg <= kg de tu cabeza, cerca de tu
+-- base segun tu Speed, y zona con Recommended Speed no
+-- mayor que tu Speed. Sin kg de cabeza no se va a ciegas.
+local function foodReachable(item, anchorPos, headKg, speed)
+    if isBlacklisted(item) then return false, "blacklist" end
+    local distHome = (item.cf.Position - anchorPos).Magnitude
+    local maxDist = math.min(180 + speed, 420)
+    if distHome > maxDist then return false, "lejos" end
+    if item.kg and item.kg > 0 then
+        if not headKg then return false, "sin kg cabeza" end
+        if item.kg > headKg then return false, "mas pesado que tu cabeza" end
+    elseif distHome > 180 then
+        return false, "lejos"
+    end
+    local rec = recommendedSpeedFor(item)
+    if rec and rec > speed then return false, "zona pide " .. fmtSpeed(rec) end
+    return true, nil
+end
+
 local function bestFood(list, root, skip, homeCf)
     local best, bestRank = nil, -math.huge
     local headKg = guiHud()
-    local _, hum = characterParts()
-    local walk = hum and hum.WalkSpeed or 16
-    local maxDist = math.min(300 + walk * 3, 900)
-    local maxKg = headKg and math.max(headKg * 3, 1000) or nil
+    local speed = playerSpeed()
     local anchor = homeCf and homeCf.Position or root.Position
+    local nKg, nFar, nZone, nBlack = 0, 0, 0, 0
     for _, item in ipairs(list) do
-        local distHome = (item.cf.Position - anchor).Magnitude
-        local reachable = distHome <= maxDist
-            and not (maxKg and item.kg and item.kg > maxKg)
-        if reachable and not (skip and skip[item.obj]) then
-            local dist = (item.cf.Position - root.Position).Magnitude
-            local rank
-            if item.kg and item.kg > 0 then
-                -- Manda el mayor kg; distancia solo desempata.
-                rank = 1000000 + math.log(item.kg + 1) / math.log(10) * 10000
-                    - dist * 0.01
+        if skip and skip[item.obj] then
+            nBlack = nBlack + 1
+        else
+            local ok, why = foodReachable(item, anchor, headKg, speed)
+            if not ok then
+                if why == "lejos" then nFar = nFar + 1
+                elseif why == "blacklist" then nBlack = nBlack + 1
+                elseif why and string.find(why, "zona", 1, true) then
+                    nZone = nZone + 1
+                else nKg = nKg + 1 end
             else
-                rank = (item.score or 0) - dist * 0.08
+                local dist = (item.cf.Position - root.Position).Magnitude
+                local rank
+                if item.kg and item.kg > 0 then
+                    -- Mayor kg alcanzable; distancia desempata.
+                    rank = 1000000
+                        + math.log(item.kg + 1) / math.log(10) * 10000
+                        - dist * 0.05
+                else
+                    rank = (item.score or 0) - dist * 0.08
+                end
+                if rank > bestRank then best, bestRank = item, rank end
             end
-            if rank > bestRank then best, bestRank = item, rank end
         end
     end
+    lastBestDebug = "cabeza " .. (headKg and formatKg(headKg) or "--")
+        .. ", Speed " .. tostring(math.floor(speed))
+        .. " | pesados " .. nKg .. ", lejos " .. nFar
+        .. ", zona " .. nZone .. ", espera " .. nBlack
     return best
 end
 
@@ -661,10 +886,16 @@ local function isCarrying(item)
     end
     return false
 end
+local lastPickupTooSlow = false
 local function activatePickup(item)
+    lastPickupTooSlow = false
     local prompt = item.prompt
     if not prompt or not prompt.Parent then return false end
     for _ = 1, 3 do
+        if snakeWarningVisible() then
+            lastPickupTooSlow = true
+            return false
+        end
         if isCarrying(item) then return true end
         if fireproximityprompt then
             pcall(function() fireproximityprompt(prompt) end)
@@ -675,16 +906,43 @@ local function activatePickup(item)
             prompt:InputHoldBegin()
             local hold = math.max(prompt.HoldDuration or 0, 0.4)
             local waited = 0
-            while waited < hold + 0.6 and not isCarrying(item) do
+            while waited < hold + 0.6 and not isCarrying(item)
+                and not snakeWarningVisible() do
                 task.wait(0.1)
                 waited = waited + 0.1
             end
             prompt:InputHoldEnd()
         end)
         task.wait(0.3)
+        if snakeWarningVisible() then
+            lastPickupTooSlow = true
+            return false
+        end
         if isCarrying(item) then return true end
     end
     return isCarrying(item)
+end
+
+-- Soltar lo cargado si el juego dice que es demasiado
+-- pesado: Tool equipada se suelta al mapa; un modelo
+-- soldado no se destruye, regresar a base lo resuelve.
+local function dropCarried(item)
+    local _, hum = characterParts()
+    if item and item.obj and item.obj:IsA("Tool")
+        and isOwnCharacter(item.obj) then
+        pcall(function() item.obj.Parent = Workspace end)
+        return true
+    end
+    if hum then
+        local char = LocalPlayer.Character
+        local tool = char and char:FindFirstChildOfClass("Tool")
+        if tool then
+            pcall(function() hum:UnequipTools() end)
+            pcall(function() tool.Parent = Workspace end)
+            return true
+        end
+    end
+    return false
 end
 
 local function findTreadmills()
@@ -863,11 +1121,27 @@ local function findRealStat(key)
             end
         end
     end
-    -- GUI del juego: etiqueta que nombra el stat con numero
+    if key == "speed" then
+        local _, _, hudSpeed = guiHud()
+        if hudSpeed then return hudSpeed end
+    end
+    -- GUI del juego: etiqueta que nombra el stat con numero.
+    -- Nunca tienda/zona: "5K Speed" recomendada, "x2 SPEED
+    -- ONLY 9", packs y avisos de serpiente no son tus stats.
     for _, obj in ipairs(playerGui:GetDescendants()) do
         if (obj:IsA("TextLabel") or obj:IsA("TextButton"))
-            and not inOwnGui(obj) then
+            and obj.Visible and not inOwnGui(obj) then
             local text = tostring(obj.Text or "")
+            local lowText = string.lower(text)
+            if string.find(lowText, "recommend", 1, true)
+                or string.find(lowText, "recomend", 1, true)
+                or string.find(lowText, "only", 1, true)
+                or string.find(lowText, "shop", 1, true)
+                or string.find(lowText, "pack", 1, true)
+                or string.find(lowText, "too slow", 1, true)
+                or string.find(lowText, "pick up", 1, true) then
+                text = ""
+            end
             local nt = normText(text)
             for _, w in ipairs(words) do
                 if string.find(nt, normText(w), 1, true) then
@@ -968,15 +1242,36 @@ end
 local function refreshEsp()
     clearEsp()
     if not state.foodEsp then return end
+    local _, _, root = characterParts()
+    if not root then return end
+    local headKg = guiHud()
+    local speed = playerSpeed()
+    -- Solo alcanzables y cercanos (kg <= tu cabeza, zona ok),
+    -- maximo 8, el mejor primero. Nada de cajas negras
+    -- enormes tapando la pantalla en celular.
+    local shown = {}
+    for _, item in ipairs(findFood()) do
+        local dist = (item.cf.Position - root.Position).Magnitude
+        if dist <= 350
+            and foodReachable(item, root.Position, headKg, speed) then
+            shown[#shown + 1] = { item = item, dist = dist }
+        end
+    end
+    table.sort(shown, function(a, b)
+        local ka, kb = a.item.kg or 0, b.item.kg or 0
+        if ka ~= kb then return ka > kb end
+        return a.dist < b.dist
+    end)
     espFolder = Instance.new("Folder")
     espFolder.Name = "StarBabyFoodEsp"
     espFolder.Parent = Workspace
-    for _, item in ipairs(findFood()) do
+    for i = 1, math.min(#shown, 8) do
+        local item = shown[i].item
         local hl = Instance.new("Highlight")
         hl.FillColor = Color3.fromRGB(168, 85, 247)
-        hl.FillTransparency = 0.45
-        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-        hl.OutlineTransparency = 0
+        hl.FillTransparency = 0.85
+        hl.OutlineColor = Color3.fromRGB(196, 181, 253)
+        hl.OutlineTransparency = 0.35
         pcall(function() hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop end)
         hl.Adornee = item.obj
         hl.Parent = espFolder
@@ -985,20 +1280,22 @@ local function refreshEsp()
         if part then
             local bill = Instance.new("BillboardGui")
             bill.Name = "FoodEspText"
-            bill.Size = UDim2.new(0, 180, 0, 44)
-            bill.StudsOffset = Vector3.new(0, 4, 0)
+            bill.Size = UDim2.new(0, 90, 0, 22)
+            bill.StudsOffset = Vector3.new(0, 2.5, 0)
             bill.AlwaysOnTop = true
+            pcall(function() bill.MaxDistance = 120 end)
             bill.Adornee = part
             bill.Parent = espFolder
             local txt = Instance.new("TextLabel")
             txt.Size = UDim2.new(1, 0, 1, 0)
-            txt.BackgroundTransparency = 0.35
+            txt.BackgroundTransparency = 0.75
             txt.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
             txt.Font = Enum.Font.GothamBold
-            txt.TextSize = 15
+            txt.TextSize = 11
             txt.TextColor3 = Color3.fromRGB(255, 255, 255)
-            txt.Text = item.obj.Name
-                .. (item.kg and ("\n" .. formatKg(item.kg)) or "")
+            txt.TextStrokeTransparency = 0.4
+            txt.Text = item.kg and formatKg(item.kg)
+                or string.sub(item.obj.Name, 1, 18)
             txt.Parent = bill
         end
     end
@@ -1006,7 +1303,7 @@ end
 
 -- ---------- loops automaticos ----------
 local autoFoodStart = nil
-local foodSkipUntil = {}
+local lastSnakeReturn = 0
 task.spawn(function()
     while true do
         task.wait(0.35)
@@ -1020,47 +1317,72 @@ task.spawn(function()
                     autoFoodStart = base0 and (base0.cf * CFrame.new(0, 4, 0))
                         or root.CFrame
                 end
-                local now = os.clock()
-                local skip = {}
-                for obj, untilTime in pairs(foodSkipUntil) do
-                    if now < untilTime and obj.Parent then
-                        skip[obj] = true
-                    else
-                        foodSkipUntil[obj] = nil
-                    end
-                end
-                local best = bestFood(findFood(), root, skip, autoFoodStart)
-                if best then
-                    local detail = best.obj.Name
-                    if best.kg and best.kg > 0 then
-                        detail = detail .. " (" .. formatKg(best.kg) .. ")"
-                    elseif best.value and best.value > 0 then
-                        detail = detail .. " ($" .. tostring(best.value) .. ")"
-                    elseif best.rarity ~= "" then
-                        detail = detail .. " (" .. best.rarity .. ")"
-                    end
-                    setStatus("Auto comida: por la mas chida, " .. detail)
-                    root.CFrame = best.cf * CFrame.new(0, 2, 0)
-                    task.wait(0.2)
-                    if best.prompt then
-                        activatePickup(best)
-                    else
-                        touchObject(best.obj, root)
-                        task.wait(0.45)
-                    end
-                    -- Si sigue ahi y no la traemos cargando, se
-                    -- salta unos segundos para no atorarse con ella.
-                    if best.obj.Parent and not isOwnCharacter(best.obj) then
-                        foodSkipUntil[best.obj] = os.clock() + 4
-                    end
-                    local _, _, root2 = characterParts()
-                    if root2 and autoFoodStart then
-                        root2.CFrame = autoFoodStart
-                        setStatus("Auto comida: de regreso a tu base")
-                    end
-                    task.wait(0.6)
+                -- La serpiente ya te quito uno: a la base y no
+                -- insistir mientras el aviso siga en pantalla.
+                if snakeWarningVisible()
+                    and os.clock() - lastSnakeReturn > 3 then
+                    lastSnakeReturn = os.clock()
+                    dropCarried(nil)
+                    root.CFrame = autoFoodStart
+                    setStatus("Auto comida: demasiado pesado, "
+                        .. "de regreso a tu base")
+                    task.wait(1)
                 else
-                    setStatus("Auto comida: nada alcanzable cerca (" .. lastFoodDebug .. ")")
+                    local best = bestFood(findFood(), root, nil,
+                        autoFoodStart)
+                    if best then
+                        local detail = best.obj.Name
+                        if best.kg and best.kg > 0 then
+                            detail = detail .. " (" .. formatKg(best.kg) .. ")"
+                        elseif best.value and best.value > 0 then
+                            detail = detail .. " ($" .. tostring(best.value) .. ")"
+                        elseif best.rarity ~= "" then
+                            detail = detail .. " (" .. best.rarity .. ")"
+                        end
+                        setStatus("Auto comida: por la mas chida alcanzable, "
+                            .. detail)
+                        root.CFrame = best.cf * CFrame.new(0, 2, 0)
+                        task.wait(0.2)
+                        if best.prompt then
+                            activatePickup(best)
+                        else
+                            touchObject(best.obj, root)
+                            task.wait(0.45)
+                        end
+                        local headKg = guiHud()
+                        if lastPickupTooSlow or snakeWarningVisible()
+                            or (best.kg and headKg and best.kg > headKg) then
+                            -- Demasiado pesado: soltar, blacklist
+                            -- 3 minutos y de regreso a la base.
+                            blacklistFood(best, 180)
+                            dropCarried(best)
+                            lastSnakeReturn = os.clock()
+                            local _, _, root2 = characterParts()
+                            if root2 and autoFoodStart then
+                                root2.CFrame = autoFoodStart
+                            end
+                            setStatus("Auto comida: " .. best.obj.Name
+                                .. " demasiado pesado, lo dejo 3 min "
+                                .. "y de regreso a tu base")
+                        else
+                            -- Si sigue ahi y no la traemos cargando,
+                            -- se salta unos segundos para no atorarse.
+                            if best.obj.Parent
+                                and not isOwnCharacter(best.obj) then
+                                blacklistFood(best, 4)
+                            end
+                            local _, _, root2 = characterParts()
+                            if root2 and autoFoodStart then
+                                root2.CFrame = autoFoodStart
+                                setStatus("Auto comida: de regreso a tu base")
+                            end
+                        end
+                        task.wait(0.6)
+                    else
+                        setStatus("Auto comida: nada alcanzable cerca ("
+                            .. lastBestDebug .. ")")
+                        task.wait(1)
+                    end
                 end
             end
         end
@@ -1496,7 +1818,7 @@ local statsCard = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
 live.stats = statsCard
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
-toggle(inicio, "Auto comida", "Va por el objeto de mayor kg (Pick Up), lo agarra y se regresa a tu base.", "autoFood")
+toggle(inicio, "Auto comida", "Va por el objeto alcanzable de mayor kg (sin pasar tu cabeza), lo agarra y se regresa a tu base.", "autoFood")
 toggle(inicio, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 end
 
@@ -1509,10 +1831,10 @@ live.tracker = card(trackersPage, "TRACKERS", "Food -- | Cash -- | Head -- | Tra
 end
 
 renderers.Comida = function(comida)
-toggle(comida, "Auto comida", "Elige el de mayor kg, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
-toggle(comida, "Marcar comida (ESP)", "Marca la comida que hay en el mapa.", "foodEsp",
+toggle(comida, "Auto comida", "Elige el mayor kg alcanzable segun tu cabeza y Speed, activa su Pick Up, agarra uno y vuelve a tu base.", "autoFood")
+toggle(comida, "Marcar comida (ESP)", "Marca solo la alcanzable y cercana, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
-button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.", function()
+button(comida, "Ir a la comida mas chida", "La alcanzable, una sola vez y de regreso a tu base.", function()
     local char, hum, root = characterParts()
     if not root then return end
     local startCf = root.CFrame
@@ -1528,11 +1850,19 @@ button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.
             touchObject(best.obj, root)
             task.wait(0.45)
         end
-        root.CFrame = homeCf
-        setStatus("Comida mas chida: " .. best.obj.Name
-            .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
+        if lastPickupTooSlow or snakeWarningVisible() then
+            blacklistFood(best, 180)
+            dropCarried(best)
+            root.CFrame = homeCf
+            setStatus("Demasiado pesado: " .. best.obj.Name
+                .. ", de regreso a tu base")
+        else
+            root.CFrame = homeCf
+            setStatus("Comida mas chida alcanzable: " .. best.obj.Name
+                .. (best.kg and " (" .. formatKg(best.kg) .. ")" or ""))
+        end
     else
-        setStatus("0 comida (" .. lastFoodDebug .. ")")
+        setStatus("Nada alcanzable cerca (" .. lastBestDebug .. ")")
     end
 end)
 
