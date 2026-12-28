@@ -64,8 +64,10 @@ end
 local function objectCFrame(obj)
     if not obj or not obj.Parent then return nil end
     if obj:IsA("BasePart") then return obj.CFrame end
-    if obj:IsA("Model") then
-        local part = obj.PrimaryPart or obj:FindFirstChild("HumanoidRootPart")
+    if obj:IsA("Model") or obj:IsA("Tool") then
+        local part = obj:FindFirstChild("Handle")
+            or (obj:IsA("Model") and obj.PrimaryPart)
+            or obj:FindFirstChild("HumanoidRootPart")
             or obj:FindFirstChildWhichIsA("BasePart", true)
         if part then return part.CFrame end
         local ok, pivot = pcall(function() return obj:GetPivot() end)
@@ -81,13 +83,25 @@ end
 
 local FOOD_WORDS = {
     "burger", "hamburg", "food", "comida", "snack", "pizza",
-    "taco", "donut", "dona", "cake", "pastel", "apple", "manzana",
-    "fries", "papas", "hotdog", "sandwich", "cookie", "galleta",
+    "taco", "donut", "doughnut", "dona", "cake", "pastel", "apple", "manzana",
+    "fries", "papas", "hotdog", "hot dog", "sandwich", "cookie", "galleta",
     "candy", "dulce", "sushi", "ramen", "chicken", "pollo",
     "steak", "cheese", "queso", "banana", "platano", "melon",
-    "orange", "naranja", "strawberry", "fresa", "icecream",
+    "orange", "naranja", "strawberry", "fresa", "icecream", "ice cream",
     "helado", "popcorn", "palomitas", "burrito", "nachos",
+    "fruit", "fruta", "pear", "pera", "grape", "uva", "lemon", "limon",
+    "lime", "peach", "durazno", "mango", "pineapple", "pina", "pina",
+    "watermelon", "sandia", "cherry", "cereza", "blueberry", "arandano",
+    "raspberry", "frambuesa", "kiwi", "coconut", "coco", "avocado", "aguacate",
+    "carrot", "zanahoria", "corn", "maiz", "tomato", "tomate", "egg", "huevo",
+    "bread", "pan", "milk", "leche", "juice", "jugo", "soda", "refresco",
+    "chocolate", "lollipop", "paleta", "cupcake", "muffin", "pie", "pay",
+    "meat", "carne", "fish", "pescado", "shrimp", "camaron", "bacon", "tocino",
+    "sausage", "salchicha", "waffle", "pancake", "hotcake", "cereal",
+    "collectible", "collectable", "pickup", "drop", "item", "meal",
+    "eat", "edible", "feed", "aliment", "catch", "atrapa",
 }
+local lastFoodDebug = "sin escanear"
 local function isFoodName(name)
     local n = string.lower(name)
     for _, w in ipairs(FOOD_WORDS) do
@@ -179,31 +193,166 @@ local function foodScore(obj)
     return score, bestValue, rarity, volume
 end
 
-local function hasFoodAncestor(obj)
-    local parent = obj.Parent
-    while parent and parent ~= Workspace do
-        if isFoodName(parent.Name) then return true end
-        parent = parent.Parent
+local EXCLUDE_WORDS = {
+    "base", "plot", "treadmill", "caminadora", "shop", "tienda",
+    "upgrade", "mejora", "rebirth", "headslot", "head slot",
+    "spawn", "island", "isla", "wall", "pared", "floor", "piso",
+    "ground", "suelo", "terrain", "tree", "arbol", "decoration",
+    "decoracion", "building", "edificio", "lobby", "stand", "podium",
+    "slot", "machine", "maquina", "button", "boton", "door", "puerta",
+}
+local function hasWord(text, words)
+    local n = string.lower(text or "")
+    for _, w in ipairs(words) do
+        if string.find(n, w, 1, true) then return true end
     end
     return false
 end
-
-local function findFood()
-    local out = {}
-    for _, obj in ipairs(Workspace:GetDescendants()) do
-        if (obj:IsA("Model") or obj:IsA("BasePart"))
-            and isFoodName(obj.Name) and not isOwnCharacter(obj)
-            and not hasFoodAncestor(obj) then
-            local cf = objectCFrame(obj)
-            if cf then
-                local score, value, rarity = foodScore(obj)
-                out[#out + 1] = {
-                    obj = obj, cf = cf, score = score,
-                    value = value, rarity = rarity,
-                }
+local function isExcludedName(name)
+    return hasWord(name, EXCLUDE_WORDS)
+end
+local function inPlayerCharacter(obj)
+    local cur = obj
+    while cur and cur ~= Workspace do
+        if cur:IsA("Model") and cur:FindFirstChildOfClass("Humanoid") then
+            return true
+        end
+        cur = cur.Parent
+    end
+    return false
+end
+local function ancestorSignal(obj)
+    local food, excluded = false, false
+    local cur = obj.Parent
+    while cur and cur ~= Workspace do
+        if isFoodName(cur.Name) then food = true end
+        if isExcludedName(cur.Name) then excluded = true end
+        cur = cur.Parent
+    end
+    return food, excluded
+end
+local function objectTexts(obj)
+    local texts = { obj.Name }
+    local okAttrs, attrs = pcall(function() return obj:GetAttributes() end)
+    if okAttrs and type(attrs) == "table" then
+        for key, value in pairs(attrs) do
+            texts[#texts + 1] = tostring(key) .. " " .. tostring(value)
+        end
+    end
+    for _, child in ipairs(obj:GetDescendants()) do
+        texts[#texts + 1] = child.Name
+        if child:IsA("TextLabel") or child:IsA("TextButton") then
+            texts[#texts + 1] = child.Text or ""
+        elseif child:IsA("ProximityPrompt") then
+            texts[#texts + 1] = (child.ActionText or "") .. " "
+                .. (child.ObjectText or "")
+        elseif child:IsA("ValueBase") then
+            texts[#texts + 1] = child.Name .. " " .. tostring(child.Value)
+        end
+        local okA, a = pcall(function() return child:GetAttributes() end)
+        if okA and type(a) == "table" then
+            for key, value in pairs(a) do
+                texts[#texts + 1] = tostring(key) .. " " .. tostring(value)
             end
         end
     end
+    return string.lower(table.concat(texts, " "))
+end
+local function isMoving(obj)
+    local parts = {}
+    if obj:IsA("BasePart") then parts = { obj }
+    else
+        for _, d in ipairs(obj:GetDescendants()) do
+            if d:IsA("BasePart") then parts[#parts + 1] = d end
+            if d:IsA("LinearVelocity") or d:IsA("BodyVelocity")
+                or d:IsA("BodyPosition") or d:IsA("AlignPosition") then
+                return true
+            end
+        end
+    end
+    for _, part in ipairs(parts) do
+        local ok, vel = pcall(function()
+            return part.AssemblyLinearVelocity
+        end)
+        if ok and vel and vel.Magnitude > 2 then return true end
+        if not part.Anchored and part.CanCollide == false then
+            return true
+        end
+    end
+    return false
+end
+local function reasonableSize(obj)
+    local size
+    if obj:IsA("BasePart") then size = obj.Size
+    elseif obj:IsA("Model") or obj:IsA("Tool") then
+        local ok, _, s = pcall(function() return obj:GetBoundingBox() end)
+        if ok then size = s end
+    end
+    if not size then return true end
+    return size.X <= 70 and size.Y <= 70 and size.Z <= 70
+        and size.X * size.Y * size.Z <= 120000
+end
+
+local function findFood()
+    local candidates, scanned = {}, 0
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("Model") or obj:IsA("BasePart") or obj:IsA("Tool") then
+            scanned = scanned + 1
+            if not isOwnCharacter(obj) and not inPlayerCharacter(obj)
+                and not isExcludedName(obj.Name) and reasonableSize(obj) then
+                local cf = objectCFrame(obj)
+                if cf then
+                    local ancFood, ancExcluded = ancestorSignal(obj)
+                    local texts = objectTexts(obj)
+                    local signal = 0
+                    if isFoodName(obj.Name) then signal = signal + 60 end
+                    if ancFood then signal = signal + 55 end
+                    if hasWord(texts, FOOD_WORDS) then signal = signal + 35 end
+                    if hasWord(texts, { "rarity", "rareza", "secret",
+                        "mythic", "legendary", "epic", "rare" }) then
+                        signal = signal + 25
+                    end
+                    if string.find(texts, "$", 1, true)
+                        or hasValueWord(texts) then
+                        signal = signal + 25
+                    end
+                    if hasWord(texts, { "collect", "catch", "eat",
+                        "feed", "recoger", "atrapa", "comer" }) then
+                        signal = signal + 30
+                    end
+                    if obj:IsA("Tool") then signal = signal + 20 end
+                    if isMoving(obj) then signal = signal + 35 end
+                    -- Generico movil con precio/rareza/prompt tambien
+                    -- cuenta: la comida que vuela puede llamarse Model.
+                    if signal >= 55 and not ancExcluded then
+                        candidates[#candidates + 1] = {
+                            obj = obj, cf = cf, signal = signal,
+                        }
+                    end
+                end
+            end
+        end
+    end
+    -- Quedarse con el candidato mas alto de cada rama para no
+    -- contar cada pieza de la misma comida por separado.
+    local out = {}
+    for _, item in ipairs(candidates) do
+        local nested = false
+        for _, other in ipairs(candidates) do
+            if other ~= item and item.obj:IsDescendantOf(other.obj) then
+                nested = true
+                break
+            end
+        end
+        if not nested then
+            local score, value, rarity = foodScore(item.obj)
+            item.score = score + item.signal
+            item.value, item.rarity = value, rarity
+            out[#out + 1] = item
+        end
+    end
+    lastFoodDebug = tostring(#out) .. " candidatos / "
+        .. tostring(scanned) .. " escaneados"
     return out
 end
 
@@ -467,7 +616,7 @@ task.spawn(function()
                     end
                     task.wait(0.6)
                 else
-                    setStatus("Auto comida: no se ve comida en el mapa")
+                    setStatus("Auto comida: 0 comida (" .. lastFoodDebug .. ")")
                 end
             end
         end
@@ -904,7 +1053,7 @@ task.spawn(function()
             if child:IsA("TextLabel") and child.TextSize == 11 then
                 child.Text = "Cash " .. statValue({ "cash", "dinero", "money" })
                     .. " | Speed " .. statValue({ "speed", "velocidad" })
-                    .. " | Comida en mapa " .. tostring(#findFood())
+                    .. " | Comida " .. tostring(#findFood()) .. " (" .. lastFoodDebug .. ")"
             end
         end
     end
@@ -932,7 +1081,7 @@ button(comida, "Ir a la comida mas chida", "Una sola vez y de regreso a tu base.
         root.CFrame = base and (base.cf * CFrame.new(0, 4, 0)) or startCf
         setStatus("Comida mas chida: " .. best.obj.Name)
     else
-        setStatus("No se ve comida en el mapa")
+        setStatus("0 comida (" .. lastFoodDebug .. ")")
     end
 end)
 
