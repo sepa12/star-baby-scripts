@@ -36,6 +36,7 @@ local Stats = game:GetService("Stats")
 local StarterGui = game:GetService("StarterGui")
 local HttpService = game:GetService("HttpService")
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -56,6 +57,7 @@ local state = {
 }
 
 local statusCallback = nil
+local toastCallback = nil
 local function setStatus(text)
     if statusCallback then statusCallback(text) end
 end
@@ -1067,11 +1069,15 @@ end)
 local function notify(text)
     setStatus(text)
     if state.notify then
-        pcall(function()
-            StarterGui:SetCore("SendNotification", {
-                Title = "乂 DELTA X", Text = text, Duration = 3,
-            })
-        end)
+        if toastCallback then
+            toastCallback(text)
+        else
+            pcall(function()
+                StarterGui:SetCore("SendNotification", {
+                    Title = "乂 DELTA X", Text = text, Duration = 3,
+                })
+            end)
+        end
     end
 end
 local STAT_DEFS = {
@@ -1459,6 +1465,40 @@ local function label(parent, text, size, bold, color)
     })
 end
 
+-- Animaciones ligeras (movil): pocos tweens, sin loops pesados.
+local function tween(obj, time, props, repeatCount, reverses)
+    local info = TweenInfo.new(time, Enum.EasingStyle.Quad,
+        Enum.EasingDirection.Out, repeatCount or 0, reverses or false)
+    local tw = TweenService:Create(obj, info, props)
+    tw:Play()
+    return tw
+end
+local function pressAnim(btn)
+    local scale = mk("UIScale", btn, { Scale = 1 })
+    btn.MouseButton1Down:Connect(function()
+        tween(scale, 0.12, { Scale = 1.08 })
+    end)
+    btn.MouseButton1Up:Connect(function()
+        tween(scale, 0.16, { Scale = 1 })
+    end)
+    btn.MouseLeave:Connect(function()
+        tween(scale, 0.16, { Scale = 1 })
+    end)
+    return scale
+end
+local function shine(obj, seconds)
+    local grad = mk("UIGradient", obj, {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(139, 92, 246)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(139, 92, 246)),
+        }),
+        Offset = Vector2.new(-1, 0),
+    })
+    tween(grad, seconds or 2.4, { Offset = Vector2.new(1, 0) }, -1, false)
+    return grad
+end
+
 local gui = mk("ScreenGui", playerGui, {
     Name = "StarBabyFeedYourHead",
     ResetOnSpawn = false,
@@ -1474,11 +1514,27 @@ local main = mk("Frame", gui, {
     ZIndex = 10,
 })
 corner(main, 18)
-mk("UIStroke", main, {
-    Color = Color3.fromRGB(139, 92, 246),
-    Thickness = 1,
-    Transparency = 0.6,
-})
+do
+    -- 1) Borde violeta moviendose: degradado girando + pulso suave.
+    local border = mk("UIStroke", main, {
+        Name = "AnimBorder",
+        Color = Color3.fromRGB(167, 139, 250),
+        Thickness = 1.5,
+        Transparency = 0.25,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+    local grad = mk("UIGradient", border, {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(76, 29, 149)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(196, 181, 253)),
+            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(139, 92, 246)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(76, 29, 149)),
+        }),
+        Rotation = 0,
+    })
+    tween(grad, 3.5, { Rotation = 360 }, -1, false)
+    tween(border, 1.4, { Transparency = 0.05, Thickness = 2.2 }, -1, true)
+end
 local bg = mk("ImageLabel", main, {
     Name = "BackgroundPhoto",
     Position = UDim2.new(0.19, -14, 0, 0),
@@ -1501,6 +1557,34 @@ local veil = mk("Frame", main, {
     ClipsDescendants = true,
 })
 corner(veil, 18)
+do
+    -- 6) Particulas/estrellas atras: 16 puntitos, detras del
+    -- contenido, suben despacio. No tapan ni reciben toques.
+    for i = 1, 16 do
+        local size = 2 + (i % 3)
+        local star = mk("Frame", main, {
+            Name = "AnimStar",
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(math.random(4, 96) / 100, 0,
+                math.random(6, 96) / 100, 0),
+            Size = UDim2.new(0, size, 0, size),
+            BackgroundColor3 = i % 3 == 0
+                and Color3.fromRGB(255, 255, 255)
+                or Color3.fromRGB(167, 139, 250),
+            BackgroundTransparency = 0.45,
+            BorderSizePixel = 0,
+            Active = false,
+            ZIndex = 1,
+        })
+        corner(star, size)
+        local dur = 5 + (i % 5)
+        tween(star, dur, {
+            Position = UDim2.new(star.Position.X.Scale, 0, -0.04, 0),
+        }, -1, false)
+        tween(star, 1 + (i % 4) * 0.35,
+            { BackgroundTransparency = 0.15 }, -1, true)
+    end
+end
 
 do
     local function snapMain(center)
@@ -1554,9 +1638,12 @@ local thumb = mk("ImageLabel", sidebar, {
     BorderSizePixel = 0,
 })
 corner(thumb, 8)
+-- 2) Logo flotando despacio.
+tween(thumb, 1.6, { Position = UDim2.new(0, 10, 0, 18) }, -1, true)
 local nameLbl = label(sidebar, "乂 DELTA X", 13, true, Color3.fromRGB(167, 139, 250))
 nameLbl.Position = UDim2.new(0, 44, 0, 14)
 nameLbl.Size = UDim2.new(1, -46, 0, 18)
+shine(nameLbl, 3)
 local subLbl = label(sidebar, "FEED YOUR HEAD", 10, true, Color3.fromRGB(196, 181, 253))
 subLbl.Position = UDim2.new(0, 44, 0, 32)
 subLbl.Size = UDim2.new(1, -46, 0, 14)
@@ -1612,7 +1699,73 @@ local status = label(content, "FEED YOUR HEAD", 11, false,
     Color3.fromRGB(200, 200, 200))
 status.Position = UDim2.new(0, 18, 0, 36)
 status.Size = UDim2.new(1, -90, 0, 14)
-statusCallback = function(text) status.Text = text end
+shine(title, 2.4)
+do
+    -- 12) Estado Auto comida con puntitos moviendose.
+    local baseText = "FEED YOUR HEAD"
+    local dots = 0
+    statusCallback = function(text)
+        baseText = text
+        status.Text = text
+    end
+    task.spawn(function()
+        while gui.Parent do
+            task.wait(0.45)
+            if state.autoFood
+                and string.sub(baseText, 1, 11) == "Auto comida" then
+                dots = dots % 3 + 1
+                status.Text = baseText .. string.rep(".", dots)
+            elseif status.Text ~= baseText then
+                status.Text = baseText
+            end
+        end
+    end)
+end
+do
+    -- 10) Notificacion que entra de lado (dentro del menu).
+    local toast = mk("Frame", main, {
+        Name = "AnimToast",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 230, 0, 56),
+        Size = UDim2.new(0, 218, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(24, 16, 40),
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        Visible = false,
+        Active = false,
+        ZIndex = 40,
+    })
+    corner(toast, 10)
+    mk("UIStroke", toast, {
+        Color = Color3.fromRGB(167, 139, 250),
+        Thickness = 1,
+        Transparency = 0.25,
+    })
+    local toastText = label(toast, "", 11, true,
+        Color3.fromRGB(237, 233, 255))
+    toastText.Position = UDim2.new(0, 10, 0, 4)
+    toastText.Size = UDim2.new(1, -20, 1, -8)
+    toastText.TextWrapped = true
+    toastText.ZIndex = 41
+    local toastGen = 0
+    toastCallback = function(text)
+        toastGen = toastGen + 1
+        local gen = toastGen
+        toastText.Text = text
+        toast.Visible = true
+        toast.Position = UDim2.new(1, 230, 0, 56)
+        tween(toast, 0.35, { Position = UDim2.new(1, -12, 0, 56) })
+        task.delay(3, function()
+            if gen ~= toastGen or not toast.Parent then return end
+            tween(toast, 0.3, { Position = UDim2.new(1, 230, 0, 56) })
+            task.delay(0.32, function()
+                if gen == toastGen and toast.Parent then
+                    toast.Visible = false
+                end
+            end)
+        end)
+    end
+end
 
 local minBtn = mk("TextButton", content, {
     AnchorPoint = Vector2.new(1, 0),
@@ -1646,6 +1799,19 @@ local floatBtn = mk("ImageButton", gui, {
     BorderSizePixel = 0,
 })
 corner(floatBtn, 12)
+pressAnim(minBtn)
+pressAnim(closeBtn)
+do
+    -- 11) Boton minimizado brillando/pulsando.
+    local glow = mk("UIStroke", floatBtn, {
+        Color = Color3.fromRGB(167, 139, 250),
+        Thickness = 1.5,
+        Transparency = 0.35,
+    })
+    local pulse = mk("UIScale", floatBtn, { Scale = 1 })
+    tween(glow, 0.9, { Transparency = 0, Thickness = 3 }, -1, true)
+    tween(pulse, 0.9, { Scale = 1.07 }, -1, true)
+end
 minBtn.MouseButton1Click:Connect(function()
     main.Visible = false
     floatBtn.Visible = true
@@ -1730,6 +1896,19 @@ local function showPage(name)
     end
     title.Text = name == "Inicio" and "乂 DELTA X" or name
     if renderers[name] then renderers[name](pageFrame) end
+    -- 5) Pagina entrando deslizando + tarjetas creciendo en orden.
+    pageFrame.Position = UDim2.new(0, 44, 0, 80)
+    tween(pageFrame, 0.28, { Position = UDim2.new(0, 18, 0, 80) })
+    local idx = 0
+    for _, child in ipairs(pageFrame:GetChildren()) do
+        if child:IsA("Frame") then
+            idx = idx + 1
+            local sc = mk("UIScale", child, { Scale = 0.97 })
+            task.delay(math.min(idx * 0.035, 0.25), function()
+                if sc.Parent then tween(sc, 0.22, { Scale = 1 }) end
+            end)
+        end
+    end
 end
 
 for i, name in ipairs(navNames) do
@@ -1746,6 +1925,7 @@ for i, name in ipairs(navNames) do
         BorderSizePixel = 0,
     })
     corner(btn, 10)
+    pressAnim(btn)
     navButtons[name] = btn
     btn.MouseButton1Click:Connect(function() showPage(name) end)
 end
@@ -1774,21 +1954,58 @@ end
 
 local function toggle(page, text, sub, key, onChange)
     local frame = card(page, text, sub)
+    -- 4) Toggle que se desliza: pista + bolita + ON/OFF.
     local btn = mk("TextButton", frame, {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -14, 0.5, 0),
         Size = UDim2.new(0, 64, 0, 30),
-        BackgroundColor3 = Color3.fromRGB(109, 40, 217),
+        BackgroundColor3 = state[key]
+            and Color3.fromRGB(109, 40, 217)
+            or Color3.fromRGB(55, 55, 62),
         Font = Enum.Font.GothamBold,
-        Text = state[key] and "ON" or "OFF",
-        TextSize = 13,
+        Text = "",
+        TextSize = 11,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         BorderSizePixel = 0,
+        AutoButtonColor = false,
     })
-    corner(btn, 10)
+    corner(btn, 15)
+    local knob = mk("Frame", btn, {
+        Name = "Knob",
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = state[key] and UDim2.new(1, -27, 0.5, 0)
+            or UDim2.new(0, 3, 0.5, 0),
+        Size = UDim2.new(0, 24, 0, 24),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Active = false,
+        ZIndex = 3,
+    })
+    corner(knob, 12)
+    local stateLbl = label(btn, state[key] and "ON" or "OFF", 10, true)
+    stateLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+    stateLbl.Position = state[key] and UDim2.new(0, 18, 0.5, 0)
+        or UDim2.new(1, -18, 0.5, 0)
+    stateLbl.Size = UDim2.new(0, 30, 0, 14)
+    stateLbl.TextXAlignment = Enum.TextXAlignment.Center
+    stateLbl.ZIndex = 2
+    pressAnim(btn)
     btn.MouseButton1Click:Connect(function()
         state[key] = not state[key]
-        btn.Text = state[key] and "ON" or "OFF"
+        local on = state[key]
+        stateLbl.Text = on and "ON" or "OFF"
+        tween(knob, 0.22, {
+            Position = on and UDim2.new(1, -27, 0.5, 0)
+                or UDim2.new(0, 3, 0.5, 0),
+        })
+        tween(stateLbl, 0.22, {
+            Position = on and UDim2.new(0, 18, 0.5, 0)
+                or UDim2.new(1, -18, 0.5, 0),
+        })
+        tween(btn, 0.22, {
+            BackgroundColor3 = on and Color3.fromRGB(109, 40, 217)
+                or Color3.fromRGB(55, 55, 62),
+        })
         saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
         if onChange then onChange(state[key]) end
     end)
@@ -1809,13 +2026,41 @@ local function button(page, text, sub, fn)
         BorderSizePixel = 0,
     })
     corner(btn, 10)
+    pressAnim(btn)
     btn.MouseButton1Click:Connect(fn)
     return btn
+end
+
+-- 8) Barra de Income llenandose (debajo de las stats).
+local function addIncomeBar(frame)
+    frame.Size = UDim2.new(1, 0, 0, 76)
+    local track = mk("Frame", frame, {
+        Name = "IncomeTrack",
+        Position = UDim2.new(0, 14, 1, -14),
+        Size = UDim2.new(1, -28, 0, 6),
+        BackgroundColor3 = Color3.fromRGB(45, 38, 70),
+        BackgroundTransparency = 0.15,
+        BorderSizePixel = 0,
+        Active = false,
+    })
+    corner(track, 3)
+    local fill = mk("Frame", track, {
+        Name = "IncomeFill",
+        Size = UDim2.new(0, 0, 1, 0),
+        BackgroundColor3 = Color3.fromRGB(167, 139, 250),
+        BorderSizePixel = 0,
+        Active = false,
+        ClipsDescendants = true,
+    })
+    corner(fill, 3)
+    shine(fill, 1.8)
+    return fill
 end
 
 renderers.Inicio = function(inicio)
 local statsCard = card(inicio, "PLAYER STATS", "Cash -- | Speed -- | Food --")
 live.stats = statsCard
+live.incomeFill = addIncomeBar(statsCard)
 card(inicio, "Alimenta tu cabeza",
     "Entrena velocidad, atrapa la comida que vuela y tu cabeza gana Cash hasta offline.")
 toggle(inicio, "Auto comida", "Va por el objeto alcanzable de mayor kg (sin pasar tu cabeza), lo agarra y se regresa a tu base.", "autoFood")
@@ -1825,9 +2070,11 @@ end
 
 renderers.Stats = function(statsPage)
 live.playerStats = card(statsPage, "PLAYER STATS", "Cash -- | Speed -- | Food -- | Head Growth -- | Head Slots -- | Income --")
+live.incomeFill = addIncomeBar(live.playerStats)
 end
 renderers.Trackers = function(trackersPage)
 live.tracker = card(trackersPage, "TRACKERS", "Food -- | Cash -- | Head -- | Training -- | Income -- | Session -- | Luck --")
+live.incomeFill = addIncomeBar(live.tracker)
 end
 
 renderers.Comida = function(comida)
@@ -1942,9 +2189,13 @@ if state.uiScale ~= 1 then
 end
 
 task.spawn(function()
+    local shown = {}
+    local animGen = 0
     while gui.Parent do
         task.wait(1)
         local st = realStats()
+        animGen = animGen + 1
+        local gen = animGen
         local function setSub(frame, text)
             if not frame or not frame.Parent then return end
             for _, child in ipairs(frame:GetChildren()) do
@@ -1953,17 +2204,44 @@ task.spawn(function()
                 end
             end
         end
-        setSub(live.stats, "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
-            .. " | Food " .. fmtStat(st.food) .. " kg | Head " .. fmtStat(st.head)
-            .. " kg | Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income))
-        setSub(live.playerStats, "Cash " .. fmtStat(st.cash) .. " | Speed " .. fmtStat(st.speed)
-            .. " | Food " .. fmtStat(st.food) .. " kg | Head Growth " .. fmtStat(st.head)
-            .. " kg | Head Slots " .. fmtStat(st.slots) .. " | Income/min " .. fmtStat(st.income))
-        setSub(live.tracker, "Food " .. deltaText(st, "food") .. " | Cash " .. deltaText(st, "cash")
-            .. " | Head " .. deltaText(st, "head") .. " | Training " .. deltaText(st, "speed")
-            .. " | Income/min " .. fmtStat(st.income)
-            .. " | Session " .. string.format("%.1f min", st.sessionMins)
-            .. " | Luck " .. fmtStat(st.luck))
+        -- 8) Barra Income: se llena segun el income real.
+        if live.incomeFill and live.incomeFill.Parent then
+            local inc = st.income or 0
+            local pct = inc > 0 and (inc / (inc + 1000)) or 0
+            pct = math.max(0, math.min(pct, 1))
+            tween(live.incomeFill, 0.8, { Size = UDim2.new(pct, 0, 1, 0) })
+        end
+        -- 9) Numeros de stats subiendo animados hasta el valor real.
+        local from = {}
+        for _, k in ipairs({ "cash", "speed", "food", "head", "slots", "income", "luck" }) do
+            from[k] = shown[k]
+            if from[k] == nil then from[k] = st[k] end
+        end
+        for step = 1, 7 do
+            if gen ~= animGen or not gui.Parent then break end
+            local t = step / 7
+            local cur = { sessionMins = st.sessionMins }
+            for _, k in ipairs({ "cash", "speed", "food", "head", "slots", "income", "luck" }) do
+                if st[k] == nil or from[k] == nil then
+                    cur[k] = st[k]
+                else
+                    cur[k] = from[k] + (st[k] - from[k]) * t
+                end
+                shown[k] = cur[k]
+            end
+            setSub(live.stats, "Cash " .. fmtStat(cur.cash) .. " | Speed " .. fmtStat(cur.speed)
+                .. " | Food " .. fmtStat(cur.food) .. " kg | Head " .. fmtStat(cur.head)
+                .. " kg | Slots " .. fmtStat(cur.slots) .. " | Income/min " .. fmtStat(cur.income))
+            setSub(live.playerStats, "Cash " .. fmtStat(cur.cash) .. " | Speed " .. fmtStat(cur.speed)
+                .. " | Food " .. fmtStat(cur.food) .. " kg | Head Growth " .. fmtStat(cur.head)
+                .. " kg | Head Slots " .. fmtStat(cur.slots) .. " | Income/min " .. fmtStat(cur.income))
+            setSub(live.tracker, "Food " .. deltaText(cur, "food") .. " | Cash " .. deltaText(cur, "cash")
+                .. " | Head " .. deltaText(cur, "head") .. " | Training " .. deltaText(cur, "speed")
+                .. " | Income/min " .. fmtStat(cur.income)
+                .. " | Session " .. string.format("%.1f min", cur.sessionMins)
+                .. " | Luck " .. fmtStat(cur.luck))
+            if step < 7 then task.wait(0.09) end
+        end
         setSub(live.sys, "FPS " .. tostring(fpsValue)
             .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
             .. " | Players " .. tostring(#Players:GetPlayers())
