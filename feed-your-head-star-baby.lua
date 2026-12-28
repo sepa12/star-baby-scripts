@@ -2282,22 +2282,50 @@ end
 
 renderers.Comida = function(comida)
 toggle(comida, "Auto comida", "Mayor kg solo en la etapa elegida abajo (Todas = todo el servidor), agarra uno y vuelve a tu base.", "autoFood")
-card(comida, "Etapa elegida: " .. (state.foodZone or "Todas"),
-    "Toca una etapa. Auto comida solo agarra ahi.")
-for _, zname in ipairs({ "Todas", "Forest", "Desert", "Winter",
-    "Jurassic", "Ocean", "Volcano", "Galaxy", "Spirit Blossom",
-    "Balrog Cave" }) do
-    local chosen = (state.foodZone or "Todas") == zname
-    button(comida, (chosen and "> " or "") .. zname,
-        chosen and "ELEGIDA" or "Toca ELEGIR para agarrar solo aqui.",
-        function()
-            state.foodZone = zname
-            saveConfig({ uiX = main.Position.X.Offset,
-                uiY = main.Position.Y.Offset })
-            setStatus("Auto comida zona " .. zname .. ": etapa elegida")
-            showPage("Comida")
-        end, chosen and "ELEGIDA" or "ELEGIR")
+-- Una sola tarjeta con todos los nombres juntos; la elegida
+-- va entre [ ] y un solo boton pasa a la siguiente etapa.
+local zones = { "Todas" }
+for _, zname in ipairs(ZONE_NAMES) do zones[#zones + 1] = zname end
+local chosenZone = state.foodZone or "Todas"
+local zoneParts = {}
+for _, zname in ipairs(zones) do
+    zoneParts[#zoneParts + 1] = zname == chosenZone
+        and ("[" .. zname .. "]") or zname
 end
+local zoneCard = card(comida, "Etapa elegida: " .. chosenZone,
+    table.concat(zoneParts, " • "))
+zoneCard.Size = UDim2.new(1, 0, 0, 118)
+for _, child in ipairs(zoneCard:GetChildren()) do
+    if child:IsA("TextLabel") and child.TextSize == 11 then
+        child.Size = UDim2.new(1, -28, 0, 42)
+        child.TextYAlignment = Enum.TextYAlignment.Top
+    end
+end
+local zoneBtn = mk("TextButton", zoneCard, {
+    AnchorPoint = Vector2.new(1, 1),
+    Position = UDim2.new(1, -14, 1, -10),
+    Size = UDim2.new(0, 150, 0, 32),
+    BackgroundColor3 = Color3.fromRGB(139, 92, 246),
+    Font = Enum.Font.GothamBold,
+    Text = "Cambiar etapa",
+    TextSize = 13,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+})
+corner(zoneBtn, 10)
+pressAnim(zoneBtn)
+zoneBtn.MouseButton1Click:Connect(function()
+    local idx = 1
+    for i, zname in ipairs(zones) do
+        if zname == chosenZone then idx = i break end
+    end
+    state.foodZone = zones[idx % #zones + 1]
+    saveConfig({ uiX = main.Position.X.Offset,
+        uiY = main.Position.Y.Offset })
+    setStatus("Auto comida zona " .. state.foodZone
+        .. ": etapa elegida")
+    showPage("Comida")
+end)
 toggle(comida, "Marcar comida (ESP)", "Marca solo la cercana a tu kg, chiquita.", "foodEsp",
     function(on) if on then refreshEsp() else clearEsp() end end)
 end
