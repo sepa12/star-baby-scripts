@@ -776,29 +776,95 @@ local function depositAtShredder(label)
     backToPrev()
     return false
 end
+-- Auto Collect RAPIDO: un solo escaneo por barrido, billetes cercanos
+-- encadenados (vecino mas cercano, sin regresar lejos), aspiradora
+-- equipada una vez, ciclo 0.05s entre billete y billete, sin esperas.
+-- Antes escaneaba todo el mapa + prompts y esperaba 0.35s POR billete.
+local function collectPrompts()
+    local out = {}
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if inst:IsA("ProximityPrompt") and not isPortal(inst)
+            and not isPad(inst) then
+            local txt = low(inst.ActionText) .. " " .. low(inst.ObjectText)
+                .. " " .. low(inst.Parent and inst.Parent.Name)
+            for _, w in ipairs({"collect","recoger","take","agarrar",
+                "vacuum","aspirar"}) do
+                if string.find(txt, w, 1, true) then
+                    local p = partPos(inst.Parent)
+                    if p then out[#out + 1] = {prompt = inst, pos = p} end
+                    break
+                end
+            end
+        end
+    end
+    return out
+end
 local function autoVacLoop()
     while isCurrentRun() and state.autoVac do
         local bagCur, bagMax, bagPct = guiBag()
         if (bagPct and bagPct >= 95)
             or (bagCur and bagMax and bagMax > 0 and bagCur >= bagMax) then
             depositAtShredder("Auto Collect")
-            task.wait(0.3)
+            task.wait(0.05)
         else
-        local tool = equipVac()
-        local money = moneyObjects()
-        if #money > 0 then
-            local m = money[1]
-            setStatus("Auto aspirar: " .. m.name)
-            goTo(m.pos, 4)
-            task.wait(0.15)
-            if tool then pcall(function() tool:Activate() end) end
-            local p = nearestPrompt({"collect","recoger","take","agarrar","vacuum","aspirar"}, 25)
-            if p then firePrompt(p) end
-            task.wait(0.2)
-        else
-            setStatus("Auto aspirar: no detecto billetes en este servidor")
-            task.wait(0.8)
-        end
+            local tool = equipVac()
+            -- Un escaneo; deduplicar mismo billete (modelo + partes
+            -- hijas salian varias veces en la misma posicion).
+            local seen, money = {}, {}
+            for _, m in ipairs(moneyObjects()) do
+                local key = math.floor(m.pos.X / 3) .. ":"
+                    .. math.floor(m.pos.Y / 3) .. ":"
+                    .. math.floor(m.pos.Z / 3)
+                if not seen[key] then
+                    seen[key] = true
+                    money[#money + 1] = m
+                end
+            end
+            if #money == 0 then
+                setStatus("Auto aspirar: no detecto billetes en este servidor")
+                task.wait(0.4)
+            else
+                local prompts = collectPrompts()
+                setStatus("Auto aspirar: barrido de " .. #money
+                    .. " billetes cercanos")
+                -- Barrido: vecino mas cercano desde donde estoy, solo
+                -- saltos cortos (<=70); si el siguiente queda lejos,
+                -- se corta y el ciclo re-escanea desde ahi.
+                local swept = 0
+                while isCurrentRun() and state.autoVac
+                    and #money > 0 and swept < 40 do
+                    local _, _, root = characterParts()
+                    if not root then break end
+                    local bestI, bestD = nil, nil
+                    for i, m in ipairs(money) do
+                        local d = (m.pos - root.Position).Magnitude
+                        if not bestD or d < bestD then
+                            bestI, bestD = i, d
+                        end
+                    end
+                    if swept > 0 and bestD and bestD > 70 then break end
+                    local m = table.remove(money, bestI)
+                    goTo(m.pos, 4)
+                    if tool then
+                        pcall(function() tool:Activate() end)
+                    end
+                    for _, q in ipairs(prompts) do
+                        if (q.pos - m.pos).Magnitude <= 25 then
+                            firePrompt(q.prompt)
+                        end
+                    end
+                    swept = swept + 1
+                    -- Bolsa llena a mitad de barrido: vender ya.
+                    if swept % 8 == 0 then
+                        local c, mx, pc = guiBag()
+                        if (pc and pc >= 95) or (c and mx and mx > 0
+                            and c >= mx) then
+                            break
+                        end
+                    end
+                    task.wait(0.05)
+                end
+            end
         end
     end
 end
