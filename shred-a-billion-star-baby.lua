@@ -628,22 +628,72 @@ local function shredderRadius(s)
     local r = 0.5 * math.sqrt(size.X * size.X + size.Z * size.Z)
     return math.max(3, math.min(r, 16))
 end
--- Punto FUERA del modelo: borde + extra studs, a la altura del jugador.
+-- Entrada frontal real: letrero "CAMINA A DESTRUIR" / "WALK TO SHRED"
+-- (se vende caminando a esa entrada, no con prompt ni adentro).
+local function shredderEntrancePos(s)
+    if s.entrancePos ~= nil then return s.entrancePos or nil end
+    local best, bestD = nil, 45
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        local pos = nil
+        if inst:IsA("TextLabel") or inst:IsA("TextButton") then
+            local t = low(inst.Text)
+            if string.find(t, "camina a destruir", 1, true)
+                or string.find(t, "camina para destruir", 1, true)
+                or string.find(t, "walk to shred", 1, true)
+                or string.find(t, "walk to destroy", 1, true)
+                or string.find(t, "walk here to shred", 1, true) then
+                local part = inst:FindFirstAncestorWhichIsA("BasePart")
+                pos = part and part.Position or nil
+            end
+        elseif inst:IsA("BasePart") then
+            local n = low(inst.Name)
+            if string.find(n, "entrance", 1, true)
+                or string.find(n, "entrada", 1, true) then
+                local anc = ancestorText(inst)
+                if string.find(anc, "shred", 1, true)
+                    or string.find(anc, "tritur", 1, true) then
+                    pos = inst.Position
+                end
+            end
+        end
+        if pos then
+            local d = (pos - s.pos).Magnitude
+            if d < bestD then best, bestD = pos, d end
+        end
+    end
+    s.entrancePos = best or false
+    return best
+end
+-- Punto en la ENTRADA FRONTAL, borde fuera de la maquina 2-3 studs:
+-- ni 11 lejos (no vende) ni adentro (se buguea).
 local function shredderOutsidePos(s, extra)
+    extra = extra or 2.5
     local _, _, root = characterParts()
+    local y = root and root.Position.Y or (s.pos.Y + 3)
+    local entrance = shredderEntrancePos(s)
+    if entrance then
+        local dir = Vector3.new(entrance.X - s.pos.X, 0,
+            entrance.Z - s.pos.Z)
+        if dir.Magnitude < 0.5 then
+            dir = root and Vector3.new(root.Position.X - entrance.X, 0,
+                root.Position.Z - entrance.Z) or Vector3.new(1, 0, 0)
+        end
+        if dir.Magnitude < 0.1 then dir = Vector3.new(1, 0, 0) end
+        local pos = entrance + dir.Unit * extra
+        return Vector3.new(pos.X, y, pos.Z)
+    end
     local dir = root and (root.Position - s.pos) or Vector3.new(1, 0, 0)
     dir = Vector3.new(dir.X, 0, dir.Z)
     if dir.Magnitude < 0.1 then dir = Vector3.new(1, 0, 0) end
-    local pos = s.pos + dir.Unit * (shredderRadius(s) + (extra or 11))
-    local y = root and root.Position.Y or (s.pos.Y + 3)
+    local pos = s.pos + dir.Unit * (shredderRadius(s) + extra)
     return Vector3.new(pos.X, y, pos.Z)
 end
--- Pararse lejos ENFRENTE, 10-12 studs fuera del modelo, nunca adentro.
-local function goShredder(s)
+-- Pararse en la entrada frontal, 2-3 studs fuera del borde, nunca adentro.
+local function goShredder(s, extra)
     s = s or findShredder()
     if not s then return false end
     local _, _, root = characterParts()
-    goTo(shredderOutsidePos(s, 11), 0)
+    goTo(shredderOutsidePos(s, extra or 2.5), 0)
     if root then
         pcall(function()
             root.CFrame = CFrame.lookAt(root.Position,
@@ -657,9 +707,9 @@ local function shredPrompt(s)
     s = s or findShredder()
     return s and s.prompt or nil
 end
--- Depositar/vender desde FUERA: prompt a 11 studs del borde; si la bolsa
--- no baja, tocar solo el borde (nunca el centro/adentro de la maquina).
--- Al terminar regresa a la posicion anterior.
+-- Depositar/vender caminando a la ENTRADA FRONTAL ("CAMINA A DESTRUIR"):
+-- quedarse en el borde, 2-3 studs fuera, hasta que la bolsa baje.
+-- Nunca adentro de la maquina. Al terminar regresa a la posicion anterior.
 local function depositAtShredder(label)
     label = label or "Auto Destroy / Sell"
     local s = findShredder()
@@ -681,12 +731,13 @@ local function depositAtShredder(label)
         end
     end
     local before = guiBag()
-    setStatus(label .. ": " .. s.name .. " (" .. s.promptText .. ")")
-    for attempt = 1, 6 do
-        goShredder(s)
-        task.wait(0.15)
+    setStatus(label .. ": entrada frontal de " .. s.name)
+    -- Quedarse en la entrada (2.5 studs fuera; paso corto a 1.5 si no
+    -- vende) hasta que la bolsa baje. Nunca cruzar adentro.
+    for attempt = 1, 12 do
+        goShredder(s, attempt % 3 == 0 and 1.5 or 2.5)
         if s.prompt then firePrompt(s.prompt) end
-        task.wait(0.35)
+        task.wait(0.4)
         local now = guiBag()
         if now and before and (now < before or now == 0) then
             setStatus(label .. ": vendido/triturado, bolsa $"
@@ -694,18 +745,7 @@ local function depositAtShredder(label)
             backToPrev()
             return true
         end
-        -- Tocar solo el BORDE de la zona, sin meterse a la maquina.
-        goTo(shredderOutsidePos(s, 0.5), 0)
-        task.wait(0.35)
-        now = guiBag()
-        goShredder(s)
-        if now and before and (now < before or now == 0) then
-            setStatus(label .. ": vendido/triturado, bolsa $"
-                .. fmtStat(now))
-            backToPrev()
-            return true
-        end
-        if not before and attempt >= 2 then
+        if not before and attempt >= 3 then
             backToPrev()
             return true
         end
