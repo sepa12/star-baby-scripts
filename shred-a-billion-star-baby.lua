@@ -696,15 +696,25 @@ local function autoVacLoop()
         end
     end
 end
+local function bagFullPct()
+    local cur, maxv, pct = guiBag()
+    if not pct and cur and maxv and maxv > 0 then
+        pct = math.floor(cur / maxv * 100)
+    end
+    return pct, (pct ~= nil and pct >= 95)
+        or (cur ~= nil and maxv ~= nil and maxv > 0 and cur >= maxv)
+end
 local function autoShredLoop()
     while isCurrentRun() and state.autoShred do
-        local bag = guiBag()
-        if bag and bag <= 0 then
-            setStatus("Auto Destroy / Sell: bolsa vacia, esperando dinero")
-            task.wait(0.8)
-        else
+        local pct, full = bagFullPct()
+        if full then
             depositAtShredder("Auto Destroy / Sell")
             task.wait(0.4)
+        else
+            -- Solo vende con la bolsa llena: sin moverse, solo espera.
+            setStatus("Auto Destroy / Sell: esperando bolsa llena "
+                .. tostring(pct or 0) .. "%")
+            task.wait(0.8)
         end
     end
 end
@@ -783,29 +793,18 @@ local function autoRebirthLoop()
         end
     end
 end
--- Auto Farm: aspirar hasta llenar bolsa y luego triturar, en ciclo.
+-- Auto Farm: solo vende con la bolsa llena; si no, espera sin mover
+-- al jugador (nada de teletransportarlo, que camine el solo).
 local function autoFarmLoop()
     while isCurrentRun() and state.autoFarm do
-        local cur, maxv, pct = guiBag()
-        if pct and pct >= 95 then
+        local pct, full = bagFullPct()
+        if full then
             depositAtShredder("Auto Farm")
             task.wait(0.3)
         else
-            local tool = equipVac()
-            local money = moneyObjects()
-            if #money > 0 then
-                setStatus("Auto Farm: aspirando " .. money[1].name)
-                goTo(money[1].pos, 4)
-                task.wait(0.15)
-                if tool then pcall(function() tool:Activate() end) end
-                local pr = nearestPrompt(
-                    {"collect","recoger","take","agarrar","vacuum","aspirar"}, 25)
-                if pr then firePrompt(pr) end
-                task.wait(0.2)
-            else
-                setStatus("Auto Farm: no detecto billetes")
-                task.wait(0.8)
-            end
+            setStatus("Auto Farm: esperando bolsa llena "
+                .. tostring(pct or 0) .. "%")
+            task.wait(0.8)
         end
     end
 end
@@ -1504,7 +1503,7 @@ renderers.Auto = function(page)
         "Equipa tu aspiradora y va por los billetes.", "autoVac",
         function(on) if on then task.spawn(autoVacLoop) end end)
     toggle(page, "Auto Destroy / Sell (triturar)",
-        "En este juego vender es triturar: deposita en la trituradora.", "autoShred",
+        "Solo vende con la bolsa llena; si no, espera sin moverte.", "autoShred",
         function(on) if on then task.spawn(autoShredLoop) end end)
     toggle(page, "Auto Upgrade (gasta monedas)",
         "Pulsa botones reales Upgrade/Buy de la tienda.", "autoUpgrade",
@@ -1513,7 +1512,7 @@ renderers.Auto = function(page)
         "Solo si el juego muestra boton real de renacer.", "autoRebirth",
         function(on) if on then task.spawn(autoRebirthLoop) end end)
     toggle(page, "Auto Farm",
-        "Aspira hasta llenar la bolsa y luego tritura, en ciclo.", "autoFarm",
+        "Solo vende con la bolsa llena; si no, espera sin moverte.", "autoFarm",
         function(on) if on then task.spawn(autoFarmLoop) end end)
     button(page, "Detener automatizacion", "Apaga todo lo automatico.", function()
         stopAutomation()
