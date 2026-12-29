@@ -1219,6 +1219,78 @@ scriptsList.detectRowByName = function(gname)
 end
 
 
+-- Firma real de Shred A Billion (Brandon 2026-12-28: en su sublugar
+-- seguia saliendo "Juego" pese al GameId): la GUI del juego dice
+-- "Llena tu bolsa" / "Fill your bag", o trae la barra de dinero
+-- "$x / $y" con porcentaje y hay billetes/aspiradora en el mapa o
+-- la mochila. SOLO se usa si el nombre es generico ("Juego"/"Game")
+-- y ninguna otra deteccion pego, para no robarle la fila a otro juego.
+scriptsList.detectShredSignature = function()
+    local cache = scriptsList._shredSigCache
+    if cache and (cache.result or os.time() - cache.at < 5) then
+        return cache.result
+    end
+    local result = false
+    local phrase, moneyBar, percent = false, false, false
+    local function scanGui(root, cap)
+        if not root then return end
+        local ok, descendants = pcall(function() return root:GetDescendants() end)
+        if not ok or type(descendants) ~= "table" then return end
+        for i, inst in ipairs(descendants) do
+            if i > cap or phrase then break end
+            local okText, text = pcall(function() return inst.Text end)
+            if okText and type(text) == "string" and text ~= "" then
+                local norm = scriptsList.normDetectName(text)
+                if string.find(norm, "llena tu bolsa", 1, true)
+                    or string.find(norm, "fill your bag", 1, true) then
+                    phrase = true
+                else
+                    local low = string.lower(text)
+                    if string.find(low, "%$[%d,%.]+%s*/%s*%$") then moneyBar = true end
+                    if string.find(low, "%d+%%") then percent = true end
+                end
+            end
+        end
+    end
+    local playerGui, workspaceRoot = nil, nil
+    pcall(function() playerGui = player:FindFirstChild("PlayerGui") end)
+    pcall(function() workspaceRoot = game:GetService("Workspace") end)
+    scanGui(playerGui, 4000)
+    if not phrase then scanGui(workspaceRoot, 8000) end
+    if phrase then
+        result = true
+    elseif moneyBar and percent then
+        local function hasObject(root, cap)
+            if not root then return false end
+            local ok, descendants = pcall(function() return root:GetDescendants() end)
+            if not ok or type(descendants) ~= "table" then return false end
+            for i, inst in ipairs(descendants) do
+                if i > cap then break end
+                local okName, name = pcall(function() return inst.Name end)
+                if okName and type(name) == "string" and name ~= "" then
+                    local padded = " " .. scriptsList.normDetectName(name) .. " "
+                    for _, word in ipairs({"billete", "billetes", "cash", "money",
+                        "dinero", "bill", "bills", "vacuum", "aspiradora",
+                        "shredder", "trituradora"}) do
+                        if string.find(padded, " " .. word, 1, true) then
+                            return true
+                        end
+                    end
+                end
+            end
+            return false
+        end
+        local backpack, character = nil, nil
+        pcall(function() backpack = player:FindFirstChild("Backpack") end)
+        pcall(function() character = player.Character end)
+        result = hasObject(backpack, 500)
+            or hasObject(character, 500)
+            or hasObject(workspaceRoot, 8000)
+    end
+    scriptsList._shredSigCache = {at = os.time(), result = result}
+    return result
+end
+
 -- Fila del juego actual: PlaceId, luego GameId/universeId, luego nombre.
 -- OJO orientacion: detectUniverses es [universeId] = "Nombre fila"
 -- (gameIcons, mas abajo, es al reves: ["Nombre"] = universeId, y aqui
@@ -1242,7 +1314,15 @@ scriptsList.detectRowCurrent = function(gname)
             if tonumber(universeId) == gid then return rowName end
         end
     end
-    if gname then return scriptsList.detectRowByName(gname) end
+    if gname then
+        local byName = scriptsList.detectRowByName(gname)
+        if byName then return byName end
+        local generic = scriptsList.normDetectName(gname)
+        if (generic == "juego" or generic == "game")
+            and scriptsList.detectShredSignature() then
+            return "Shred A Billion"
+        end
+    end
     return nil
 end
 
