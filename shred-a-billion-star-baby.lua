@@ -708,10 +708,18 @@ local function shredPrompt(s)
     return s and s.prompt or nil
 end
 -- Depositar/vender caminando a la ENTRADA FRONTAL ("CAMINA A DESTRUIR"):
--- quedarse en el borde, 2-3 studs fuera, hasta que la bolsa baje.
--- Nunca adentro de la maquina. Al terminar regresa a la posicion anterior.
+-- UNA sola posicion estable en el borde, 2.5 studs fuera, quieto hasta
+-- que la bolsa baje (sin goTo repetidos ni pasos cortos: eso hacia que
+-- se moviera para atras y para adelante). Si en 5s no baja, regresa a
+-- la posicion anterior y espera 5s antes de reintentar, sin moverse.
+-- Nunca adentro de la maquina.
+local depositWaitUntil = 0
 local function depositAtShredder(label)
     label = label or "Auto Destroy / Sell"
+    if os.clock() < depositWaitUntil then
+        setStatus(label .. ": la bolsa no bajo, esperando para reintentar")
+        return false
+    end
     local s = findShredder()
     if not s then
         setStatus(label .. ": no detecto trituradora. Prompts cerca: "
@@ -732,12 +740,25 @@ local function depositAtShredder(label)
     end
     local before = guiBag()
     setStatus(label .. ": entrada frontal de " .. s.name)
-    -- Quedarse en la entrada (2.5 studs fuera; paso corto a 1.5 si no
-    -- vende) hasta que la bolsa baje. Nunca cruzar adentro.
-    for attempt = 1, 12 do
-        goShredder(s, attempt % 3 == 0 and 1.5 or 2.5)
-        if s.prompt then firePrompt(s.prompt) end
-        task.wait(0.4)
+    -- UNA sola posicion estable: se calcula una vez, un solo goTo y
+    -- a esperar quieto. Nada de re-teletransportarse cada 0.4s.
+    local standPos = shredderOutsidePos(s, 2.5)
+    goTo(standPos, 0)
+    local _, _, root = characterParts()
+    if root then
+        pcall(function()
+            root.CFrame = CFrame.lookAt(standPos,
+                Vector3.new(s.pos.X, standPos.Y, s.pos.Z))
+            root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+        end)
+    end
+    if s.prompt then firePrompt(s.prompt) end
+    -- Esperar quieto hasta 5s a que la bolsa baje, sin moverse.
+    local waited = 0
+    while waited < 5 do
+        task.wait(0.25)
+        waited = waited + 0.25
         local now = guiBag()
         if now and before and (now < before or now == 0) then
             setStatus(label .. ": vendido/triturado, bolsa $"
@@ -745,13 +766,13 @@ local function depositAtShredder(label)
             backToPrev()
             return true
         end
-        if not before and attempt >= 3 then
-            backToPrev()
-            return true
-        end
     end
+    -- No bajo en 5s: regresar a donde estaba y esperar 5s sin moverse
+    -- antes de cualquier reintento (nada de ir y venir).
+    depositWaitUntil = os.clock() + 5
     setStatus(label .. ": en " .. s.name
-        .. " pero la bolsa no bajo. Prompt: " .. s.promptText)
+        .. " pero la bolsa no bajo, regreso y espero. Prompt: "
+        .. s.promptText)
     backToPrev()
     return false
 end
