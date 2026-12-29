@@ -1220,11 +1220,28 @@ end
 
 
 -- Fila del juego actual: PlaceId, luego GameId/universeId, luego nombre.
+-- OJO orientacion: detectUniverses es [universeId] = "Nombre fila"
+-- (gameIcons, mas abajo, es al reves: ["Nombre"] = universeId, y aqui
+-- tambien se revisa al reves como respaldo). En sublugares el nombre
+-- llega como "Juego" y el PlaceId puede ser nuevo, pero el GameId es
+-- el del universo completo: ese manda.
 scriptsList.detectRowCurrent = function(gname)
+    local gid = tonumber(game.GameId) or 0
+    -- Respaldo directo Shred A Billion (Brandon 2026-12-28: seguia
+    -- saliendo "Juego" en su sublugar): su GameId siempre es este.
+    if gid == 10773168221 then return "Shred A Billion" end
     local byPlace = scriptsList.detectPlaces and scriptsList.detectPlaces[game.PlaceId or 0]
     if byPlace then return byPlace end
-    local byUniverse = scriptsList.detectUniverses and scriptsList.detectUniverses[game.GameId or 0]
-    if byUniverse then return byUniverse end
+    if gid ~= 0 and scriptsList.detectUniverses then
+        local byUniverse = scriptsList.detectUniverses[gid]
+            or scriptsList.detectUniverses[tostring(gid)]
+        if byUniverse then return byUniverse end
+    end
+    if gid ~= 0 and scriptsList.gameIcons then
+        for rowName, universeId in pairs(scriptsList.gameIcons) do
+            if tonumber(universeId) == gid then return rowName end
+        end
+    end
     if gname then return scriptsList.detectRowByName(gname) end
     return nil
 end
@@ -3141,15 +3158,12 @@ do
         end
         return nil
     end
+    -- Una sola ruta de deteccion: PlaceId -> GameId -> nombre
+    -- (detectRowCurrent). Asi un sublugar con nombre "Juego" y
+    -- PlaceId nuevo igual cae en su fila por el GameId.
     local info = nil
-    if byPlace[pid] then info = findRow(byPlace[pid]) end
-    if not info and scriptsList.detectUniverses and scriptsList.detectUniverses[game.GameId or 0] then
-        info = findRow(scriptsList.detectUniverses[game.GameId or 0])
-    end
-    if not info then
-        local rowName = scriptsList.detectRowByName(gname)
-        if rowName then info = findRow(rowName) end
-    end
+    local detectedRow = scriptsList.detectRowCurrent and scriptsList.detectRowCurrent(gname)
+    if detectedRow then info = findRow(detectedRow) end
     if not info then
         -- Respaldo: nombre de fila contenido en el nombre del juego
         -- (cubre etiquetas nuevas tipo [W4] +1 al principio).
