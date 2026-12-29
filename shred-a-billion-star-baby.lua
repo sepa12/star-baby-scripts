@@ -64,10 +64,21 @@ local function nameHas(inst, words)
     for _, w in ipairs(words) do if string.find(n, w, 1, true) then return true end end
     return false
 end
+local function isPortal(inst)
+    local cur = inst
+    while cur and cur ~= Workspace do
+        local n = string.lower(cur.Name)
+        for _, w in ipairs({"teleport","portal","lobby","server","reserved","place","winpad","winner"}) do
+            if string.find(n, w, 1, true) then return true end
+        end
+        cur = cur.Parent
+    end
+    return false
+end
 local function scanParts(words, maxDist)
     local out, r = {}, hrp()
     for _, inst in ipairs(Workspace:GetDescendants()) do
-        if (inst:IsA("BasePart") or inst:IsA("Model")) and nameHas(inst, words) then
+        if (inst:IsA("BasePart") or inst:IsA("Model")) and nameHas(inst, words) and not isPortal(inst) then
             local p = partPos(inst)
             if p then
                 local d = r and (p - r.Position).Magnitude or 0
@@ -90,7 +101,7 @@ local function nearestPrompt(words, maxDist)
     local best, bestD, r = nil, maxDist or 40, hrp()
     if not r then return nil end
     for _, inst in ipairs(Workspace:GetDescendants()) do
-        if inst:IsA("ProximityPrompt") then
+        if inst:IsA("ProximityPrompt") and not isPortal(inst) then
             local txt = low(inst.ActionText) .. " " .. low(inst.ObjectText) .. " " .. low(inst.Parent and inst.Parent.Name)
             for _, w in ipairs(words) do
                 if string.find(txt, w, 1, true) then
@@ -336,7 +347,7 @@ local function equipVac()
     return nil
 end
 local function moneyObjects()
-    local list = scanParts({"money", "cash", "bill", "dollar", "billete", "dinero", "bundle", "fajo", "gold", "oro"})
+    local list = scanParts({"money", "cash", "bill", "dollar", "billete", "dinero", "bundle", "fajo"})
     table.sort(list, function(a, b) return a.dist < b.dist end)
     return list
 end
