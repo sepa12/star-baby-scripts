@@ -471,37 +471,212 @@ local function moneyObjects()
     table.sort(list, function(a, b) return a.dist < b.dist end)
     return list
 end
-local function shredder()
-    local list = scanParts({"shred", "tritur"})
-    table.sort(list, function(a, b) return a.dist < b.dist end)
-    return list[1]
+-- Diagnostico y deteccion ESTRICTA de la trituradora real.
+-- Solo vale: prompt shred/deposit, prompt sell/vender dentro de una zona
+-- shred/deposit/sell, o modelo shredder/trituradora/deposit/sell zone.
+-- Nada de irse a pads, mejoras ni a cualquier objeto con "shred" suelto.
+local function ancestorText(inst)
+    local parts, cur, n = {}, inst, 0
+    while cur and cur ~= Workspace and n < 6 do
+        parts[#parts + 1] = low(cur.Name)
+        cur, n = cur.Parent, n + 1
+    end
+    return table.concat(parts, " / ")
 end
--- Pararse al lado de la trituradora, nunca encima de pads.
-local function goShredder()
-    local s = shredder()
+local function promptText(pr)
+    local a = tostring(pr.ActionText or "")
+    local o = tostring(pr.ObjectText or "")
+    if a ~= "" and o ~= "" then return a .. " - " .. o end
+    if a ~= "" then return a end
+    if o ~= "" then return o end
+    return "(sin texto)"
+end
+local function nearbyPrompts(limit)
+    local out = {}
+    local _, _, root = characterParts()
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if inst:IsA("ProximityPrompt") and not isPortal(inst) then
+            local pos = partPos(inst.Parent)
+            if pos then
+                out[#out + 1] = {
+                    prompt = inst, pos = pos,
+                    dist = root and (pos - root.Position).Magnitude or 0,
+                    text = promptText(inst),
+                    parent = inst.Parent and inst.Parent.Name or "?",
+                }
+            end
+        end
+    end
+    table.sort(out, function(a, b) return a.dist < b.dist end)
+    local trimmed = {}
+    for i = 1, math.min(limit or 6, #out) do trimmed[i] = out[i] end
+    return trimmed
+end
+local function nearbyPromptsText()
+    local near = nearbyPrompts(5)
+    if #near == 0 then return "ningun prompt cerca" end
+    local parts = {}
+    for _, q in ipairs(near) do
+        parts[#parts + 1] = q.text .. " (" .. q.parent .. ", "
+            .. tostring(math.floor(q.dist)) .. "m)"
+    end
+    return table.concat(parts, " | ")
+end
+local shredCache, shredCacheAt = nil, 0
+local function findShredder()
+    if shredCache and os.clock() - shredCacheAt < 2
+        and shredCache.inst and shredCache.inst.Parent then
+        local _, _, root = characterParts()
+        if root then
+            shredCache.dist = (shredCache.pos - root.Position).Magnitude
+        end
+        return shredCache
+    end
+    local _, _, root = characterParts()
+    local best = nil
+    local function consider(inst, pos, prompt, score)
+        if not inst or not pos or isPortal(inst) or isPad(inst) then return end
+        local d = root and (pos - root.Position).Magnitude or 0
+        if not best or score > best.score
+            or (score == best.score and d < best.dist) then
+            best = { inst = inst, pos = pos, dist = d, name = inst.Name,
+                prompt = prompt, score = score,
+                promptText = prompt and promptText(prompt) or "(sin prompt)" }
+        end
+    end
+    -- 1) Prompts reales de triturar/depositar (lo mas confiable).
+    for _, q in ipairs(nearbyPrompts(200)) do
+        local txt = low(q.text)
+        local anc = ancestorText(q.prompt.Parent)
+        if string.find(txt, "shred", 1, true)
+            or string.find(txt, "tritur", 1, true)
+            or string.find(txt, "deposit", 1, true) then
+            consider(q.prompt.Parent, q.pos, q.prompt, 100)
+        elseif (string.find(txt, "sell", 1, true)
+            or string.find(txt, "vender", 1, true))
+            and (string.find(anc, "shred", 1, true)
+                or string.find(anc, "tritur", 1, true)
+                or string.find(anc, "deposit", 1, true)
+                or string.find(anc, "sell", 1, true)) then
+            consider(q.prompt.Parent, q.pos, q.prompt, 90)
+        end
+    end
+    -- 2) Modelo/zona trituradora real, con su prompt cercano si existe.
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if (inst:IsA("Model") or inst:IsA("BasePart"))
+            and not isPortal(inst) and not isPad(inst) then
+            local n = low(inst.Name)
+            local isZone = string.find(n, "shredder", 1, true)
+                or string.find(n, "trituradora", 1, true)
+                or string.find(n, "depositzone", 1, true)
+                or string.find(n, "deposit zone", 1, true)
+                or string.find(n, "sellzone", 1, true)
+                or string.find(n, "sell zone", 1, true)
+            if isZone then
+                local pos = partPos(inst)
+                local prompt = nil
+                if pos then
+                    for _, q in ipairs(nearbyPrompts(200)) do
+                        local txt = low(q.text)
+                        if (q.pos - pos).Magnitude <= 20
+                            and (string.find(txt, "shred", 1, true)
+                                or string.find(txt, "tritur", 1, true)
+                                or string.find(txt, "deposit", 1, true)
+                                or string.find(txt, "sell", 1, true)
+                                or string.find(txt, "vender", 1, true)) then
+                            prompt = q.prompt
+                            break
+                        end
+                    end
+                end
+                consider(inst, pos, prompt, prompt and 80 or 60)
+            end
+        end
+    end
+    shredCache, shredCacheAt = best, os.clock()
+    return best
+end
+local function shredder() return findShredder() end
+local function shredDiagText()
+    local s = findShredder()
+    if s then
+        return "Trituradora: " .. s.name .. " | "
+            .. tostring(math.floor(s.dist)) .. "m | Prompt: "
+            .. s.promptText
+    end
+    return "Trituradora: NO detectada | Prompts cerca: "
+        .. nearbyPromptsText()
+end
+-- Pararse ENFRENTE de la trituradora, mirandola, nunca encima de pads.
+local function goShredder(s)
+    s = s or findShredder()
     if not s then return false end
     local _, _, root = characterParts()
     local dir = root and (root.Position - s.pos) or Vector3.new(1, 0, 0)
     dir = Vector3.new(dir.X, 0, dir.Z)
     if dir.Magnitude < 0.1 then dir = Vector3.new(1, 0, 0) end
-    goTo(s.pos + dir.Unit * 7, 4)
+    local front = s.pos + dir.Unit * 4
+    goTo(front, 3)
+    if root then
+        pcall(function()
+            root.CFrame = CFrame.lookAt(root.Position,
+                Vector3.new(s.pos.X, root.Position.Y, s.pos.Z))
+        end)
+    end
     return true
 end
-local function shredPrompt()
-    return nearestPrompt({"shred","triturar","deposit","depositar"}, 35)
+local function shredPrompt(s)
+    s = s or findShredder()
+    return s and s.prompt or nil
+end
+-- Depositar/vender de verdad: enfrente + prompt, y si la bolsa no baja,
+-- tocar la zona de deposito. Repite hasta que la bolsa baje o se acabe.
+local function depositAtShredder(label)
+    label = label or "Auto Destroy / Sell"
+    local s = findShredder()
+    if not s then
+        setStatus(label .. ": no detecto trituradora. Prompts cerca: "
+            .. nearbyPromptsText())
+        return false
+    end
+    local before = guiBag()
+    setStatus(label .. ": " .. s.name .. " (" .. s.promptText .. ")")
+    for attempt = 1, 6 do
+        goShredder(s)
+        task.wait(0.15)
+        if s.prompt then firePrompt(s.prompt) end
+        task.wait(0.35)
+        local now = guiBag()
+        if now and before and (now < before or now == 0) then
+            setStatus(label .. ": vendido/triturado, bolsa $"
+                .. fmtStat(now))
+            return true
+        end
+        -- Tocar la zona de deposito por si vende al pisarla.
+        goTo(s.pos, 3)
+        task.wait(0.35)
+        now = guiBag()
+        if now and before and (now < before or now == 0) then
+            setStatus(label .. ": vendido/triturado, bolsa $"
+                .. fmtStat(now))
+            return true
+        end
+        if not before then
+            -- Sin lectura de bolsa: un intento completo y salir.
+            return attempt >= 2
+        end
+    end
+    setStatus(label .. ": en " .. s.name
+        .. " pero la bolsa no bajo. Prompt: " .. s.promptText)
+    return false
 end
 local function autoVacLoop()
     while isCurrentRun() and state.autoVac do
         local bagCur, bagMax, bagPct = guiBag()
         if (bagPct and bagPct >= 95)
             or (bagCur and bagMax and bagMax > 0 and bagCur >= bagMax) then
-            setStatus("Auto Collect: bolsa llena, a la trituradora")
-            if goShredder() then
-                task.wait(0.2)
-                local pr = shredPrompt()
-                if pr then firePrompt(pr) end
-            end
-            task.wait(0.8)
+            depositAtShredder("Auto Collect")
+            task.wait(0.3)
         else
         local tool = equipVac()
         local money = moneyObjects()
@@ -523,17 +698,13 @@ local function autoVacLoop()
 end
 local function autoShredLoop()
     while isCurrentRun() and state.autoShred do
-        local s = shredder()
-        if s then
-            setStatus("Auto triturar: en la trituradora")
-            goShredder()
-            task.wait(0.2)
-            local p = shredPrompt()
-            if p then firePrompt(p) end
+        local bag = guiBag()
+        if bag and bag <= 0 then
+            setStatus("Auto Destroy / Sell: bolsa vacia, esperando dinero")
             task.wait(0.8)
         else
-            setStatus("Auto triturar: no detecto la trituradora")
-            task.wait(1)
+            depositAtShredder("Auto Destroy / Sell")
+            task.wait(0.4)
         end
     end
 end
@@ -617,18 +788,8 @@ local function autoFarmLoop()
     while isCurrentRun() and state.autoFarm do
         local cur, maxv, pct = guiBag()
         if pct and pct >= 95 then
-            local s = shredder()
-            if s then
-                setStatus("Auto Farm: bolsa llena, a triturar")
-                goShredder()
-                task.wait(0.2)
-                local pr = shredPrompt()
-                if pr then firePrompt(pr) end
-                task.wait(0.8)
-            else
-                setStatus("Auto Farm: no detecto la trituradora")
-                task.wait(1)
-            end
+            depositAtShredder("Auto Farm")
+            task.wait(0.3)
         else
             local tool = equipVac()
             local money = moneyObjects()
@@ -1370,11 +1531,13 @@ end
 
 renderers.Destruccion = function(page)
     live.destroyed = card(page, "DESTRUIDO EN LA SESION", "Cantidad -- | Veces --")
+    live.shredDiag = card(page, "DIAGNOSTICO TRITURADORA", "Buscando...")
     live.objects = card(page, "OBJETOS DESTRUIBLES CERCANOS", "Buscando billetes...")
     button(page, "Ir a la trituradora", "Te lleva directo.", function()
-        local sh = shredder()
-        if sh then goShredder() setStatus("En la trituradora")
-        else setStatus("No detecto la trituradora") end
+        local sh = findShredder()
+        if sh then goShredder(sh) setStatus(shredDiagText())
+        else setStatus("No detecto trituradora. Prompts cerca: "
+            .. nearbyPromptsText()) end
     end, "IR")
 end
 
@@ -1594,6 +1757,7 @@ task.spawn(function()
             .. " | Veces " .. tostring(session.destroyedCount)
             .. " | Bolsa $" .. fmtStat(st.bag)
             .. " | Billetes en mapa " .. tostring(st.money))
+        setSub(live.shredDiag, shredDiagText())
         do
             local objs = moneyObjects()
             local parts = {}
