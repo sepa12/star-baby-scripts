@@ -1105,6 +1105,70 @@ scriptsList.detectAliases = {
     ["vistete impresionar"] = "Dress To Impress",
     ["wheelie district"] = "Wheelie District",
 }
+-- UniverseId (game.GameId) -> fila: en sub-lugares nuevos el PlaceId
+-- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
+-- todo el universo (Brandon 2026-12-28, sublugar Shred).
+scriptsList.detectUniverses = {
+    [10773611097] = "Climb the Creepypasta Tower",
+    [10773168221] = "Shred A Billion",
+    [5890877847] = "Rancheria, Nuevo Leon",
+    [10781810773] = "Feed Your Head",
+    [98929893] = "Dragon Ball Rage",
+    [10774737741] = "Charge Your Phone With Potatoes",
+    [10778312932] = "Real Plane Damage",
+    [10770604649] = "BloxNG",
+    [10769671316] = "Survive Your Ideas",
+    [10778274769] = "Free Fire Zone (MAX)",
+    [10778887318] = "Realistic Bike Crashes",
+    [9584852943] = "+1 Speed Keyboard Escape",
+    [5995470825] = "Hypershot",
+    [10767749891] = "+1 Power Fruit Evolution",
+    [10787278834] = "Kings of the Path",
+    [65241] = "Natural Disaster Survival",
+    [10774945867] = "Flood a House",
+    [9496852407] = "Build to Defend Loot",
+    [10775760200] = "Eat 1 Million Cookies",
+    [10780095983] = "Horror One Block [GUNS]",
+    [10777966915] = "Huss For Eggs",
+    [10776816185] = "Road to Area 51",
+    [10773618503] = "Hyper Realistic Ragdoll",
+    [10776505075] = "Build an AI",
+    [6931042565] = "Volleyball Legends",
+    [2711375305] = "Catalog Avatar Creator",
+    [7529591378] = "Practical Basketball",
+    [10770730129] = "Ragdoll Soccer",
+    [10777305926] = "untitled monkey game",
+    [10701622575] = "Steal an Anime Pack",
+    [10773898062] = "DON'T TRUST YOUR FRIENDS",
+    [4839802560] = "LifeTogether RP",
+    [10773149360] = "Half Punch",
+    [10764627709] = "Huss Valley",
+    [9469309118] = "Build a Bakery",
+    [10774538332] = "Clean a Pool!",
+    [7671049560] = "The Forge",
+    [6739698191] = "Violence District",
+    [10773416193] = "Voxel Wars",
+    [10155360168] = "Illegal Soccer",
+    [4658598196] = "Attack on Titan Revolution",
+    [10769419495] = "Ability Craft",
+    [2936053166] = "Squid Game X",
+    [7008097940] = "Ink Game",
+    [6325068386] = "Blue Lock: Rivals",
+    [10773907070] = "RoChess!",
+    [5215344] = "Mega Fun Obby",
+    [2380077519] = "Slap Battles",
+    [873703865] = "Westbound",
+    [210851291] = "Build A Boat For Treasure",
+    [1016936714] = "Your Bizarre Adventure",
+    [323675642] = "Flood Escape 2",
+    [10775817418] = "FIGHT 999999 NOOBS",
+    [10774303559] = "Fish for Secret Animals!",
+    [10004244222] = "Kick a Lucky Block",
+    [4778845442] = "Toilet Tower Defense",
+    [10772478335] = "Skibidi Astro Tower Defense",
+    [10779357107] = "SAB RNG",
+    [10773593093] = "Find A Secret Room",
+}
 -- Normaliza nombres para comparar: fuera acentos (la n con tilde
 -- y las vocales acentuadas llegan en UTF-8 y sin esto se parten
 -- en dos pedazos), minusculas, fuera emojis/corchetes/signos y
@@ -1152,6 +1216,17 @@ scriptsList.detectRowByName = function(gname)
         end
     end
     return best
+end
+
+
+-- Fila del juego actual: PlaceId, luego GameId/universeId, luego nombre.
+scriptsList.detectRowCurrent = function(gname)
+    local byPlace = scriptsList.detectPlaces and scriptsList.detectPlaces[game.PlaceId or 0]
+    if byPlace then return byPlace end
+    local byUniverse = scriptsList.detectUniverses and scriptsList.detectUniverses[game.GameId or 0]
+    if byUniverse then return byUniverse end
+    if gname then return scriptsList.detectRowByName(gname) end
+    return nil
 end
 
 -- Funciones de los scripts (una por nombre en scriptsList, solo si NO
@@ -2163,7 +2238,10 @@ do
         local ok, info = pcall(function()
             return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
         end)
-        if ok and info and info.Name then
+        local rowName = scriptsList.detectRowCurrent and scriptsList.detectRowCurrent(ok and info and info.Name or nil)
+        if rowName then
+            g.Text = rowName
+        elseif ok and info and info.Name then
             g.Text = string.gsub(info.Name, "[^%w%s%&%!%-]", "")
         end
     end)
@@ -2671,7 +2749,7 @@ do
         -- Egg se detecta como "Sena Hub" y se manda como juego. Si el
         -- juego no esta en el hub, gameName va vacio y solo cuenta en
         -- el total EN LINEA, nunca con un nombre inventado.
-        local rowName = scriptsList.detectPlaces and scriptsList.detectPlaces[game.PlaceId or 0]
+        local rowName = scriptsList.detectRowCurrent and scriptsList.detectRowCurrent()
         local gameName = rowName
         if gameName == "Sena Hub" then gameName = "Steal an Egg" end
         local data = hubApi("heartbeat", {
@@ -3065,6 +3143,9 @@ do
     end
     local info = nil
     if byPlace[pid] then info = findRow(byPlace[pid]) end
+    if not info and scriptsList.detectUniverses and scriptsList.detectUniverses[game.GameId or 0] then
+        info = findRow(scriptsList.detectUniverses[game.GameId or 0])
+    end
     if not info then
         local rowName = scriptsList.detectRowByName(gname)
         if rowName then info = findRow(rowName) end
@@ -3087,6 +3168,7 @@ do
         info = best
     end
     local has = info ~= nil
+    if has then title.Text = info.name end
     if has then
         status.Text = "Ya hay script en el hub"
         btn.Text = T("btn_run")
@@ -3124,7 +3206,7 @@ do
             task.spawn(function()
                 local data = nil
                 if scriptsList.hubApi then
-                    data = scriptsList.hubApi("script_request", {username = player.Name, game = gname})
+                    data = scriptsList.hubApi("script_request", {username = player.Name, game = gname, placeId = game.PlaceId or 0, gameId = game.GameId or 0, universeId = game.GameId or 0})
                 end
                 if data and data.ok then
                     btn.Text = "Pedido enviado"
@@ -5632,8 +5714,7 @@ if not isKeyValid() then
         -- Soportado = el PlaceId esta en la tabla completa de
         -- deteccion (todos los sub-lugares) o el nombre en
         -- ingles/espanol pega con una fila (auditoria 2026-12-18).
-        local supported = scriptsList.detectPlaces[game.PlaceId or 0] ~= nil
-            or scriptsList.detectRowByName(gname) ~= nil
+        local supported = scriptsList.detectRowCurrent(gname) ~= nil
         local gtitle = Instance.new("TextLabel")
         gtitle.TextStrokeTransparency = 1
         gtitle.Size = UDim2.new(1, -52, 0, 18)
