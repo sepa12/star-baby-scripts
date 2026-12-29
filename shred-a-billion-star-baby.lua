@@ -19,6 +19,7 @@ local Stats = game:GetService("Stats")
 local HttpService = game:GetService("HttpService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local TeleportService = game:GetService("TeleportService")
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
@@ -49,6 +50,12 @@ local state = {
     jump = 75,
     uiScale = 1,
     notify = true,
+    autoFarm = false,
+    autoRebirth = false,
+    espDist = true,
+    goal = 1000000000,
+    accent = "violeta",
+    recordCoins = 0,
 }
 
 local statusCallback = nil
@@ -60,6 +67,21 @@ local function notify(text)
     if state.notify and toastCallback then toastCallback(text) end
 end
 
+local ACCENTS = {
+    violeta = Color3.fromRGB(139, 92, 246),
+    azul = Color3.fromRGB(59, 130, 246),
+    verde = Color3.fromRGB(34, 197, 94),
+}
+local function accentColor()
+    return ACCENTS[state.accent] or ACCENTS.violeta
+end
+-- Historial / destruido / hitos de la sesion (datos reales).
+local session = { destroyed = 0, destroyedCount = 0, history = {},
+    lastBag = nil, lastCoins = nil, milestone = 0, affordable = {} }
+local function addHistory(text)
+    table.insert(session.history, 1, text)
+    while #session.history > 6 do table.remove(session.history) end
+end
 local function characterParts()
     local char = LocalPlayer.Character
     if not char then return nil, nil, nil end
@@ -308,7 +330,7 @@ local function addEsp(inst, labelText)
     end
     pcall(function()
         local hl = Instance.new("Highlight")
-        hl.FillColor = Color3.fromRGB(168, 85, 247)
+        hl.FillColor = accentColor()
         hl.FillTransparency = 0.85
         hl.OutlineColor = Color3.fromRGB(196, 181, 253)
         hl.OutlineTransparency = 0.35
@@ -343,7 +365,13 @@ local function refreshEsp()
     if state.espMoney then
         local list = scanParts({"money","cash","bill","dollar","billete","dinero","bundle","fajo"})
         table.sort(list, function(a, b) return a.dist < b.dist end)
-        for i = 1, math.min(#list, 25) do addEsp(list[i].inst, list[i].name) end
+        for i = 1, math.min(#list, 25) do
+            local lbl = list[i].name
+            if state.espDist then
+                lbl = lbl .. " " .. tostring(math.floor(list[i].dist)) .. "m"
+            end
+            addEsp(list[i].inst, lbl)
+        end
     end
     if state.espKey then
         for _, it in ipairs(scanParts({"key","llave","golden","dorada"})) do
@@ -443,6 +471,102 @@ local function autoUpgradeLoop()
             or "Auto mejorar: abre la tienda, no veo botones")
         task.wait(1.5)
     end
+end
+
+-- Mejoras reales visibles en la GUI del juego (nombre + precio).
+local function guiUpgrades()
+    local out, seen = {}, {}
+    for _, inst in ipairs(playerGui:GetDescendants()) do
+        if inst:IsA("TextButton") and inst.Visible then
+            local t = tostring(inst.Text or "")
+            local lt = low(t)
+            if string.find(lt, "upgrade", 1, true)
+                or string.find(lt, "mejorar", 1, true)
+                or string.find(lt, "buy", 1, true)
+                or string.find(lt, "comprar", 1, true) then
+                local price = parseNum(string.match(t, "%$?([%d%.,]+[KMBT]*)"))
+                local key = t
+                if not seen[key] then
+                    seen[key] = true
+                    out[#out + 1] = { text = t, price = price, btn = inst }
+                end
+            end
+        end
+    end
+    return out
+end
+local function rebirthButton()
+    for _, inst in ipairs(playerGui:GetDescendants()) do
+        if inst:IsA("TextButton") and inst.Visible then
+            local lt = low(inst.Text)
+            if string.find(lt, "rebirth", 1, true)
+                or string.find(lt, "renacer", 1, true)
+                or string.find(lt, "renacimiento", 1, true) then
+                return inst
+            end
+        end
+    end
+    return nil
+end
+local function autoRebirthLoop()
+    while isCurrentRun() and state.autoRebirth do
+        local btn = rebirthButton()
+        if btn then
+            pcall(function()
+                if firesignal then firesignal(btn.MouseButton1Click) end
+            end)
+            setStatus("Auto Rebirth: pulse el boton real")
+            addHistory("Rebirth intentado")
+            task.wait(3)
+        else
+            setStatus("Auto Rebirth: no hay boton de renacer visible")
+            task.wait(2)
+        end
+    end
+end
+-- Auto Farm: aspirar hasta llenar bolsa y luego triturar, en ciclo.
+local function autoFarmLoop()
+    while isCurrentRun() and state.autoFarm do
+        local cur, maxv, pct = guiBag()
+        if pct and pct >= 95 then
+            local s = shredder()
+            if s then
+                setStatus("Auto Farm: bolsa llena, a triturar")
+                goTo(s.pos, 5)
+                task.wait(0.2)
+                local pr = nearestPrompt(
+                    {"shred","triturar","deposit","depositar","sell","vender"}, 30)
+                if pr then firePrompt(pr) end
+                task.wait(0.8)
+            else
+                setStatus("Auto Farm: no detecto la trituradora")
+                task.wait(1)
+            end
+        else
+            local tool = equipVac()
+            local money = moneyObjects()
+            if #money > 0 then
+                setStatus("Auto Farm: aspirando " .. money[1].name)
+                goTo(money[1].pos, 4)
+                task.wait(0.15)
+                if tool then pcall(function() tool:Activate() end) end
+                local pr = nearestPrompt(
+                    {"collect","recoger","take","agarrar","vacuum","aspirar"}, 25)
+                if pr then firePrompt(pr) end
+                task.wait(0.2)
+            else
+                setStatus("Auto Farm: no detecto billetes")
+                task.wait(0.8)
+            end
+        end
+    end
+end
+local function stopAutomation()
+    state.autoVac, state.autoShred = false, false
+    state.autoUpgrade, state.autoFarm, state.autoRebirth = false, false, false
+    saveConfig()
+    setStatus("Automatizacion detenida")
+    notify("Automatizacion detenida")
 end
 
 task.spawn(function()
@@ -691,7 +815,7 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
-local navNames = { "Inicio", "Boveda", "Mejoras", "Jugador", "Sistema" }
+local navNames = { "Dinero", "Auto", "Mejoras", "Destruccion", "Jugador", "Visual", "Servidor", "Config" }
 local nav = mk("ScrollingFrame", sidebar, {
     Name = "NavScroll",
     Position = UDim2.new(0, 0, 0, 68),
@@ -932,7 +1056,7 @@ local function showPage(name)
         btn.BackgroundColor3 = Color3.fromRGB(76, 29, 149)
         btn.BackgroundTransparency = pageName == name and 0 or 1
     end
-    title.Text = name == "Inicio" and "乂 DELTA X" or name
+    title.Text = name == "Dinero" and "乂 DELTA X" or name
     if renderers[name] then renderers[name](pageFrame) end
     if gen ~= pageGen then return end
     pageFrame.Visible = true
@@ -1002,7 +1126,7 @@ local function toggle(page, text, sub, key, onChange)
         Position = UDim2.new(1, -14, 0.5, 0),
         Size = UDim2.new(0, 64, 0, 30),
         BackgroundColor3 = state[key]
-            and Color3.fromRGB(109, 40, 217)
+            and accentColor()
             or Color3.fromRGB(55, 55, 62),
         Font = Enum.Font.GothamBold,
         Text = "",
@@ -1045,7 +1169,7 @@ local function toggle(page, text, sub, key, onChange)
                 or UDim2.new(1, -18, 0.5, 0),
         })
         tween(btn, 0.12, {
-            BackgroundColor3 = on and Color3.fromRGB(109, 40, 217)
+            BackgroundColor3 = on and accentColor()
                 or Color3.fromRGB(55, 55, 62),
         })
         saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
@@ -1060,7 +1184,7 @@ local function button(page, text, sub, fn, btnText)
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -14, 0.5, 0),
         Size = UDim2.new(0, 86, 0, 30),
-        BackgroundColor3 = Color3.fromRGB(139, 92, 246),
+        BackgroundColor3 = accentColor(),
         Font = Enum.Font.GothamBold,
         Text = btnText or "IR",
         TextSize = 13,
@@ -1100,66 +1224,166 @@ local function addIncomeBar(frame)
 end
 
 
-renderers.Inicio = function(inicio)
-    live.stats = card(inicio, "PLAYER STATS", "Monedas -- | Bolsa -- | Billetes --")
+
+renderers.Dinero = function(page)
+    live.stats = card(page, "DINERO EN TIEMPO REAL", "Monedas -- | Bolsa --")
     live.incomeFill = addIncomeBar(live.stats)
-    live.tracker = card(inicio, "TRACKERS",
-        "Monedas -- | Income/min -- | Session --")
-    card(inicio, "Destruye un billon",
-        "Aspira billetes en Boveda, tritura por monedas y mejora tu aspiradora.")
+    live.rates = card(page, "GANANCIAS", "Por seg -- | min -- | hora --")
+    live.goal = card(page, "OBJETIVO / BILLON", "Progreso --")
+    live.goalFill = addIncomeBar(live.goal)
+    button(page, "Cambiar objetivo", "10K, 100K, 1M, 10M, 100M, 1B.", function()
+        local goals = {10000, 100000, 1000000, 10000000, 100000000, 1000000000}
+        local nxt = goals[1]
+        for i, g in ipairs(goals) do
+            if state.goal == g then nxt = goals[i % #goals + 1] end
+        end
+        state.goal = nxt
+        saveConfig()
+        setStatus("Objetivo: " .. fmtStat(nxt))
+    end, "META")
+    live.history = card(page, "HISTORIAL DE LA SESION", "Todavia sin ganancias")
 end
 
-renderers.Boveda = function(boveda)
-    toggle(boveda, "Auto aspirar",
+renderers.Auto = function(page)
+    toggle(page, "Auto Collect (aspirar)",
         "Equipa tu aspiradora y va por los billetes.", "autoVac",
         function(on) if on then task.spawn(autoVacLoop) end end)
-    toggle(boveda, "Auto triturar",
-        "Te lleva a la trituradora y deposita.", "autoShred",
+    toggle(page, "Auto Destroy / Sell (triturar)",
+        "En este juego vender es triturar: deposita en la trituradora.", "autoShred",
         function(on) if on then task.spawn(autoShredLoop) end end)
-    toggle(boveda, "Marcar dinero (ESP)",
-        "Marca billetes reales cercanos, chiquito.", "espMoney",
-        function(on) if on then refreshEsp() else clearEsp() end end)
-    toggle(boveda, "Marcar llave y monstruos (ESP)",
-        "Marca llave dorada y monstruos/NPC.", "espKey",
-        function(on) if on then refreshEsp() else clearEsp() end end)
-    button(boveda, "Ir a la trituradora", "Te lleva directo.", function()
-        local s = shredder()
-        if s then goTo(s.pos, 5) setStatus("En la trituradora")
+    toggle(page, "Auto Upgrade (gasta monedas)",
+        "Pulsa botones reales Upgrade/Buy de la tienda.", "autoUpgrade",
+        function(on) if on then task.spawn(autoUpgradeLoop) end end)
+    toggle(page, "Auto Rebirth",
+        "Solo si el juego muestra boton real de renacer.", "autoRebirth",
+        function(on) if on then task.spawn(autoRebirthLoop) end end)
+    toggle(page, "Auto Farm",
+        "Aspira hasta llenar la bolsa y luego tritura, en ciclo.", "autoFarm",
+        function(on) if on then task.spawn(autoFarmLoop) end end)
+    button(page, "Detener automatizacion", "Apaga todo lo automatico.", function()
+        stopAutomation()
+        showPage("Auto")
+    end, "STOP")
+end
+
+renderers.Mejoras = function(page)
+    live.upgrades = card(page, "MEJORAS EN LA TIENDA",
+        "Abre la tienda del juego para ver precios reales")
+    toggle(page, "Auto Upgrade (gasta monedas)",
+        "Pulsa botones reales Upgrade/Buy.", "autoUpgrade",
+        function(on) if on then task.spawn(autoUpgradeLoop) end end)
+end
+
+renderers.Destruccion = function(page)
+    live.destroyed = card(page, "DESTRUIDO EN LA SESION", "Cantidad -- | Veces --")
+    live.objects = card(page, "OBJETOS DESTRUIBLES CERCANOS", "Buscando billetes...")
+    button(page, "Ir a la trituradora", "Te lleva directo.", function()
+        local sh = shredder()
+        if sh then goTo(sh.pos, 5) setStatus("En la trituradora")
         else setStatus("No detecto la trituradora") end
     end, "IR")
 end
 
-renderers.Mejoras = function(mejoras)
-    toggle(mejoras, "Auto mejorar (gasta monedas)",
-        "Pulsa botones reales Upgrade/Buy de la tienda.", "autoUpgrade",
-        function(on) if on then task.spawn(autoUpgradeLoop) end end)
-end
-
-renderers.Jugador = function(jugador)
-    toggle(jugador, "Velocidad",
+renderers.Jugador = function(page)
+    live.player = card(page, "ESTADISTICAS", "Velocidad -- | Sesion -- | Record --")
+    toggle(page, "Velocidad",
         tostring(state.speed) .. ". El juego puede regresarla.", "speedOn")
-    button(jugador, "Velocidad +25",
+    button(page, "Velocidad +25",
         "Ahora: " .. tostring(state.speed) .. " (max 500).", function()
             state.speed = math.min(state.speed + 25, 500)
             state.speedOn = true
-            saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
-            setStatus("Velocidad: " .. tostring(state.speed))
+            saveConfig()
             showPage("Jugador")
         end, "+25")
-    button(jugador, "Velocidad -25",
+    button(page, "Velocidad -25",
         "Ahora: " .. tostring(state.speed) .. " (min 16).", function()
             state.speed = math.max(state.speed - 25, 16)
-            saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
-            setStatus("Velocidad: " .. tostring(state.speed))
+            saveConfig()
             showPage("Jugador")
         end, "-25")
-    toggle(jugador, "Salto", "75.", "jumpOn")
-    toggle(jugador, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
+    toggle(page, "Salto", "75.", "jumpOn")
+    toggle(page, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
 end
 
-renderers.Sistema = function(sistema)
-    live.sys = card(sistema, "FPS / Ping / Server", "FPS -- | Ping -- | Server --")
-    toggle(sistema, "Notificaciones", "Avisos de DELTA X.", "notify")
+renderers.Visual = function(page)
+    toggle(page, "ESP de dinero",
+        "Nombre y distancia de billetes cercanos.", "espMoney",
+        function(on) if on then refreshEsp() else clearEsp() end end)
+    toggle(page, "ESP llave y monstruos",
+        "Marca llave dorada y monstruos/NPC.", "espKey",
+        function(on) if on then refreshEsp() else clearEsp() end end)
+    toggle(page, "Mostrar distancia en ESP", "Metros junto al nombre.", "espDist",
+        function() refreshEsp() end)
+end
+
+renderers.Servidor = function(page)
+    live.sys = card(page, "SERVIDOR", "Jugadores -- | Ping -- | FPS --")
+    button(page, "Volver a entrar (rejoin)",
+        "Mismo lugar, servidor nuevo.", function()
+            pcall(function()
+                if game.JobId and game.JobId ~= "" then
+                    TeleportService:TeleportToPlaceInstance(
+                        game.PlaceId, game.JobId, LocalPlayer)
+                else
+                    TeleportService:Teleport(game.PlaceId, LocalPlayer)
+                end
+            end)
+        end, "REJOIN")
+end
+
+renderers.Config = function(page)
+    toggle(page, "Notificaciones", "Hitos y avisos de DELTA X.", "notify")
+    button(page, "Color del menu", "Violeta, azul o verde. Ahora: " .. state.accent,
+        function()
+            local orderC = {"violeta", "azul", "verde"}
+            for i, c in ipairs(orderC) do
+                if state.accent == c then state.accent = orderC[i % 3 + 1] end
+            end
+            saveConfig()
+            showPage("Config")
+        end, "COLOR")
+    button(page, "Menu mas grande", "Tamano actual x" .. tostring(state.uiScale),
+        function()
+            state.uiScale = math.min(state.uiScale + 0.1, 1.3)
+            main.Size = UDim2.new(0, math.floor(820 * state.uiScale),
+                0, math.floor(460 * state.uiScale))
+            saveConfig()
+            showPage("Config")
+        end, "+")
+    button(page, "Menu mas chico", "Tamano actual x" .. tostring(state.uiScale),
+        function()
+            state.uiScale = math.max(state.uiScale - 0.1, 0.7)
+            main.Size = UDim2.new(0, math.floor(820 * state.uiScale),
+                0, math.floor(460 * state.uiScale))
+            saveConfig()
+            showPage("Config")
+        end, "-")
+    button(page, "Centrar menu", "Lo pone en el centro.", function()
+        local cam = Workspace.CurrentCamera
+        if cam then
+            local vp = cam.ViewportSize
+            main.Position = UDim2.new(0,
+                math.floor((vp.X - main.AbsoluteSize.X) / 2), 0,
+                math.floor((vp.Y - main.AbsoluteSize.Y) / 2))
+        end
+        saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+    end, "CENTRAR")
+    button(page, "Ocultar menu", "Queda el boton flotante.", function()
+        main.Visible = false
+        floatBtn.Visible = true
+    end, "OCULTAR")
+    button(page, "Restaurar configuracion", "Vuelve a los valores de fabrica.",
+        function()
+            stopAutomation()
+            state.speed, state.jump, state.uiScale = 100, 75, 1
+            state.accent, state.goal, state.notify = "violeta", 1000000000, true
+            state.espMoney, state.espKey, state.espDist = false, false, true
+            state.speedOn, state.jumpOn = false, false
+            clearEsp()
+            saveConfig()
+            showPage("Config")
+            notify("Configuracion restaurada")
+        end, "RESET")
 end
 
 if loadedConfig and type(loadedConfig.uiX) == "number"
@@ -1174,6 +1398,8 @@ end
 if state.autoVac then task.spawn(autoVacLoop) end
 if state.autoShred then task.spawn(autoShredLoop) end
 if state.autoUpgrade then task.spawn(autoUpgradeLoop) end
+if state.autoFarm then task.spawn(autoFarmLoop) end
+if state.autoRebirth then task.spawn(autoRebirthLoop) end
 
 task.spawn(function()
     local shown = {}
@@ -1222,12 +1448,101 @@ task.spawn(function()
                 .. " | Session " .. string.format("%.1f min", st.sessionMins))
             if step < 7 then task.wait(0.04) end
         end
+        -- Seguimiento real: destruido = bolsa que baja al triturar.
+        if type(st.bag) == "number" then
+            if session.lastBag and st.bag < session.lastBag then
+                local dropped = session.lastBag - st.bag
+                session.destroyed = session.destroyed + dropped
+                session.destroyedCount = session.destroyedCount + 1
+                addHistory("Triturado $" .. fmtStat(dropped))
+            end
+            session.lastBag = st.bag
+        end
+        if type(st.coins) == "number" then
+            if st.coins > (state.recordCoins or 0) then
+                state.recordCoins = st.coins
+            end
+            local marks = {1000, 10000, 100000, 1000000, 10000000,
+                100000000, 1000000000}
+            for _, m in ipairs(marks) do
+                if st.coins >= m and session.milestone < m then
+                    session.milestone = m
+                    notify("Llegaste a " .. fmtStat(m) .. " monedas")
+                    addHistory("Hito " .. fmtStat(m) .. " monedas")
+                end
+            end
+            if session.lastCoins and st.coins > session.lastCoins then
+                addHistory("+" .. fmtStat(st.coins - session.lastCoins)
+                    .. " monedas")
+            end
+            session.lastCoins = st.coins
+        end
+        local perMin = st.income
+        setSub(live.rates, "Por seg " .. fmtStat(perMin and perMin / 60)
+            .. " | min " .. fmtStat(perMin)
+            .. " | hora " .. fmtStat(perMin and perMin * 60)
+            .. " | Destruido $" .. fmtStat(session.destroyed))
+        local goalPct = (type(st.coins) == "number" and state.goal > 0)
+            and math.min(st.coins / state.goal * 100, 100) or nil
+        setSub(live.goal, "Objetivo " .. fmtStat(state.goal)
+            .. " | Vas " .. fmtStat(st.coins)
+            .. (goalPct and (" (" .. string.format("%.1f", goalPct) .. "%)") or "")
+            .. " | Falta " .. fmtStat(type(st.coins) == "number"
+                and math.max(state.goal - st.coins, 0) or nil))
+        if live.goalFill and live.goalFill.Parent and goalPct then
+            tween(live.goalFill, 0.35,
+                { Size = UDim2.new(goalPct / 100, 0, 1, 0) })
+        end
+        setSub(live.history, #session.history > 0
+            and table.concat(session.history, " | ")
+            or "Todavia sin ganancias en la sesion")
+        setSub(live.destroyed, "Destruido $" .. fmtStat(session.destroyed)
+            .. " | Veces " .. tostring(session.destroyedCount)
+            .. " | Bolsa $" .. fmtStat(st.bag)
+            .. " | Billetes en mapa " .. tostring(st.money))
+        do
+            local objs = moneyObjects()
+            local parts = {}
+            for i = 1, math.min(#objs, 6) do
+                parts[#parts + 1] = objs[i].name .. " "
+                    .. tostring(math.floor(objs[i].dist)) .. "m"
+            end
+            setSub(live.objects, #parts > 0 and table.concat(parts, " | ")
+                or "No detecto billetes en este servidor")
+        end
+        do
+            local ups = guiUpgrades()
+            local parts = {}
+            for i = 1, math.min(#ups, 6) do
+                local u = ups[i]
+                local falta = (u.price and type(st.coins) == "number")
+                    and math.max(u.price - st.coins, 0) or nil
+                parts[#parts + 1] = string.sub(u.text, 1, 28)
+                    .. (falta and falta > 0 and (" falta " .. fmtStat(falta))
+                        or (u.price and " alcanzable" or ""))
+                if u.price and type(st.coins) == "number"
+                    and st.coins >= u.price and not session.affordable[u.text] then
+                    session.affordable[u.text] = true
+                    notify("Ya puedes comprar una mejora")
+                end
+            end
+            setSub(live.upgrades, #parts > 0 and table.concat(parts, " | ")
+                or "Abre la tienda del juego para ver precios reales")
+        end
+        do
+            local _, hum = characterParts()
+            setSub(live.player, "Velocidad "
+                .. tostring(hum and math.floor(hum.WalkSpeed) or "--")
+                .. " | Sesion " .. string.format("%.1f min", st.sessionMins)
+                .. " | Ganado " .. deltaText(st, "coins")
+                .. " | Record " .. fmtStat(state.recordCoins))
+        end
         setSub(live.sys, "FPS " .. tostring(fpsValue)
             .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
             .. " | Players " .. tostring(#Players:GetPlayers())
             .. " | PlaceId " .. tostring(game.PlaceId))
     end
 end)
-showPage("Inicio")
+showPage("Dinero")
 notify("乂 DELTA X listo")
 print("乂 DELTA X | SHRED A BILLION cargado (SIN KEY, sin probar).")
