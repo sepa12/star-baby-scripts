@@ -1,48 +1,77 @@
+
 -- STAR BABY | Destruye un billon / Shred A Billion
--- Plantilla DELTA X (negro/violeta). PlaceId 125332227026284 | universe 10773168221
--- Blue Chip studios. SIN KEY. Sin probar en juego.
--- Mecanica real: aspirar billetes en la boveda, triturarlos por
--- monedas, mejorar la aspiradora (Hand Vac a Black Hole), llave
--- dorada/boveda de oro y monstruos de noche.
+-- Plantilla principal de Brandon, igual que Feed Your Head:
+-- 乂 DELTA X negro/violeta, sidebar 19%, foto de fondo,
+-- animaciones, toggles deslizantes, stats reales.
+-- PlaceId 125332227026284 | universe 10773168221 | Blue Chip
+-- studios. SIN KEY. Sin probar en juego todavia.
+-- Mecanica real: aspirar billetes en la boveda, triturarlos
+-- por monedas, mejorar la aspiradora, llave dorada/boveda de
+-- oro y monstruos de noche. Sin remotes inventados: herramienta
+-- real, prompts reales y botones GUI reales. Nunca pisa
+-- portales (el juego te manda a otros servidores en grupo).
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local VirtualUser = game:GetService("VirtualUser")
-local Lighting = game:GetService("Lighting")
+local Stats = game:GetService("Stats")
+local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
 local runEnv = nil
 pcall(function() runEnv = getgenv and getgenv() or nil end)
 if type(runEnv) ~= "table" then runEnv = _G end
 runEnv.StarBabyShredBillionRun = (runEnv.StarBabyShredBillionRun or 0) + 1
 local myRun = runEnv.StarBabyShredBillionRun
-local function alive() return runEnv.StarBabyShredBillionRun == myRun end
-for _, c in ipairs(playerGui:GetChildren()) do if c.Name == "StarBabyShredBillion" then c:Destroy() end end
+local function isCurrentRun()
+    return runEnv.StarBabyShredBillionRun == myRun
+end
+for _, child in ipairs(playerGui:GetChildren()) do
+    if child.Name == "StarBabyShredBillion" then child:Destroy() end
+end
 local oldEsp = Workspace:FindFirstChild("StarBabyShredEsp")
 if oldEsp then oldEsp:Destroy() end
 
-local state = { speed = 50, jump = 75 }
-local statusText = "Listo"
-local statusLabel = nil
-local function setStatus(t)
-    statusText = t
-    if statusLabel then pcall(function() statusLabel.Text = t end) end
+local state = {
+    autoVac = false,
+    autoShred = false,
+    autoUpgrade = false,
+    espMoney = false,
+    espKey = false,
+    antiAfk = true,
+    speedOn = false,
+    jumpOn = false,
+    speed = 100,
+    jump = 75,
+    uiScale = 1,
+    notify = true,
+}
+
+local statusCallback = nil
+local toastCallback = nil
+local function setStatus(text)
+    if statusCallback then statusCallback(text) end
 end
-local function char() return LocalPlayer.Character end
-local function hrp()
-    local c = char(); if not c then return nil end
-    return c:FindFirstChild("HumanoidRootPart")
+local function notify(text)
+    if state.notify and toastCallback then toastCallback(text) end
 end
-local function hum()
-    local c = char(); if not c then return nil end
-    return c:FindFirstChildOfClass("Humanoid")
+
+local function characterParts()
+    local char = LocalPlayer.Character
+    if not char then return nil, nil, nil end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not hum or not root or hum.Health <= 0 then return nil, nil, nil end
+    return char, hum, root
 end
 local function partPos(inst)
     if not inst then return nil end
     if inst:IsA("BasePart") then return inst.Position end
-    if inst:IsA("Model") then
+    if inst:IsA("Model") or inst:IsA("Tool") then
         local ok, cf = pcall(function() return inst:GetPivot() end)
         if ok and cf then return cf.Position end
         local p = inst:FindFirstChildWhichIsA("BasePart", true)
@@ -51,24 +80,29 @@ local function partPos(inst)
     return nil
 end
 local function goTo(pos, yOff)
-    local r = hrp(); if not r or not pos then return false end
+    local _, _, root = characterParts()
+    if not root or not pos then return false end
     pcall(function()
-        r.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-        r.CFrame = CFrame.new(pos + Vector3.new(0, yOff or 4, 0))
+        root.CFrame = CFrame.new(pos + Vector3.new(0, yOff or 4, 0))
+        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
     end)
     return true
 end
 local function low(s) return string.lower(tostring(s or "")) end
 local function nameHas(inst, words)
     local n = low(inst.Name)
-    for _, w in ipairs(words) do if string.find(n, w, 1, true) then return true end end
+    for _, w in ipairs(words) do
+        if string.find(n, w, 1, true) then return true end
+    end
     return false
 end
 local function isPortal(inst)
     local cur = inst
     while cur and cur ~= Workspace do
-        local n = string.lower(cur.Name)
-        for _, w in ipairs({"teleport","portal","lobby","server","reserved","place","winpad","winner"}) do
+        local n = low(cur.Name)
+        for _, w in ipairs({"teleport","portal","lobby","server",
+            "reserved","place","winpad","winner"}) do
             if string.find(n, w, 1, true) then return true end
         end
         cur = cur.Parent
@@ -76,14 +110,16 @@ local function isPortal(inst)
     return false
 end
 local function scanParts(words, maxDist)
-    local out, r = {}, hrp()
+    local out = {}
+    local _, _, root = characterParts()
     for _, inst in ipairs(Workspace:GetDescendants()) do
-        if (inst:IsA("BasePart") or inst:IsA("Model")) and nameHas(inst, words) and not isPortal(inst) then
+        if (inst:IsA("BasePart") or inst:IsA("Model"))
+            and nameHas(inst, words) and not isPortal(inst) then
             local p = partPos(inst)
             if p then
-                local d = r and (p - r.Position).Magnitude or 0
+                local d = root and (p - root.Position).Magnitude or 0
                 if not maxDist or d <= maxDist then
-                    table.insert(out, {inst = inst, pos = p, dist = d, name = inst.Name})
+                    out[#out + 1] = {inst = inst, pos = p, dist = d, name = inst.Name}
                 end
             end
         end
@@ -94,20 +130,26 @@ local function firePrompt(prompt)
     if not prompt then return end
     pcall(function()
         if fireproximityprompt then fireproximityprompt(prompt)
-        else prompt:InputHoldBegin(); task.wait(prompt.HoldDuration or 0.2); prompt:InputHoldEnd() end
+        else
+            prompt:InputHoldBegin()
+            task.wait(prompt.HoldDuration or 0.2)
+            prompt:InputHoldEnd()
+        end
     end)
 end
 local function nearestPrompt(words, maxDist)
-    local best, bestD, r = nil, maxDist or 40, hrp()
-    if not r then return nil end
+    local best, bestD = nil, maxDist or 40
+    local _, _, root = characterParts()
+    if not root then return nil end
     for _, inst in ipairs(Workspace:GetDescendants()) do
         if inst:IsA("ProximityPrompt") and not isPortal(inst) then
-            local txt = low(inst.ActionText) .. " " .. low(inst.ObjectText) .. " " .. low(inst.Parent and inst.Parent.Name)
+            local txt = low(inst.ActionText) .. " " .. low(inst.ObjectText)
+                .. " " .. low(inst.Parent and inst.Parent.Name)
             for _, w in ipairs(words) do
                 if string.find(txt, w, 1, true) then
                     local p = partPos(inst.Parent)
                     if p then
-                        local d = (p - r.Position).Magnitude
+                        local d = (p - root.Position).Magnitude
                         if d < bestD then best, bestD = inst, d end
                     end
                 end
@@ -116,230 +158,218 @@ local function nearestPrompt(words, maxDist)
     end
     return best
 end
-local espFolder = Instance.new("Folder")
-espFolder.Name = "StarBabyShredEsp"
-pcall(function() espFolder.Parent = Workspace end)
+
+-- ---------- stats reales ----------
+local sessionStart = os.clock()
+local sessionBase = {}
+local function fmtStat(v)
+    if v == nil then return "--" end
+    if type(v) == "number" then
+        local a = math.abs(v)
+        if a >= 1e15 then return string.format("%.2fQa", v / 1e15) end
+        if a >= 1e12 then return string.format("%.2fT", v / 1e12) end
+        if a >= 1e9 then return string.format("%.2fB", v / 1e9) end
+        if a >= 1e6 then return string.format("%.2fM", v / 1e6) end
+        if a >= 1e3 then return string.format("%.1fK", v / 1e3) end
+        return tostring(math.floor(v * 100 + 0.5) / 100)
+    end
+    return tostring(v)
+end
+local function parseNum(s)
+    if not s then return nil end
+    s = string.gsub(tostring(s), ",", "")
+    local n, suf = string.match(s, "([%d%.]+)%s*([KMBTQa]*)")
+    if not n then return nil end
+    local mult = {[""]=1, K=1e3, M=1e6, B=1e9, T=1e12, Qa=1e15}
+    return tonumber(n) * (mult[suf] or 1)
+end
+-- Bolsa del HUD real: "$1,175 / $2,500" + "33%".
+local function guiBag()
+    local cur, maxv, pct = nil, nil, nil
+    for _, inst in ipairs(playerGui:GetDescendants()) do
+        if inst:IsA("TextLabel") or inst:IsA("TextButton") then
+            local t = tostring(inst.Text or "")
+            local a, b = string.match(t, "%$([%d%.,]+[KMBT]*)%s*/%s*%$([%d%.,]+[KMBT]*)")
+            if a and b then cur, maxv = parseNum(a), parseNum(b) end
+            local p = string.match(t, "^(%d+)%%$")
+            if p then pct = tonumber(p) end
+        end
+    end
+    if cur and maxv and maxv > 0 and not pct then
+        pct = math.floor(cur / maxv * 100 + 0.5)
+    end
+    return cur, maxv, pct
+end
+local function leaderStat(words)
+    local ls = LocalPlayer:FindFirstChild("leaderstats")
+    if ls then
+        for _, v in ipairs(ls:GetChildren()) do
+            if v:IsA("ValueBase") and nameHas(v, words)
+                and type(v.Value) == "number" then
+                return v.Value
+            end
+        end
+    end
+    for _, folderName in ipairs({"Data", "Stats", "PlayerData"}) do
+        local f = LocalPlayer:FindFirstChild(folderName)
+        if f then
+            for _, v in ipairs(f:GetDescendants()) do
+                if v:IsA("ValueBase") and nameHas(v, words)
+                    and type(v.Value) == "number" then
+                    return v.Value
+                end
+            end
+        end
+    end
+    return nil
+end
+local function moneyCount()
+    return #scanParts({"money","cash","bill","dollar","billete","dinero","bundle","fajo"})
+end
+local function realStats()
+    local out = {}
+    out.coins = leaderStat({"coin", "moneda", "cash", "dinero", "money", "oro", "gold"})
+    out.shredded = leaderStat({"shred", "tritur", "destroy", "destruid"})
+    out.bag, out.bagMax, out.bagPct = guiBag()
+    out.money = moneyCount()
+    local mins = math.max((os.clock() - sessionStart) / 60, 0.01)
+    out.sessionMins = mins
+    if type(out.coins) == "number" then
+        if sessionBase.coins == nil then sessionBase.coins = out.coins end
+        out.income = math.max(out.coins - sessionBase.coins, 0) / mins
+    end
+    return out
+end
+local function deltaText(stats, key)
+    if type(stats[key]) ~= "number" or type(sessionBase[key]) ~= "number" then
+        return "--"
+    end
+    return "+" .. fmtStat(stats[key] - sessionBase[key])
+end
+local fpsValue = 0
+do
+    local frames, fpsClock = 0, os.clock()
+    RunService.RenderStepped:Connect(function()
+        frames = frames + 1
+        local now = os.clock()
+        if now - fpsClock >= 1 then
+            fpsValue = math.floor(frames / (now - fpsClock) + 0.5)
+            frames, fpsClock = 0, now
+        end
+    end)
+end
+local function pingMs()
+    local ok, ping = pcall(function() return LocalPlayer:GetNetworkPing() end)
+    if ok and type(ping) == "number" then return math.floor(ping * 1000 + 0.5) end
+    local ok2, item = pcall(function()
+        return Stats.Network.ServerStatsItem["Data Ping"]
+    end)
+    if ok2 and item then
+        local ok3, v = pcall(function() return item:GetValue() end)
+        if ok3 and type(v) == "number" then return math.floor(v + 0.5) end
+    end
+    return nil
+end
+
+-- Config guardada (writefile del executor si existe)
+local CONFIG_FILE = "delta-x-shred-a-billion.json"
+local function saveConfig(extra)
+    if not writefile then return false end
+    local data = {}
+    for k, v in pairs(state) do data[k] = v end
+    if extra then for k, v in pairs(extra) do data[k] = v end end
+    return pcall(function()
+        writefile(CONFIG_FILE, HttpService:JSONEncode(data))
+    end)
+end
+local function loadConfig()
+    if not (readfile and isfile and isfile(CONFIG_FILE)) then return nil end
+    local ok, data = pcall(function()
+        return HttpService:JSONDecode(readfile(CONFIG_FILE))
+    end)
+    if not ok or type(data) ~= "table" then return nil end
+    for k, v in pairs(data) do
+        if state[k] ~= nil and type(v) == type(state[k]) then state[k] = v end
+    end
+    return data
+end
+local loadedConfig = loadConfig()
+
+-- ---------- ESP ----------
+local espFolder = nil
 local function clearEsp()
-    for _, c in ipairs(espFolder:GetChildren()) do pcall(function() c:Destroy() end) end
+    if espFolder then espFolder:Destroy() espFolder = nil end
 end
-local function addEsp(inst, label)
+local function addEsp(inst, labelText)
+    if not espFolder then
+        espFolder = Instance.new("Folder")
+        espFolder.Name = "StarBabyShredEsp"
+        espFolder.Parent = Workspace
+    end
     pcall(function()
-        local h = Instance.new("Highlight")
-        h.FillColor = Color3.fromRGB(150, 80, 255)
-        h.FillTransparency = 0.75
-        h.OutlineColor = Color3.fromRGB(255, 255, 255)
-        h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-        h.Adornee = inst
-        h.Parent = espFolder
-        local anchor = inst:IsA("BasePart") and inst or inst:FindFirstChildWhichIsA("BasePart", true)
+        local hl = Instance.new("Highlight")
+        hl.FillColor = Color3.fromRGB(168, 85, 247)
+        hl.FillTransparency = 0.85
+        hl.OutlineColor = Color3.fromRGB(196, 181, 253)
+        hl.OutlineTransparency = 0.35
+        pcall(function() hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop end)
+        hl.Adornee = inst
+        hl.Parent = espFolder
+        local anchor = inst:IsA("BasePart") and inst
+            or inst:FindFirstChildWhichIsA("BasePart", true)
         if anchor then
-            local bb = Instance.new("BillboardGui")
-            bb.Size = UDim2.new(0, 110, 0, 24)
-            bb.StudsOffset = Vector3.new(0, 3, 0)
-            bb.AlwaysOnTop = true
-            bb.MaxDistance = 250
-            bb.Adornee = anchor
-            bb.Parent = espFolder
-            local tl = Instance.new("TextLabel")
-            tl.Size = UDim2.new(1, 0, 1, 0)
-            tl.BackgroundTransparency = 0.45
-            tl.BackgroundColor3 = Color3.fromRGB(10, 10, 16)
-            tl.TextColor3 = Color3.fromRGB(255, 255, 255)
-            tl.TextSize = 12
-            tl.Font = Enum.Font.GothamBold
-            tl.Text = label
-            tl.Parent = bb
+            local bill = Instance.new("BillboardGui")
+            bill.Size = UDim2.new(0, 90, 0, 22)
+            bill.StudsOffset = Vector3.new(0, 2.5, 0)
+            bill.AlwaysOnTop = true
+            pcall(function() bill.MaxDistance = 150 end)
+            bill.Adornee = anchor
+            bill.Parent = espFolder
+            local txt = Instance.new("TextLabel")
+            txt.Size = UDim2.new(1, 0, 1, 0)
+            txt.BackgroundTransparency = 0.75
+            txt.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+            txt.Font = Enum.Font.GothamBold
+            txt.TextSize = 11
+            txt.TextColor3 = Color3.fromRGB(255, 255, 255)
+            txt.TextStrokeTransparency = 0.4
+            txt.Text = string.sub(labelText, 1, 18)
+            txt.Parent = bill
         end
     end)
 end
-local function applyMove()
-    local h = hum(); if not h then return end
-    if state.speedOn then pcall(function() h.WalkSpeed = state.speed end) end
-    if state.jumpOn then pcall(function() h.JumpPower = state.jump; h.UseJumpPower = true end) end
-end
-task.spawn(function()
-    while alive() do
-        applyMove()
-        if state.antiAfk then
-            pcall(function() VirtualUser:CaptureController(); VirtualUser:ClickButton2(Vector2.new()) end)
+local function refreshEsp()
+    clearEsp()
+    if state.espMoney then
+        local list = scanParts({"money","cash","bill","dollar","billete","dinero","bundle","fajo"})
+        table.sort(list, function(a, b) return a.dist < b.dist end)
+        for i = 1, math.min(#list, 25) do addEsp(list[i].inst, list[i].name) end
+    end
+    if state.espKey then
+        for _, it in ipairs(scanParts({"key","llave","golden","dorada"})) do
+            addEsp(it.inst, it.name)
         end
-        task.wait(state.antiAfk and 20 or 1)
+        for _, m in ipairs(Workspace:GetDescendants()) do
+            if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid")
+                and not Players:GetPlayerFromCharacter(m) then
+                addEsp(m, m.Name)
+            end
+        end
     end
-end)
-
--- ===== UI plantilla DELTA X (negro/violeta, sidebar, tarjetas) =====
-local gui = Instance.new("ScreenGui")
-gui.Name = "StarBabyShredBillion"
-gui.ResetOnSpawn = false
-gui.Parent = playerGui
-local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 640, 0, 400)
-main.Position = UDim2.new(0.5, -320, 0.5, -200)
-main.BackgroundColor3 = Color3.fromRGB(12, 12, 18)
-main.BorderSizePixel = 0
-main.Active = true
-main.Draggable = true
-main.Parent = gui
-local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 14); corner.Parent = main
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(150, 80, 255); stroke.Thickness = 2; stroke.Parent = main
-task.spawn(function()
-    local t = 0
-    while alive() do
-        t = t + 0.05
-        pcall(function() stroke.Transparency = 0.25 + 0.25 * math.sin(t * 3) end)
-        task.wait(0.05)
-    end
-end)
-local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0.24, 0, 1, 0)
-sidebar.BackgroundColor3 = Color3.fromRGB(6, 6, 10)
-sidebar.BorderSizePixel = 0
-sidebar.Parent = main
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -12, 0, 34); title.Position = UDim2.new(0, 6, 0, 12)
-title.BackgroundTransparency = 1; title.Text = "乂 DELTA X"
-title.TextColor3 = Color3.fromRGB(255, 255, 255); title.TextSize = 22
-title.Font = Enum.Font.GothamBlack; title.Parent = sidebar
-local subtitle = Instance.new("TextLabel")
-subtitle.Size = UDim2.new(1, -12, 0, 30); subtitle.Position = UDim2.new(0, 6, 0, 48)
-subtitle.BackgroundTransparency = 1; subtitle.Text = "SHRED A BILLION"
-subtitle.TextColor3 = Color3.fromRGB(180, 130, 255); subtitle.TextSize = 12
-subtitle.Font = Enum.Font.GothamBold; subtitle.TextWrapped = true; subtitle.Parent = sidebar
-local pageFrame = Instance.new("ScrollingFrame")
-pageFrame.Size = UDim2.new(0.76, -16, 1, -70)
-pageFrame.Position = UDim2.new(0.24, 8, 0, 58)
-pageFrame.BackgroundTransparency = 1; pageFrame.BorderSizePixel = 0
-pageFrame.ScrollBarThickness = 3
-pageFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-pageFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
-pageFrame.Parent = main
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 8); layout.Parent = pageFrame
-local headLabel = Instance.new("TextLabel")
-headLabel.Size = UDim2.new(0.76, -16, 0, 30)
-headLabel.Position = UDim2.new(0.24, 8, 0, 14)
-headLabel.BackgroundTransparency = 1; headLabel.Text = "Inicio"
-headLabel.TextColor3 = Color3.fromRGB(255, 255, 255); headLabel.TextSize = 20
-headLabel.Font = Enum.Font.GothamBlack; headLabel.TextXAlignment = Enum.TextXAlignment.Left
-headLabel.Parent = main
-statusLabel = Instance.new("TextLabel")
-statusLabel.Size = UDim2.new(0.76, -16, 0, 22)
-statusLabel.Position = UDim2.new(0.24, 8, 1, -28)
-statusLabel.BackgroundTransparency = 1; statusLabel.Text = statusText
-statusLabel.TextColor3 = Color3.fromRGB(190, 160, 255); statusLabel.TextSize = 12
-statusLabel.Font = Enum.Font.GothamBold; statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
-statusLabel.Parent = main
-local closeBtn = Instance.new("TextButton")
-closeBtn.Size = UDim2.new(0, 34, 0, 30); closeBtn.Position = UDim2.new(1, -42, 0, 8)
-closeBtn.BackgroundTransparency = 1; closeBtn.Text = "X"
-closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255); closeBtn.TextSize = 18
-closeBtn.Font = Enum.Font.GothamBlack; closeBtn.Parent = main
-closeBtn.MouseButton1Click:Connect(function()
-    runEnv.StarBabyShredBillionRun = runEnv.StarBabyShredBillionRun + 1
-    clearEsp(); gui:Destroy()
-end)
-local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 34, 0, 30); minBtn.Position = UDim2.new(1, -78, 0, 8)
-minBtn.BackgroundTransparency = 1; minBtn.Text = "-"
-minBtn.TextColor3 = Color3.fromRGB(255, 255, 255); minBtn.TextSize = 20
-minBtn.Font = Enum.Font.GothamBlack; minBtn.Parent = main
-local floatBtn = Instance.new("TextButton")
-floatBtn.Size = UDim2.new(0, 52, 0, 52); floatBtn.Position = UDim2.new(0, 16, 0.5, -26)
-floatBtn.BackgroundColor3 = Color3.fromRGB(20, 14, 34); floatBtn.Text = "乂"
-floatBtn.TextColor3 = Color3.fromRGB(255, 255, 255); floatBtn.TextSize = 24
-floatBtn.Font = Enum.Font.GothamBlack; floatBtn.Visible = false; floatBtn.Parent = gui
-local fc = Instance.new("UICorner"); fc.CornerRadius = UDim.new(1, 0); fc.Parent = floatBtn
-minBtn.MouseButton1Click:Connect(function() main.Visible = false; floatBtn.Visible = true end)
-floatBtn.MouseButton1Click:Connect(function() main.Visible = true; floatBtn.Visible = false end)
-
-local function card(text, h)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, -6, 0, h or 54)
-    f.BackgroundColor3 = Color3.fromRGB(24, 22, 34)
-    f.BorderSizePixel = 0; f.Parent = pageFrame
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = f
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -16, 1, -8); l.Position = UDim2.new(0, 8, 0, 4)
-    l.BackgroundTransparency = 1; l.Text = text
-    l.TextColor3 = Color3.fromRGB(240, 240, 245); l.TextSize = 14
-    l.Font = Enum.Font.GothamBold; l.TextWrapped = true
-    l.TextXAlignment = Enum.TextXAlignment.Left; l.Parent = f
-    return f, l
-end
-local function toggle(key, label, desc, onChange)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, -6, 0, 58)
-    f.BackgroundColor3 = Color3.fromRGB(24, 22, 34)
-    f.BorderSizePixel = 0; f.Parent = pageFrame
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = f
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -96, 1, -8); l.Position = UDim2.new(0, 10, 0, 4)
-    l.BackgroundTransparency = 1; l.Text = label .. "\n" .. desc
-    l.TextColor3 = Color3.fromRGB(240, 240, 245); l.TextSize = 13
-    l.Font = Enum.Font.GothamBold; l.TextWrapped = true
-    l.TextXAlignment = Enum.TextXAlignment.Left; l.Parent = f
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0, 72, 0, 34); b.Position = UDim2.new(1, -84, 0.5, -17)
-    b.BorderSizePixel = 0; b.Font = Enum.Font.GothamBlack; b.TextSize = 13
-    b.TextColor3 = Color3.fromRGB(255, 255, 255); b.Parent = f
-    local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 17); bc.Parent = b
-    local function paint()
-        b.Text = state[key] and "ON" or "OFF"
-        b.BackgroundColor3 = state[key] and Color3.fromRGB(130, 60, 230) or Color3.fromRGB(55, 52, 70)
-    end
-    paint()
-    b.MouseButton1Click:Connect(function()
-        state[key] = not state[key]; paint()
-        if onChange then task.spawn(onChange, state[key]) end
-    end)
-    return b
-end
-local function actionBtn(label, fn)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -6, 0, 44)
-    b.BackgroundColor3 = Color3.fromRGB(40, 30, 66); b.BorderSizePixel = 0
-    b.Text = label; b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.TextSize = 14; b.Font = Enum.Font.GothamBlack; b.Parent = pageFrame
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = b
-    b.MouseButton1Click:Connect(function() task.spawn(fn) end)
-    return b
-end
-local pages = {}
-local pageOrder = {"Inicio", "Boveda", "Jugador", "Sistema"}
-local function render(page)
-    headLabel.Text = page
-    for _, ch in ipairs(pageFrame:GetChildren()) do
-        if ch ~= layout then ch:Destroy() end
-    end
-    if pages[page] then pages[page]() end
-end
-for i, name in ipairs(pageOrder) do
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -16, 0, 40); b.Position = UDim2.new(0, 8, 0, 92 + (i - 1) * 48)
-    b.BackgroundColor3 = Color3.fromRGB(26, 22, 40); b.BorderSizePixel = 0
-    b.Text = name; b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.TextSize = 14; b.Font = Enum.Font.GothamBold; b.Parent = sidebar
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = b
-    b.MouseButton1Click:Connect(function() render(name) end)
 end
 
--- Logica Destruye un billon / Shred A Billion: aspirar billetes
--- en la boveda, triturarlos por monedas, mejorar aspiradora,
--- llave dorada/boveda de oro, monstruos de noche. Sin remotes
--- inventados: herramienta real, prompts y botones GUI reales.
+-- ---------- logica Shred A Billion ----------
 local function equipVac()
-    local c = char(); if not c then return nil end
-    for _, t in ipairs(c:GetChildren()) do
+    local char, hum = characterParts()
+    if not char then return nil end
+    for _, t in ipairs(char:GetChildren()) do
         if t:IsA("Tool") and nameHas(t, {"vac", "aspir"}) then return t end
     end
     local bp = LocalPlayer:FindFirstChild("Backpack")
     if bp then
         for _, t in ipairs(bp:GetChildren()) do
             if t:IsA("Tool") and nameHas(t, {"vac", "aspir"}) then
-                local h = hum()
-                if h then pcall(function() h:EquipTool(t) end) end
+                if hum then pcall(function() hum:EquipTool(t) end) end
                 return t
             end
         end
@@ -347,7 +377,7 @@ local function equipVac()
     return nil
 end
 local function moneyObjects()
-    local list = scanParts({"money", "cash", "bill", "dollar", "billete", "dinero", "bundle", "fajo"})
+    local list = scanParts({"money","cash","bill","dollar","billete","dinero","bundle","fajo"})
     table.sort(list, function(a, b) return a.dist < b.dist end)
     return list
 end
@@ -357,48 +387,50 @@ local function shredder()
     return list[1]
 end
 local function autoVacLoop()
-    while alive() and state.autoVac do
+    while isCurrentRun() and state.autoVac do
         local tool = equipVac()
         local money = moneyObjects()
         if #money > 0 then
             local m = money[1]
             setStatus("Auto aspirar: " .. m.name)
             goTo(m.pos, 4)
-            task.wait(0.25)
+            task.wait(0.15)
             if tool then pcall(function() tool:Activate() end) end
-            local p = nearestPrompt({"collect", "recoger", "take", "agarrar", "vacuum", "aspirar"}, 25)
+            local p = nearestPrompt({"collect","recoger","take","agarrar","vacuum","aspirar"}, 25)
             if p then firePrompt(p) end
-            task.wait(0.35)
+            task.wait(0.2)
         else
             setStatus("Auto aspirar: no detecto billetes en este servidor")
-            task.wait(1.2)
+            task.wait(0.8)
         end
     end
 end
 local function autoShredLoop()
-    while alive() and state.autoShred do
+    while isCurrentRun() and state.autoShred do
         local s = shredder()
         if s then
             setStatus("Auto triturar: en la trituradora")
             goTo(s.pos, 5)
-            task.wait(0.3)
-            local p = nearestPrompt({"shred", "triturar", "deposit", "depositar", "sell", "vender"}, 30)
+            task.wait(0.2)
+            local p = nearestPrompt({"shred","triturar","deposit","depositar","sell","vender"}, 30)
             if p then firePrompt(p) end
-            task.wait(1)
+            task.wait(0.8)
         else
             setStatus("Auto triturar: no detecto la trituradora")
-            task.wait(1.5)
+            task.wait(1)
         end
     end
 end
 local function autoUpgradeLoop()
-    while alive() and state.autoUpgrade do
+    while isCurrentRun() and state.autoUpgrade do
         local clicked = 0
         for _, inst in ipairs(playerGui:GetDescendants()) do
             if inst:IsA("TextButton") and inst.Visible then
                 local t = low(inst.Text)
-                if string.find(t, "upgrade", 1, true) or string.find(t, "mejorar", 1, true)
-                    or string.find(t, "buy", 1, true) or string.find(t, "comprar", 1, true) then
+                if string.find(t, "upgrade", 1, true)
+                    or string.find(t, "mejorar", 1, true)
+                    or string.find(t, "buy", 1, true)
+                    or string.find(t, "comprar", 1, true) then
                     pcall(function()
                         if firesignal then firesignal(inst.MouseButton1Click) end
                     end)
@@ -406,92 +438,796 @@ local function autoUpgradeLoop()
                 end
             end
         end
-        setStatus(clicked > 0 and ("Auto mejorar: pulse " .. clicked .. " boton(es) reales") or "Auto mejorar: abre la tienda, no veo botones")
-        task.wait(2)
+        setStatus(clicked > 0
+            and ("Auto mejorar: pulse " .. clicked .. " boton(es) reales")
+            or "Auto mejorar: abre la tienda, no veo botones")
+        task.wait(1.5)
     end
 end
-local function espLoop(kind)
-    while alive() and state[kind] do
-        clearEsp()
-        if kind == "espMoney" then
-            local n = 0
-            for _, it in ipairs(moneyObjects()) do
-                n = n + 1; if n > 40 then break end
-                addEsp(it.inst, it.name)
+
+task.spawn(function()
+    while isCurrentRun() do
+        task.wait(0.5)
+        if state.espMoney or state.espKey then refreshEsp() end
+    end
+end)
+task.spawn(function()
+    while isCurrentRun() do
+        task.wait(60)
+        if state.antiAfk then
+            pcall(function()
+                VirtualUser:CaptureController()
+                VirtualUser:ClickButton2(Vector2.new(0, 0))
+            end)
+        end
+    end
+end)
+RunService.Heartbeat:Connect(function()
+    if not isCurrentRun() then return end
+    local _, hum = characterParts()
+    if hum then
+        if state.speedOn then hum.WalkSpeed = state.speed end
+        if state.jumpOn then
+            hum.UseJumpPower = true
+            hum.JumpPower = state.jump
+        end
+    end
+end)
+
+-- ---------- plantilla principal STAR BABY ----------
+local function mk(className, parent, props)
+    local obj = Instance.new(className)
+    for k, v in pairs(props or {}) do obj[k] = v end
+    obj.Parent = parent
+    return obj
+end
+local function corner(parent, radius)
+    return mk("UICorner", parent, { CornerRadius = UDim.new(0, radius) })
+end
+local function label(parent, text, size, bold, color)
+    return mk("TextLabel", parent, {
+        BackgroundTransparency = 1,
+        Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham,
+        Text = text,
+        TextSize = size,
+        TextColor3 = color or Color3.fromRGB(255, 255, 255),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        BorderSizePixel = 0,
+    })
+end
+
+-- Animaciones ligeras (movil): pocos tweens, sin loops pesados.
+local function tween(obj, time, props, repeatCount, reverses)
+    local info = TweenInfo.new(time, Enum.EasingStyle.Quad,
+        Enum.EasingDirection.Out, repeatCount or 0, reverses or false)
+    local tw = TweenService:Create(obj, info, props)
+    tw:Play()
+    return tw
+end
+local function pressAnim(btn)
+    local scale = mk("UIScale", btn, { Scale = 1 })
+    btn.MouseButton1Down:Connect(function()
+        tween(scale, 0.06, { Scale = 1.08 })
+    end)
+    btn.MouseButton1Up:Connect(function()
+        tween(scale, 0.08, { Scale = 1 })
+    end)
+    btn.MouseLeave:Connect(function()
+        tween(scale, 0.08, { Scale = 1 })
+    end)
+    return scale
+end
+local function shine(obj, seconds)
+    local grad = mk("UIGradient", obj, {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(139, 92, 246)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(139, 92, 246)),
+        }),
+        Offset = Vector2.new(-1, 0),
+    })
+    tween(grad, seconds or 2.4, { Offset = Vector2.new(1, 0) }, -1, false)
+    return grad
+end
+
+local gui = mk("ScreenGui", playerGui, {
+    Name = "StarBabyShredBillion",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+})
+local main = mk("Frame", gui, {
+    Name = "Main",
+    AnchorPoint = Vector2.new(0, 0),
+    BackgroundColor3 = Color3.fromRGB(12, 12, 12),
+    BorderSizePixel = 0,
+    Active = true,
+    ClipsDescendants = true,
+    ZIndex = 10,
+})
+corner(main, 18)
+do
+    -- 1) Borde violeta moviendose: degradado girando + pulso suave.
+    local border = mk("UIStroke", main, {
+        Name = "AnimBorder",
+        Color = Color3.fromRGB(167, 139, 250),
+        Thickness = 1.5,
+        Transparency = 0.25,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+    local grad = mk("UIGradient", border, {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(76, 29, 149)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(196, 181, 253)),
+            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(139, 92, 246)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(76, 29, 149)),
+        }),
+        Rotation = 0,
+    })
+    tween(grad, 3.5, { Rotation = 360 }, -1, false)
+    tween(border, 1.4, { Transparency = 0.05, Thickness = 2.2 }, -1, true)
+end
+local bg = mk("ImageLabel", main, {
+    Name = "BackgroundPhoto",
+    Position = UDim2.new(0.19, -14, 0, 0),
+    Size = UDim2.new(0.81, 14, 1, 0),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://112005693878234",
+    ScaleType = Enum.ScaleType.Crop,
+    BorderSizePixel = 0,
+    ZIndex = 0,
+    ClipsDescendants = true,
+})
+corner(bg, 18)
+local veil = mk("Frame", main, {
+    Position = UDim2.new(0.19, -14, 0, 0),
+    Size = UDim2.new(0.81, 14, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.05,
+    BorderSizePixel = 0,
+    ZIndex = 0,
+    ClipsDescendants = true,
+})
+corner(veil, 18)
+do
+    -- 6) Particulas/estrellas atras: 16 puntitos, detras del
+    -- contenido, suben despacio. No tapan ni reciben toques.
+    for i = 1, 16 do
+        local size = 2 + (i % 3)
+        local star = mk("Frame", main, {
+            Name = "AnimStar",
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(math.random(4, 96) / 100, 0,
+                math.random(6, 96) / 100, 0),
+            Size = UDim2.new(0, size, 0, size),
+            BackgroundColor3 = i % 3 == 0
+                and Color3.fromRGB(255, 255, 255)
+                or Color3.fromRGB(167, 139, 250),
+            BackgroundTransparency = 0.45,
+            BorderSizePixel = 0,
+            Active = false,
+            ZIndex = 1,
+        })
+        corner(star, size)
+        local dur = 5 + (i % 5)
+        tween(star, dur, {
+            Position = UDim2.new(star.Position.X.Scale, 0, -0.04, 0),
+        }, -1, false)
+        tween(star, 1 + (i % 4) * 0.35,
+            { BackgroundTransparency = 0.15 }, -1, true)
+    end
+end
+
+do
+    local function snapMain(center)
+        local cam = Workspace.CurrentCamera
+        if not cam then return end
+        local vp = cam.ViewportSize
+        if type(vp) ~= "userdata" or type(vp.X) ~= "number" then
+            main.Size = UDim2.new(0, 820, 0, 460)
+            return
+        end
+        local w = math.floor(math.min(vp.X * 0.88, 820) + 0.5)
+        local h = math.floor(math.min(vp.Y * 0.84, 460) + 0.5)
+        main.Size = UDim2.new(0, w, 0, h)
+        local pos = main.Position
+        local x = center and math.floor((vp.X - w) / 2 + 0.5)
+            or math.floor(pos.X.Scale * vp.X + pos.X.Offset + 0.5)
+        local y = center and math.floor((vp.Y - h) / 2 + 0.5)
+            or math.floor(pos.Y.Scale * vp.Y + pos.Y.Offset + 0.5)
+        x = math.max(0, math.min(x, math.max(0, vp.X - w)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - h)))
+        main.Position = UDim2.new(0, x, 0, y)
+    end
+    snapMain(true)
+    local cam = Workspace.CurrentCamera
+    if cam then
+        cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            snapMain()
+        end)
+    end
+end
+
+local sidebar = mk("Frame", main, {
+    Size = UDim2.new(0.19, 0, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+})
+corner(sidebar, 18)
+mk("Frame", sidebar, {
+    Position = UDim2.new(1, -14, 0, 0),
+    Size = UDim2.new(0, 14, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+    BorderSizePixel = 0,
+})
+local thumb = mk("ImageLabel", sidebar, {
+    Position = UDim2.new(0, 10, 0, 14),
+    Size = UDim2.new(0, 28, 0, 28),
+    BackgroundColor3 = Color3.fromRGB(32, 32, 36),
+    Image = "rbxassetid://112005693878234",
+    ScaleType = Enum.ScaleType.Crop,
+    BorderSizePixel = 0,
+})
+corner(thumb, 8)
+-- 2) Logo flotando despacio.
+tween(thumb, 1.6, { Position = UDim2.new(0, 10, 0, 18) }, -1, true)
+local nameLbl = label(sidebar, "乂 DELTA X", 13, true, Color3.fromRGB(167, 139, 250))
+nameLbl.Position = UDim2.new(0, 44, 0, 14)
+nameLbl.Size = UDim2.new(1, -46, 0, 18)
+shine(nameLbl, 3)
+local subLbl = label(sidebar, "SHRED A BILLION", 10, true, Color3.fromRGB(196, 181, 253))
+subLbl.Position = UDim2.new(0, 44, 0, 32)
+subLbl.Size = UDim2.new(1, -46, 0, 14)
+local gameLbl = label(sidebar, "STAR BABY", 11, false, Color3.fromRGB(170, 170, 170))
+gameLbl.Position = UDim2.new(0, 44, 0, 46)
+gameLbl.Size = UDim2.new(1, -50, 0, 14)
+mk("Frame", sidebar, {
+    Position = UDim2.new(0, 10, 0, 64),
+    Size = UDim2.new(1, -20, 0, 1),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.88,
+    BorderSizePixel = 0,
+})
+
+local pages = {}
+local navButtons = {}
+local navNames = { "Inicio", "Boveda", "Mejoras", "Jugador", "Sistema" }
+local nav = mk("ScrollingFrame", sidebar, {
+    Name = "NavScroll",
+    Position = UDim2.new(0, 0, 0, 68),
+    Size = UDim2.new(1, 0, 1, -112),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+    ScrollBarImageTransparency = 0.35,
+    ScrollingDirection = Enum.ScrollingDirection.Y,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ClipsDescendants = true,
+})
+local sectionLbl = label(nav, "MAIN", 10, true, Color3.fromRGB(120, 120, 125))
+sectionLbl.Position = UDim2.new(0, 12, 0, 4)
+sectionLbl.Size = UDim2.new(1, -22, 0, 14)
+local commName = label(sidebar, LocalPlayer.Name, 11, true)
+commName.Position = UDim2.new(0, 12, 1, -36)
+commName.Size = UDim2.new(1, -24, 0, 14)
+local commSub = label(sidebar, "Free", 9, true, Color3.fromRGB(150, 190, 255))
+commSub.Position = UDim2.new(0, 12, 1, -20)
+commSub.Size = UDim2.new(1, -24, 0, 14)
+
+local content = mk("Frame", main, {
+    Position = UDim2.new(0.19, 0, 0, 0),
+    Size = UDim2.new(0.81, 0, 1, 0),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+})
+local title = label(content, "乂 DELTA X", 16, true, Color3.fromRGB(167, 139, 250))
+title.Position = UDim2.new(0, 18, 0, 14)
+title.Size = UDim2.new(1, -90, 0, 22)
+local status = label(content, "SHRED A BILLION", 11, false,
+    Color3.fromRGB(200, 200, 200))
+status.Position = UDim2.new(0, 18, 0, 36)
+status.Size = UDim2.new(1, -90, 0, 14)
+shine(title, 2.4)
+do
+    -- 12) Estado Auto comida con puntitos moviendose.
+    local baseText = "SHRED A BILLION"
+    local dots = 0
+    statusCallback = function(text)
+        baseText = text
+        status.Text = text
+    end
+    task.spawn(function()
+        while gui.Parent do
+            task.wait(0.45)
+            if state.autoVac
+                and string.sub(baseText, 1, 12) == "Auto aspirar" then
+                dots = dots % 3 + 1
+                status.Text = baseText .. string.rep(".", dots)
+            elseif status.Text ~= baseText then
+                status.Text = baseText
             end
-        else
-            for _, it in ipairs(scanParts({"key", "llave", "golden", "dorada"})) do addEsp(it.inst, it.name) end
-            for _, m in ipairs(Workspace:GetDescendants()) do
-                if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid")
-                    and not Players:GetPlayerFromCharacter(m) then
-                    addEsp(m, m.Name)
+        end
+    end)
+end
+do
+    -- 10) Notificacion que entra de lado (dentro del menu).
+    local toast = mk("Frame", main, {
+        Name = "AnimToast",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 230, 0, 56),
+        Size = UDim2.new(0, 218, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(24, 16, 40),
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        Visible = false,
+        Active = false,
+        ZIndex = 40,
+    })
+    corner(toast, 10)
+    mk("UIStroke", toast, {
+        Color = Color3.fromRGB(167, 139, 250),
+        Thickness = 1,
+        Transparency = 0.25,
+    })
+    local toastText = label(toast, "", 11, true,
+        Color3.fromRGB(237, 233, 255))
+    toastText.Position = UDim2.new(0, 10, 0, 4)
+    toastText.Size = UDim2.new(1, -20, 1, -8)
+    toastText.TextWrapped = true
+    toastText.ZIndex = 41
+    local toastGen = 0
+    toastCallback = function(text)
+        toastGen = toastGen + 1
+        local gen = toastGen
+        toastText.Text = text
+        toast.Visible = true
+        toast.Position = UDim2.new(1, 230, 0, 56)
+        tween(toast, 0.18, { Position = UDim2.new(1, -12, 0, 56) })
+        task.delay(2, function()
+            if gen ~= toastGen or not toast.Parent then return end
+            tween(toast, 0.15, { Position = UDim2.new(1, 230, 0, 56) })
+            task.delay(0.16, function()
+                if gen == toastGen and toast.Parent then
+                    toast.Visible = false
+                end
+            end)
+        end)
+    end
+end
+
+local minBtn = mk("TextButton", content, {
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -64, 0, 10),
+    Size = UDim2.new(0, 24, 0, 24),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    Text = "-",
+    TextSize = 14,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+})
+local closeBtn = mk("TextButton", content, {
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -36, 0, 10),
+    Size = UDim2.new(0, 24, 0, 24),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    Text = "X",
+    TextSize = 14,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+})
+local floatBtn = mk("ImageButton", gui, {
+    Position = UDim2.new(0, 10, 0, 60),
+    Size = UDim2.new(0, 56, 0, 56),
+    BackgroundColor3 = Color3.fromRGB(12, 12, 12),
+    Image = "rbxassetid://133893797792932",
+    ScaleType = Enum.ScaleType.Crop,
+    Visible = false,
+    BorderSizePixel = 0,
+})
+corner(floatBtn, 12)
+pressAnim(minBtn)
+pressAnim(closeBtn)
+do
+    -- 11) Boton minimizado brillando/pulsando.
+    local glow = mk("UIStroke", floatBtn, {
+        Color = Color3.fromRGB(167, 139, 250),
+        Thickness = 1.5,
+        Transparency = 0.35,
+    })
+    local pulse = mk("UIScale", floatBtn, { Scale = 1 })
+    tween(glow, 0.9, { Transparency = 0, Thickness = 3 }, -1, true)
+    tween(pulse, 0.9, { Scale = 1.07 }, -1, true)
+end
+minBtn.MouseButton1Click:Connect(function()
+    main.Visible = false
+    floatBtn.Visible = true
+end)
+floatBtn.MouseButton1Click:Connect(function()
+    main.Visible = true
+    floatBtn.Visible = false
+end)
+closeBtn.MouseButton1Click:Connect(function()
+    for key in pairs(state) do
+        if type(state[key]) == "boolean" then state[key] = false end
+    end
+    clearEsp()
+    gui:Destroy()
+end)
+
+local dragging, dragStart, frameStart = false, nil, nil
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        local relY = input.Position.Y - main.AbsolutePosition.Y
+        if relY >= 0 and relY <= 52 then
+            dragging = true
+            dragStart = input.Position
+            frameStart = main.Position
+        end
+    end
+end)
+main.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        local cam = Workspace.CurrentCamera
+        local vp = cam and cam.ViewportSize or Vector2.new(9999, 9999)
+        local x = frameStart.X.Scale * vp.X + frameStart.X.Offset + delta.X
+        local y = frameStart.Y.Scale * vp.Y + frameStart.Y.Offset + delta.Y
+        x = math.max(0, math.min(x, math.max(0, vp.X - main.AbsoluteSize.X)))
+        y = math.max(0, math.min(y, math.max(0, vp.Y - main.AbsoluteSize.Y)))
+        main.Position = UDim2.new(0, math.floor(x + 0.5), 0, math.floor(y + 0.5))
+    end
+end)
+
+local order = 0
+local renderers = {}
+local live = {}
+local pageFrame = mk("ScrollingFrame", content, {
+    Name = "Page",
+    Position = UDim2.new(0, 18, 0, 80),
+    Size = UDim2.new(1, -36, 1, -124),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 5,
+    ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255),
+    ScrollBarImageTransparency = 0.35,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ClipsDescendants = true,
+})
+mk("UIListLayout", pageFrame, {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+})
+mk("UIPadding", pageFrame, { PaddingBottom = UDim.new(0, 10) })
+local pageGen = 0
+local function showPage(name)
+    -- Una sola pagina a la vez: se oculta mientras se limpia
+    -- y se vuelve a renderizar, para que las tarjetas de la
+    -- pagina anterior no se vean encimadas con las nuevas.
+    pageGen = pageGen + 1
+    local gen = pageGen
+    pageFrame.Visible = false
+    for _, child in ipairs(pageFrame:GetChildren()) do
+        if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+            child:Destroy()
+        end
+    end
+    live = {}
+    order = 0
+    pageFrame.CanvasPosition = Vector2.new(0, 0)
+    for pageName, btn in pairs(navButtons) do
+        btn.BackgroundColor3 = Color3.fromRGB(76, 29, 149)
+        btn.BackgroundTransparency = pageName == name and 0 or 1
+    end
+    title.Text = name == "Inicio" and "乂 DELTA X" or name
+    if renderers[name] then renderers[name](pageFrame) end
+    if gen ~= pageGen then return end
+    pageFrame.Visible = true
+    -- 5) Pagina entrando deslizando + tarjetas creciendo en orden.
+    pageFrame.Position = UDim2.new(0, 44, 0, 80)
+    tween(pageFrame, 0.14, { Position = UDim2.new(0, 18, 0, 80) })
+    local idx = 0
+    for _, child in ipairs(pageFrame:GetChildren()) do
+        if child:IsA("Frame") then
+            idx = idx + 1
+            local sc = mk("UIScale", child, { Scale = 0.97 })
+            task.delay(math.min(idx * 0.015, 0.1), function()
+                if gen == pageGen and sc.Parent then
+                    tween(sc, 0.12, { Scale = 1 })
+                end
+            end)
+        end
+    end
+end
+
+for i, name in ipairs(navNames) do
+    local btn = mk("TextButton", nav, {
+        LayoutOrder = i,
+        Position = UDim2.new(0, 6, 0, 22 + (i - 1) * 40),
+        Size = UDim2.new(1, -16, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(38, 38, 42),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        Text = name,
+        TextSize = 14,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+    })
+    corner(btn, 10)
+    pressAnim(btn)
+    navButtons[name] = btn
+    btn.MouseButton1Click:Connect(function() showPage(name) end)
+end
+
+local function card(page, text, sub)
+    order = order + 1
+    local frame = mk("Frame", page, {
+        LayoutOrder = order,
+        Size = UDim2.new(1, 0, 0, sub and 62 or 44),
+        BackgroundColor3 = Color3.fromRGB(18, 18, 20),
+        BackgroundTransparency = 0.05,
+        BorderSizePixel = 0,
+    })
+    corner(frame, 12)
+    local t = label(frame, text, 14, true)
+    t.Position = UDim2.new(0, 14, 0, 8)
+    t.Size = UDim2.new(1, -28, 0, 20)
+    if sub then
+        local s = label(frame, sub, 11, false, Color3.fromRGB(190, 190, 190))
+        s.Position = UDim2.new(0, 14, 0, 30)
+        s.Size = UDim2.new(1, -28, 0, 26)
+        s.TextWrapped = true
+    end
+    return frame
+end
+
+local function toggle(page, text, sub, key, onChange)
+    local frame = card(page, text, sub)
+    -- 4) Toggle que se desliza: pista + bolita + ON/OFF.
+    local btn = mk("TextButton", frame, {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.new(0, 64, 0, 30),
+        BackgroundColor3 = state[key]
+            and Color3.fromRGB(109, 40, 217)
+            or Color3.fromRGB(55, 55, 62),
+        Font = Enum.Font.GothamBold,
+        Text = "",
+        TextSize = 11,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+    })
+    corner(btn, 15)
+    local knob = mk("Frame", btn, {
+        Name = "Knob",
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = state[key] and UDim2.new(1, -27, 0.5, 0)
+            or UDim2.new(0, 3, 0.5, 0),
+        Size = UDim2.new(0, 24, 0, 24),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+        Active = false,
+        ZIndex = 3,
+    })
+    corner(knob, 12)
+    local stateLbl = label(btn, state[key] and "ON" or "OFF", 10, true)
+    stateLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+    stateLbl.Position = state[key] and UDim2.new(0, 18, 0.5, 0)
+        or UDim2.new(1, -18, 0.5, 0)
+    stateLbl.Size = UDim2.new(0, 30, 0, 14)
+    stateLbl.TextXAlignment = Enum.TextXAlignment.Center
+    stateLbl.ZIndex = 2
+    pressAnim(btn)
+    btn.MouseButton1Click:Connect(function()
+        state[key] = not state[key]
+        local on = state[key]
+        stateLbl.Text = on and "ON" or "OFF"
+        tween(knob, 0.12, {
+            Position = on and UDim2.new(1, -27, 0.5, 0)
+                or UDim2.new(0, 3, 0.5, 0),
+        })
+        tween(stateLbl, 0.12, {
+            Position = on and UDim2.new(0, 18, 0.5, 0)
+                or UDim2.new(1, -18, 0.5, 0),
+        })
+        tween(btn, 0.12, {
+            BackgroundColor3 = on and Color3.fromRGB(109, 40, 217)
+                or Color3.fromRGB(55, 55, 62),
+        })
+        saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+        if onChange then onChange(state[key]) end
+    end)
+    return btn
+end
+
+local function button(page, text, sub, fn, btnText)
+    local frame = card(page, text, sub)
+    local btn = mk("TextButton", frame, {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.new(0, 86, 0, 30),
+        BackgroundColor3 = Color3.fromRGB(139, 92, 246),
+        Font = Enum.Font.GothamBold,
+        Text = btnText or "IR",
+        TextSize = 13,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        BorderSizePixel = 0,
+    })
+    corner(btn, 10)
+    pressAnim(btn)
+    btn.MouseButton1Click:Connect(fn)
+    return btn
+end
+
+-- 8) Barra de Income llenandose (debajo de las stats).
+local function addIncomeBar(frame)
+    frame.Size = UDim2.new(1, 0, 0, 76)
+    local track = mk("Frame", frame, {
+        Name = "IncomeTrack",
+        Position = UDim2.new(0, 14, 1, -14),
+        Size = UDim2.new(1, -28, 0, 6),
+        BackgroundColor3 = Color3.fromRGB(45, 38, 70),
+        BackgroundTransparency = 0.15,
+        BorderSizePixel = 0,
+        Active = false,
+    })
+    corner(track, 3)
+    local fill = mk("Frame", track, {
+        Name = "IncomeFill",
+        Size = UDim2.new(0, 0, 1, 0),
+        BackgroundColor3 = Color3.fromRGB(167, 139, 250),
+        BorderSizePixel = 0,
+        Active = false,
+        ClipsDescendants = true,
+    })
+    corner(fill, 3)
+    shine(fill, 1.8)
+    return fill
+end
+
+
+renderers.Inicio = function(inicio)
+    live.stats = card(inicio, "PLAYER STATS", "Monedas -- | Bolsa -- | Billetes --")
+    live.incomeFill = addIncomeBar(live.stats)
+    live.tracker = card(inicio, "TRACKERS",
+        "Monedas -- | Income/min -- | Session --")
+    card(inicio, "Destruye un billon",
+        "Aspira billetes en Boveda, tritura por monedas y mejora tu aspiradora.")
+end
+
+renderers.Boveda = function(boveda)
+    toggle(boveda, "Auto aspirar",
+        "Equipa tu aspiradora y va por los billetes.", "autoVac",
+        function(on) if on then task.spawn(autoVacLoop) end end)
+    toggle(boveda, "Auto triturar",
+        "Te lleva a la trituradora y deposita.", "autoShred",
+        function(on) if on then task.spawn(autoShredLoop) end end)
+    toggle(boveda, "Marcar dinero (ESP)",
+        "Marca billetes reales cercanos, chiquito.", "espMoney",
+        function(on) if on then refreshEsp() else clearEsp() end end)
+    toggle(boveda, "Marcar llave y monstruos (ESP)",
+        "Marca llave dorada y monstruos/NPC.", "espKey",
+        function(on) if on then refreshEsp() else clearEsp() end end)
+    button(boveda, "Ir a la trituradora", "Te lleva directo.", function()
+        local s = shredder()
+        if s then goTo(s.pos, 5) setStatus("En la trituradora")
+        else setStatus("No detecto la trituradora") end
+    end, "IR")
+end
+
+renderers.Mejoras = function(mejoras)
+    toggle(mejoras, "Auto mejorar (gasta monedas)",
+        "Pulsa botones reales Upgrade/Buy de la tienda.", "autoUpgrade",
+        function(on) if on then task.spawn(autoUpgradeLoop) end end)
+end
+
+renderers.Jugador = function(jugador)
+    toggle(jugador, "Velocidad",
+        tostring(state.speed) .. ". El juego puede regresarla.", "speedOn")
+    button(jugador, "Velocidad +25",
+        "Ahora: " .. tostring(state.speed) .. " (max 500).", function()
+            state.speed = math.min(state.speed + 25, 500)
+            state.speedOn = true
+            saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+            setStatus("Velocidad: " .. tostring(state.speed))
+            showPage("Jugador")
+        end, "+25")
+    button(jugador, "Velocidad -25",
+        "Ahora: " .. tostring(state.speed) .. " (min 16).", function()
+            state.speed = math.max(state.speed - 25, 16)
+            saveConfig({ uiX = main.Position.X.Offset, uiY = main.Position.Y.Offset })
+            setStatus("Velocidad: " .. tostring(state.speed))
+            showPage("Jugador")
+        end, "-25")
+    toggle(jugador, "Salto", "75.", "jumpOn")
+    toggle(jugador, "Anti-AFK", "Para que no te saque por estar quieto.", "antiAfk")
+end
+
+renderers.Sistema = function(sistema)
+    live.sys = card(sistema, "FPS / Ping / Server", "FPS -- | Ping -- | Server --")
+    toggle(sistema, "Notificaciones", "Avisos de DELTA X.", "notify")
+end
+
+if loadedConfig and type(loadedConfig.uiX) == "number"
+    and type(loadedConfig.uiY) == "number" then
+    main.Position = UDim2.new(0, loadedConfig.uiX, 0, loadedConfig.uiY)
+end
+if state.uiScale ~= 1 then
+    main.Size = UDim2.new(0, math.floor(main.AbsoluteSize.X * state.uiScale),
+        0, math.floor(main.AbsoluteSize.Y * state.uiScale))
+end
+-- Si la config dejo algo prendido, arranca su loop.
+if state.autoVac then task.spawn(autoVacLoop) end
+if state.autoShred then task.spawn(autoShredLoop) end
+if state.autoUpgrade then task.spawn(autoUpgradeLoop) end
+
+task.spawn(function()
+    local shown = {}
+    local animGen = 0
+    while gui.Parent and isCurrentRun() do
+        task.wait(1)
+        local st = realStats()
+        animGen = animGen + 1
+        local gen = animGen
+        local function setSub(frame, text)
+            if not frame or not frame.Parent then return end
+            for _, child in ipairs(frame:GetChildren()) do
+                if child:IsA("TextLabel") and child.TextSize == 11 then
+                    child.Text = text
                 end
             end
         end
-        task.wait(2)
-    end
-    if not state.espMoney and not state.espKey then clearEsp() end
-end
-local function coinsText()
-    local ls = LocalPlayer:FindFirstChild("leaderstats")
-    if ls then
-        for _, v in ipairs(ls:GetChildren()) do
-            if v:IsA("ValueBase") then return v.Name .. ": " .. tostring(v.Value) end
+        -- Barra: se llena con el % real de tu bolsa.
+        if live.incomeFill and live.incomeFill.Parent then
+            local pct = st.bagPct and (st.bagPct / 100) or 0
+            pct = math.max(0, math.min(pct, 1))
+            tween(live.incomeFill, 0.35, { Size = UDim2.new(pct, 0, 1, 0) })
         end
-    end
-    return "Monedas: --"
-end
-
-pages["Inicio"] = function()
-    local _, l = card("Monedas: --", 64)
-    task.spawn(function()
-        while alive() and l.Parent do
-            pcall(function()
-                l.Text = coinsText()
-                    .. "\nBilletes detectados: " .. #moneyObjects()
-                    .. "\nEstado: " .. statusText
-            end)
-            task.wait(1)
+        -- Numeros de stats subiendo animados hasta el valor real.
+        local from = {}
+        for _, k in ipairs({ "coins", "bag", "income" }) do
+            from[k] = shown[k]
+            if from[k] == nil then from[k] = st[k] end
         end
-    end)
-    card("Prende Auto aspirar en Boveda. Auto triturar te lleva a la trituradora.", 58)
-end
-pages["Boveda"] = function()
-    toggle("autoVac", "Auto aspirar", "Equipa tu aspiradora y va por los billetes", function(on)
-        if on then autoVacLoop() end
-    end)
-    toggle("autoShred", "Auto triturar", "Te lleva a la trituradora y deposita", function(on)
-        if on then autoShredLoop() end
-    end)
-    toggle("autoUpgrade", "Auto mejorar", "Pulsa botones reales Upgrade/Buy de la tienda (gasta monedas)", function(on)
-        if on then autoUpgradeLoop() end
-    end)
-    toggle("espMoney", "ESP dinero", "Marca billetes/oro reales del mapa", function(on)
-        if on then espLoop("espMoney") end
-    end)
-    toggle("espKey", "ESP llave y monstruos", "Marca llave dorada y monstruos/NPC", function(on)
-        if on then espLoop("espKey") end
-    end)
-    actionBtn("Ir a la trituradora", function()
-        local s = shredder()
-        if s then goTo(s.pos, 5); setStatus("En la trituradora")
-        else setStatus("No detecto la trituradora") end
-    end)
-end
-
-pages["Jugador"] = function()
-    toggle("speedOn", "Velocidad", "Velocidad del cliente: " .. state.speed)
-    actionBtn("Velocidad +25", function() state.speed = math.min(300, state.speed + 25); state.speedOn = true; render("Jugador") end)
-    actionBtn("Velocidad -25", function() state.speed = math.max(16, state.speed - 25); render("Jugador") end)
-    toggle("jumpOn", "Salto", "Salto del cliente: " .. state.jump)
-    actionBtn("Salto +25", function() state.jump = math.min(300, state.jump + 25); state.jumpOn = true; render("Jugador") end)
-    toggle("antiAfk", "Anti-AFK", "Que no te saque por estar quieto")
-end
-pages["Sistema"] = function()
-    card("Destruye un billon / Shred A Billion\nScript propio STAR BABY, SIN KEY.\nSin probar en juego todavia.", 76)
-    actionBtn("Cerrar script", function()
-        runEnv.StarBabyShredBillionRun = runEnv.StarBabyShredBillionRun + 1; clearEsp(); gui:Destroy()
-    end)
-end
-render("Inicio")
-print("乂 DELTA X | SHRED A BILLION cargado")
+        for step = 1, 7 do
+            if gen ~= animGen or not gui.Parent then break end
+            local t = step / 7
+            local cur = {}
+            for _, k in ipairs({ "coins", "bag", "income" }) do
+                if st[k] == nil or from[k] == nil then cur[k] = st[k]
+                else cur[k] = from[k] + (st[k] - from[k]) * t end
+                shown[k] = cur[k]
+            end
+            setSub(live.stats, "Monedas " .. fmtStat(cur.coins)
+                .. " | Bolsa $" .. fmtStat(cur.bag)
+                .. (st.bagMax and (" / $" .. fmtStat(st.bagMax)) or "")
+                .. (st.bagPct and (" (" .. tostring(st.bagPct) .. "%)") or "")
+                .. " | Billetes " .. tostring(st.money))
+            setSub(live.tracker, "Monedas " .. deltaText(st, "coins")
+                .. " | Income/min " .. fmtStat(cur.income)
+                .. " | Session " .. string.format("%.1f min", st.sessionMins))
+            if step < 7 then task.wait(0.04) end
+        end
+        setSub(live.sys, "FPS " .. tostring(fpsValue)
+            .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
+            .. " | Players " .. tostring(#Players:GetPlayers())
+            .. " | PlaceId " .. tostring(game.PlaceId))
+    end
+end)
+showPage("Inicio")
+notify("乂 DELTA X listo")
+print("乂 DELTA X | SHRED A BILLION cargado (SIN KEY, sin probar).")
