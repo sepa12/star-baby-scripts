@@ -56,6 +56,7 @@ local state = {
     goal = 1000000000,
     accent = "violeta",
     recordCoins = 0,
+    fastSell = false,
 }
 
 local statusCallback = nil
@@ -77,7 +78,12 @@ local function accentColor()
 end
 -- Historial / destruido / hitos de la sesion (datos reales).
 local session = { destroyed = 0, destroyedCount = 0, history = {},
-    lastBag = nil, lastCoins = nil, milestone = 0, affordable = {} }
+    lastBag = nil, lastCoins = nil, milestone = 0, affordable = {},
+    collected = 0, goldCollected = nil, lastGold = nil,
+    sellBusy = false, sellStarted = nil, lastSellSecs = nil,
+    lastSellAmount = nil, lastSellAt = nil, bestSell = 0,
+    fastestSell = nil, robberyBest = nil, robberyBestAt = nil,
+    eventSeen = {} }
 local function addHistory(text)
     table.insert(session.history, 1, text)
     while #session.history > 6 do table.remove(session.history) end
@@ -754,18 +760,34 @@ end
 -- a la posicion anterior con cooldown corto de 1s antes de reintentar.
 -- Nunca adentro de la maquina.
 local depositWaitUntil = 0
-local function depositAtShredder(label)
-    label = label or "Auto Destroy / Sell"
+local bagFullPct
+-- FAST SELL (prioridad maxima): ruta directa a la entrada cacheada,
+-- revision de bolsa cada 0.05s, regresa EN CUANTO baja, sin esperas
+-- extra y sin repetir: si ya hay una venta en curso o la trituradora
+-- no esta disponible, no vuelve a intentar hasta que este libre.
+-- Solo vende si hay dinero en la bolsa (auto: solo llena, como pidio
+-- Brandon; manual FAST SELL: con cualquier cantidad > 0).
+local function sellAvailable()
+    if session.sellBusy then return false, "venta en curso" end
     if os.clock() < depositWaitUntil then
-        setStatus(label .. ": la bolsa no bajo, esperando para reintentar")
+        return false, "esperando " .. string.format("%.1f",
+            depositWaitUntil - os.clock()) .. "s"
+    end
+    local bag = guiBag()
+    if not bag or bag <= 0 then return false, "bolsa vacia" end
+    if not findShredder() then return false, "sin trituradora" end
+    return true, "lista"
+end
+local function depositAtShredder(label)
+    label = label or "FAST SELL"
+    local okAvail, why = sellAvailable()
+    if not okAvail then
+        setStatus(label .. ": no disponible (" .. why .. "), no repito")
         return false
     end
     local s = findShredder()
-    if not s then
-        setStatus(label .. ": no detecto trituradora. Prompts cerca: "
-            .. nearbyPromptsText())
-        return false
-    end
+    session.sellBusy = true
+    session.sellStarted = os.clock()
     local _, _, root0 = characterParts()
     local prevCFrame = root0 and root0.CFrame or nil
     local function backToPrev()
@@ -779,9 +801,10 @@ local function depositAtShredder(label)
         end
     end
     local before = guiBag()
-    setStatus(label .. ": entrada frontal de " .. s.name)
-    -- UNA sola posicion estable: se calcula una vez, un solo goTo y
-    -- a esperar quieto. Nada de re-teletransportarse cada 0.4s.
+    setStatus(label .. ": vendiendo $" .. fmtStat(before) .. " en "
+        .. s.name .. "...")
+    -- UNA sola posicion estable en la entrada frontal (cacheada),
+    -- un solo goTo, quieto: nada de jitter ni meterse a la maquina.
     local standPos = shredderOutsidePos(s, 2.5)
     goTo(standPos, 0)
     local _, _, root = characterParts()
@@ -794,28 +817,53 @@ local function depositAtShredder(label)
         end)
     end
     if s.prompt then firePrompt(s.prompt) end
-    -- Esperar quieto hasta 3s, revisando la bolsa cada 0.1s y
-    -- regresando en cuanto baje (primero revisa, luego espera).
+    -- Revision cada 0.05s, primero revisa y regresa en cuanto baja.
     local waited = 0
-    while waited < 3 do
+    while waited < 2 do
         local now = guiBag()
         if now and before and (now < before or now == 0) then
-            setStatus(label .. ": vendido/triturado, bolsa $"
+            local secs = os.clock() - session.sellStarted
+            local amount = before - now
+            session.lastSellSecs, session.lastSellAmount = secs, amount
+            session.lastSellAt = os.date("%I:%M:%S %p")
+            if amount > session.bestSell then session.bestSell = amount end
+            if not session.fastestSell or secs < session.fastestSell then
+                session.fastestSell = secs
+            end
+            setStatus(label .. ": TERMINADO $" .. fmtStat(amount)
+                .. " en " .. string.format("%.2f", secs) .. "s | bolsa $"
                 .. fmtStat(now))
+            notify("Venta terminada: $" .. fmtStat(amount) .. " en "
+                .. string.format("%.2f", secs) .. "s")
+            addHistory("FAST SELL $" .. fmtStat(amount) .. " ("
+                .. string.format("%.2f", secs) .. "s)")
+            session.sellBusy = false
             backToPrev()
             return true
         end
-        task.wait(0.1)
-        waited = waited + 0.1
+        task.wait(0.05)
+        waited = waited + 0.05
     end
-    -- No bajo en 3s: regresar a donde estaba, cooldown corto de 1s
-    -- sin moverse antes de reintentar (nada de ir y venir).
-    depositWaitUntil = os.clock() + 1
-    setStatus(label .. ": en " .. s.name
-        .. " pero la bolsa no bajo, regreso y espero. Prompt: "
-        .. s.promptText)
+    -- No bajo en 2s: no repetir de inmediato, cooldown corto 0.5s.
+    depositWaitUntil = os.clock() + 0.5
+    session.sellBusy = false
+    setStatus(label .. ": no bajo la bolsa en " .. s.name
+        .. ", espero 0.5s sin repetir. Prompt: " .. s.promptText)
     backToPrev()
     return false
+end
+local function fastSellLoop()
+    while isCurrentRun() and state.fastSell do
+        local pct, full = bagFullPct()
+        if full then
+            depositAtShredder("FAST SELL")
+            task.wait(0.05)
+        else
+            setStatus("FAST SELL: listo, esperando bolsa llena "
+                .. tostring(pct or 0) .. "% (te dejo caminar)")
+            task.wait(0.05)
+        end
+    end
 end
 -- Auto Collect RAPIDO: un solo escaneo por barrido, billetes cercanos
 -- encadenados (vecino mas cercano, sin regresar lejos), aspiradora
@@ -909,7 +957,7 @@ local function autoVacLoop()
         end
     end
 end
-local function bagFullPct()
+bagFullPct = function()
     local cur, maxv, pct = guiBag()
     if not pct and cur and maxv and maxv > 0 then
         pct = math.floor(cur / maxv * 100)
@@ -1023,7 +1071,7 @@ local function autoFarmLoop()
     end
 end
 local function stopAutomation()
-    state.autoVac, state.autoShred = false, false
+    state.autoVac, state.autoShred, state.fastSell = false, false, false
     state.autoUpgrade, state.autoFarm, state.autoRebirth = false, false, false
     saveConfig()
     setStatus("Automatizacion detenida")
@@ -1058,6 +1106,164 @@ RunService.Heartbeat:Connect(function()
         end
     end
 end)
+
+
+-- ---------- Eventos / Aspiradoras / Estadisticas (solo datos reales) ----------
+-- Se lee la GUI real del juego (nunca la nuestra) y objetos reales del
+-- mapa. Si el juego no muestra algo, sale --, no se inventa.
+local detectCache = { at = 0, events = nil, vac = nil }
+local function ownGui(inst)
+    local cur = inst
+    while cur do
+        if cur.Name == "StarBabyShredBillion" then return true end
+        cur = cur.Parent
+    end
+    return false
+end
+local function guiTexts()
+    local out = {}
+    for _, inst in ipairs(playerGui:GetDescendants()) do
+        if (inst:IsA("TextLabel") or inst:IsA("TextButton"))
+            and inst.Visible and not ownGui(inst) then
+            local t = tostring(inst.Text or "")
+            if t ~= "" then out[#out + 1] = t end
+        end
+    end
+    return out
+end
+local function findText(texts, words)
+    for _, t in ipairs(texts) do
+        local lt = low(t)
+        for _, w in ipairs(words) do
+            if string.find(lt, w, 1, true) then return t end
+        end
+    end
+    return nil
+end
+local function nearestNamed(words, maxDist)
+    local list = scanParts(words, maxDist)
+    table.sort(list, function(a, b) return a.dist < b.dist end)
+    return list[1]
+end
+local function detectEvents()
+    if detectCache.events and os.clock() - detectCache.at < 1 then
+        return detectCache.events
+    end
+    local texts = guiTexts()
+    local ev = {}
+    ev.night = findText(texts, {"night warning", "night is coming",
+        "la noche", "noche viene", "warning: night", "night in"})
+    ev.monster = findText(texts, {"monster", "monstruo", "creature",
+        "it is coming", "viene por ti"})
+    if not ev.monster then
+        for _, m in ipairs(Workspace:GetDescendants()) do
+            if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid")
+                and not Players:GetPlayerFromCharacter(m)
+                and nameHas(m, {"monster", "monstruo", "creature"}) then
+                local pos = partPos(m)
+                local _, _, root = characterParts()
+                local d = (pos and root)
+                    and math.floor((pos - root.Position).Magnitude) or nil
+                ev.monster = m.Name .. (d and (" " .. d .. "m") or "")
+                break
+            end
+        end
+    end
+    local keyObj = nearestNamed({"golden key", "gold key", "llave dorada",
+        "llave de oro"})
+    ev.goldenKey = findText(texts, {"golden key", "llave dorada"})
+        or (keyObj and (keyObj.name .. " "
+            .. tostring(math.floor(keyObj.dist)) .. "m") or nil)
+    local vaultObj = nearestNamed({"gold vault", "boveda de oro",
+        "golden vault", "vault de oro"})
+    ev.goldVault = findText(texts, {"gold vault", "boveda de oro"})
+        or (vaultObj and (vaultObj.name .. " "
+            .. tostring(math.floor(vaultObj.dist)) .. "m") or nil)
+    ev.goldCart = findText(texts, {"gold cart", "carrito de oro",
+        "cart progress", "carro de oro"})
+    if not ev.goldCart then
+        local cart = nearestNamed({"gold cart", "carrito", "minecart"})
+        if cart then
+            ev.goldCart = cart.name .. " "
+                .. tostring(math.floor(cart.dist)) .. "m"
+        end
+    end
+    ev.escape = findText(texts, {"escape in", "escapa en", "escape:",
+        "time to escape", "tiempo para escapar", "leave in"})
+    -- Best Robbery Time (sesion): mejor momento real observado, cuando
+    -- hubo llave/boveda detectada y mayor ganancia/min de la sesion.
+    local st = realStats()
+    if (ev.goldenKey or ev.goldVault) and st.income
+        and (not session.robberyBest or st.income > session.robberyBest) then
+        session.robberyBest = st.income
+        session.robberyBestAt = os.date("%I:%M:%S %p")
+    end
+    ev.bestRobbery = session.robberyBest
+        and (fmtStat(session.robberyBest) .. "/min a las "
+            .. tostring(session.robberyBestAt)) or nil
+    for k, v in pairs(ev) do
+        if v and not session.eventSeen[k] then
+            session.eventSeen[k] = true
+            notify("Evento detectado: " .. string.sub(tostring(v), 1, 40))
+        elseif not v then
+            session.eventSeen[k] = nil
+        end
+    end
+    detectCache.events, detectCache.at = ev, os.clock()
+    return ev
+end
+local function vacuumInfo()
+    if detectCache.vac and os.clock() - detectCache.at < 1 then
+        return detectCache.vac
+    end
+    local info = { tools = {} }
+    local char = LocalPlayer.Character
+    local bp = LocalPlayer:FindFirstChild("Backpack")
+    local function scanTools(container, where)
+        if not container then return end
+        for _, t in ipairs(container:GetChildren()) do
+            if t:IsA("Tool") and nameHas(t, {"vac", "aspir"}) then
+                info.tools[#info.tools + 1] = t.Name .. " (" .. where .. ")"
+                local lt = low(t.Name)
+                if string.find(lt, "mega", 1, true) then info.mega = t.Name end
+                if string.find(lt, "black hole", 1, true)
+                    or string.find(lt, "agujero negro", 1, true) then
+                    info.blackHole = t.Name
+                end
+            end
+        end
+    end
+    scanTools(char, "equipada")
+    scanTools(bp, "mochila")
+    local _, bagMax = guiBag()
+    info.capacity = bagMax
+    -- Upgrades/precios reales de la GUI: Mega Vac, Black Hole, aspiradora.
+    info.upgrades = {}
+    for _, u in ipairs(guiUpgrades()) do
+        local lt = low(u.text)
+        if string.find(lt, "vac", 1, true)
+            or string.find(lt, "aspir", 1, true)
+            or string.find(lt, "mega", 1, true)
+            or string.find(lt, "black hole", 1, true)
+            or string.find(lt, "agujero", 1, true)
+            or string.find(lt, "capacity", 1, true)
+            or string.find(lt, "capacidad", 1, true)
+            or string.find(lt, "bag", 1, true)
+            or string.find(lt, "bolsa", 1, true) then
+            info.upgrades[#info.upgrades + 1] = u
+            if string.find(lt, "mega", 1, true) and not info.mega then
+                info.mega = u.text
+            end
+            if (string.find(lt, "black hole", 1, true)
+                or string.find(lt, "agujero", 1, true))
+                and not info.blackHole then
+                info.blackHole = u.text
+            end
+        end
+    end
+    detectCache.vac = info
+    return info
+end
 
 -- ---------- plantilla principal STAR BABY ----------
 local function mk(className, parent, props)
@@ -1276,7 +1482,7 @@ mk("Frame", sidebar, {
 
 local pages = {}
 local navButtons = {}
-local navNames = { "Dinero", "Auto", "Mejoras", "Destruccion", "Jugador", "Visual", "Servidor", "Config" }
+local navNames = { "Dinero", "Auto", "Eventos", "Aspiradoras", "Estadisticas", "Mejoras", "Destruccion", "Jugador", "Visual", "Servidor", "Config" }
 local nav = mk("ScrollingFrame", sidebar, {
     Name = "NavScroll",
     Position = UDim2.new(0, 0, 0, 68),
@@ -1713,6 +1919,16 @@ renderers.Dinero = function(page)
 end
 
 renderers.Auto = function(page)
+    live.fastSell = card(page, "FAST SELL (prioridad maxima)",
+        "Estado: revisando disponibilidad...")
+    toggle(page, "FAST SELL automatico",
+        "Vende en cuanto la bolsa se llena, sin esperas. Si no, te deja caminar.",
+        "fastSell",
+        function(on) if on then task.spawn(fastSellLoop) end end)
+    button(page, "VENDER AHORA (FAST SELL)",
+        "Vende ya lo que traigas en la bolsa, sin repetir si no esta disponible.",
+        function() task.spawn(function() depositAtShredder("FAST SELL") end) end,
+        "SELL")
     toggle(page, "Auto Collect (aspirar)",
         "Equipa tu aspiradora y va por los billetes.", "autoVac",
         function(on) if on then task.spawn(autoVacLoop) end end)
@@ -1732,6 +1948,36 @@ renderers.Auto = function(page)
         stopAutomation()
         showPage("Auto")
     end, "STOP")
+end
+
+renderers.Eventos = function(page)
+    live.events = card(page, "EVENTOS Y MECANICAS (GUI real)",
+        "Night Warning -- | Monster Alert --")
+    live.events2 = card(page, "ORO Y ESCAPE",
+        "Golden Key -- | Gold Vault -- | Gold Cart --")
+    live.events3 = card(page, "ESCAPE / BEST ROBBERY TIME",
+        "Escape Timer -- | Best Robbery --")
+    toggle(page, "ESP llave y monstruos",
+        "Marca llave dorada y monstruos/NPC en el mapa.", "espKey",
+        function(on) if on then refreshEsp() else clearEsp() end end)
+end
+
+renderers.Aspiradoras = function(page)
+    live.vac = card(page, "ASPIRADORA ACTUAL",
+        "Vacuum -- | Capacidad --")
+    live.vacUp = card(page, "VACUUM UPGRADES / PRECIOS",
+        "Abre la tienda del juego para ver precios reales")
+    live.vacSpecial = card(page, "MEGA VAC / BLACK HOLE",
+        "Mega Vac -- | Black Hole --")
+end
+
+renderers.Estadisticas = function(page)
+    live.totals = card(page, "TOTALES",
+        "Total Cash -- | Collected -- | Shredded --")
+    live.totals2 = card(page, "ORO / GANANCIAS",
+        "Gold Collected -- | Earnings/min --")
+    live.records = card(page, "ROBBERY RECORDS (sesion)",
+        "Mejor venta -- | Venta mas rapida --")
 end
 
 renderers.Mejoras = function(page)
@@ -1867,6 +2113,7 @@ end
 -- Si la config dejo algo prendido, arranca su loop.
 if state.autoVac then task.spawn(autoVacLoop) end
 if state.autoShred then task.spawn(autoShredLoop) end
+if state.fastSell then task.spawn(fastSellLoop) end
 if state.autoUpgrade then task.spawn(autoUpgradeLoop) end
 if state.autoFarm then task.spawn(autoFarmLoop) end
 if state.autoRebirth then task.spawn(autoRebirthLoop) end
@@ -1926,7 +2173,23 @@ task.spawn(function()
                 session.destroyedCount = session.destroyedCount + 1
                 addHistory("Triturado $" .. fmtStat(dropped))
             end
+            if session.lastBag and st.bag > session.lastBag then
+                session.collected = session.collected
+                    + (st.bag - session.lastBag)
+            end
             session.lastBag = st.bag
+        end
+        do
+            local gold = leaderStat({"gold", "oro"})
+            if type(gold) == "number" then
+                if session.lastGold and gold > session.lastGold then
+                    session.goldCollected = (session.goldCollected or 0)
+                        + (gold - session.lastGold)
+                elseif session.goldCollected == nil then
+                    session.goldCollected = 0
+                end
+                session.lastGold = gold
+            end
         end
         if type(st.coins) == "number" then
             if st.coins > (state.recordCoins or 0) then
@@ -2007,6 +2270,72 @@ task.spawn(function()
                 .. " | Sesion " .. string.format("%.1f min", st.sessionMins)
                 .. " | Ganado " .. deltaText(st, "coins")
                 .. " | Record " .. fmtStat(state.recordCoins))
+        end
+        do
+            local avail, why = sellAvailable()
+            setSub(live.fastSell, "FAST SELL: "
+                .. (session.sellBusy and "vendiendo..."
+                    or (avail and "disponible" or ("no disponible: " .. why)))
+                .. " | Ultima venta "
+                .. (session.lastSellAmount
+                    and ("$" .. fmtStat(session.lastSellAmount) .. " en "
+                        .. string.format("%.2f", session.lastSellSecs or 0)
+                        .. "s a las " .. tostring(session.lastSellAt))
+                    or "--"))
+            local ev = detectEvents()
+            setSub(live.events, "Night Warning "
+                .. string.sub(tostring(ev.night or "--"), 1, 42)
+                .. " | Monster Alert "
+                .. string.sub(tostring(ev.monster or "--"), 1, 42))
+            setSub(live.events2, "Golden Key "
+                .. string.sub(tostring(ev.goldenKey or "--"), 1, 36)
+                .. " | Gold Vault "
+                .. string.sub(tostring(ev.goldVault or "--"), 1, 36)
+                .. " | Gold Cart "
+                .. string.sub(tostring(ev.goldCart or "--"), 1, 36))
+            setSub(live.events3, "Escape Timer "
+                .. string.sub(tostring(ev.escape or "--"), 1, 42)
+                .. " | Best Robbery Time "
+                .. tostring(ev.bestRobbery or "--"))
+            local vac = vacuumInfo()
+            setSub(live.vac, "Vacuum "
+                .. (#vac.tools > 0 and table.concat(vac.tools, " | ") or "--")
+                .. " | Capacidad bolsa $"
+                .. fmtStat(vac.capacity))
+            local vparts = {}
+            for i = 1, math.min(#vac.upgrades, 6) do
+                local u = vac.upgrades[i]
+                local falta = (u.price and type(st.coins) == "number")
+                    and math.max(u.price - st.coins, 0) or nil
+                vparts[#vparts + 1] = string.sub(u.text, 1, 30)
+                    .. (falta and falta > 0
+                        and (" falta " .. fmtStat(falta))
+                        or (u.price and " alcanzable" or ""))
+            end
+            setSub(live.vacUp, #vparts > 0
+                and table.concat(vparts, " | ")
+                or "Abre la tienda del juego para ver precios reales")
+            setSub(live.vacSpecial, "Mega Vac "
+                .. string.sub(tostring(vac.mega or "--"), 1, 40)
+                .. " | Black Hole "
+                .. string.sub(tostring(vac.blackHole or "--"), 1, 40))
+            local totalCash = (type(st.coins) == "number"
+                or type(st.bag) == "number")
+                and ((st.coins or 0) + (st.bag or 0)) or nil
+            setSub(live.totals, "Total Cash " .. fmtStat(totalCash)
+                .. " | Total Collected $" .. fmtStat(session.collected)
+                .. " | Total Shredded $" .. fmtStat(session.destroyed))
+            setSub(live.totals2, "Total Gold Collected "
+                .. fmtStat(session.goldCollected)
+                .. " | Earnings/min " .. fmtStat(st.income)
+                .. " | Ventas " .. tostring(session.destroyedCount))
+            setSub(live.records, "Mejor venta $"
+                .. fmtStat(session.bestSell > 0 and session.bestSell or nil)
+                .. " | Venta mas rapida "
+                .. (session.fastestSell
+                    and (string.format("%.2f", session.fastestSell) .. "s")
+                    or "--")
+                .. " | Record monedas " .. fmtStat(state.recordCoins))
         end
         setSub(live.sys, "FPS " .. tostring(fpsValue)
             .. " | Ping " .. (pingMs() and (tostring(pingMs()) .. " ms") or "--")
