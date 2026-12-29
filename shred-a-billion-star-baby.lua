@@ -219,16 +219,53 @@ local function parseNum(s)
     local mult = {[""]=1, K=1e3, M=1e6, B=1e9, T=1e12, Qa=1e15}
     return tonumber(n) * (mult[suf] or 1)
 end
--- Bolsa del HUD real: "$1,175 / $2,500" + "33%".
+-- Bolsa del HUD real: "$1,175 / $2,500" + "33%". Etiqueta cacheada
+-- para revisar cada 0.1s sin escanear toda la GUI, y NUNCA la de
+-- nuestro menu (esa se actualiza cada 1s y hacia tardar el sell).
+local bagLabel, bagPctLabel = nil, nil
 local function guiBag()
+    if bagLabel and bagLabel.Parent then
+        local t = tostring(bagLabel.Text or "")
+        local a, b = string.match(t,
+            "%$([%d%.,]+[KMBT]*)%s*/%s*%$([%d%.,]+[KMBT]*)")
+        if a and b then
+            local cur, maxv = parseNum(a), parseNum(b)
+            local pct = nil
+            if bagPctLabel and bagPctLabel.Parent then
+                local p = string.match(
+                    tostring(bagPctLabel.Text or ""), "^(%d+)%%$")
+                if p then pct = tonumber(p) end
+            end
+            if cur and maxv and maxv > 0 and not pct then
+                pct = math.floor(cur / maxv * 100 + 0.5)
+            end
+            return cur, maxv, pct
+        end
+    end
+    bagLabel, bagPctLabel = nil, nil
     local cur, maxv, pct = nil, nil, nil
     for _, inst in ipairs(playerGui:GetDescendants()) do
         if inst:IsA("TextLabel") or inst:IsA("TextButton") then
-            local t = tostring(inst.Text or "")
-            local a, b = string.match(t, "%$([%d%.,]+[KMBT]*)%s*/%s*%$([%d%.,]+[KMBT]*)")
-            if a and b then cur, maxv = parseNum(a), parseNum(b) end
-            local p = string.match(t, "^(%d+)%%$")
-            if p then pct = tonumber(p) end
+            local own = false
+            local up = inst
+            while up do
+                if up.Name == "StarBabyShredBillion" then own = true end
+                up = up.Parent
+            end
+            if not own then
+                local t = tostring(inst.Text or "")
+                local a, b = string.match(t,
+                    "%$([%d%.,]+[KMBT]*)%s*/%s*%$([%d%.,]+[KMBT]*)")
+                if a and b then
+                    cur, maxv = parseNum(a), parseNum(b)
+                    bagLabel = inst
+                end
+                local p = string.match(t, "^(%d+)%%$")
+                if p then
+                    pct = tonumber(p)
+                    bagPctLabel = inst
+                end
+            end
         end
     end
     if cur and maxv and maxv > 0 and not pct then
@@ -524,7 +561,9 @@ local function nearbyPromptsText()
 end
 local shredCache, shredCacheAt = nil, 0
 local function findShredder()
-    if shredCache and os.clock() - shredCacheAt < 2
+    -- Cache larga: la maquina no se mueve y re-escanear todo el mapa
+    -- cada 2s hacia tardar el sell entre venta y venta.
+    if shredCache and os.clock() - shredCacheAt < 20
         and shredCache.inst and shredCache.inst.Parent then
         local _, _, root = characterParts()
         if root then
@@ -710,8 +749,9 @@ end
 -- Depositar/vender caminando a la ENTRADA FRONTAL ("CAMINA A DESTRUIR"):
 -- UNA sola posicion estable en el borde, 2.5 studs fuera, quieto hasta
 -- que la bolsa baje (sin goTo repetidos ni pasos cortos: eso hacia que
--- se moviera para atras y para adelante). Si en 5s no baja, regresa a
--- la posicion anterior y espera 5s antes de reintentar, sin moverse.
+-- se moviera para atras y para adelante). Bolsa revisada cada 0.1s y
+-- regresa en cuanto baja, sin esperas extra. Si en 3s no baja, regresa
+-- a la posicion anterior con cooldown corto de 1s antes de reintentar.
 -- Nunca adentro de la maquina.
 local depositWaitUntil = 0
 local function depositAtShredder(label)
@@ -754,11 +794,10 @@ local function depositAtShredder(label)
         end)
     end
     if s.prompt then firePrompt(s.prompt) end
-    -- Esperar quieto hasta 5s a que la bolsa baje, sin moverse.
+    -- Esperar quieto hasta 3s, revisando la bolsa cada 0.1s y
+    -- regresando en cuanto baje (primero revisa, luego espera).
     local waited = 0
-    while waited < 5 do
-        task.wait(0.25)
-        waited = waited + 0.25
+    while waited < 3 do
         local now = guiBag()
         if now and before and (now < before or now == 0) then
             setStatus(label .. ": vendido/triturado, bolsa $"
@@ -766,10 +805,12 @@ local function depositAtShredder(label)
             backToPrev()
             return true
         end
+        task.wait(0.1)
+        waited = waited + 0.1
     end
-    -- No bajo en 5s: regresar a donde estaba y esperar 5s sin moverse
-    -- antes de cualquier reintento (nada de ir y venir).
-    depositWaitUntil = os.clock() + 5
+    -- No bajo en 3s: regresar a donde estaba, cooldown corto de 1s
+    -- sin moverse antes de reintentar (nada de ir y venir).
+    depositWaitUntil = os.clock() + 1
     setStatus(label .. ": en " .. s.name
         .. " pero la bolsa no bajo, regreso y espero. Prompt: "
         .. s.promptText)
@@ -881,12 +922,13 @@ local function autoShredLoop()
         local pct, full = bagFullPct()
         if full then
             depositAtShredder("Auto Destroy / Sell")
-            task.wait(0.4)
+            task.wait(0.1)
         else
             -- Solo vende con la bolsa llena: sin moverse, solo espera.
+            -- Bolsa revisada cada 0.1s para vender en cuanto se llene.
             setStatus("Auto Destroy / Sell: esperando bolsa llena "
                 .. tostring(pct or 0) .. "%")
-            task.wait(0.8)
+            task.wait(0.1)
         end
     end
 end
@@ -972,11 +1014,11 @@ local function autoFarmLoop()
         local pct, full = bagFullPct()
         if full then
             depositAtShredder("Auto Farm")
-            task.wait(0.3)
+            task.wait(0.1)
         else
             setStatus("Auto Farm: esperando bolsa llena "
                 .. tostring(pct or 0) .. "%")
-            task.wait(0.8)
+            task.wait(0.1)
         end
     end
 end
