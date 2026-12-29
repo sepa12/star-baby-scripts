@@ -607,20 +607,48 @@ local function shredDiagText()
     return "Trituradora: NO detectada | Prompts cerca: "
         .. nearbyPromptsText()
 end
--- Pararse ENFRENTE de la trituradora, mirandola, nunca encima de pads.
-local function goShredder(s)
-    s = s or findShredder()
-    if not s then return false end
+-- Radio horizontal aprox de la maquina, para NUNCA pararse adentro.
+local function shredderRadius(s)
+    local inst = s and s.inst
+    local size = nil
+    if inst then
+        if inst:IsA("Model") then
+            local ok, _, sz = pcall(function() return inst:GetBoundingBox() end)
+            if ok then size = sz end
+        elseif inst:IsA("BasePart") then
+            local model = inst:FindFirstAncestorOfClass("Model")
+            if model and model ~= Workspace then
+                local ok, _, sz = pcall(function() return model:GetBoundingBox() end)
+                if ok and sz and sz.X < 60 and sz.Z < 60 then size = sz end
+            end
+            if not size then size = inst.Size end
+        end
+    end
+    if not size then return 6 end
+    local r = 0.5 * math.sqrt(size.X * size.X + size.Z * size.Z)
+    return math.max(3, math.min(r, 16))
+end
+-- Punto FUERA del modelo: borde + extra studs, a la altura del jugador.
+local function shredderOutsidePos(s, extra)
     local _, _, root = characterParts()
     local dir = root and (root.Position - s.pos) or Vector3.new(1, 0, 0)
     dir = Vector3.new(dir.X, 0, dir.Z)
     if dir.Magnitude < 0.1 then dir = Vector3.new(1, 0, 0) end
-    local front = s.pos + dir.Unit * 4
-    goTo(front, 3)
+    local pos = s.pos + dir.Unit * (shredderRadius(s) + (extra or 11))
+    local y = root and root.Position.Y or (s.pos.Y + 3)
+    return Vector3.new(pos.X, y, pos.Z)
+end
+-- Pararse lejos ENFRENTE, 10-12 studs fuera del modelo, nunca adentro.
+local function goShredder(s)
+    s = s or findShredder()
+    if not s then return false end
+    local _, _, root = characterParts()
+    goTo(shredderOutsidePos(s, 11), 0)
     if root then
         pcall(function()
             root.CFrame = CFrame.lookAt(root.Position,
                 Vector3.new(s.pos.X, root.Position.Y, s.pos.Z))
+            root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
         end)
     end
     return true
@@ -629,8 +657,9 @@ local function shredPrompt(s)
     s = s or findShredder()
     return s and s.prompt or nil
 end
--- Depositar/vender de verdad: enfrente + prompt, y si la bolsa no baja,
--- tocar la zona de deposito. Repite hasta que la bolsa baje o se acabe.
+-- Depositar/vender desde FUERA: prompt a 11 studs del borde; si la bolsa
+-- no baja, tocar solo el borde (nunca el centro/adentro de la maquina).
+-- Al terminar regresa a la posicion anterior.
 local function depositAtShredder(label)
     label = label or "Auto Destroy / Sell"
     local s = findShredder()
@@ -638,6 +667,18 @@ local function depositAtShredder(label)
         setStatus(label .. ": no detecto trituradora. Prompts cerca: "
             .. nearbyPromptsText())
         return false
+    end
+    local _, _, root0 = characterParts()
+    local prevCFrame = root0 and root0.CFrame or nil
+    local function backToPrev()
+        local _, _, root = characterParts()
+        if root and prevCFrame then
+            pcall(function()
+                root.CFrame = prevCFrame
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+            end)
+        end
     end
     local before = guiBag()
     setStatus(label .. ": " .. s.name .. " (" .. s.promptText .. ")")
@@ -650,24 +691,28 @@ local function depositAtShredder(label)
         if now and before and (now < before or now == 0) then
             setStatus(label .. ": vendido/triturado, bolsa $"
                 .. fmtStat(now))
+            backToPrev()
             return true
         end
-        -- Tocar la zona de deposito por si vende al pisarla.
-        goTo(s.pos, 3)
+        -- Tocar solo el BORDE de la zona, sin meterse a la maquina.
+        goTo(shredderOutsidePos(s, 0.5), 0)
         task.wait(0.35)
         now = guiBag()
+        goShredder(s)
         if now and before and (now < before or now == 0) then
             setStatus(label .. ": vendido/triturado, bolsa $"
                 .. fmtStat(now))
+            backToPrev()
             return true
         end
-        if not before then
-            -- Sin lectura de bolsa: un intento completo y salir.
-            return attempt >= 2
+        if not before and attempt >= 2 then
+            backToPrev()
+            return true
         end
     end
     setStatus(label .. ": en " .. s.name
         .. " pero la bolsa no bajo. Prompt: " .. s.promptText)
+    backToPrev()
     return false
 end
 local function autoVacLoop()
