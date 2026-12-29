@@ -131,12 +131,25 @@ local function isPortal(inst)
     end
     return false
 end
+local function isPad(inst)
+    local cur = inst
+    while cur and cur ~= Workspace do
+        local n = low(cur.Name)
+        for _, w in ipairs({"x2","upgrade","mejora","pack","paquete",
+            "gamepass","shop","tienda","boost","pad"}) do
+            if string.find(n, w, 1, true) then return true end
+        end
+        cur = cur.Parent
+    end
+    return false
+end
 local function scanParts(words, maxDist)
     local out = {}
     local _, _, root = characterParts()
     for _, inst in ipairs(Workspace:GetDescendants()) do
         if (inst:IsA("BasePart") or inst:IsA("Model"))
-            and nameHas(inst, words) and not isPortal(inst) then
+            and nameHas(inst, words) and not isPortal(inst)
+            and not isPad(inst) then
             local p = partPos(inst)
             if p then
                 local d = root and (p - root.Position).Magnitude or 0
@@ -164,7 +177,8 @@ local function nearestPrompt(words, maxDist)
     local _, _, root = characterParts()
     if not root then return nil end
     for _, inst in ipairs(Workspace:GetDescendants()) do
-        if inst:IsA("ProximityPrompt") and not isPortal(inst) then
+        if inst:IsA("ProximityPrompt") and not isPortal(inst)
+            and not isPad(inst) then
             local txt = low(inst.ActionText) .. " " .. low(inst.ObjectText)
                 .. " " .. low(inst.Parent and inst.Parent.Name)
             for _, w in ipairs(words) do
@@ -222,6 +236,43 @@ local function guiBag()
     end
     return cur, maxv, pct
 end
+-- Monedas del HUD real abajo a la izquierda (ej. "160" junto
+-- al icono de moneda), fuera de nuestro menu y de la bolsa.
+local function guiCoins()
+    local cam = Workspace.CurrentCamera
+    local vp = cam and cam.ViewportSize
+    local best, bestScore = nil, nil
+    for _, inst in ipairs(playerGui:GetDescendants()) do
+        if (inst:IsA("TextLabel") or inst:IsA("TextButton"))
+            and inst.Visible then
+            local own = false
+            local cur = inst
+            while cur do
+                if cur.Name == "StarBabyShredBillion" then own = true end
+                cur = cur.Parent
+            end
+            if not own then
+                local t = tostring(inst.Text or "")
+                local clean = string.gsub(t, "[%s,]", "")
+                local num = string.match(clean, "^%$?([%d%.]+[KMBTQa]*)$")
+                if num then
+                    local v = parseNum(num)
+                    local pos = inst.AbsolutePosition
+                    if v and pos and vp and vp.Y > 0 then
+                        local score = nil
+                        if pos.Y > vp.Y * 0.55 and pos.X < vp.X * 0.45 then
+                            score = pos.X + (vp.Y - pos.Y)
+                        end
+                        if score and (not bestScore or score < bestScore) then
+                            best, bestScore = v, score
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
 local function leaderStat(words)
     local ls = LocalPlayer:FindFirstChild("leaderstats")
     if ls then
@@ -250,15 +301,21 @@ local function moneyCount()
 end
 local function realStats()
     local out = {}
-    out.coins = leaderStat({"coin", "moneda", "cash", "dinero", "money", "oro", "gold"})
+    out.coins = guiCoins()
+        or leaderStat({"coin", "moneda", "cash", "dinero", "money", "oro", "gold"})
     out.shredded = leaderStat({"shred", "tritur", "destroy", "destruid"})
     out.bag, out.bagMax, out.bagPct = guiBag()
     out.money = moneyCount()
     local mins = math.max((os.clock() - sessionStart) / 60, 0.01)
     out.sessionMins = mins
-    if type(out.coins) == "number" then
-        if sessionBase.coins == nil then sessionBase.coins = out.coins end
-        out.income = math.max(out.coins - sessionBase.coins, 0) / mins
+    -- Progreso real hacia el billon: destruido en sesion + bolsa.
+    out.progress = (session.destroyed or 0) + (out.bag or 0)
+    if sessionBase.progress == nil then
+        sessionBase.progress = out.progress
+    end
+    out.income = math.max(out.progress - sessionBase.progress, 0) / mins
+    if type(out.coins) == "number" and sessionBase.coins == nil then
+        sessionBase.coins = out.coins
     end
     return out
 end
@@ -344,7 +401,7 @@ local function addEsp(inst, labelText)
             bill.Size = UDim2.new(0, 90, 0, 22)
             bill.StudsOffset = Vector3.new(0, 2.5, 0)
             bill.AlwaysOnTop = true
-            pcall(function() bill.MaxDistance = 150 end)
+            pcall(function() bill.MaxDistance = 80 end)
             bill.Adornee = anchor
             bill.Parent = espFolder
             local txt = Instance.new("TextLabel")
@@ -365,7 +422,7 @@ local function refreshEsp()
     if state.espMoney then
         local list = scanParts({"money","cash","bill","dollar","billete","dinero","bundle","fajo"})
         table.sort(list, function(a, b) return a.dist < b.dist end)
-        for i = 1, math.min(#list, 25) do
+        for i = 1, math.min(#list, 8) do
             local lbl = list[i].name
             if state.espDist then
                 lbl = lbl .. " " .. tostring(math.floor(list[i].dist)) .. "m"
@@ -374,12 +431,17 @@ local function refreshEsp()
         end
     end
     if state.espKey then
-        for _, it in ipairs(scanParts({"key","llave","golden","dorada"})) do
-            addEsp(it.inst, it.name)
+        local keys = scanParts({"key","llave","golden","dorada"})
+        table.sort(keys, function(a, b) return a.dist < b.dist end)
+        for i = 1, math.min(#keys, 3) do
+            addEsp(keys[i].inst, keys[i].name)
         end
+        local shownM = 0
         for _, m in ipairs(Workspace:GetDescendants()) do
-            if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid")
+            if shownM < 5 and m:IsA("Model")
+                and m:FindFirstChildOfClass("Humanoid")
                 and not Players:GetPlayerFromCharacter(m) then
+                shownM = shownM + 1
                 addEsp(m, m.Name)
             end
         end
@@ -414,8 +476,33 @@ local function shredder()
     table.sort(list, function(a, b) return a.dist < b.dist end)
     return list[1]
 end
+-- Pararse al lado de la trituradora, nunca encima de pads.
+local function goShredder()
+    local s = shredder()
+    if not s then return false end
+    local _, _, root = characterParts()
+    local dir = root and (root.Position - s.pos) or Vector3.new(1, 0, 0)
+    dir = Vector3.new(dir.X, 0, dir.Z)
+    if dir.Magnitude < 0.1 then dir = Vector3.new(1, 0, 0) end
+    goTo(s.pos + dir.Unit * 7, 4)
+    return true
+end
+local function shredPrompt()
+    return nearestPrompt({"shred","triturar","deposit","depositar"}, 35)
+end
 local function autoVacLoop()
     while isCurrentRun() and state.autoVac do
+        local bagCur, bagMax, bagPct = guiBag()
+        if (bagPct and bagPct >= 95)
+            or (bagCur and bagMax and bagMax > 0 and bagCur >= bagMax) then
+            setStatus("Auto Collect: bolsa llena, a la trituradora")
+            if goShredder() then
+                task.wait(0.2)
+                local pr = shredPrompt()
+                if pr then firePrompt(pr) end
+            end
+            task.wait(0.8)
+        else
         local tool = equipVac()
         local money = moneyObjects()
         if #money > 0 then
@@ -431,6 +518,7 @@ local function autoVacLoop()
             setStatus("Auto aspirar: no detecto billetes en este servidor")
             task.wait(0.8)
         end
+        end
     end
 end
 local function autoShredLoop()
@@ -438,9 +526,9 @@ local function autoShredLoop()
         local s = shredder()
         if s then
             setStatus("Auto triturar: en la trituradora")
-            goTo(s.pos, 5)
+            goShredder()
             task.wait(0.2)
-            local p = nearestPrompt({"shred","triturar","deposit","depositar","sell","vender"}, 30)
+            local p = shredPrompt()
             if p then firePrompt(p) end
             task.wait(0.8)
         else
@@ -532,10 +620,9 @@ local function autoFarmLoop()
             local s = shredder()
             if s then
                 setStatus("Auto Farm: bolsa llena, a triturar")
-                goTo(s.pos, 5)
+                goShredder()
                 task.wait(0.2)
-                local pr = nearestPrompt(
-                    {"shred","triturar","deposit","depositar","sell","vender"}, 30)
+                local pr = shredPrompt()
                 if pr then firePrompt(pr) end
                 task.wait(0.8)
             else
@@ -830,9 +917,17 @@ local nav = mk("ScrollingFrame", sidebar, {
     AutomaticCanvasSize = Enum.AutomaticSize.Y,
     ClipsDescendants = true,
 })
+mk("UIListLayout", nav, {
+    Padding = UDim.new(0, 4),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+})
+mk("UIPadding", nav, {
+    PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 10),
+    PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 8),
+})
 local sectionLbl = label(nav, "MAIN", 10, true, Color3.fromRGB(120, 120, 125))
-sectionLbl.Position = UDim2.new(0, 12, 0, 4)
-sectionLbl.Size = UDim2.new(1, -22, 0, 14)
+sectionLbl.LayoutOrder = 0
+sectionLbl.Size = UDim2.new(1, 0, 0, 14)
 local commName = label(sidebar, LocalPlayer.Name, 11, true)
 commName.Position = UDim2.new(0, 12, 1, -36)
 commName.Size = UDim2.new(1, -24, 0, 14)
@@ -1080,8 +1175,7 @@ end
 for i, name in ipairs(navNames) do
     local btn = mk("TextButton", nav, {
         LayoutOrder = i,
-        Position = UDim2.new(0, 6, 0, 22 + (i - 1) * 40),
-        Size = UDim2.new(1, -16, 0, 36),
+        Size = UDim2.new(1, 0, 0, 36),
         BackgroundColor3 = Color3.fromRGB(38, 38, 42),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
@@ -1279,7 +1373,7 @@ renderers.Destruccion = function(page)
     live.objects = card(page, "OBJETOS DESTRUIBLES CERCANOS", "Buscando billetes...")
     button(page, "Ir a la trituradora", "Te lleva directo.", function()
         local sh = shredder()
-        if sh then goTo(sh.pos, 5) setStatus("En la trituradora")
+        if sh then goShredder() setStatus("En la trituradora")
         else setStatus("No detecto la trituradora") end
     end, "IR")
 end
@@ -1482,13 +1576,13 @@ task.spawn(function()
             .. " | min " .. fmtStat(perMin)
             .. " | hora " .. fmtStat(perMin and perMin * 60)
             .. " | Destruido $" .. fmtStat(session.destroyed))
-        local goalPct = (type(st.coins) == "number" and state.goal > 0)
-            and math.min(st.coins / state.goal * 100, 100) or nil
+        local goalPct = (type(st.progress) == "number" and state.goal > 0)
+            and math.min(st.progress / state.goal * 100, 100) or nil
         setSub(live.goal, "Objetivo " .. fmtStat(state.goal)
-            .. " | Vas " .. fmtStat(st.coins)
+            .. " | Vas $" .. fmtStat(st.progress)
             .. (goalPct and (" (" .. string.format("%.1f", goalPct) .. "%)") or "")
-            .. " | Falta " .. fmtStat(type(st.coins) == "number"
-                and math.max(state.goal - st.coins, 0) or nil))
+            .. " | Falta $" .. fmtStat(type(st.progress) == "number"
+                and math.max(state.goal - st.progress, 0) or nil))
         if live.goalFill and live.goalFill.Parent and goalPct then
             tween(live.goalFill, 0.35,
                 { Size = UDim2.new(goalPct / 100, 0, 1, 0) })
