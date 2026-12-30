@@ -16,6 +16,8 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
+local VirtualInputManager = nil
+pcall(function() VirtualInputManager = game:GetService("VirtualInputManager") end)
 local Lighting = game:GetService("Lighting")
 local LocalPlayer = Players.LocalPlayer
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -83,12 +85,26 @@ local function partPos(inst)
     return nil
 end
 local function goTo(pos, yOff)
-    local r = hrp(); if not r or not pos then return false end
-    pcall(function()
-        r.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-        r.CFrame = CFrame.new(pos + Vector3.new(0, yOff or 4, 0))
-    end)
-    return true
+    local r, c, h = hrp(), char(), hum()
+    if not r or not c or not pos then return false end
+    local target = pos + Vector3.new(0, yOff or 4, 0)
+    -- PivotTo mueve todo el personaje (no solo el HRP): desde spawn
+    -- o sentado en una caminadora el CFrame solo a veces rebota.
+    for attempt = 1, 3 do
+        pcall(function()
+            if h then h.Sit = false end
+            r.Anchored = false
+            r.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            r.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+            c:PivotTo(CFrame.new(target + Vector3.new(0, (attempt - 1) * 2, 0)))
+            r.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        end)
+        task.wait(0.12)
+        local now = hrp()
+        if now and (now.Position - target).Magnitude <= 8 then return true end
+    end
+    local now = hrp()
+    return now ~= nil and (now.Position - target).Magnitude <= 14
 end
 local function nameHas(inst, words)
     local n = low(inst.Name)
@@ -162,7 +178,15 @@ local function guiTexts()
     local out = {}
     pcall(function()
         for _, inst in ipairs(playerGui:GetDescendants()) do
-            if (inst:IsA("TextLabel") or inst:IsA("TextButton")) and inst.Visible
+            local shown = inst:IsA("GuiObject") and inst.Visible
+            if shown then
+                local anc = inst.Parent
+                while anc and anc ~= playerGui do
+                    if anc:IsA("GuiObject") and not anc.Visible then shown = false break end
+                    anc = anc.Parent
+                end
+            end
+            if (inst:IsA("TextLabel") or inst:IsA("TextButton")) and shown
                 and not isOwnGui(inst) then
                 table.insert(out, {inst = inst, text = tostring(inst.Text or "")})
             end
@@ -228,29 +252,36 @@ local function diamondsValue()
 end
 -- Estomago REAL del video: "0 g / 4.50 kg", "1.60 kg / 4.50 kg", "LLENO"
 local function stomachInfo()
-    local best = nil
+    -- OJO (video 2026-12-30): con la panza en 0 g salia un "LLENO"
+    -- falso de otra GUI y el ciclo se quedaba esperando en spawn.
+    -- El dato kg real del HUD manda SIEMPRE; "LLENO" solo cuenta si
+    -- no hay dato kg y es el texto exacto abajo a la izquierda.
+    local best, fullLabel = nil, false
     for _, t in ipairs(guiTexts()) do
         local txt = t.text
-        local lt = low(txt)
-        if string.find(lt, "lleno", 1, true) or string.find(lt, "full", 1, true) then
-            if hudScore(t.inst) >= 2 then return {cur = nil, cap = nil, pct = 100, full = true, text = "LLENO"} end
+        local clean = string.gsub(low(txt), "[%s!¡]", "")
+        if (clean == "lleno" or clean == "full") and hudScore(t.inst) >= 4 then
+            fullLabel = true
         end
-        local a, ua, b, ub = string.match(txt, "([%d%.,]+)%s*(%a+)%s*/%s*([%d%.,]+)%s*(%a+)")
+        local a, ua, b, ub = string.match(low(txt),
+            "([%d%.,]+)%s*(kg|g)%s*/%s*([%d%.,]+)%s*(kg|g)")
         if a and b then
             local cur = tonumber((string.gsub(a, ",", ".")))
             local cap = tonumber((string.gsub(b, ",", ".")))
             if cur and cap and cap > 0 then
-                if low(ua) == "g" then cur = cur / 1000 end
-                if low(ub) == "g" then cap = cap / 1000 end
-                local info = {cur = cur, cap = cap, pct = math.clamp(cur / cap * 100, 0, 100),
-                    full = cur >= cap * 0.99, text = txt}
-                if not best or hudScore(t.inst) > best.score then
-                    info.score = hudScore(t.inst); best = info
-                end
+                if ua == "g" then cur = cur / 1000 end
+                if ub == "g" then cap = cap / 1000 end
+                local info = {cur = cur, cap = cap,
+                    pct = math.clamp(cur / cap * 100, 0, 100),
+                    full = cur >= cap * 0.99, text = txt,
+                    score = hudScore(t.inst)}
+                if not best or info.score > best.score then best = info end
             end
         end
     end
-    return best
+    if best then return best end
+    if fullLabel then return {cur = nil, cap = nil, pct = 100, full = true, text = "LLENO"} end
+    return nil
 end
 local function stomachPct()
     local info = stomachInfo()
@@ -314,9 +345,9 @@ end)
 
 -- ===== Logica Eat Tiramisu (deteccion real, solo y equipos) =====
 local function findTiramisu()
-    local named = scanNearest({"tiramisu", "tiramis"}, {"shop", "tienda", "icon", "sign", "letrero"})
-    if named then return named end
-    -- El tiramisu del video es la superficie ROJA grande donde se para
+    -- Primero la superficie ROJA grande donde se para a comer; un
+    -- modelo/letrero con nombre tiramisu puede estar lejos del punto
+    -- real de comer y dejaba el auto parado en spawn.
     local best, bestScore, r = nil, -1, hrp()
     if not r then return nil end
     for _, inst in ipairs(Workspace:GetDescendants()) do
@@ -334,7 +365,8 @@ local function findTiramisu()
             end
         end
     end
-    return best
+    if best then return best end
+    return scanNearest({"tiramisu", "tiramis"}, {"shop", "tienda", "icon", "sign", "letrero"})
 end
 local TREAD_NAMES = {paseo = 750, stroll = 750}
 local function findTreadmill()
@@ -365,7 +397,19 @@ local function findTreadmill()
     local best, bestRate, bestD = nil, -1, math.huge
     for _, e in pairs(byModel) do
         if not e.locked then
-            local p = partPos(e.model)
+            -- Pararse en la banda (parte plana grande del modelo),
+            -- no en el pivote/letrero del modelo.
+            local p, belt = nil, nil
+            for _, part in ipairs(e.model:GetDescendants()) do
+                if part:IsA("BasePart") and part.Size.Y <= 3
+                    and part.Size.X * part.Size.Z >= 12 then
+                    if not belt or part.Size.X * part.Size.Z > belt.Size.X * belt.Size.Z then
+                        belt = part
+                    end
+                end
+            end
+            if belt then p = belt.Position + Vector3.new(0, belt.Size.Y / 2, 0)
+            else p = partPos(e.model) end
             if p then
                 local d = (p - r.Position).Magnitude
                 local rate = e.rate
@@ -415,6 +459,13 @@ local function pressButton(btn)
             pcall(function() firesignal(btn.Activated) end)
             ok = true
         end
+        if VirtualInputManager and btn.AbsoluteSize.X > 0 then
+            local c = btn.AbsolutePosition + btn.AbsoluteSize / 2
+            VirtualInputManager:SendMouseButtonEvent(c.X, c.Y, 0, true, game, 1)
+            task.wait(0.05)
+            VirtualInputManager:SendMouseButtonEvent(c.X, c.Y, 0, false, game, 1)
+            ok = true
+        end
     end)
     return ok
 end
@@ -437,13 +488,16 @@ local function goEatSpot()
         -- Pararse ENCIMA del tiramisu rojo, cerca del borde donde estas
         local halfX = math.max(0, inst.Size.X / 2 - 4)
         local halfZ = math.max(0, inst.Size.Z / 2 - 4)
-        local x = math.clamp(r.Position.X, t.pos.X - halfX, t.pos.X + halfX)
-        local z = math.clamp(r.Position.Z, t.pos.Z - halfZ, t.pos.Z + halfZ)
         local topY = t.pos.Y + inst.Size.Y / 2
-        if math.abs(r.Position.Y - topY) > 6 or (Vector3.new(x, r.Position.Y, z) - r.Position).Magnitude > 18 then
-            goTo(Vector3.new(x, topY, z), 3)
+        local onTop = math.abs(r.Position.X - t.pos.X) <= halfX
+            and math.abs(r.Position.Z - t.pos.Z) <= halfZ
+            and r.Position.Y >= topY - 2 and r.Position.Y <= topY + 8
+        if not onTop then
+            -- Al centro del tiramisu, sin importar donde estes
+            -- (spawn incluido): ahi el boton COMER si responde.
+            return goTo(Vector3.new(t.pos.X, topY, t.pos.Z), 3)
         end
-    elseif t.dist > 14 then
+    elseif t.dist > 10 then
         local dir = (r.Position - t.pos)
         dir = Vector3.new(dir.X, 0, dir.Z)
         if dir.Magnitude < 1 then dir = Vector3.new(0, 0, 1) end
@@ -458,47 +512,79 @@ local function goTreadmill()
     if not t then return false end
     -- Una sola colocacion: repetir teleport/salto te baja
     -- ("Saltar para detenerse" en el video)
-    if not onTreadmill or t.dist > 10 then
-        goTo(t.pos, 3)
+    local r = hrp()
+    local flat = r and (Vector3.new(r.Position.X, t.pos.Y, r.Position.Z) - t.pos).Magnitude or 999
+    if not onTreadmill or flat > 7 then
+        if not goTo(t.pos, 3) then onTreadmill = false return false end
         onTreadmill = true
         task.wait(0.4)
     end
     return true
 end
-local function autoEatLoop()
+local autoGen = 0
+local function autoEatLoop(gen)
+    gen = gen or autoGen
     onTreadmill = false
-    while alive() and (state.autoEat or state.autoCycle) do
-        local info = stomachInfo(); if state.autoCycle and info and info.full then break end
+    local started, lastCur, lastProgress = os.clock(), nil, os.clock()
+    while alive() and gen == autoGen and (state.autoEat or state.autoCycle) do
+        local info = stomachInfo()
+        if state.autoCycle and info and info.full then break end
+        if info and info.cur then
+            if lastCur == nil or info.cur > lastCur + 0.001 then
+                lastCur, lastProgress = info.cur, os.clock()
+            end
+        end
+        -- Al prender va DIRECTO al tiramisu y toca COMER, estes
+        -- donde estes (spawn incluido), sin esperar nada.
         if goEatSpot() then
             eatOnce()
             setStatus("Auto comer COMER: estomago " .. stomachText())
         else
             setStatus("Auto comer: no detecto el tiramisu en este servidor")
         end
+        if os.clock() - lastProgress > 15 then
+            -- Sin avance: recolocarse al centro y reintentar COMER
+            onTreadmill = false
+            local t = findTiramisu()
+            if t then goTo(t.pos, 5) end
+            eatOnce()
+            lastProgress = os.clock()
+        end
+        if state.autoCycle and os.clock() - started > 180 then break end
         task.wait(0.35)
     end
 end
-local function autoTreadLoop()
-    while alive() and (state.autoTread or state.autoCycle) do
-        local info = stomachInfo(); if state.autoCycle and info and not info.full and (info.cur or 99) <= 0.01 then break end
+local function autoTreadLoop(gen)
+    gen = gen or autoGen
+    local started = os.clock()
+    while alive() and gen == autoGen and (state.autoTread or state.autoCycle) do
+        local info = stomachInfo()
+        if state.autoCycle and info and not info.full
+            and ((info.cur or 99) <= 0.01 or (info.pct or 99) <= 2) then break end
         if goTreadmill() then
             setStatus("Auto caminadora Paseo: estomago " .. stomachText())
         else
             setStatus("Auto caminadora: no detecto caminadoras en este servidor")
         end
+        -- Nunca quedarse trabado: si el dato no baja, re-evaluar
+        if state.autoCycle and os.clock() - started > 120 then
+            onTreadmill = false
+            break
+        end
         task.wait(0.8)
     end
 end
-local function autoCycleLoop()
-    while alive() and state.autoCycle do
+local function autoCycleLoop(gen)
+    gen = gen or autoGen
+    while alive() and gen == autoGen and state.autoCycle do
         local info = stomachInfo()
         if info and info.full then
             setStatus("Auto ciclo: LLENO, a Paseo 750g/s")
-            autoTreadLoop()
+            autoTreadLoop(gen)
         else
+            -- Sin dato o con hambre: a comer primero, siempre
             setStatus("Auto ciclo: al tiramisu, tocando COMER")
-            autoEatLoop()
-            if stomachPct() == nil then task.wait(2) end -- sin dato de panza no ciclar a ciegas
+            autoEatLoop(gen)
         end
         task.wait(0.4)
     end
@@ -560,6 +646,7 @@ local function setFullbright(on)
     end)
 end
 local function stopAll()
+    autoGen = autoGen + 1
     state.autoCycle, state.autoEat, state.autoTread = false, false, false
     state.autoTool, state.autoUpgrade, state.autoDaily = false, false, false
     setStatus("STOP: todo apagado")
@@ -1063,15 +1150,18 @@ end)
 -- ---------- Auto ----------
 pageToggle(pages.Auto, "Auto ciclo completo",
     "Come, panza llena, caminadora y regresa solo.", "autoCycle", function(on)
-        if on then autoCycleLoop() end
+        autoGen = autoGen + 1
+        if on then autoCycleLoop(autoGen) end
     end)
 pageToggle(pages.Auto, "Auto comer",
     "Se para en el tiramisu rojo y toca COMER solo.", "autoEat", function(on)
-        if on then autoEatLoop() end
+        autoGen = autoGen + 1
+        if on then autoEatLoop(autoGen) end
     end)
 pageToggle(pages.Auto, "Auto caminadora",
     "Usa Paseo 750g/s desbloqueada; evita las bloqueadas.", "autoTread", function(on)
-        if on then autoTreadLoop() end
+        autoGen = autoGen + 1
+        if on then autoTreadLoop(autoGen) end
     end)
 pageToggle(pages.Auto, "Auto mejor herramienta",
     "Equipa Aspiradora, Garra, Taladro, Pala o Cuchara; si no, Manos.", "autoTool", function(on)
