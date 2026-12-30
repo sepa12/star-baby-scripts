@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 97
+local HUB_VERSION = 98
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,7 +90,7 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Knife For Animals", desc = "#1 NUEVO | Ouroboros Hub | Auto Knife, Auto Dummy, Auto Sell, Auto Upgrade y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 103535523451445, universe 10781798986; pedido id72 TU_bot920 2026-12-30; Ouroboros Hub dedicado, listado Key System (titulo No Key contradictorio, se etiqueta CON KEY honesto), loader HTTP 200 227301 B, host flowauth.net ya autorizado, sin probar en juego
+    {name = "Knife For Animals", desc = "#1 NUEVO | FW Script | Auto Throw, Auto Training, Auto Sell, Auto Upgrade y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/BIANTCA/Script/refs/heads/main/FW%20Script/fwLoader.lua"}, -- PlaceId 103535523451445, universe 10781798986; pedido id72 TU_bot920 2026-12-30; Brandon pidio buscar SIN KEY: FW Script dedicado por GameId (archivo 10781798986.lua HTTP 200 51707 B, codigo legible Auto Throw/Training/Sell/Upgrade/Claims, sin key system en loader ni en el archivo del juego; loader HTTP 200 2074 B, host raw.githubusercontent ya autorizado), reemplaza Ouroboros CON KEY de v97, sin probar en juego
     {name = "Climb the Creepypasta Tower", desc = "#2 NUEVO | STAR BABY | Auto subir, Anti-caida, ESP checkpoints y creepypastas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/climb-creepypasta-tower-star-baby.lua"}, -- PlaceId 93587364463265, universe 10773611097; pedidos id65/id66 no192411 2026-12-28 (Escala la Torre de Creepypastas), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; torre obby por pisos, sin remotes inventados: checkpoints reales del mapa, anti-caida, ESP, fullbright; SIN KEY, sin probar en juego
     {name = "Shred A Billion", desc = "#3 NUEVO | STAR BABY | Auto aspirar, Auto triturar, Auto mejorar, ESP dinero y llave", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/shred-a-billion-star-baby.lua"}, -- PlaceId 125332227026284, universe 10773168221, Blue Chip studios; pedido id67 Tu_bot485 2026-12-28 (Destruye un billon), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; aspirar billetes/triturar/mejorar, sin remotes inventados: herramienta, prompts y botones GUI reales; SIN KEY, sin probar en juego
     {name = "Rancheria, Nuevo Leon", desc = "COMBO_WICK | Silent Aim, Aimbot, Auto Shoot, Triggerbot y mas", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 17209126270, universe 5890877847, Rancheros Productions, unico lugar del universo (API oficial Roblox 2026-12-28); pedido id64 no192411 2026-12-28 (Rancheria, Nuevo Leon); COMBO_WICK dedicado CON KEY (key gratis 8h/premium, keys.combowick.com, actualizado 2026-12-06, pagina actualizada 2026-12-21: Silent Aim/Aimbot/Auto Shoot/Triggerbot/No Recoil/No Spread/Big Hitboxes/Auto Capture Zones y mas, movil+PC); SIN KEY Forever MX/SLX solo salen en wiki SEO sin listado directo verificable ni payload inspeccionable, no usados; loader raw GitHub ya permitido y ya usado en Charge/Real Plane, sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
@@ -6045,4 +6045,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v97 cargado.")
+print("STAR BABY SCRIPTS Hub v98 cargado.")
