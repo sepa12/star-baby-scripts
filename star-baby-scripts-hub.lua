@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 98
+local HUB_VERSION = 99
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Knife For Animals", desc = "#1 NUEVO | FW Script | Auto Throw, Auto Training, Auto Sell, Auto Upgrade y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/BIANTCA/Script/refs/heads/main/FW%20Script/fwLoader.lua"}, -- PlaceId 103535523451445, universe 10781798986; pedido id72 TU_bot920 2026-12-30; Brandon pidio buscar SIN KEY: FW Script dedicado por GameId (archivo 10781798986.lua HTTP 200 51707 B, codigo legible Auto Throw/Training/Sell/Upgrade/Claims, sin key system en loader ni en el archivo del juego; loader HTTP 200 2074 B, host raw.githubusercontent ya autorizado), reemplaza Ouroboros CON KEY de v97, sin probar en juego
-    {name = "Climb the Creepypasta Tower", desc = "#2 NUEVO | STAR BABY | Auto subir, Anti-caida, ESP checkpoints y creepypastas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/climb-creepypasta-tower-star-baby.lua"}, -- PlaceId 93587364463265, universe 10773611097; pedidos id65/id66 no192411 2026-12-28 (Escala la Torre de Creepypastas), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; torre obby por pisos, sin remotes inventados: checkpoints reales del mapa, anti-caida, ESP, fullbright; SIN KEY, sin probar en juego
-    {name = "Shred A Billion", desc = "#3 NUEVO | STAR BABY | Auto aspirar, Auto triturar, Auto mejorar, ESP dinero y llave", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/shred-a-billion-star-baby.lua"}, -- PlaceId 125332227026284, universe 10773168221, Blue Chip studios; pedido id67 Tu_bot485 2026-12-28 (Destruye un billon), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; aspirar billetes/triturar/mejorar, sin remotes inventados: herramienta, prompts y botones GUI reales; SIN KEY, sin probar en juego
+    {name = "Eat Tiramisu!", desc = "#1 NUEVO | STAR BABY | Auto ciclo comer/caminadora, Auto mejoras, Teleports y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/eat-tiramisu-star-baby.lua"}, -- PlaceId 123977685808949, universe/GameId 10782331009, Second Spoon; pedido id73 Tu_bot485 2026-12-30 ([CAPITULO 5] Come tiramisu); sin script dedicado SIN/CON KEY verificado, Brandon ordeno crear uno propio con su plantilla y aprobo funciones; solo y equipos: al hacer equipo manda a otro servidor reserved/sub-lugar, deteccion por GameId + busqueda en vivo del tiramisu/caminadora mas cercanos, sin posiciones fijas ni remotes inventados (prompts/herramientas/botones GUI reales, stats -- si no se detectan); SIN KEY, sin probar en juego
+    {name = "Knife For Animals", desc = "#2 NUEVO | FW Script | Auto Throw, Auto Training, Auto Sell, Auto Upgrade y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/BIANTCA/Script/refs/heads/main/FW%20Script/fwLoader.lua"}, -- PlaceId 103535523451445, universe 10781798986; pedido id72 TU_bot920 2026-12-30; Brandon pidio buscar SIN KEY: FW Script dedicado por GameId (archivo 10781798986.lua HTTP 200 51707 B, codigo legible Auto Throw/Training/Sell/Upgrade/Claims, sin key system en loader ni en el archivo del juego; loader HTTP 200 2074 B, host raw.githubusercontent ya autorizado), reemplaza Ouroboros CON KEY de v97, sin probar en juego
+    {name = "Climb the Creepypasta Tower", desc = "#3 NUEVO | STAR BABY | Auto subir, Anti-caida, ESP checkpoints y creepypastas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/climb-creepypasta-tower-star-baby.lua"}, -- PlaceId 93587364463265, universe 10773611097; pedidos id65/id66 no192411 2026-12-28 (Escala la Torre de Creepypastas), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; torre obby por pisos, sin remotes inventados: checkpoints reales del mapa, anti-caida, ESP, fullbright; SIN KEY, sin probar en juego
+    {name = "Shred A Billion", desc = "STAR BABY | Auto aspirar, Auto triturar, Auto mejorar, ESP dinero y llave", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/shred-a-billion-star-baby.lua"}, -- PlaceId 125332227026284, universe 10773168221, Blue Chip studios; pedido id67 Tu_bot485 2026-12-28 (Destruye un billon), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; aspirar billetes/triturar/mejorar, sin remotes inventados: herramienta, prompts y botones GUI reales; SIN KEY, sin probar en juego
     {name = "Rancheria, Nuevo Leon", desc = "COMBO_WICK | Silent Aim, Aimbot, Auto Shoot, Triggerbot y mas", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/checkurasshole/Script/main/IQ"}, -- PlaceId 17209126270, universe 5890877847, Rancheros Productions, unico lugar del universo (API oficial Roblox 2026-12-28); pedido id64 no192411 2026-12-28 (Rancheria, Nuevo Leon); COMBO_WICK dedicado CON KEY (key gratis 8h/premium, keys.combowick.com, actualizado 2026-12-06, pagina actualizada 2026-12-21: Silent Aim/Aimbot/Auto Shoot/Triggerbot/No Recoil/No Spread/Big Hitboxes/Auto Capture Zones y mas, movil+PC); SIN KEY Forever MX/SLX solo salen en wiki SEO sin listado directo verificable ni payload inspeccionable, no usados; loader raw GitHub ya permitido y ya usado en Charge/Real Plane, sin probar en juego por Brandon; buscar SIN KEY cuando Brandon pida revisar los CON KEY
     {name = "Feed Your Head", desc = "STAR BABY | Auto comida, Auto entrenar, Auto reclamar, ESP comida y Anti-AFK", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/feed-your-head-star-baby.lua"}, -- PlaceId 115613318691380, universe 10781810773, xFrozen Admins; pedido id63 Tu_bot485 2026-12-28 (Alimenta tu cabeza), sin script dedicado publico SIN/CON KEY, Brandon ordeno crear uno propio con su plantilla; mecanicas oficiales entrenar velocidad/atrapar comida/cabeza gana Cash offline, sin remotes inventados: auto comida y caminadora por objetos reales del mapa, auto reclamar prompts, mejoras por botones reales GUI; SIN KEY, sin probar en juego por Brandon
     {name = "Dragon Ball Rage", desc = "afyzone | Auto Farm de stats, Auto Zenkai Boost, Auto Transform, Anti-AFK y mas (sin menu, arranca solo)", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/afyzone/lua/refs/heads/main/Dragon%20Ball%20Rage/AutoFarm.lua"}, -- PlaceId 71315343, sub-lugares Yardrat 1357512648, Time Chamber 1362482151, Beerus Planet 3336119605, Gravity Chamber 3371469539, HFIL 15669378828, Admin Event 102432987635197/116421598222230, Plushenza 105326626626130, universe 98929893; pedido id61 no192411 2026-12-26 ([INVIERNO] Furia de las Esferas del Dragon); afyzone dedicado SIN KEY, codigo legible sin key system ni webhook, verificado en ScriptBlox (etocats, afyW), actualizado 2026-08-11, raw HTTP 200 12,302 B (host ya permitido); sin menu: arranca solo con Auto Farm/Auto Zenkai/Auto Transform/Anti-AFK, Dragon Ball Finder apagado por defecto; sin probar en juego por Brandon; 10x Hub SIN KEY descartado por viejo (2021)
@@ -214,6 +215,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [123977685808949] = "Eat Tiramisu!",
     [103535523451445] = "Knife For Animals",
     [93587364463265] = "Climb the Creepypasta Tower",
     [125332227026284] = "Shred A Billion",
@@ -768,6 +770,10 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["eat tiramisu"] = "Eat Tiramisu!",
+    ["come tiramisu"] = "Eat Tiramisu!",
+    ["come tiramisú"] = "Eat Tiramisu!",
+    ["capitulo 5 come tiramisu"] = "Eat Tiramisu!",
     ["knife for animals"] = "Knife For Animals",
     ["cuchillo para animales"] = "Knife For Animals",
     ["climb the creepypasta tower"] = "Climb the Creepypasta Tower",
@@ -1113,6 +1119,7 @@ scriptsList.detectAliases = {
 -- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
 -- todo el universo (Brandon 2026-12-28, sublugar Shred).
 scriptsList.detectUniverses = {
+    [10782331009] = "Eat Tiramisu!", -- equipos/reserved: mismo GameId en todo el universo
     [10781798986] = "Knife For Animals",
     [10773611097] = "Climb the Creepypasta Tower",
     [10773168221] = "Shred A Billion",
@@ -1771,6 +1778,7 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["Eat Tiramisu!"] = {es = "Come tiramisu", pt = "Coma tiramisu"},
     ["Knife For Animals"] = {es = "Cuchillo para animales", pt = "Faca para animais"},
     ["Climb the Creepypasta Tower"] = {es = "Escala la Torre de Creepypastas", pt = "Escale a Torre de Creepypastas"},
     ["Shred A Billion"] = {es = "Destruye un billon", pt = "Destrua um bilhao"},
@@ -4929,6 +4937,7 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["Eat Tiramisu!"] = 10782331009,
     ["Knife For Animals"] = 10781798986,
     ["Climb the Creepypasta Tower"] = 10773611097,
     ["Shred A Billion"] = 10773168221,
@@ -6045,4 +6054,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v98 cargado.")
+print("STAR BABY SCRIPTS Hub v99 cargado.")
