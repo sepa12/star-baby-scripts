@@ -344,29 +344,186 @@ task.spawn(function()
 end)
 
 -- ===== Logica Eat Tiramisu (deteccion real, solo y equipos) =====
+local lastEatSpot = nil
+local EAT_WORDS = {"tiramisu", "tiramis", "cake", "pastel", "postre", "dessert",
+    "edible", "comestible", "comida", "food", "classic", "clasico", "clásico",
+    "flavor", "sabor", "chapter", "capitulo", "capítulo", "giant", "gigante",
+    "bite", "mordida", "cream", "crema", "cocoa", "chocolate"}
+local EAT_BAD = {"shop", "tienda", "icon", "sign", "letrero", "treadmill",
+    "caminadora", "paseo", "stroll", "spawn", "upgrade", "mejora", "class",
+    "clase", "daily", "diaria", "mission", "mision", "misión", "button", "boton", "botón"}
+local function hasWord(text, words)
+    local t = low(text)
+    for _, w in ipairs(words) do if string.find(t, w, 1, true) then return true end end
+    return false
+end
+local function isCharacterPart(inst)
+    local cur = inst
+    while cur and cur ~= Workspace do
+        if cur:IsA("Model") and cur:FindFirstChildOfClass("Humanoid") then return true end
+        cur = cur.Parent
+    end
+    return false
+end
+local function largestFlatPart(root)
+    if not root then return nil end
+    if root:IsA("BasePart") then return root end
+    local best, bestArea = nil, -1
+    for _, part in ipairs(root:GetDescendants()) do
+        if part:IsA("BasePart") and not isPortal(part) and not isCharacterPart(part) then
+            local area = part.Size.X * part.Size.Z
+            if area > bestArea and part.Size.Y <= 30 and part.Transparency < 0.9 then
+                best, bestArea = part, area
+            end
+        end
+    end
+    return best
+end
+local function eatResult(inst, how)
+    local part = largestFlatPart(inst)
+    local pos = part and part.Position or partPos(inst)
+    if not pos then return nil end
+    local r = hrp()
+    local d = r and (pos - r.Position).Magnitude or 0
+    local out = {inst = part or inst, pos = pos, dist = d,
+        name = (inst and inst.Name or "tiramisu") .. " (" .. how .. ")"}
+    lastEatSpot = out
+    return out
+end
 local function findTiramisu()
-    -- Primero la superficie ROJA grande donde se para a comer; un
-    -- modelo/letrero con nombre tiramisu puede estar lejos del punto
-    -- real de comer y dejaba el auto parado en spawn.
-    local best, bestScore, r = nil, -1, hrp()
-    if not r then return nil end
+    -- Foto Brandon 2026-12-30: panza 1.21 kg y salia "no detecto el
+    -- tiramisu": la superficie no siempre es roja grande (color,
+    -- tamano o streaming cambian solo/equipos). Por eso ya NO se
+    -- depende de un solo filtro: prompt COMER -> textos del mapa ->
+    -- nombres ES/EN -> superficie comestible -> cerca del spawn ->
+    -- centro del mapa -> ultimo punto bueno. Nunca devuelve nil si
+    -- hay mapa, para que el auto se mueva y toque COMER.
+    local r = hrp()
+    if not r then return lastEatSpot end
+
+    -- 1) Prompt COMER/EAT en cualquier distancia: es el objeto real.
+    local prompt = nearestPrompt({"eat", "bite", "comer", "morder", "dig",
+        "scoop", "tiramisu", "tiramis"}, math.huge)
+    if prompt and prompt.Parent then
+        local model = prompt.Parent:FindFirstAncestorOfClass("Model")
+        local out = eatResult(model or prompt.Parent, "prompt COMER")
+        if out then return out end
+    end
+
+    -- 2) Textos del mapa (SurfaceGui/Billboard): tiramisu, clasico,
+    -- capitulo 5, sabor... y su modelo, usando su parte plana mayor.
+    local bestText, bestTextScore = nil, -1
     for _, inst in ipairs(Workspace:GetDescendants()) do
-        if inst:IsA("BasePart") and not isPortal(inst) then
-            local c = inst.Color
-            local area = inst.Size.X * inst.Size.Z
-            if c.R > 0.55 and c.G < 0.35 and c.B < 0.45 and area > 80
-                and inst.Size.Y < 12 then
-                local d = (inst.Position - r.Position).Magnitude
-                local score = area / (1 + d)
-                if score > bestScore then
-                    bestScore = score
-                    best = {inst = inst, pos = inst.Position, dist = d, name = inst.Name}
+        if (inst:IsA("TextLabel") or inst:IsA("TextButton")) and not isPortal(inst) then
+            local txt = tostring(inst.Text or "")
+            if hasWord(txt, EAT_WORDS) and not hasWord(txt, EAT_BAD) then
+                local model = inst:FindFirstAncestorOfClass("Model")
+                local part = largestFlatPart(model or inst.Parent)
+                if part then
+                    local area = part.Size.X * part.Size.Z
+                    local d = (part.Position - r.Position).Magnitude
+                    local score = math.min(area, 800) / (1 + d * 0.05)
+                    if hasWord(txt, {"tiramisu", "tiramis"}) then score = score * 4 end
+                    if score > bestTextScore then bestText, bestTextScore = model or part, score end
                 end
             end
         end
     end
-    if best then return best end
-    return scanNearest({"tiramisu", "tiramis"}, {"shop", "tienda", "icon", "sign", "letrero"})
+    if bestText then
+        local out = eatResult(bestText, "texto del mapa")
+        if out then return out end
+    end
+
+    -- 3) Nombres ES/EN amplios en modelos/partes (no solo tiramisu).
+    local bestName, bestNameScore = nil, -1
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if (inst:IsA("Model") or inst:IsA("BasePart")) and not isPortal(inst)
+            and not isCharacterPart(inst) and hasWord(inst.Name, EAT_WORDS)
+            and not hasWord(inst.Name, EAT_BAD) then
+            local part = largestFlatPart(inst)
+            if part then
+                local area = part.Size.X * part.Size.Z
+                local d = (part.Position - r.Position).Magnitude
+                local score = (10 + math.min(area, 800)) / (1 + d * 0.05)
+                if hasWord(inst.Name, {"tiramisu", "tiramis"}) then score = score * 5 end
+                if score > bestNameScore then bestName, bestNameScore = inst, score end
+            end
+        end
+    end
+    if bestName then
+        local out = eatResult(bestName, "nombre ES/EN")
+        if out then return out end
+    end
+
+    -- 4) Superficie comestible: plana y grande, colores de postre
+    -- (rojo, rosa, cafe/chocolate, crema), sin exigir rojo puro ni
+    -- area > 80. Penaliza suelo generico enorme y zonas conocidas.
+    local spawns = {}
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if inst:IsA("SpawnLocation") then table.insert(spawns, inst.Position) end
+    end
+    local bestSurf, bestSurfScore = nil, -1
+    local bestNearSpawn, bestNearScore = nil, -1
+    local centerSum, centerW = Vector3.new(0, 0, 0), 0
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if inst:IsA("BasePart") and not isPortal(inst) and not isCharacterPart(inst)
+            and inst.Transparency < 0.9 then
+            local area = inst.Size.X * inst.Size.Z
+            local c = inst.Color
+            local d = (inst.Position - r.Position).Magnitude
+            if area >= 40 and inst.Size.Y <= 8 then
+                centerSum = centerSum + inst.Position * math.min(area, 400)
+                centerW = centerW + math.min(area, 400)
+            end
+            local dessert = (c.R > 0.30 and c.R >= c.G and c.R >= c.B)
+                or (c.R > 0.65 and c.G > 0.45 and c.B > 0.35) -- crema
+                or (c.R > 0.45 and c.B > c.G) -- rosa
+            if dessert and area >= 25 and inst.Size.Y <= 24
+                and not hasWord(inst.Name, EAT_BAD) then
+                local score = math.min(area, 800) / (1 + d * 0.03)
+                if c.R > 0.55 and c.G < 0.40 then score = score * 2 end
+                if area > 6000 then score = score * 0.25 end -- suelo
+                if score > bestSurfScore then bestSurf, bestSurfScore = inst, score end
+            end
+            -- 5) Cerca del spawn: el tiramisu suele estar a la vista
+            -- del spawn; parte plana grande a menos de 300 studs.
+            if area >= 60 and inst.Size.Y <= 24 and not inst:IsA("SpawnLocation")
+                and not hasWord(inst.Name, EAT_BAD) then
+                for _, sp in ipairs(spawns) do
+                    local ds = (inst.Position - sp).Magnitude
+                    if ds > 8 and ds < 300 then
+                        local score = math.min(area, 800) / (1 + ds * 0.05)
+                        if dessert then score = score * 2 end
+                        if score > bestNearScore then
+                            bestNearSpawn, bestNearScore = inst, score
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if bestSurf then
+        local out = eatResult(bestSurf, "superficie comestible")
+        if out then return out end
+    end
+    if bestNearSpawn then
+        local out = eatResult(bestNearSpawn, "cerca del spawn")
+        if out then return out end
+    end
+
+    -- 6) Ultimo punto bueno de esta sesion (ya comiste ahi).
+    if lastEatSpot and lastEatSpot.pos then return lastEatSpot end
+
+    -- 7) Fallback centro del mapa: ahi va y toca COMER; si el boton
+    -- COMER esta visible donde estas, quedarse tambien come.
+    if centerW > 0 then
+        local center = centerSum / centerW
+        local out = {inst = nil, pos = center,
+            dist = (center - r.Position).Magnitude, name = "centro del mapa"}
+        lastEatSpot = out
+        return out
+    end
+    return {inst = nil, pos = r.Position, dist = 0, name = "donde estas"}
 end
 local TREAD_NAMES = {paseo = 750, stroll = 750}
 local function findTreadmill()
@@ -497,6 +654,11 @@ local function goEatSpot()
             -- (spawn incluido): ahi el boton COMER si responde.
             return goTo(Vector3.new(t.pos.X, topY, t.pos.Z), 3)
         end
+    elseif not inst then
+        -- Fallback centro del mapa: ir ahi (salvo que ya estes cerca
+        -- y el COMER responda donde estas, ej. panza ya con kg).
+        if t.dist > 25 then return goTo(t.pos, 4) end
+        return true
     elseif t.dist > 10 then
         local dir = (r.Position - t.pos)
         dir = Vector3.new(dir.X, 0, dir.Z)
@@ -540,7 +702,7 @@ local function autoEatLoop(gen)
             eatOnce()
             setStatus("Auto comer COMER: estomago " .. stomachText())
         else
-            setStatus("Auto comer: no detecto el tiramisu en este servidor")
+            setStatus("Auto comer: buscando tiramisu, tocando COMER")
         end
         if os.clock() - lastProgress > 15 then
             -- Sin avance: recolocarse al centro y reintentar COMER
@@ -1154,7 +1316,7 @@ pageToggle(pages.Auto, "Auto ciclo completo",
         if on then autoCycleLoop(autoGen) end
     end)
 pageToggle(pages.Auto, "Auto comer",
-    "Se para en el tiramisu rojo y toca COMER solo.", "autoEat", function(on)
+    "Busca el tiramisu (prompt/nombre/superficie) y toca COMER solo.", "autoEat", function(on)
         autoGen = autoGen + 1
         if on then autoEatLoop(autoGen) end
     end)
@@ -1193,7 +1355,7 @@ action(pages.Mejoras, "Reclamar recompensa", "Busca el boton de recompensa diari
 end)
 
 -- ---------- Teleports ----------
-action(pages.Teleports, "Ir al tiramisu", "Te pone encima del tiramisu rojo.", "IR", function()
+action(pages.Teleports, "Ir al tiramisu", "Te pone en el tiramisu detectado.", "IR", function()
     if goEatSpot() then return "En el tiramisu" end
     return "No detecto el tiramisu"
 end)
