@@ -6,8 +6,9 @@
 -- PlaceId, y todo se busca en vivo en el servidor donde estes
 -- (tiramisu/caminadora mas cercanos a ti, sin posiciones fijas).
 -- Mecanica real: comer el tiramisu gigante bocado a bocado (manos y
--- herramientas Spoon/Shovel/Drill/Claw/Vacuum); panza llena -> quemar
--- en caminadoras STROLL a ROCKET para ganar cash -> volver con hambre.
+-- Manos/Cuchara/Pala/Taladro/Garra/Aspiradora; boton COMER del juego;
+-- estomago en kg (ej. 1.60 kg / 4.50 kg, LLENO) -> caminadora
+-- Paseo 750g/s desbloqueada (las demas bloqueadas) -> volver con hambre.
 -- Mejoras de mordida/estomago/velocidad, clases, sabores, recompensa
 -- diaria. Sin remotes inventados: prompts, herramientas, botones GUI
 -- y objetos reales del mapa; lo que no se detecte sale como --.
@@ -147,16 +148,38 @@ local function nearestPrompt(words, maxDist)
     end
     return best
 end
+local function isOwnGui(inst)
+    local cur = inst
+    while cur and cur ~= playerGui do
+        if cur.Name == "StarBabyTiramisu" then return true end
+        cur = cur.Parent
+    end
+    return false
+end
 local function guiTexts()
+    -- OJO: nunca leer nuestra propia ventana (eso daba Dinero $0 y
+    -- Estomago 100% falsos, video de Brandon 2026-12-30).
     local out = {}
     pcall(function()
         for _, inst in ipairs(playerGui:GetDescendants()) do
-            if (inst:IsA("TextLabel") or inst:IsA("TextButton")) and inst.Visible then
+            if (inst:IsA("TextLabel") or inst:IsA("TextButton")) and inst.Visible
+                and not isOwnGui(inst) then
                 table.insert(out, {inst = inst, text = tostring(inst.Text or "")})
             end
         end
     end)
     return out
+end
+local function hudScore(inst)
+    -- El HUD real va abajo a la izquierda ($322, diamantes, estomago)
+    local ok, pos = pcall(function() return inst.AbsolutePosition end)
+    if not ok or not pos then return 0 end
+    local cam = Workspace.CurrentCamera
+    local vp = cam and cam.ViewportSize or Vector2.new(1000, 1000)
+    local score = 0
+    if pos.X < vp.X * 0.35 then score = score + 2 end
+    if pos.Y > vp.Y * 0.55 then score = score + 2 end
+    return score
 end
 local function parseMoney(s)
     s = tostring(s or "")
@@ -174,38 +197,73 @@ local function cashValue()
         for _, v in ipairs(ls:GetChildren()) do
             local n = low(v.Name)
             if string.find(n, "cash", 1, true) or string.find(n, "money", 1, true)
-                or string.find(n, "dinero", 1, true) or string.find(n, "coins", 1, true) then
+                or string.find(n, "dinero", 1, true) then
                 local ok, val = pcall(function() return v.Value end)
                 if ok and type(val) == "number" then return val end
             end
         end
     end
+    -- HUD abajo-izquierda: "$322" exacto (no precios de tienda)
+    local best, bestScore = nil, -1
     for _, t in ipairs(guiTexts()) do
-        local lt = low(t.text)
-        if string.find(lt, "cash", 1, true) or string.find(lt, "$", 1, true) then
-            local v = parseMoney(t.text)
-            if v then return v end
+        local txt = string.gsub(t.text, "%s", "")
+        if string.match(txt, "^%$[%d%.,]+[KkMmBbTtQq]?$") then
+            local score = hudScore(t.inst)
+            if score > bestScore then best, bestScore = parseMoney(txt), score end
         end
     end
-    return nil
+    return best
+end
+local function diamondsValue()
+    -- Numero suelto junto al diamante, abajo-izquierda (ej. 205)
+    local best, bestScore = nil, -1
+    for _, t in ipairs(guiTexts()) do
+        local txt = string.gsub(t.text, "%s", "")
+        if string.match(txt, "^%d+$") and hudScore(t.inst) >= 4 then
+            local v = tonumber(txt)
+            if v and (hudScore(t.inst) > bestScore or (hudScore(t.inst) == bestScore and (not best or v > best))) then best, bestScore = v, hudScore(t.inst) end
+        end
+    end
+    return best
+end
+-- Estomago REAL del video: "0 g / 4.50 kg", "1.60 kg / 4.50 kg", "LLENO"
+local function stomachInfo()
+    local best = nil
+    for _, t in ipairs(guiTexts()) do
+        local txt = t.text
+        local lt = low(txt)
+        if string.find(lt, "lleno", 1, true) or string.find(lt, "full", 1, true) then
+            if hudScore(t.inst) >= 2 then return {cur = nil, cap = nil, pct = 100, full = true, text = "LLENO"} end
+        end
+        local a, ua, b, ub = string.match(txt, "([%d%.,]+)%s*(%a+)%s*/%s*([%d%.,]+)%s*(%a+)")
+        if a and b then
+            local cur = tonumber((string.gsub(a, ",", ".")))
+            local cap = tonumber((string.gsub(b, ",", ".")))
+            if cur and cap and cap > 0 then
+                if low(ua) == "g" then cur = cur / 1000 end
+                if low(ub) == "g" then cap = cap / 1000 end
+                local info = {cur = cur, cap = cap, pct = math.clamp(cur / cap * 100, 0, 100),
+                    full = cur >= cap * 0.99, text = txt}
+                if not best or hudScore(t.inst) > best.score then
+                    info.score = hudScore(t.inst); best = info
+                end
+            end
+        end
+    end
+    return best
 end
 local function stomachPct()
-    for _, t in ipairs(guiTexts()) do
-        local lt = low(t.text)
-        if string.find(lt, "stomach", 1, true) or string.find(lt, "estomago", 1, true)
-            or string.find(lt, "panza", 1, true) or string.find(lt, "full", 1, true)
-            or string.find(lt, "lleno", 1, true) or string.find(lt, "hunger", 1, true)
-            or string.find(lt, "hambre", 1, true) then
-            local pct = tonumber(string.match(t.text, "(%d+)%s*%%"))
-            if pct then return math.clamp(pct, 0, 100) end
-            local a, b = string.match(t.text, "(%d+)%s*/%s*(%d+)")
-            if a and b and tonumber(b) > 0 then return math.clamp(tonumber(a) / tonumber(b) * 100, 0, 100) end
-            if string.find(lt, "full", 1, true) or string.find(lt, "lleno", 1, true) then return 100 end
-        end
-    end
-    return nil
+    local info = stomachInfo()
+    return info and info.pct or nil
 end
-local TOOL_RANK = {vacuum = 5, aspiradora = 5, claw = 4, garra = 4, drill = 3, taladro = 3, shovel = 2, pala = 2, spoon = 1, cuchara = 1}
+local function stomachText()
+    local info = stomachInfo()
+    if not info then return "--" end
+    if info.full and not info.cur then return "LLENO" end
+    return string.format("%.2f kg / %.2f kg", info.cur, info.cap)
+        .. (info.full and " LLENO" or "")
+end
+local TOOL_RANK = {vacuum = 5, aspiradora = 5, claw = 4, garra = 4, drill = 3, taladro = 3, shovel = 2, pala = 2, spoon = 1, cuchara = 1, manos = 0, hands = 0}
 local function toolRank(name)
     local n = low(name)
     for w, r in pairs(TOOL_RANK) do if string.find(n, w, 1, true) then return r end end
@@ -256,34 +314,114 @@ end)
 
 -- ===== Logica Eat Tiramisu (deteccion real, solo y equipos) =====
 local function findTiramisu()
-    return scanNearest({"tiramisu", "tiramis"}, {"shop", "tienda", "icon", "sign", "letrero"})
-end
-local TREAD_RANK = {rocket = 5, turbo = 4, fast = 3, run = 2, jog = 1, stroll = 0}
-local function findTreadmill()
-    -- La mejor caminadora detectada (ROCKET > ... > STROLL); si hay
-    -- varias del mismo nivel, la mas cercana (equipos: la tuya).
-    local best, bestRank, bestD, r = nil, -1, math.huge, hrp()
+    local named = scanNearest({"tiramisu", "tiramis"}, {"shop", "tienda", "icon", "sign", "letrero"})
+    if named then return named end
+    -- El tiramisu del video es la superficie ROJA grande donde se para
+    local best, bestScore, r = nil, -1, hrp()
     if not r then return nil end
     for _, inst in ipairs(Workspace:GetDescendants()) do
-        if (inst:IsA("BasePart") or inst:IsA("Model"))
-            and nameHas(inst, {"treadmill", "caminadora", "stroll", "rocket"})
-            and not isPortal(inst) then
-            local p = partPos(inst)
-            if p then
-                local rank = 0
-                local n = low(inst.Name)
-                for w, rk in pairs(TREAD_RANK) do if string.find(n, w, 1, true) then rank = math.max(rank, rk) end end
-                local d = (p - r.Position).Magnitude
-                if rank > bestRank or (rank == bestRank and d < bestD) then
-                    best, bestRank, bestD = {inst = inst, pos = p, dist = d, name = inst.Name}, rank, d
+        if inst:IsA("BasePart") and not isPortal(inst) then
+            local c = inst.Color
+            local area = inst.Size.X * inst.Size.Z
+            if c.R > 0.55 and c.G < 0.35 and c.B < 0.45 and area > 80
+                and inst.Size.Y < 12 then
+                local d = (inst.Position - r.Position).Magnitude
+                local score = area / (1 + d)
+                if score > bestScore then
+                    bestScore = score
+                    best = {inst = inst, pos = inst.Position, dist = d, name = inst.Name}
                 end
             end
         end
     end
     return best
 end
+local TREAD_NAMES = {paseo = 750, stroll = 750}
+local function findTreadmill()
+    -- Carteles reales: "Paseo 750g/s" desbloqueada, las demas bloqueadas.
+    -- Se lee el texto del mapa; se evita la que diga bloqueada/locked
+    -- o traiga precio, y entre desbloqueadas se usa la de mayor g/s.
+    local r = hrp(); if not r then return nil end
+    local byModel = {}
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        if inst:IsA("TextLabel") or inst:IsA("TextButton") then
+            local txt = tostring(inst.Text or "")
+            local lt = low(txt)
+            local rate = tonumber(string.match(lt, "(%d+)%s*g%s*/%s*s"))
+            local model = inst:FindFirstAncestorOfClass("Model")
+            if model and (rate or string.find(lt, "paseo", 1, true)
+                or string.find(lt, "caminadora", 1, true) or string.find(lt, "treadmill", 1, true)) then
+                local e = byModel[model] or {model = model, rate = 0, locked = false, texts = ""}
+                if rate then e.rate = math.max(e.rate, rate) end
+                if string.find(lt, "bloquead", 1, true) or string.find(lt, "locked", 1, true)
+                    or string.find(lt, "desbloquear", 1, true) or string.match(txt, "%$%s*%d") then
+                    e.locked = true
+                end
+                e.texts = e.texts .. " " .. lt
+                byModel[model] = e
+            end
+        end
+    end
+    local best, bestRate, bestD = nil, -1, math.huge
+    for _, e in pairs(byModel) do
+        if not e.locked then
+            local p = partPos(e.model)
+            if p then
+                local d = (p - r.Position).Magnitude
+                local rate = e.rate
+                if rate == 0 and string.find(e.texts, "paseo", 1, true) then rate = 750 end
+                if rate > bestRate or (rate == bestRate and d < bestD) then
+                    best, bestRate, bestD = {inst = e.model, pos = p, dist = d,
+                        name = "Paseo " .. tostring(rate) .. "g/s"}, rate, d
+                end
+            end
+        end
+    end
+    if best then return best end
+    -- Respaldo por nombre, nunca una bloqueada conocida por nombre
+    return scanNearest({"paseo", "treadmill", "caminadora"}, {"locked", "bloquead"})
+end
+local function findEatButton()
+    -- Boton COMER del juego (circulo con mano, abajo a la derecha)
+    for _, t in ipairs(guiTexts()) do
+        local txt = string.gsub(low(t.text), "%s", "")
+        if txt == "comer" or txt == "eat" then
+            local cur = t.inst
+            while cur and cur ~= playerGui do
+                if cur:IsA("GuiButton") then return cur end
+                cur = cur.Parent
+            end
+            if t.inst:IsA("GuiButton") then return t.inst end
+        end
+    end
+    for _, inst in ipairs(playerGui:GetDescendants()) do
+        if inst:IsA("GuiButton") and not isOwnGui(inst) then
+            local n = low(inst.Name)
+            if n == "comer" or n == "eat" or string.find(n, "eatbutton", 1, true) then
+                return inst
+            end
+        end
+    end
+    return nil
+end
+local function pressButton(btn)
+    if not btn then return false end
+    local ok = false
+    pcall(function()
+        if firesignal then
+            firesignal(btn.MouseButton1Down); task.wait(0.05)
+            firesignal(btn.MouseButton1Up)
+            firesignal(btn.MouseButton1Click)
+            pcall(function() firesignal(btn.Activated) end)
+            ok = true
+        end
+    end)
+    return ok
+end
 local function eatOnce()
     equipBest()
+    -- Primero el boton COMER real del juego
+    if pressButton(findEatButton()) then return true end
     local prompt = nearestPrompt({"eat", "bite", "comer", "morder", "dig", "scoop"}, 50)
     if prompt then firePrompt(prompt); return true end
     local tool = equippedTool()
@@ -294,8 +432,18 @@ local function goEatSpot()
     local t = findTiramisu()
     if not t then return false end
     local r = hrp(); if not r then return false end
-    if t.dist > 14 then
-        -- Pararse al borde, del lado donde ya estas (no adentro)
+    local inst = t.inst
+    if inst and inst:IsA("BasePart") then
+        -- Pararse ENCIMA del tiramisu rojo, cerca del borde donde estas
+        local halfX = math.max(0, inst.Size.X / 2 - 4)
+        local halfZ = math.max(0, inst.Size.Z / 2 - 4)
+        local x = math.clamp(r.Position.X, t.pos.X - halfX, t.pos.X + halfX)
+        local z = math.clamp(r.Position.Z, t.pos.Z - halfZ, t.pos.Z + halfZ)
+        local topY = t.pos.Y + inst.Size.Y / 2
+        if math.abs(r.Position.Y - topY) > 6 or (Vector3.new(x, r.Position.Y, z) - r.Position).Magnitude > 18 then
+            goTo(Vector3.new(x, topY, z), 3)
+        end
+    elseif t.dist > 14 then
         local dir = (r.Position - t.pos)
         dir = Vector3.new(dir.X, 0, dir.Z)
         if dir.Magnitude < 1 then dir = Vector3.new(0, 0, 1) end
@@ -304,20 +452,26 @@ local function goEatSpot()
     end
     return true
 end
+local onTreadmill = false
 local function goTreadmill()
     local t = findTreadmill()
     if not t then return false end
-    if t.dist > 6 then goTo(t.pos, 3) end
-    local prompt = nearestPrompt({"treadmill", "caminadora", "burn", "quemar", "run", "correr", "use", "usar"}, 30)
-    if prompt then firePrompt(prompt) end
+    -- Una sola colocacion: repetir teleport/salto te baja
+    -- ("Saltar para detenerse" en el video)
+    if not onTreadmill or t.dist > 10 then
+        goTo(t.pos, 3)
+        onTreadmill = true
+        task.wait(0.4)
+    end
     return true
 end
 local function autoEatLoop()
+    onTreadmill = false
     while alive() and (state.autoEat or state.autoCycle) do
-        if state.autoCycle and (stomachPct() or 0) >= 95 then break end
+        local info = stomachInfo(); if state.autoCycle and info and info.full then break end
         if goEatSpot() then
             eatOnce()
-            setStatus("Auto comer: panza " .. (stomachPct() and math.floor(stomachPct()) .. "%" or "--"))
+            setStatus("Auto comer COMER: estomago " .. stomachText())
         else
             setStatus("Auto comer: no detecto el tiramisu en este servidor")
         end
@@ -326,9 +480,9 @@ local function autoEatLoop()
 end
 local function autoTreadLoop()
     while alive() and (state.autoTread or state.autoCycle) do
-        if state.autoCycle and (stomachPct() or 100) <= 5 then break end
+        local info = stomachInfo(); if state.autoCycle and info and not info.full and (info.cur or 99) <= 0.01 then break end
         if goTreadmill() then
-            setStatus("Auto caminadora: quemando, panza " .. (stomachPct() and math.floor(stomachPct()) .. "%" or "--"))
+            setStatus("Auto caminadora Paseo: estomago " .. stomachText())
         else
             setStatus("Auto caminadora: no detecto caminadoras en este servidor")
         end
@@ -337,12 +491,12 @@ local function autoTreadLoop()
 end
 local function autoCycleLoop()
     while alive() and state.autoCycle do
-        local pct = stomachPct()
-        if pct and pct >= 95 then
-            setStatus("Auto ciclo: panza llena, a la caminadora")
+        local info = stomachInfo()
+        if info and info.full then
+            setStatus("Auto ciclo: LLENO, a Paseo 750g/s")
             autoTreadLoop()
         else
-            setStatus("Auto ciclo: a comer")
+            setStatus("Auto ciclo: al tiramisu, tocando COMER")
             autoEatLoop()
             if stomachPct() == nil then task.wait(2) end -- sin dato de panza no ciclar a ciegas
         end
@@ -350,11 +504,7 @@ local function autoCycleLoop()
     end
 end
 local function clickGuiButton(btn)
-    local ok = false
-    pcall(function()
-        if firesignal then firesignal(btn.MouseButton1Click); ok = true end
-    end)
-    return ok
+    return pressButton(btn)
 end
 local UPGRADE_WORDS = {"bite", "mordida", "stomach", "estomago", "speed", "velocidad", "upgrade", "mejora"}
 local function tryUpgrades()
@@ -390,25 +540,12 @@ local function tryDaily()
     setStatus("Recompensa diaria: no detecto el boton")
 end
 local function statLine()
-    local cash, pct = cashValue(), stomachPct()
+    local cash, diamonds = cashValue(), diamondsValue()
     local tool = equippedTool()
-    local className, flavor = nil, nil
-    for _, t in ipairs(guiTexts()) do
-        local lt = low(t.text)
-        if not className and (string.find(lt, "sweet tooth", 1, true) or string.find(lt, "tiramisu king", 1, true)
-            or string.find(lt, "class", 1, true) or string.find(lt, "clase", 1, true)) and #t.text < 60
-            and lt ~= "classes" and lt ~= "class" and lt ~= "clases" and lt ~= "clase" then
-            className = t.text
-        end
-        if not flavor and (string.find(lt, "classic", 1, true) or string.find(lt, "flavor", 1, true)
-            or string.find(lt, "sabor", 1, true)) and #t.text < 60 then
-            flavor = t.text
-        end
-    end
     return "Dinero: " .. (cash and ("$" .. math.floor(cash)) or "--")
-        .. "\nEstomago: " .. (pct and (math.floor(pct) .. "%") or "--")
-        .. " | Herramienta: " .. (tool and tool.Name or "--")
-        .. "\nClase: " .. (className or "--") .. " | Sabor: " .. (flavor or "--")
+        .. " | Diamantes: " .. (diamonds and tostring(diamonds) or "--")
+        .. "\nEstomago: " .. stomachText()
+        .. " | Herramienta: " .. (tool and tool.Name or "Manos")
         .. "\nServidor: " .. serverKind() .. " | Estado: " .. statusText
 end
 local oldLighting = nil
@@ -929,15 +1066,15 @@ pageToggle(pages.Auto, "Auto ciclo completo",
         if on then autoCycleLoop() end
     end)
 pageToggle(pages.Auto, "Auto comer",
-    "Se pone junto al tiramisu y come solo.", "autoEat", function(on)
+    "Se para en el tiramisu rojo y toca COMER solo.", "autoEat", function(on)
         if on then autoEatLoop() end
     end)
 pageToggle(pages.Auto, "Auto caminadora",
-    "Usa la mejor caminadora detectada (ROCKET a STROLL).", "autoTread", function(on)
+    "Usa Paseo 750g/s desbloqueada; evita las bloqueadas.", "autoTread", function(on)
         if on then autoTreadLoop() end
     end)
 pageToggle(pages.Auto, "Auto mejor herramienta",
-    "Equipa Vacuum, Claw, Drill, Shovel o Spoon, la mejor que tengas.", "autoTool", function(on)
+    "Equipa Aspiradora, Garra, Taladro, Pala o Cuchara; si no, Manos.", "autoTool", function(on)
         while alive() and state.autoTool do
             local toolName = equipBest()
             setStatus(toolName and ("Herramienta equipada: " .. toolName) or "Sin herramienta detectada (manos)")
@@ -966,11 +1103,11 @@ action(pages.Mejoras, "Reclamar recompensa", "Busca el boton de recompensa diari
 end)
 
 -- ---------- Teleports ----------
-action(pages.Teleports, "Ir al tiramisu", "Te pone junto al tiramisu de este servidor.", "IR", function()
+action(pages.Teleports, "Ir al tiramisu", "Te pone encima del tiramisu rojo.", "IR", function()
     if goEatSpot() then return "En el tiramisu" end
     return "No detecto el tiramisu"
 end)
-action(pages.Teleports, "Ir a caminadoras", "Te pone en la mejor caminadora detectada.", "IR", function()
+action(pages.Teleports, "Ir a caminadoras", "Te pone en Paseo 750g/s desbloqueada.", "IR", function()
     if goTreadmill() then return "En la caminadora" end
     return "No detecto caminadoras"
 end)
