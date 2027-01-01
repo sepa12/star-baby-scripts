@@ -10,7 +10,7 @@ local LP=Players.LocalPlayer
 local PG=LP:WaitForChild("PlayerGui")
 for _,c in ipairs(PG:GetChildren()) do if c.Name=="StarBabyXHades" then c:Destroy() end end
 
-local cfg={sat=100,bri=0,con=0,fov=70,fondo=1}
+local cfg={sat=100,bri=0,con=0,fov=70,fondo=1,piso=1}
 pcall(function()
  if readfile and isfile and isfile("StarBabyXHades/config.txt") then
   local s=readfile("StarBabyXHades/config.txt")
@@ -19,7 +19,7 @@ pcall(function()
 end)
 local function save() pcall(function()
  if makefolder and isfolder and not isfolder("StarBabyXHades") then makefolder("StarBabyXHades") end
- if writefile then writefile("StarBabyXHades/config.txt",string.format("sat=%d\nbri=%d\ncon=%d\nfov=%d\nfondo=%d",cfg.sat,cfg.bri,cfg.con,cfg.fov,cfg.fondo)) end
+ if writefile then writefile("StarBabyXHades/config.txt",string.format("sat=%d\nbri=%d\ncon=%d\nfov=%d\nfondo=%d\npiso=%d",cfg.sat,cfg.bri,cfg.con,cfg.fov,cfg.fondo,cfg.piso)) end
 end) end
 
 local effect=Lighting:FindFirstChild("StarBabyXHadesCorrection")
@@ -82,7 +82,7 @@ local function preset(o) return function()
  Lighting.Ambient=o.amb;Lighting.OutdoorAmbient=o.out;Lighting.ColorShift_Top=o.top;Lighting.ColorShift_Bottom=o.bot
  Lighting.FogColor=o.fog;Lighting.FogStart=o.fogS or 200;Lighting.FogEnd=o.fogE or 1000
  local sk=Lighting:FindFirstChildOfClass("Sky"); if sk then sk:Destroy() end
- local sky=Instance.new("Sky");sky.Name="StarBabyXHadesSky";sky.StarCount=o.stars or 0;sky.CelestialBodiesShown=true;sky.SunAngularSize=o.sun or 21;sky.MoonAngularSize=o.moon or 11;sky.Parent=Lighting
+ local sky=Instance.new("Sky");sky.Name="StarBabyXHadesSky";sky.StarCount=o.stars or 0;sky.CelestialBodiesShown=true;sky.SunAngularSize=o.sun or 21;sky.MoonAngularSize=o.moon or 11;if o.sky then for k,v in pairs(o.sky) do sky["Skybox"..k]="rbxassetid://"..v end end;sky.Parent=Lighting
  local at=Lighting:FindFirstChildOfClass("Atmosphere"); if at then at:Destroy() end
  local atm=Instance.new("Atmosphere");atm.Name="StarBabyXHadesAtm";atm.Density=o.dens;atm.Offset=o.off or 0;atm.Color=o.atm;atm.Decay=o.decay;atm.Glare=o.glare or 0;atm.Haze=o.haze or 0;atm.Parent=Lighting
  local bl=Lighting:FindFirstChildOfClass("BloomEffect"); if bl then bl:Destroy() end
@@ -92,18 +92,50 @@ end end
 local C=Color3.fromRGB
 local fondos={
  {name="Original del juego",fn=function() applyColor() end},
+ {name="Golden Sunset (montana)",fn=preset{sky={Bk="16685459222",Dn="83054551696327",Ft="84557206305419",Lf="79036730424639",Rt="104477905366097",Up="114430954482775"},time=17.8,bright=2.6,exp=.1,amb=C(120,90,70),out=C(200,140,90),top=C(255,170,80),bot=C(120,60,40),fog=C(255,180,110),fogS=300,fogE=2000,stars=0,sun=25,dens=.3,off=.1,atm=C(255,200,150),decay=C(255,130,70),glare=.4,haze=1,bloom=.5,bsize=32,bth=.7,sat=.7,bri=.04,con=.3}},
+ {name="Deep Nebula (espacio)",fn=preset{sky={Bk="96829848262566",Dn="14228720077",Ft="107230418810245",Lf="117115977909937",Rt="86165871352102",Up="6968437837"},time=0,bright=1.8,exp=.05,amb=C(50,40,90),out=C(70,60,130),top=C(120,80,255),bot=C(20,10,50),fog=C(30,20,70),fogS=200,fogE=1500,stars=5000,sun=0,moon=15,dens=.35,off=0,atm=C(140,110,255),decay=C(40,30,90),glare=.3,haze=2,bloom=.8,bsize=44,bth=.6,sat=.65,bri=.02,con=.35}},
+ {name="Starry Night (estrellas)",fn=preset{sky={Bk="7139990253",Dn="12924907522",Ft="117087153665712",Lf="7140064653",Rt="12549360484",Up="14768377394"},time=0,bright=1.5,exp=0,amb=C(40,50,90),out=C(60,80,140),top=C(80,140,255),bot=C(15,20,50),fog=C(25,35,80),fogS=200,fogE=1500,stars=8000,sun=0,moon=20,dens=.3,off=0,atm=C(110,150,255),decay=C(30,40,90),glare=.2,haze=1.5,bloom=.6,bsize=36,bth=.65,sat=.55,bri=.02,con=.3}},
  {name="Vibrante (como la foto)",fn=preset{time=13,bright=3,exp=.15,amb=C(90,140,160),out=C(120,200,230),top=C(0,200,255),bot=C(255,90,40),fog=C(0,220,255),fogS=300,fogE=2000,stars=0,sun=25,dens=.25,off=.1,atm=C(120,230,255),decay=C(255,120,60),glare=.3,haze=1,bloom=.45,bsize=32,bth=.7,sat=.85,bri=.05,con=.35}},
  {name="Anime",fn=preset{time=14,bright=2.6,exp=.1,amb=C(150,180,220),out=C(190,220,255),top=C(80,180,255),bot=C(255,180,220),fog=C(170,225,255),fogS=250,fogE=1500,dens=.3,off=.15,atm=C(190,230,255),decay=C(255,190,220),glare=.2,haze=1.5,bloom=.6,bsize=40,bth=.75,sat=.55,bri=.08,con=.15,tint=C(255,245,255)}},
- {name="Cinematografico",fn=preset{time=17.5,bright=2,exp=-.1,amb=C(60,70,90),out=C(90,110,140),top=C(255,160,90),bot=C(30,50,80),fog=C(80,100,130),fogS=150,fogE=900,dens=.45,off=.2,atm=C(140,160,190),decay=C(255,150,90),glare=.4,haze=2,bloom=.35,bsize=28,bth=.85,sat=.25,bri=-.03,con=.45,tint=C(240,245,255)}},
  {name="Neon",fn=preset{time=0,bright=1.6,exp=0,amb=C(40,0,80),out=C(60,0,120),top=C(0,255,255),bot=C(255,0,200),fog=C(20,0,60),fogS=80,fogE=700,stars=3000,sun=0,moon=20,dens=.4,off=0,atm=C(120,0,255),decay=C(0,255,255),glare=.6,haze=3,bloom=1.2,bsize=56,bth=.5,sat=.9,bri=0,con=.5}},
- {name="Oscuro",fn=preset{time=0,bright=.8,exp=-.25,amb=C(25,25,35),out=C(35,35,50),top=C(40,50,80),bot=C(10,10,15),fog=C(15,15,25),fogS=60,fogE=500,stars=5000,sun=0,moon=15,dens=.5,off=0,atm=C(50,60,90),decay=C(20,20,35),glare=0,haze=2,bloom=.25,bsize=24,bth=.9,sat=.15,bri=-.08,con=.55}},
- {name="Pastel",fn=preset{time=10,bright=2.4,exp=.12,amb=C(220,200,220),out=C(240,225,240),top=C(180,230,255),bot=C(255,210,230),fog=C(245,230,245),fogS=200,fogE=1200,dens=.35,off=.25,atm=C(255,235,245),decay=C(200,230,255),glare=.1,haze=2.5,bloom=.5,bsize=44,bth=.8,sat=.2,bri=.1,con=-.05,tint=C(255,250,252)}},
 }
 local function applyFondo()
  cfg.fondo=math.max(1,math.min(#fondos,cfg.fondo))
  local f=fondos[cfg.fondo];clearFondo();pcall(f.fn)
  status.Text="Fondo: "..f.name;save()
 end
+
+
+-- PISO / PLATAFORMA para clips: sigue al jugador bajo sus pies.
+local RunService=game:GetService("RunService")
+local pisos={
+ {name="Quitar piso"},
+ {name="Negro mate",color=C(15,15,18),mat=Enum.Material.SmoothPlastic},
+ {name="Blanco",color=C(245,245,245),mat=Enum.Material.SmoothPlastic},
+ {name="Neon morado",color=C(160,60,255),mat=Enum.Material.Neon},
+ {name="Neon cyan",color=C(0,230,255),mat=Enum.Material.Neon},
+ {name="Dorado metal",color=C(255,190,40),mat=Enum.Material.Metal},
+ {name="Cristal",color=C(180,230,255),mat=Enum.Material.Glass,trans=.45},
+ {name="Rojo neon",color=C(255,40,60),mat=Enum.Material.Neon},
+}
+local pisoPart
+local function applyPiso()
+ cfg.piso=math.max(1,math.min(#pisos,cfg.piso))
+ if pisoPart then pisoPart:Destroy();pisoPart=nil end
+ local o=pisos[cfg.piso]
+ if o.color then
+  pisoPart=Instance.new("Part");pisoPart.Name="StarBabyXHadesPiso";pisoPart.Size=Vector3.new(14,.5,14)
+  pisoPart.Anchored=true;pisoPart.CanCollide=false;pisoPart.CanQuery=false;pisoPart.CanTouch=false
+  pisoPart.Color=o.color;pisoPart.Material=o.mat;pisoPart.Transparency=o.trans or 0;pisoPart.TopSurface=Enum.SurfaceType.Smooth;pisoPart.BottomSurface=Enum.SurfaceType.Smooth
+  pisoPart.Parent=Workspace
+ end
+ status.Text="Piso: "..o.name;save()
+end
+RunService.Heartbeat:Connect(function()
+ if not pisoPart then return end
+ local ch=LP.Character;local hrp=ch and ch:FindFirstChild("HumanoidRootPart");if not hrp then return end
+ pisoPart.CFrame=CFrame.new(hrp.Position.X,hrp.Position.Y-3.4,hrp.Position.Z)
+end)
 
 local order=0
 local function card(h) order=order+1;local c=mk("Frame",page,{Size=UDim2.new(1,-6,0,h),BackgroundColor3=Color3.fromRGB(20,20,24),BackgroundTransparency=.15,BorderSizePixel=0,LayoutOrder=order});corner(c,12);return c end
@@ -134,16 +166,21 @@ pages.Pantalla=function()
 end
 pages.Fondos=function()
  local c=card(380);label(c,"FONDOS CHIDOS",8,16,true)
- label(c,"Presets de color del juego para tus clips.",30,12)
+ label(c,"Skybox con paisaje y presets para tus clips.",30,12)
  for i,f in ipairs(fondos) do
-  btn(c,f.name,12,58+(i-1)*44,240,function() cfg.fondo=i;applyFondo() end)
+  btn(c,f.name,12,58+(i-1)*44,260,function() cfg.fondo=i;applyFondo() end)
+ end
+ local c2=card(420);label(c2,"PISO PARA CLIPS",8,16,true)
+ label(c2,"Plataforma bajo tu personaje, te sigue.",30,12)
+ for i,o in ipairs(pisos) do
+  btn(c2,o.name,12,58+(i-1)*44,220,function() cfg.piso=i;applyPiso() end)
  end
 end
 pages.Info=function()
  local c=card(150);label(c,"STAR BABY x Scripts Hades",8,16,true)
  label(c,"Colaboracion de configuraciones.",42,13)
  label(c,"Minimiza con — y toca 3 veces una esquina para mostrar/ocultar.",70,13)
- btn(c,"Reset todo",12,104,130,function() cfg={sat=100,bri=0,con=0,fov=70,fondo=1};applyColor();applyFov();applyFondo();status.Text="Todo reiniciado" end)
+ btn(c,"Reset todo",12,104,130,function() cfg={sat=100,bri=0,con=0,fov=70,fondo=1,piso=1};applyColor();applyFov();applyFondo();applyPiso();status.Text="Todo reiniciado" end)
 end
 
 local navBtns={}
@@ -180,5 +217,5 @@ UIS.InputBegan:Connect(function(i)
  if taps>=3 then win.Visible=not win.Visible;float.Visible=false;taps=0 end
 end)
 
-applyColor();applyFov();applyFondo();show("Color")
+applyColor();applyFov();applyFondo();applyPiso();show("Color")
 print("STAR BABY x Scripts Hades listo")
