@@ -60,15 +60,62 @@ mk("Frame",content,{Size=UDim2.new(1,-32,0,1),Position=UDim2.new(0,16,0,64),Back
 local page=mk("ScrollingFrame",content,{Size=UDim2.new(1,-32,1,-84),Position=UDim2.new(0,16,0,74),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y})
 mk("UIListLayout",page,{Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder})
 
+-- FONDOS DEL JUEGO: cambian cielo/Lighting/ambiente, NO la plantilla.
+local orig={ClockTime=Lighting.ClockTime,Brightness=Lighting.Brightness,Ambient=Lighting.Ambient,OutdoorAmbient=Lighting.OutdoorAmbient,FogColor=Lighting.FogColor,FogStart=Lighting.FogStart,FogEnd=Lighting.FogEnd,ExposureCompensation=Lighting.ExposureCompensation,ColorShift_Top=Lighting.ColorShift_Top,ColorShift_Bottom=Lighting.ColorShift_Bottom,GlobalShadows=Lighting.GlobalShadows}
+local origSky,origAtm
+pcall(function() local s=Lighting:FindFirstChildOfClass("Sky"); if s then origSky=s:Clone() end end)
+pcall(function() local a=Lighting:FindFirstChildOfClass("Atmosphere"); if a then origAtm=a:Clone() end end)
+local function clearFondo()
+ for _,c in ipairs(Lighting:GetChildren()) do
+  if c.Name=="StarBabyXHadesSky" or c.Name=="StarBabyXHadesAtm" then c:Destroy() end
+ end
+ for k,v in pairs(orig) do pcall(function() Lighting[k]=v end) end
+ -- quitar cielo/atmosfera actual y restaurar los originales del juego
+ local s=Lighting:FindFirstChildOfClass("Sky"); if s then s:Destroy() end
+ local a=Lighting:FindFirstChildOfClass("Atmosphere"); if a then a:Destroy() end
+ if origSky then local c=origSky:Clone();c.Parent=Lighting end
+ if origAtm then local c=origAtm:Clone();c.Parent=Lighting end
+end
+local function setSky(stars,moon,sun)
+ local s=Lighting:FindFirstChildOfClass("Sky"); if s then s:Destroy() end
+ local sky=Instance.new("Sky");sky.Name="StarBabyXHadesSky"
+ sky.StarCount=stars or 3000;sky.CelestialBodiesShown=true
+ sky.MoonAngularSize=moon or 11;sky.SunAngularSize=sun or 21
+ sky.Parent=Lighting
+end
+local function setAtm(density,color,decay,glare,haze)
+ local a=Lighting:FindFirstChildOfClass("Atmosphere"); if a then a:Destroy() end
+ local atm=Instance.new("Atmosphere");atm.Name="StarBabyXHadesAtm"
+ atm.Density=density;atm.Color=color;atm.Decay=decay;atm.Glare=glare or 0;atm.Haze=haze or 0
+ atm.Parent=Lighting
+end
 local fondos={
- {name="Foto STAR BABY",img="rbxassetid://112005693878234",color=Color3.fromRGB(18,18,20)},
- {name="Logo STAR BABY",img="rbxassetid://133893797792932",color=Color3.fromRGB(10,10,12)},
- {name="Negro",img="",color=Color3.fromRGB(8,8,10)},
- {name="Blanco",img="",color=Color3.fromRGB(235,235,235)},
+ {name="Original del juego",fn=function() end},
+ {name="Cielo estrellado",fn=function()
+   Lighting.ClockTime=0;Lighting.Brightness=1;Lighting.Ambient=Color3.fromRGB(25,25,45);Lighting.OutdoorAmbient=Color3.fromRGB(35,35,60)
+   Lighting.FogColor=Color3.fromRGB(10,10,25);Lighting.FogStart=200;Lighting.FogEnd=2000;setSky(6000,18,11)
+   setAtm(.25,Color3.fromRGB(40,45,90),Color3.fromRGB(20,20,50),0,1) end},
+ {name="Atardecer",fn=function()
+   Lighting.ClockTime=18.1;Lighting.Brightness=2;Lighting.Ambient=Color3.fromRGB(120,70,50);Lighting.OutdoorAmbient=Color3.fromRGB(160,95,60)
+   Lighting.FogColor=Color3.fromRGB(255,150,90);Lighting.FogStart=300;Lighting.FogEnd=2500;Lighting.ColorShift_Top=Color3.fromRGB(255,140,70)
+   setSky(800,11,30);setAtm(.35,Color3.fromRGB(255,170,110),Color3.fromRGB(180,90,60),.6,2) end},
+ {name="Noche",fn=function()
+   Lighting.ClockTime=0;Lighting.Brightness=.6;Lighting.Ambient=Color3.fromRGB(15,15,25);Lighting.OutdoorAmbient=Color3.fromRGB(20,20,35)
+   Lighting.FogColor=Color3.fromRGB(5,5,12);Lighting.FogStart=100;Lighting.FogEnd=1200;setSky(2500,14,11)
+   setAtm(.4,Color3.fromRGB(25,28,55),Color3.fromRGB(10,10,25),0,1) end},
+ {name="Dia soleado",fn=function()
+   Lighting.ClockTime=12.5;Lighting.Brightness=3;Lighting.Ambient=Color3.fromRGB(140,140,140);Lighting.OutdoorAmbient=Color3.fromRGB(170,170,170)
+   Lighting.FogColor=Color3.fromRGB(190,220,255);Lighting.FogStart=500;Lighting.FogEnd=4000;Lighting.GlobalShadows=true
+   setSky(0,11,21);setAtm(.2,Color3.fromRGB(200,225,255),Color3.fromRGB(140,180,230),.3,1) end},
+ {name="Niebla",fn=function()
+   Lighting.ClockTime=8;Lighting.Brightness=1.2;Lighting.Ambient=Color3.fromRGB(110,115,120);Lighting.OutdoorAmbient=Color3.fromRGB(130,135,140)
+   Lighting.FogColor=Color3.fromRGB(180,185,190);Lighting.FogStart=0;Lighting.FogEnd=180
+   setSky(0,11,21);setAtm(.65,Color3.fromRGB(190,195,200),Color3.fromRGB(150,155,160),0,6) end},
 }
 local function applyFondo()
- local f=fondos[math.max(1,math.min(#fondos,cfg.fondo))];bg.Image=f.img;bg.BackgroundColor3=f.color
- status.Text="Fondo: "..f.name;save()
+ cfg.fondo=math.max(1,math.min(#fondos,cfg.fondo))
+ local f=fondos[cfg.fondo];clearFondo();pcall(f.fn)
+ status.Text="Fondo del juego: "..f.name;save()
 end
 
 local order=0
@@ -99,9 +146,10 @@ pages.Pantalla=function()
  btn(c,"Ver",252,153,64,function() status.Text="Objetivo: "..w.Text.." x "..h.Text.." (solo referencia)" end)
 end
 pages.Fondos=function()
- local c=card(230);label(c,"FONDOS",8,16,true)
+ local c=card(330);label(c,"FONDOS DEL JUEGO",8,16,true)
+ label(c,"Cambian el cielo y el ambiente del juego.",30,12)
  for i,f in ipairs(fondos) do
-  btn(c,f.name,12,42+(i-1)*44,220,function() cfg.fondo=i;applyFondo() end)
+  btn(c,f.name,12,58+(i-1)*44,240,function() cfg.fondo=i;applyFondo() end)
  end
 end
 pages.Info=function()
