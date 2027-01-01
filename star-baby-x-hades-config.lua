@@ -60,60 +60,49 @@ mk("Frame",content,{Size=UDim2.new(1,-32,0,1),Position=UDim2.new(0,16,0,64),Back
 local page=mk("ScrollingFrame",content,{Size=UDim2.new(1,-32,1,-84),Position=UDim2.new(0,16,0,74),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y})
 mk("UIListLayout",page,{Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder})
 
--- FONDOS PARA CLIPS: color solido pantalla completa detras (Lighting/fog/sky mismo color), NO la plantilla.
+-- FONDOS CHIDOS: presets de color del juego para clips (como la foto: cielo cyan, naranja/rojo saturado).
 local orig={ClockTime=Lighting.ClockTime,Brightness=Lighting.Brightness,Ambient=Lighting.Ambient,OutdoorAmbient=Lighting.OutdoorAmbient,FogColor=Lighting.FogColor,FogStart=Lighting.FogStart,FogEnd=Lighting.FogEnd,ExposureCompensation=Lighting.ExposureCompensation,ColorShift_Top=Lighting.ColorShift_Top,ColorShift_Bottom=Lighting.ColorShift_Bottom,GlobalShadows=Lighting.GlobalShadows}
-local origSky,origAtm
-pcall(function() local s=Lighting:FindFirstChildOfClass("Sky"); if s then origSky=s:Clone() end end)
-pcall(function() local a=Lighting:FindFirstChildOfClass("Atmosphere"); if a then origAtm=a:Clone() end end)
+local origSky,origAtm,origBloom
+pcall(function() local x=Lighting:FindFirstChildOfClass("Sky"); if x then origSky=x:Clone() end end)
+pcall(function() local x=Lighting:FindFirstChildOfClass("Atmosphere"); if x then origAtm=x:Clone() end end)
+pcall(function() local x=Lighting:FindFirstChildOfClass("BloomEffect"); if x then origBloom=x:Clone() end end)
 local function clearFondo()
- for _,c in ipairs(Lighting:GetChildren()) do
-  if c.Name=="StarBabyXHadesSky" or c.Name=="StarBabyXHadesAtm" then c:Destroy() end
- end
+ for _,c in ipairs(Lighting:GetChildren()) do if c.Name:sub(1,14)=="StarBabyXHades" and c~=effect then c:Destroy() end end
  for k,v in pairs(orig) do pcall(function() Lighting[k]=v end) end
- -- quitar cielo/atmosfera actual y restaurar los originales del juego
- local s=Lighting:FindFirstChildOfClass("Sky"); if s then s:Destroy() end
- local a=Lighting:FindFirstChildOfClass("Atmosphere"); if a then a:Destroy() end
- if origSky then local c=origSky:Clone();c.Parent=Lighting end
- if origAtm then local c=origAtm:Clone();c.Parent=Lighting end
+ local sk=Lighting:FindFirstChildOfClass("Sky"); if sk then sk:Destroy() end
+ local at=Lighting:FindFirstChildOfClass("Atmosphere"); if at then at:Destroy() end
+ local bl=Lighting:FindFirstChildOfClass("BloomEffect"); if bl then bl:Destroy() end
+ if origSky then origSky:Clone().Parent=Lighting end
+ if origAtm then origAtm:Clone().Parent=Lighting end
+ if origBloom then origBloom:Clone().Parent=Lighting end
+ effect.TintColor=Color3.fromRGB(255,255,255)
 end
-local function setSky(stars,moon,sun)
- local s=Lighting:FindFirstChildOfClass("Sky"); if s then s:Destroy() end
- local sky=Instance.new("Sky");sky.Name="StarBabyXHadesSky"
- sky.StarCount=0;sky.CelestialBodiesShown=false
- sky.MoonAngularSize=0;sky.SunAngularSize=0
- sky.Parent=Lighting
-end
-local function setAtm(density,color,decay,glare,haze)
- local a=Lighting:FindFirstChildOfClass("Atmosphere"); if a then a:Destroy() end
- local atm=Instance.new("Atmosphere");atm.Name="StarBabyXHadesAtm"
- atm.Density=density;atm.Color=color;atm.Decay=decay;atm.Glare=glare or 0;atm.Haze=haze or 0
- atm.Parent=Lighting
-end
-local function solid(name,r,g,b)
- local col=Color3.fromRGB(r,g,b)
- return {name=name,fn=function()
-  Lighting.ClockTime=12;Lighting.Brightness=2;Lighting.GlobalShadows=false;Lighting.ExposureCompensation=0
-  Lighting.Ambient=col;Lighting.OutdoorAmbient=col
-  Lighting.ColorShift_Top=col;Lighting.ColorShift_Bottom=col
-  Lighting.FogColor=col;Lighting.FogStart=0;Lighting.FogEnd=60
-  setSky(0,0,0);setAtm(.95,col,col,0,10)
- end}
-end
+local function preset(o) return function()
+ Lighting.ClockTime=o.time;Lighting.Brightness=o.bright;Lighting.GlobalShadows=true;Lighting.ExposureCompensation=o.exp or 0
+ Lighting.Ambient=o.amb;Lighting.OutdoorAmbient=o.out;Lighting.ColorShift_Top=o.top;Lighting.ColorShift_Bottom=o.bot
+ Lighting.FogColor=o.fog;Lighting.FogStart=o.fogS or 200;Lighting.FogEnd=o.fogE or 1000
+ local sk=Lighting:FindFirstChildOfClass("Sky"); if sk then sk:Destroy() end
+ local sky=Instance.new("Sky");sky.Name="StarBabyXHadesSky";sky.StarCount=o.stars or 0;sky.CelestialBodiesShown=true;sky.SunAngularSize=o.sun or 21;sky.MoonAngularSize=o.moon or 11;sky.Parent=Lighting
+ local at=Lighting:FindFirstChildOfClass("Atmosphere"); if at then at:Destroy() end
+ local atm=Instance.new("Atmosphere");atm.Name="StarBabyXHadesAtm";atm.Density=o.dens;atm.Offset=o.off or 0;atm.Color=o.atm;atm.Decay=o.decay;atm.Glare=o.glare or 0;atm.Haze=o.haze or 0;atm.Parent=Lighting
+ local bl=Lighting:FindFirstChildOfClass("BloomEffect"); if bl then bl:Destroy() end
+ local bloom=Instance.new("BloomEffect");bloom.Name="StarBabyXHadesBloom";bloom.Intensity=o.bloom;bloom.Size=o.bsize or 24;bloom.Threshold=o.bth or .8;bloom.Parent=Lighting
+ effect.Saturation=o.sat;effect.Brightness=o.bri;effect.Contrast=o.con;effect.TintColor=o.tint or Color3.fromRGB(255,255,255)
+end end
+local C=Color3.fromRGB
 local fondos={
- {name="Original del juego",fn=function() end},
- solid("Verde",0,255,0),
- solid("Azul",0,0,255),
- solid("Negro",0,0,0),
- solid("Blanco",255,255,255),
- solid("Rojo",255,0,0),
- solid("Morado",140,0,255),
- solid("Rosa",255,80,180),
- solid("Amarillo",255,235,0),
+ {name="Original del juego",fn=function() applyColor() end},
+ {name="Vibrante (como la foto)",fn=preset{time=13,bright=3,exp=.15,amb=C(90,140,160),out=C(120,200,230),top=C(0,200,255),bot=C(255,90,40),fog=C(0,220,255),fogS=300,fogE=2000,stars=0,sun=25,dens=.25,off=.1,atm=C(120,230,255),decay=C(255,120,60),glare=.3,haze=1,bloom=.45,bsize=32,bth=.7,sat=.85,bri=.05,con=.35}},
+ {name="Anime",fn=preset{time=14,bright=2.6,exp=.1,amb=C(150,180,220),out=C(190,220,255),top=C(80,180,255),bot=C(255,180,220),fog=C(170,225,255),fogS=250,fogE=1500,dens=.3,off=.15,atm=C(190,230,255),decay=C(255,190,220),glare=.2,haze=1.5,bloom=.6,bsize=40,bth=.75,sat=.55,bri=.08,con=.15,tint=C(255,245,255)}},
+ {name="Cinematografico",fn=preset{time=17.5,bright=2,exp=-.1,amb=C(60,70,90),out=C(90,110,140),top=C(255,160,90),bot=C(30,50,80),fog=C(80,100,130),fogS=150,fogE=900,dens=.45,off=.2,atm=C(140,160,190),decay=C(255,150,90),glare=.4,haze=2,bloom=.35,bsize=28,bth=.85,sat=.25,bri=-.03,con=.45,tint=C(240,245,255)}},
+ {name="Neon",fn=preset{time=0,bright=1.6,exp=0,amb=C(40,0,80),out=C(60,0,120),top=C(0,255,255),bot=C(255,0,200),fog=C(20,0,60),fogS=80,fogE=700,stars=3000,sun=0,moon=20,dens=.4,off=0,atm=C(120,0,255),decay=C(0,255,255),glare=.6,haze=3,bloom=1.2,bsize=56,bth=.5,sat=.9,bri=0,con=.5}},
+ {name="Oscuro",fn=preset{time=0,bright=.8,exp=-.25,amb=C(25,25,35),out=C(35,35,50),top=C(40,50,80),bot=C(10,10,15),fog=C(15,15,25),fogS=60,fogE=500,stars=5000,sun=0,moon=15,dens=.5,off=0,atm=C(50,60,90),decay=C(20,20,35),glare=0,haze=2,bloom=.25,bsize=24,bth=.9,sat=.15,bri=-.08,con=.55}},
+ {name="Pastel",fn=preset{time=10,bright=2.4,exp=.12,amb=C(220,200,220),out=C(240,225,240),top=C(180,230,255),bot=C(255,210,230),fog=C(245,230,245),fogS=200,fogE=1200,dens=.35,off=.25,atm=C(255,235,245),decay=C(200,230,255),glare=.1,haze=2.5,bloom=.5,bsize=44,bth=.8,sat=.2,bri=.1,con=-.05,tint=C(255,250,252)}},
 }
 local function applyFondo()
  cfg.fondo=math.max(1,math.min(#fondos,cfg.fondo))
  local f=fondos[cfg.fondo];clearFondo();pcall(f.fn)
- status.Text="Fondo para clips: "..f.name;save()
+ status.Text="Fondo: "..f.name;save()
 end
 
 local order=0
@@ -144,8 +133,8 @@ pages.Pantalla=function()
  btn(c,"Ver",252,153,64,function() status.Text="Objetivo: "..w.Text.." x "..h.Text.." (solo referencia)" end)
 end
 pages.Fondos=function()
- local c=card(470);label(c,"FONDOS PARA CLIPS",8,16,true)
- label(c,"Color solido detras para grabar clips.",30,12)
+ local c=card(380);label(c,"FONDOS CHIDOS",8,16,true)
+ label(c,"Presets de color del juego para tus clips.",30,12)
  for i,f in ipairs(fondos) do
   btn(c,f.name,12,58+(i-1)*44,240,function() cfg.fondo=i;applyFondo() end)
  end
