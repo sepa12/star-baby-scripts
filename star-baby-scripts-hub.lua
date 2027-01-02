@@ -1575,13 +1575,28 @@ end
 
 loadUserData()
 
--- ===== PLANTILLA STAR BABY (blanco y negro, como antes) =====
--- Brandon 2027-01-02: el rediseno estilo Moondiety quedo en pausa
--- hasta que el lo explique paso por paso; se vuelve a B/N.
+-- ===== PLANTILLA NUEVA estilo Moondiety (Brandon 2027-01-02, video completo) =====
+-- Vino/rojo, sidebar inset, cards y botones rojos, 12 themes.
+-- Primera vez con esta plantilla: Crimson + bienvenida otra vez.
+if not userData.moonTemplateV2 then userData.moonTemplateV2=true; userData.theme="crimson"; userData.onboardingDone=false; saveUserData() end
 scriptsList.themes = {
-    {id="starlight", name="Starlight", darkText=true, accent=Color3.fromRGB(245,245,245), bg=Color3.fromRGB(18,18,20), bg2=Color3.fromRGB(10,10,12), card=Color3.fromRGB(30,30,34), side=Color3.fromRGB(13,13,15)},
+    {id="crimson", name="Crimson", accent=Color3.fromRGB(237,28,64), bg=Color3.fromRGB(62,10,24), bg2=Color3.fromRGB(28,6,16), card=Color3.fromRGB(52,14,28), side=Color3.fromRGB(20,7,11)},
+    {id="girly", name="Girly", accent=Color3.fromRGB(236,72,153), bg=Color3.fromRGB(62,12,40), bg2=Color3.fromRGB(28,7,22), card=Color3.fromRGB(52,16,40), side=Color3.fromRGB(20,8,16)},
+    {id="nebula", name="Nebula", accent=Color3.fromRGB(147,51,234), bg=Color3.fromRGB(42,14,72), bg2=Color3.fromRGB(18,8,38), card=Color3.fromRGB(40,18,66), side=Color3.fromRGB(14,8,26)},
+    {id="celestial", name="Celestial", accent=Color3.fromRGB(59,130,246), bg=Color3.fromRGB(12,32,68), bg2=Color3.fromRGB(7,16,38), card=Color3.fromRGB(16,36,70), side=Color3.fromRGB(8,14,28)},
+    {id="frosty", name="Frosty", darkText=true, accent=Color3.fromRGB(125,211,252), bg=Color3.fromRGB(18,42,62), bg2=Color3.fromRGB(9,22,36), card=Color3.fromRGB(20,44,64), side=Color3.fromRGB(9,18,26)},
+    {id="cyberpunk", name="Cyberpunk", darkText=true, accent=Color3.fromRGB(45,212,191), bg=Color3.fromRGB(8,52,52), bg2=Color3.fromRGB(5,28,30), card=Color3.fromRGB(10,52,52), side=Color3.fromRGB(6,20,20)},
+    {id="aurora", name="Aurora", darkText=true, accent=Color3.fromRGB(74,222,128), bg=Color3.fromRGB(10,52,30), bg2=Color3.fromRGB(6,28,18), card=Color3.fromRGB(12,50,32), side=Color3.fromRGB(7,20,13)},
+    {id="solar", name="Solar", darkText=true, accent=Color3.fromRGB(250,204,21), bg=Color3.fromRGB(62,48,8), bg2=Color3.fromRGB(32,24,6), card=Color3.fromRGB(58,46,12), side=Color3.fromRGB(22,17,7)},
+    {id="abyss", name="Abyss", accent=Color3.fromRGB(99,102,241), bg=Color3.fromRGB(24,24,66), bg2=Color3.fromRGB(12,12,36), card=Color3.fromRGB(26,26,62), side=Color3.fromRGB(11,11,26)},
+    {id="starlight", name="Starlight", darkText=true, accent=Color3.fromRGB(245,245,245), bg=Color3.fromRGB(38,38,42), bg2=Color3.fromRGB(16,16,18), card=Color3.fromRGB(36,36,40), side=Color3.fromRGB(13,13,15)},
+    {id="eclipse", name="Eclipse", accent=Color3.fromRGB(161,161,170), bg=Color3.fromRGB(30,30,34), bg2=Color3.fromRGB(13,13,15), card=Color3.fromRGB(30,30,34), side=Color3.fromRGB(11,11,13)},
+    {id="sunset", name="Sunset", accent=Color3.fromRGB(249,115,22), bg=Color3.fromRGB(66,28,10), bg2=Color3.fromRGB(34,14,7), card=Color3.fromRGB(60,28,14), side=Color3.fromRGB(24,11,7)},
 }
 scriptsList.theme = function()
+    for _, t in ipairs(scriptsList.themes) do
+        if t.id == userData.theme then return t end
+    end
     return scriptsList.themes[1]
 end
 
@@ -2337,8 +2352,8 @@ end
 -- ---------- Ventana principal (ancha, como la foto) ----------
 local main = Instance.new("Frame")
 main.Name = "Main"
-main.Size = UDim2.new(0, 820, 0, 460)
-main.Position = UDim2.new(0.5, -410, 0.5, -230)
+main.Size = UDim2.new(0, 760, 0, 430)
+main.Position = UDim2.new(0.5, -380, 0.5, -215)
 main.BackgroundColor3 = scriptsList.theme().bg
 main.BorderSizePixel = 0
 main.ClipsDescendants = true
@@ -2363,8 +2378,8 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(0.81, 14, 1, 0)
-    bg.Position = UDim2.new(0.19, -14, 0, 0)
+    bg.Size = UDim2.new(0.79, 14, 1, 0)
+    bg.Position = UDim2.new(0.21, -14, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
@@ -2382,8 +2397,8 @@ do
     bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(0.81, 14, 1, 0)
-    veil.Position = UDim2.new(0.19, -14, 0, 0)
+    veil.Size = UDim2.new(0.79, 14, 1, 0)
+    veil.Position = UDim2.new(0.21, -14, 0, 0)
     veil.BackgroundColor3 = scriptsList.theme().bg2
     veil.BackgroundTransparency = 0.18
     scriptsList.bgVeil = veil
@@ -2407,8 +2422,8 @@ do
         local cam = workspace.CurrentCamera
         if not cam then return end
         local vp = cam.ViewportSize
-        local w = math.floor(math.min(vp.X * 0.88, 820) + 0.5)
-        local h = math.floor(math.min(vp.Y * 0.84, 460) + 0.5)
+        local w = math.floor(math.min(vp.X * 0.92, 760) + 0.5)
+        local h = math.floor(math.min(vp.Y * 0.86, 430) + 0.5)
         main.Size = UDim2.new(0, w, 0, h)
         local p = main.Position
         local x = center and math.floor((vp.X - w) / 2 + 0.5) or math.floor(p.X.Scale * vp.X + p.X.Offset + 0.5)
@@ -2432,8 +2447,8 @@ end
 
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0.19, 0, 1, 0)
-sidebar.Position = UDim2.new(0, 0, 0, 0)
+sidebar.Size = UDim2.new(0.21, -8, 1, -16)
+sidebar.Position = UDim2.new(0, 8, 0, 8)
 sidebar.BackgroundColor3 = scriptsList.theme().side
 scriptsList.sidebarFrame = sidebar
 sidebar.BackgroundTransparency = 0
@@ -2539,6 +2554,8 @@ end
 -- El ultimo termina en 244 y el bloque de abajo (★ STAR BABY) empieza en
 -- 248: quedan 4px libres. Azul oscuro (REDISENO azul 2026-12-11), con
 -- borde azul fino. Texto 13 para que se lea bien en el telefono.
+-- iconos en sidebar como Moondiety
+local navIcons = {Inicio="⌂  ", Scripts="★  ", Juegos="▦  ", Favoritos="♡  ", Sugerencias="✎  ", Chat="◉  ", Info="ⓘ  "}
 local navNames = {"Inicio", "Scripts", "Juegos", "Favoritos", "Sugerencias", "Chat", "Info"}
 local navBtns = {}
 do
@@ -2599,7 +2616,7 @@ do
             b.Font = Enum.Font.GothamBold
             b.TextSize = 14
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
-            b.Text = T("nav_" .. string.lower(n))
+            b.Text = (navIcons[n] or "") .. T("nav_" .. string.lower(n))
             b.TextXAlignment = Enum.TextXAlignment.Left
             b.Parent = navScroll
             local pad = Instance.new("UIPadding")
@@ -2672,8 +2689,8 @@ end
 
 -- ---------- Area de contenido (derecha) ----------
 local content = Instance.new("Frame")
-content.Size = UDim2.new(0.81, 0, 1, 0)
-content.Position = UDim2.new(0.19, 0, 0, 0)
+content.Size = UDim2.new(0.79, 0, 1, 0)
+content.Position = UDim2.new(0.21, 0, 0, 0)
 content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
@@ -2854,7 +2871,7 @@ scriptsList.langBtn = Instance.new("TextButton")
 scriptsList.langBtn.TextStrokeTransparency = 1
 scriptsList.langBtn.Size = UDim2.new(0, 64, 0, 30)
 scriptsList.langBtn.Position = UDim2.new(1, -330, 0, 10)
-scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
+scriptsList.langBtn.BackgroundColor3 = scriptsList.theme().accent
 scriptsList.langBtn.BackgroundTransparency = 0
 scriptsList.langBtn.BorderSizePixel = 0
 scriptsList.langBtn.Font = Enum.Font.GothamBold
@@ -4977,12 +4994,12 @@ local function setView(view)
             b.BackgroundColor3 = scriptsList.theme().accent
             b.BackgroundTransparency = 0
             b.TextColor3 = scriptsList.theme().darkText and Color3.fromRGB(20,16,18) or Color3.fromRGB(255, 255, 255)
-            b.Text = T("nav_" .. string.lower(n))
+            b.Text = (navIcons[n] or "") .. T("nav_" .. string.lower(n))
         else
             b.BackgroundColor3 = scriptsList.theme().accent
             b.BackgroundTransparency = 1
             b.TextColor3 = Color3.fromRGB(225, 215, 220)
-            b.Text = T("nav_" .. string.lower(n))
+            b.Text = (navIcons[n] or "") .. T("nav_" .. string.lower(n))
         end
     end
     -- Encabezado propio de cada vista
@@ -6194,7 +6211,7 @@ end
 
 scriptsList.applyLang = function()
     for n, b in pairs(navBtns) do
-        b.Text = T("nav_" .. string.lower(n))
+        b.Text = (navIcons[n] or "") .. T("nav_" .. string.lower(n))
     end
     commSub.Text = T("comm_sub")
     scriptsList.langBtn.Text = "◎ " .. string.upper(userData.lang or "es")
@@ -6236,6 +6253,484 @@ end
 
 setView("Inicio")
 
+-- ===== ONBOARDING + PERFIL estilo Moondiety (videos Brandon) =====
+-- Bienvenido / Idioma / Theme / Botones / Listo con Saltar-Atras-
+-- Siguiente y puntitos; perfil STAR con tabs Inicio/My Stats/Alts/
+-- Juegos, cards de stats reales y lista de juegos real. Todo en un
+-- do-block: 0 locales nuevos del chunk principal. No toca la key.
+do
+    local function th() return scriptsList.theme() end
+    local function corner(o, r)
+        local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 12); c.Parent = o; return c
+    end
+    local function stroke(o, col, tr)
+        local st = Instance.new("UIStroke"); st.Color = col or th().accent
+        st.Thickness = 1; st.Transparency = tr or 0.65; st.Parent = o; return st
+    end
+    local function label(parent, text, size, pos, ts, bold, col)
+        local l = Instance.new("TextLabel")
+        l.TextStrokeTransparency = 1; l.Size = size; l.Position = pos
+        l.BackgroundTransparency = 1
+        l.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+        l.TextSize = ts or 13; l.TextColor3 = col or Color3.fromRGB(255,255,255)
+        l.TextXAlignment = Enum.TextXAlignment.Left; l.TextWrapped = true
+        l.Text = text; l.Parent = parent; return l
+    end
+    local function button(parent, text, size, pos, primary)
+        local b = Instance.new("TextButton")
+        b.TextStrokeTransparency = 1; b.Size = size; b.Position = pos
+        b.BackgroundColor3 = primary and th().accent or th().card
+        b.BorderSizePixel = 0; b.Font = Enum.Font.GothamBold; b.TextSize = 14
+        b.TextColor3 = (primary and th().darkText) and Color3.fromRGB(20,16,18) or Color3.fromRGB(255,255,255); b.Text = text; b.Parent = parent
+        corner(b, 12); if not primary then stroke(b) end
+        return b
+    end
+    local function card(parent, size, pos)
+        local f = Instance.new("Frame")
+        f.Size = size; f.Position = pos; f.BackgroundColor3 = th().card
+        f.BackgroundTransparency = 0.12; f.BorderSizePixel = 0; f.Parent = parent
+        corner(f, 14); stroke(f); return f
+    end
+    scriptsList.ui = {th=th, corner=corner, stroke=stroke, label=label, button=button, card=card}
+    local function copyText(btn, text, doneText)
+        local ok = false
+        pcall(function() if setclipboard then setclipboard(text); ok = true end end)
+        local old = btn.Text
+        btn.Text = ok and (doneText or "Copiado") or "No se pudo copiar"
+        task.delay(1.5, function() if btn.Parent then btn.Text = old end end)
+    end
+
+    -- Aplica el theme elegido a las superficies principales y cards.
+    scriptsList.ui.copyText = copyText
+    scriptsList.applyTheme = function()
+        local t = th()
+        if scriptsList.mainFrame then scriptsList.mainFrame.BackgroundColor3 = t.bg end
+        if scriptsList.mainStroke then scriptsList.mainStroke.Color = t.accent end
+        if scriptsList.bgVeil then scriptsList.bgVeil.BackgroundColor3 = t.bg2 end
+        if scriptsList.sidebarFrame then scriptsList.sidebarFrame.BackgroundColor3 = t.side end
+        if scriptsList.logoSub then scriptsList.logoSub.TextColor3 = t.accent end
+        if scriptsList.floatStroke then scriptsList.floatStroke.Color = t.accent end
+        if scriptsList.langBtn then scriptsList.langBtn.BackgroundColor3 = t.accent end
+        if scriptsList.langDrop then scriptsList.langDrop.BackgroundColor3 = t.card end
+        commSub.TextColor3 = t.accent
+        if scriptsList.profileBtn then scriptsList.profileBtn.BackgroundColor3 = t.accent end
+        homePanel.BackgroundColor3 = t.card
+        suggPanel.BackgroundColor3 = t.card
+        infoPanel.BackgroundColor3 = t.card
+        searchFrame.BackgroundColor3 = t.card
+        for _, row in pairs(rowFrames) do
+            row.BackgroundColor3 = t.card
+            for _, ch in ipairs(row:GetChildren()) do
+                if ch:IsA("UIStroke") then ch.Color = t.accent end
+            end
+        end
+        for _, labels in pairs(scriptsList.rowLabels) do
+            if labels.run and not running[labels.info.name] then
+                labels.run.BackgroundColor3 = t.accent
+            end
+            if labels.key and labels.info.key == "SIN KEY" then
+                labels.key.BackgroundColor3 = t.accent
+            end
+        end
+        setView(currentView)
+    end
+
+end
+do
+    local th, corner, stroke, label, button, card = scriptsList.ui.th, scriptsList.ui.corner, scriptsList.ui.stroke, scriptsList.ui.label, scriptsList.ui.button, scriptsList.ui.card
+    -- ---------- ONBOARDING ----------
+    local steps = {"Bienvenido", "Idioma", "Theme", "Botones", "Listo"}
+    local ob, obSide, obBody, obDots, obBack, obNext, obBtns
+    local step = 1
+    local function finishOb()
+        userData.onboardingDone = true
+        saveUserData()
+        if ob then ob:Destroy(); ob = nil end
+    end
+    local function showStep(n)
+        step = math.max(1, math.min(#steps, n))
+        for i, b in ipairs(obBtns) do
+            b.BackgroundColor3 = th().accent
+            b.BackgroundTransparency = (i == step) and 0 or 1
+            b.TextColor3 = (i == step) and (th().darkText and Color3.fromRGB(20,16,18) or Color3.fromRGB(255,255,255)) or Color3.fromRGB(225,215,220)
+        end
+        for i, d in ipairs(obDots) do
+            d.BackgroundColor3 = (i == step) and th().accent or Color3.fromRGB(120,110,115)
+        end
+        obBack.Text = (step == 1) and "Saltar" or "Atrás"
+        obNext.Text = (step == #steps) and "¡Vamos!" or "Siguiente"
+        obNext.BackgroundColor3 = th().accent
+        for _, ch in ipairs(obBody:GetChildren()) do ch:Destroy() end
+        if step == 1 then
+            label(obBody, "Bienvenido a STAR BABY :)", UDim2.new(1,-8,0,30), UDim2.new(0,4,0,2), 22, true)
+            label(obBody, "¡Qué bueno que estás aquí! Scripts y juegos en un solo lugar. Échale un vistazo rápido, solo toma un minuto.", UDim2.new(1,-8,0,36), UDim2.new(0,4,0,34), 13, false, Color3.fromRGB(230,220,225))
+            local logo = Instance.new("ImageLabel")
+            logo.Size = UDim2.new(0,84,0,84); logo.Position = UDim2.new(0.5,-42,0,74)
+            logo.BackgroundTransparency = 1; logo.BorderSizePixel = 0
+            logo.Image = "rbxassetid://133893797792932"; logo.ScaleType = Enum.ScaleType.Fit
+            logo.Parent = obBody
+            local total = #scriptsList + #(scriptsList.games or {})
+            local stats = {{tostring(total) .. "+", "Scripts y juegos"}, {"30+", "Idiomas"}, {"12", "Themes"}, {"Free", "Sin pagar"}}
+            for i, st in ipairs(stats) do
+                local c = card(obBody, UDim2.new(0.25,-10,0,58), UDim2.new((i-1)*0.25, 4, 0, 168))
+                local v = label(c, st[1], UDim2.new(1,0,0,24), UDim2.new(0,0,0,7), 18, true)
+                v.TextXAlignment = Enum.TextXAlignment.Center
+                local cap = label(c, st[2], UDim2.new(1,-6,0,18), UDim2.new(0,3,0,33), 11, false, Color3.fromRGB(215,205,212))
+                cap.TextXAlignment = Enum.TextXAlignment.Center
+            end
+            for i = 1, math.min(7, #(scriptsList.games or {})) do
+                local info = scriptsList.games[i]
+                local icon = Instance.new("ImageLabel")
+                icon.Size = UDim2.new(0,44,0,44)
+                icon.Position = UDim2.new(0, 4 + (i-1)*52, 0, 238)
+                icon.BackgroundColor3 = th().card; icon.BorderSizePixel = 0
+                local uid = scriptsList.gameIcons[info.name] or 10563114921
+                icon.Image = "rbxthumb://type=GameIcon&id=" .. tostring(uid) .. "&w=150&h=150"
+                icon.ScaleType = Enum.ScaleType.Crop; icon.Parent = obBody
+                corner(icon, 10)
+            end
+        elseif step == 2 then
+            label(obBody, "Elige tu idioma", UDim2.new(1,-8,0,30), UDim2.new(0,4,0,2), 22, true)
+            label(obBody, "Toca uno y todo el hub cambia a ese idioma.", UDim2.new(1,-8,0,24), UDim2.new(0,4,0,34), 13, false, Color3.fromRGB(230,220,225))
+            local langs = {{"es","Español","Todo el hub en español"}, {"en","English","The whole hub in English"}, {"pt","Português","Todo o hub em português"}}
+            for i, pair in ipairs(langs) do
+                local sel = (userData.lang == pair[1])
+                local b = button(obBody, "", UDim2.new(1,-12,0,64), UDim2.new(0,4,0,66+(i-1)*74), sel)
+                label(b, pair[2], UDim2.new(1,-20,0,24), UDim2.new(0,16,0,10), 17, true)
+                label(b, pair[3], UDim2.new(1,-20,0,20), UDim2.new(0,16,0,36), 12, false, Color3.fromRGB(235,228,232))
+                if sel then
+                    local dot = label(b, "●", UDim2.new(0,24,0,24), UDim2.new(1,-36,0,20), 16, true)
+                    dot.TextXAlignment = Enum.TextXAlignment.Center
+                end
+                b.MouseButton1Click:Connect(function()
+                    userData.lang = pair[1]; saveUserData()
+                    scriptsList.langBtn.Text = "◎ " .. string.upper(pair[1])
+                    scriptsList.applyLang()
+                    showStep(2)
+                end)
+            end
+        elseif step == 3 then
+            label(obBody, "Elige tu look", UDim2.new(1,-8,0,30), UDim2.new(0,4,0,2), 22, true)
+            label(obBody, "Toca uno y todo el menú cambia de color.", UDim2.new(1,-8,0,24), UDim2.new(0,4,0,34), 13, false, Color3.fromRGB(230,220,225))
+            for i, t in ipairs(scriptsList.themes) do
+                local col = (i-1) % 4
+                local rowI = math.floor((i-1) / 4)
+                local b = Instance.new("TextButton")
+                b.TextStrokeTransparency = 1
+                b.Size = UDim2.new(0.25,-10,0,66)
+                b.Position = UDim2.new(col*0.25, 4, 0, 64 + rowI*74)
+                b.BackgroundColor3 = t.bg; b.BorderSizePixel = 0; b.Text = ""
+                b.Parent = obBody; corner(b, 12)
+                stroke(b, (userData.theme == t.id) and Color3.fromRGB(255,255,255) or t.accent, (userData.theme == t.id) and 0 or 0.55)
+                local bar = Instance.new("Frame")
+                bar.Size = UDim2.new(0.62,0,0,10); bar.Position = UDim2.new(0.3,0,0,12)
+                bar.BackgroundColor3 = t.accent; bar.BorderSizePixel = 0; bar.Parent = b
+                corner(bar, 5)
+                local bar2 = Instance.new("Frame")
+                bar2.Size = UDim2.new(0.45,0,0,8); bar2.Position = UDim2.new(0.3,0,0,27)
+                bar2.BackgroundColor3 = Color3.fromRGB(255,255,255); bar2.BackgroundTransparency = 0.55
+                bar2.BorderSizePixel = 0; bar2.Parent = b; corner(bar2, 4)
+                label(b, t.name, UDim2.new(1,-12,0,18), UDim2.new(0,10,1,-24), 12, true)
+                if userData.theme == t.id then
+                    label(b, "●", UDim2.new(0,20,0,18), UDim2.new(1,-28,1,-24), 12, true)
+                end
+                b.MouseButton1Click:Connect(function()
+                    userData.theme = t.id; saveUserData()
+                    scriptsList.applyTheme()
+                    -- recolorea el propio onboarding
+                    if ob then ob.BackgroundColor3 = th().bg end
+                    if obSide then obSide.BackgroundColor3 = th().side end
+                    showStep(3)
+                end)
+            end
+        elseif step == 4 then
+            label(obBody, "¿Qué son estos botones?", UDim2.new(1,-8,0,30), UDim2.new(0,4,0,2), 22, true)
+            label(obBody, "Están arriba y en la barra del menú. Esto hace cada uno.", UDim2.new(1,-8,0,24), UDim2.new(0,4,0,34), 13, false, Color3.fromRGB(230,220,225))
+            local items = {
+                {"Inicio", "Tu perfil, stats y juego actual"},
+                {"Scripts", "Scripts de Steal an Egg, sin key"},
+                {"Juegos", "Scripts de muchos juegos"},
+                {"Favoritos", "Los que marques con estrella"},
+                {"Idioma", "Muchos idiomas, buscables"},
+                {"—  Ocultar", "Oculta el menú, queda el logo"},
+                {"X  Cerrar", "Cierra el hub por completo"},
+                {"Buscar", "Encuentra cualquier script rápido"},
+            }
+            for i, it in ipairs(items) do
+                local col = (i-1) % 2
+                local rowI = math.floor((i-1) / 2)
+                local c = card(obBody, UDim2.new(0.5,-10,0,52), UDim2.new(col*0.5, 4, 0, 64 + rowI*60))
+                local chip = Instance.new("Frame")
+                chip.Size = UDim2.new(0,36,0,36); chip.Position = UDim2.new(0,8,0,8)
+                chip.BackgroundColor3 = th().accent; chip.BackgroundTransparency = 0.25
+                chip.BorderSizePixel = 0; chip.Parent = c; corner(chip, 10)
+                local star = label(chip, "★", UDim2.new(1,0,1,0), UDim2.new(0,0,0,0), 16, true)
+                star.TextXAlignment = Enum.TextXAlignment.Center
+                star.TextYAlignment = Enum.TextYAlignment.Center
+                label(c, it[1], UDim2.new(1,-56,0,20), UDim2.new(0,52,0,7), 14, true)
+                label(c, it[2], UDim2.new(1,-56,0,20), UDim2.new(0,52,0,28), 11, false, Color3.fromRGB(215,205,212))
+            end
+        else
+            label(obBody, "¡Ya estás listo!", UDim2.new(1,-8,0,30), UDim2.new(0,4,0,2), 22, true)
+            label(obBody, "Tu idioma y tu theme ya quedaron guardados. Puedes cambiarlos cuando quieras desde tu perfil, tocando tu nombre abajo en el menú.", UDim2.new(1,-8,0,44), UDim2.new(0,4,0,36), 13, false, Color3.fromRGB(230,220,225))
+            local logo = Instance.new("ImageLabel")
+            logo.Size = UDim2.new(0,110,0,110); logo.Position = UDim2.new(0.5,-55,0,96)
+            logo.BackgroundTransparency = 1; logo.BorderSizePixel = 0
+            logo.Image = "rbxassetid://133893797792932"; logo.ScaleType = Enum.ScaleType.Fit
+            logo.Parent = obBody
+            local nm = label(obBody, "STAR BABY SCRIPTS", UDim2.new(1,0,0,24), UDim2.new(0,0,0,216), 17, true)
+            nm.TextXAlignment = Enum.TextXAlignment.Center
+        end
+    end
+    scriptsList.showOnboarding = function()
+        if ob then ob:Destroy() end
+        ob = Instance.new("Frame")
+        ob.Name = "Onboarding"
+        ob.Size = UDim2.new(1,0,1,0); ob.Position = UDim2.new(0,0,0,0)
+        ob.BackgroundColor3 = th().bg; ob.BorderSizePixel = 0
+        ob.ClipsDescendants = true; ob.ZIndex = 80; ob.Parent = main
+        corner(ob, 18)
+        obSide = Instance.new("Frame")
+        obSide.Size = UDim2.new(0.24,-8,1,-16); obSide.Position = UDim2.new(0,8,0,8)
+        obSide.BackgroundColor3 = th().side; obSide.BorderSizePixel = 0
+        obSide.ZIndex = 81; obSide.Parent = ob; corner(obSide, 14); stroke(obSide)
+        local logo = Instance.new("ImageLabel")
+        logo.Size = UDim2.new(0,30,0,30); logo.Position = UDim2.new(0,12,0,14)
+        logo.BackgroundTransparency = 1; logo.BorderSizePixel = 0
+        logo.Image = "rbxassetid://133893797792932"; logo.ScaleType = Enum.ScaleType.Fit
+        logo.ZIndex = 82; logo.Parent = obSide
+        local bn = label(obSide, "STAR BABY", UDim2.new(1,-52,0,22), UDim2.new(0,48,0,18), 15, true)
+        bn.ZIndex = 82
+        obBtns = {}
+        for i, name in ipairs(steps) do
+            local b = button(obSide, name, UDim2.new(1,-16,0,40), UDim2.new(0,8,0,60+(i-1)*48), false)
+            b.TextXAlignment = Enum.TextXAlignment.Left; b.ZIndex = 82
+            local pad = Instance.new("UIPadding"); pad.PaddingLeft = UDim.new(0,14); pad.Parent = b
+            b.MouseButton1Click:Connect(function() showStep(i) end)
+            obBtns[i] = b
+        end
+        local foot = label(obSide, "Hecho con amor por STAR BABY", UDim2.new(1,-20,0,28), UDim2.new(0,12,1,-36), 10, false, Color3.fromRGB(180,168,175))
+        foot.ZIndex = 82
+        obBody = Instance.new("ScrollingFrame")
+        obBody.Size = UDim2.new(0.76,-28,1,-86); obBody.Position = UDim2.new(0.24,12,0,16)
+        obBody.BackgroundTransparency = 1; obBody.BorderSizePixel = 0
+        obBody.ScrollBarThickness = 3; obBody.ScrollBarImageColor3 = th().accent
+        obBody.ScrollingDirection = Enum.ScrollingDirection.Y
+        obBody.CanvasSize = UDim2.new(0,0,0,360)
+        obBody.ZIndex = 81; obBody.Parent = ob
+        obBack = button(ob, "Saltar", UDim2.new(0,120,0,44), UDim2.new(0.24,16,1,-60), false)
+        obBack.ZIndex = 82
+        obNext = button(ob, "Siguiente", UDim2.new(0,140,0,44), UDim2.new(1,-156,1,-60), true)
+        obNext.ZIndex = 82
+        obDots = {}
+        for i = 1, #steps do
+            local d = Instance.new("Frame")
+            d.Size = UDim2.new(0,8,0,8)
+            d.Position = UDim2.new(0.5, -((#steps*14)/2) + (i-1)*14 + 40, 1, -42)
+            d.BackgroundColor3 = Color3.fromRGB(120,110,115); d.BorderSizePixel = 0
+            d.ZIndex = 82; d.Parent = ob; corner(d, 4)
+            obDots[i] = d
+        end
+        obBack.MouseButton1Click:Connect(function()
+            if step == 1 then finishOb() else showStep(step-1) end
+        end)
+        obNext.MouseButton1Click:Connect(function()
+            if step >= #steps then finishOb() else showStep(step+1) end
+        end)
+        showStep(1)
+    end
+
+end
+do
+    local th, corner, stroke, label, button, card, copyText = scriptsList.ui.th, scriptsList.ui.corner, scriptsList.ui.stroke, scriptsList.ui.label, scriptsList.ui.button, scriptsList.ui.card, scriptsList.ui.copyText
+    -- ---------- PERFIL STAR ----------
+    local prof, profPages, profTabs
+    local function showProfTab(name)
+        for n, pg in pairs(profPages) do pg.Visible = (n == name) end
+        for n, b in pairs(profTabs) do
+            b.BackgroundColor3 = th().accent
+            b.BackgroundTransparency = (n == name) and 0 or 1
+            b.TextColor3 = (n == name) and (th().darkText and Color3.fromRGB(20,16,18) or Color3.fromRGB(255,255,255)) or Color3.fromRGB(215,205,212)
+        end
+    end
+    scriptsList.showProfile = function()
+        if prof then prof:Destroy() end
+        prof = Instance.new("Frame")
+        prof.Name = "Profile"
+        prof.AnchorPoint = Vector2.new(0.5,0.5)
+        prof.Size = UDim2.new(0.88,0,0.86,0); prof.Position = UDim2.new(0.5,0,0.5,0)
+        prof.BackgroundColor3 = th().bg; prof.BorderSizePixel = 0
+        prof.ClipsDescendants = true; prof.ZIndex = 90; prof.Parent = gui
+        corner(prof, 18); stroke(prof, th().accent, 0.35)
+        local av = Instance.new("ImageLabel")
+        av.Size = UDim2.new(0,58,0,58); av.Position = UDim2.new(0,16,0,14)
+        av.BackgroundColor3 = th().card; av.BorderSizePixel = 0; av.ZIndex = 91
+        av.Image = ""; av.ScaleType = Enum.ScaleType.Crop; av.Parent = prof
+        corner(av, 14); stroke(av, th().accent, 0.2)
+        task.spawn(function()
+            local ok, thumb = pcall(function()
+                return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            end)
+            if ok and thumb and av.Parent then av.Image = thumb end
+        end)
+        local dot = Instance.new("Frame")
+        dot.Size = UDim2.new(0,14,0,14); dot.Position = UDim2.new(0,62,0,60)
+        dot.BackgroundColor3 = Color3.fromRGB(46,204,113); dot.BorderSizePixel = 0
+        dot.ZIndex = 92; dot.Parent = prof; corner(dot, 7)
+        local nm = label(prof, player.DisplayName or player.Name, UDim2.new(0.5,0,0,28), UDim2.new(0,86,0,16), 22, true)
+        nm.ZIndex = 91
+        local un = label(prof, "@" .. player.Name, UDim2.new(0,180,0,20), UDim2.new(0,86,0,48), 13, false, Color3.fromRGB(220,210,216))
+        un.ZIndex = 91
+        local free = label(prof, "  Free  ", UDim2.new(0,52,0,20), UDim2.new(0,196,0,48), 11, true)
+        free.BackgroundTransparency = 0; free.BackgroundColor3 = th().card
+        free.TextXAlignment = Enum.TextXAlignment.Center; free.ZIndex = 91
+        corner(free, 8); stroke(free)
+        local ver = button(prof, "v" .. tostring(HUB_VERSION), UDim2.new(0,64,0,34), UDim2.new(1,-124,0,18), false)
+        ver.ZIndex = 91
+        local x = button(prof, "X", UDim2.new(0,40,0,34), UDim2.new(1,-52,0,18), false)
+        x.ZIndex = 91
+        x.MouseButton1Click:Connect(function() prof:Destroy(); prof = nil end)
+        -- tabs
+        local tabBar = Instance.new("Frame")
+        tabBar.Size = UDim2.new(1,-32,0,46); tabBar.Position = UDim2.new(0,16,0,86)
+        tabBar.BackgroundColor3 = th().side; tabBar.BackgroundTransparency = 0.25
+        tabBar.BorderSizePixel = 0; tabBar.ZIndex = 91; tabBar.Parent = prof
+        corner(tabBar, 14); stroke(tabBar)
+        local tabNames = {"Inicio", "My Stats", "Alts", "Juegos"}
+        profTabs = {}; profPages = {}
+        for i, name in ipairs(tabNames) do
+            local txt = name
+            if name == "Juegos" then txt = "Juegos (" .. tostring(#(scriptsList.games or {})) .. ")" end
+            local b = button(tabBar, txt, UDim2.new(0.25,-8,0,36), UDim2.new((i-1)*0.25,4,0,5), false)
+            b.ZIndex = 92
+            b.MouseButton1Click:Connect(function() showProfTab(name) end)
+            profTabs[name] = b
+            local pg = Instance.new("ScrollingFrame")
+            pg.Size = UDim2.new(1,-32,1,-156); pg.Position = UDim2.new(0,16,0,142)
+            pg.BackgroundTransparency = 1; pg.BorderSizePixel = 0
+            pg.ScrollBarThickness = 3; pg.ScrollBarImageColor3 = th().accent
+            pg.ScrollingDirection = Enum.ScrollingDirection.Y
+            pg.CanvasSize = UDim2.new(0,0,0,0); pg.AutomaticCanvasSize = Enum.AutomaticSize.Y
+            pg.ZIndex = 91; pg.Visible = false; pg.Parent = prof
+            profPages[name] = pg
+        end
+        -- Inicio
+        do
+            local pg = profPages["Inicio"]
+            local h1 = label(pg, "TU STAR BABY", UDim2.new(1,0,0,18), UDim2.new(0,2,0,2), 12, true, th().accent); h1.ZIndex = 92
+            local c1 = card(pg, UDim2.new(1,-4,0,72), UDim2.new(0,2,0,24)); c1.ZIndex = 92
+            label(c1, "My Stats", UDim2.new(0.6,0,0,24), UDim2.new(0,16,0,12), 16, true).ZIndex = 93
+            label(c1, tostring(userData.executed or 0) .. " ejecuciones · " .. tostring(favoritesCount()) .. " favoritos", UDim2.new(0.6,0,0,20), UDim2.new(0,16,0,38), 12, false, Color3.fromRGB(215,205,212)).ZIndex = 93
+            local vb = button(c1, "Ver todo", UDim2.new(0,120,0,40), UDim2.new(1,-136,0,16), true); vb.ZIndex = 93
+            vb.MouseButton1Click:Connect(function() showProfTab("My Stats") end)
+            local h2 = label(pg, "VEN A SALUDAR", UDim2.new(1,0,0,18), UDim2.new(0,2,0,108), 12, true, th().accent); h2.ZIndex = 92
+            local c2 = card(pg, UDim2.new(1,-4,0,72), UDim2.new(0,2,0,130)); c2.ZIndex = 92
+            label(c2, "Nuestro Discord", UDim2.new(0.6,0,0,24), UDim2.new(0,16,0,12), 16, true).ZIndex = 93
+            label(c2, "discord.gg/UHyqnW2cE7", UDim2.new(0.6,0,0,20), UDim2.new(0,16,0,38), 12, false, Color3.fromRGB(215,205,212)).ZIndex = 93
+            local jb = button(c2, "Unirse", UDim2.new(0,120,0,40), UDim2.new(1,-136,0,16), true); jb.ZIndex = 93
+            jb.MouseButton1Click:Connect(function() copyText(jb, "https://discord.gg/UHyqnW2cE7") end)
+            local c3 = card(pg, UDim2.new(1,-4,0,72), UDim2.new(0,2,0,212)); c3.ZIndex = 92
+            label(c3, "Nuestra página", UDim2.new(0.6,0,0,24), UDim2.new(0,16,0,12), 16, true).ZIndex = 93
+            label(c3, "star-baby-delta.netlify.app", UDim2.new(0.6,0,0,20), UDim2.new(0,16,0,38), 12, false, Color3.fromRGB(215,205,212)).ZIndex = 93
+            local cb = button(c3, "Copiar", UDim2.new(0,120,0,40), UDim2.new(1,-136,0,16), false); cb.ZIndex = 93
+            cb.MouseButton1Click:Connect(function() copyText(cb, "https://star-baby-delta.netlify.app") end)
+            local ob2 = button(pg, "Ver bienvenida otra vez", UDim2.new(1,-4,0,44), UDim2.new(0,2,0,296), false); ob2.ZIndex = 92
+            ob2.MouseButton1Click:Connect(function()
+                prof:Destroy(); prof = nil
+                scriptsList.showOnboarding()
+            end)
+            pg.CanvasSize = UDim2.new(0,0,0,352)
+        end
+        -- My Stats (reales, sin inventar badges ni ranking)
+        do
+            local pg = profPages["My Stats"]
+            local keyTxt = userData.keyPermanent and "Permanente" or (isKeyValid() and "Activa" or "Sin key")
+            local stats = {
+                {"Ejecuciones", tostring(userData.executed or 0)},
+                {"Favoritos", tostring(favoritesCount())},
+                {"Scripts", tostring(#scriptsList)},
+                {"Juegos", tostring(#(scriptsList.games or {}))},
+                {"Desde", os.date("%d/%m/%Y", userData.firstUse)},
+                {"Key", keyTxt},
+                {"Idioma", string.upper(userData.lang or "es")},
+                {"Theme", th().name},
+            }
+            for i, st in ipairs(stats) do
+                local col = (i-1) % 4
+                local rowI = math.floor((i-1) / 4)
+                local c = card(pg, UDim2.new(0.25,-8,0,72), UDim2.new(col*0.25,2,0,rowI*82))
+                c.ZIndex = 92
+                label(c, st[1], UDim2.new(1,-16,0,18), UDim2.new(0,12,0,10), 11, false, Color3.fromRGB(215,205,212)).ZIndex = 93
+                label(c, st[2], UDim2.new(1,-16,0,28), UDim2.new(0,12,0,30), 19, true).ZIndex = 93
+            end
+            local c = card(pg, UDim2.new(1,-4,0,96), UDim2.new(0,2,0,172)); c.ZIndex = 92
+            label(c, "STAR BABY", UDim2.new(0.65,0,0,26), UDim2.new(0,16,0,14), 17, true).ZIndex = 93
+            label(c, "Hub v" .. tostring(HUB_VERSION) .. " · " .. tostring(#scriptsList + #(scriptsList.games or {})) .. " scripts y juegos", UDim2.new(0.65,0,0,20), UDim2.new(0,16,0,42), 12, false, Color3.fromRGB(215,205,212)).ZIndex = 93
+            local bar = Instance.new("Frame")
+            bar.Size = UDim2.new(1,-32,0,6); bar.Position = UDim2.new(0,16,0,74)
+            bar.BackgroundColor3 = th().accent; bar.BorderSizePixel = 0; bar.ZIndex = 93
+            bar.Parent = c; corner(bar, 3)
+            local tb = button(c, "Cambiar theme", UDim2.new(0,140,0,40), UDim2.new(1,-156,0,16), true); tb.ZIndex = 93
+            tb.MouseButton1Click:Connect(function()
+                prof:Destroy(); prof = nil
+                scriptsList.showOnboarding()
+            end)
+            pg.CanvasSize = UDim2.new(0,0,0,282)
+        end
+        -- Alts (honesto: no hay sistema de alts conectado)
+        do
+            local pg = profPages["Alts"]
+            local c = card(pg, UDim2.new(1,-4,0,120), UDim2.new(0,2,0,2)); c.ZIndex = 92
+            label(c, "Sin alts conectados", UDim2.new(1,-32,0,28), UDim2.new(0,16,0,14), 18, true).ZIndex = 93
+            label(c, "STAR BABY no conecta cuentas alt. En cada cuenta ejecutas el mismo script y pones la misma key permanente.", UDim2.new(1,-32,0,44), UDim2.new(0,16,0,46), 13, false, Color3.fromRGB(215,205,212)).ZIndex = 93
+            local cb = button(pg, "Copiar script principal", UDim2.new(1,-4,0,48), UDim2.new(0,2,0,134), true); cb.ZIndex = 92
+            cb.MouseButton1Click:Connect(function()
+                copyText(cb, 'loadstring(game:HttpGet("https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/star-baby-scripts-hub.lua"))()')
+            end)
+            pg.CanvasSize = UDim2.new(0,0,0,196)
+        end
+        -- Juegos (lista real del hub)
+        do
+            local pg = profPages["Juegos"]
+            local games = scriptsList.games or {}
+            for i, info in ipairs(games) do
+                local b = button(pg, "", UDim2.new(1,-4,0,62), UDim2.new(0,2,0,(i-1)*70), false)
+                b.ZIndex = 92
+                local icon = Instance.new("ImageLabel")
+                icon.Size = UDim2.new(0,44,0,44); icon.Position = UDim2.new(0,10,0,9)
+                icon.BackgroundColor3 = th().bg2; icon.BorderSizePixel = 0; icon.ZIndex = 93
+                local uid = scriptsList.gameIcons[info.name] or 10563114921
+                icon.Image = "rbxthumb://type=GameIcon&id=" .. tostring(uid) .. "&w=150&h=150"
+                icon.ScaleType = Enum.ScaleType.Crop; icon.Parent = b; corner(icon, 10)
+                label(b, scriptsList.translateName(info.name), UDim2.new(1,-190,0,22), UDim2.new(0,66,0,10), 15, true).ZIndex = 93
+                local kl = label(b, "● " .. (info.key or ""), UDim2.new(1,-190,0,18), UDim2.new(0,66,0,34), 12, false, Color3.fromRGB(160,230,180))
+                kl.ZIndex = 93
+                local go = label(b, "Ver  ›", UDim2.new(0,70,0,22), UDim2.new(1,-82,0,20), 13, true, th().accent)
+                go.TextXAlignment = Enum.TextXAlignment.Right; go.ZIndex = 93
+                b.MouseButton1Click:Connect(function()
+                    prof:Destroy(); prof = nil
+                    setView("Juegos")
+                    searchBox.Text = info.name
+                end)
+            end
+            pg.CanvasSize = UDim2.new(0,0,0,#games*70+8)
+        end
+        showProfTab("Inicio")
+    end
+
+    -- Boton Perfil arriba (como el avatar de Moondiety)
+    do
+        local pb = button(content, "Perfil", UDim2.new(0,64,0,30), UDim2.new(1,-132,0,10), true)
+        scriptsList.profileBtn = pb
+        pb.MouseButton1Click:Connect(function() scriptsList.showProfile() end)
+    end
+
+    if not userData.onboardingDone then
+        scriptsList.showOnboarding()
+    end
+end
+
+
 -- Al abrir el hub: muestra mis sugerencias guardadas y reintenta enviar
 -- las que quedaron PENDIENTES (si ya hay webhook configurado).
 refreshMySuggestions()
@@ -6255,5 +6750,145 @@ task.spawn(function()
         refreshMySuggestions()
     end
 end)
+
+
+-- ===== TOP ICONS + IDIOMAS + SETTINGS + CREADOR (video Moondiety) =====
+do
+    local th, corner, stroke, label, button, card, copyText = scriptsList.ui.th, scriptsList.ui.corner, scriptsList.ui.stroke, scriptsList.ui.label, scriptsList.ui.button, scriptsList.ui.card, scriptsList.ui.copyText
+    local function panel(name, title)
+        local f = Instance.new("Frame")
+        f.Name = name; f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.Size = UDim2.new(0.88, 0, 0.86, 0); f.Position = UDim2.new(0.5, 0, 0.5, 0)
+        f.BackgroundColor3 = th().bg; f.BorderSizePixel = 0; f.ClipsDescendants = true
+        f.ZIndex = 95; f.Parent = gui; corner(f, 18); stroke(f, th().accent, 0.35)
+        local t = label(f, title, UDim2.new(1, -90, 0, 30), UDim2.new(0, 18, 0, 14), 20, true); t.ZIndex = 96
+        local x = button(f, "X", UDim2.new(0, 40, 0, 34), UDim2.new(1, -54, 0, 14), false); x.ZIndex = 96
+        x.MouseButton1Click:Connect(function() f:Destroy() end)
+        local body = Instance.new("ScrollingFrame")
+        body.Size = UDim2.new(1, -32, 1, -72); body.Position = UDim2.new(0, 16, 0, 58)
+        body.BackgroundTransparency = 1; body.BorderSizePixel = 0; body.ScrollBarThickness = 3
+        body.ScrollBarImageColor3 = th().accent; body.ScrollingDirection = Enum.ScrollingDirection.Y
+        body.CanvasSize = UDim2.new(0, 0, 0, 0); body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        body.ZIndex = 96; body.Parent = f
+        return f, body
+    end
+    -- Idiomas: ES/EN/PT reales; el resto cambia la eleccion guardada (UI)
+    local LANGS_ALL = {
+        {"es","Español",true},{"en","English",true},{"pt","Português",true},
+        {"fr","Français"},{"de","Deutsch"},{"it","Italiano"},{"nl","Nederlands"},
+        {"pl","Polski"},{"tr","Türkçe"},{"ru","Русский"},{"uk","Українська"},
+        {"ar","العربية"},{"hi","हिन्दी"},{"id","Bahasa Indonesia"},{"vi","Tiếng Việt"},
+        {"th","ไทย"},{"ja","日本語"},{"ko","한국어"},{"zh","中文"},{"tw","繁體中文"},
+        {"sv","Svenska"},{"da","Dansk"},{"no","Norsk"},{"fi","Suomi"},{"cs","Čeština"},
+        {"hu","Magyar"},{"ro","Română"},{"el","Ελληνικά"},{"he","עברית"},{"fa","فارسی"},
+        {"ur","اردو"},{"bn","বাংলা"},{"tl","Filipino"},{"ms","Bahasa Melayu"},
+    }
+    scriptsList.showLanguages = function()
+        local f, body = panel("Languages", "Elige tu idioma")
+        local search = Instance.new("TextBox")
+        search.Size = UDim2.new(1, -4, 0, 42); search.Position = UDim2.new(0, 2, 0, 0)
+        search.BackgroundColor3 = th().card; search.BorderSizePixel = 0
+        search.Font = Enum.Font.Gotham; search.TextSize = 15; search.Text = ""
+        search.PlaceholderText = "Buscar idioma..."; search.TextColor3 = Color3.fromRGB(255,255,255)
+        search.PlaceholderColor3 = Color3.fromRGB(190,175,182); search.ZIndex = 97; search.Parent = body
+        corner(search, 12); stroke(search)
+        local note = label(body, "Español, English y Português traducen todo el hub. Los demás quedan guardados como tu elección.", UDim2.new(1, -4, 0, 34), UDim2.new(0, 2, 0, 48), 12, false, Color3.fromRGB(220,208,214))
+        note.ZIndex = 97
+        local rows = {}
+        for i, pair in ipairs(LANGS_ALL) do
+            local sel = (userData.langChoice or userData.lang) == pair[1]
+            local b = button(body, "", UDim2.new(1, -4, 0, 52), UDim2.new(0, 2, 0, 88 + (i-1)*58), sel)
+            b.ZIndex = 97
+            local code = label(b, string.upper(pair[1]), UDim2.new(0, 52, 0, 24), UDim2.new(0, 14, 0, 14), 13, true); code.ZIndex = 98
+            local nm = label(b, pair[2], UDim2.new(1, -150, 0, 24), UDim2.new(0, 72, 0, 14), 16, true); nm.ZIndex = 98
+            if sel then local d = label(b, "●", UDim2.new(0, 30, 0, 24), UDim2.new(1, -42, 0, 14), 15, true); d.ZIndex = 98 end
+            b.MouseButton1Click:Connect(function()
+                userData.langChoice = pair[1]
+                if pair[3] then userData.lang = pair[1] end
+                saveUserData()
+                scriptsList.langBtn.Text = "◎ " .. string.upper(pair[1])
+                if pair[3] then scriptsList.applyLang() end
+                f:Destroy()
+            end)
+            rows[i] = {btn = b, name = string.lower(pair[2] .. " " .. pair[1])}
+        end
+        search:GetPropertyChangedSignal("Text"):Connect(function()
+            local q = string.lower(search.Text); local y = 88
+            for _, r in ipairs(rows) do
+                local show = q == "" or string.find(r.name, q, 1, true) ~= nil
+                r.btn.Visible = show
+                if show then r.btn.Position = UDim2.new(0, 2, 0, y); y = y + 58 end
+            end
+        end)
+    end
+    -- Settings: theme, foto, bienvenida, datos
+    scriptsList.showSettings = function()
+        local f, body = panel("Settings", "Settings")
+        local h = label(body, "Tema y color", UDim2.new(1, 0, 0, 22), UDim2.new(0, 2, 0, 0), 15, true, th().accent); h.ZIndex = 97
+        for i, t in ipairs(scriptsList.themes) do
+            local col = (i-1) % 4; local rowI = math.floor((i-1) / 4)
+            local b = Instance.new("TextButton")
+            b.TextStrokeTransparency = 1; b.Size = UDim2.new(0.25, -8, 0, 58)
+            b.Position = UDim2.new(col*0.25, 2, 0, 28 + rowI*66)
+            b.BackgroundColor3 = t.bg; b.BorderSizePixel = 0; b.Text = ""; b.ZIndex = 97; b.Parent = body
+            corner(b, 12); stroke(b, userData.theme == t.id and Color3.fromRGB(255,255,255) or t.accent, userData.theme == t.id and 0 or 0.5)
+            local bar = Instance.new("Frame"); bar.Size = UDim2.new(0.6, 0, 0, 9); bar.Position = UDim2.new(0.3, 0, 0, 10)
+            bar.BackgroundColor3 = t.accent; bar.BorderSizePixel = 0; bar.ZIndex = 98; bar.Parent = b; corner(bar, 4)
+            local nm = label(b, t.name, UDim2.new(1, -12, 0, 18), UDim2.new(0, 8, 1, -23), 12, true); nm.ZIndex = 98
+            b.MouseButton1Click:Connect(function()
+                userData.theme = t.id; saveUserData(); scriptsList.applyTheme(); f:Destroy(); scriptsList.showSettings()
+            end)
+        end
+        local y = 28 + 3*66 + 12
+        local function toggleRow(text, get, set)
+            local c = card(body, UDim2.new(1, -4, 0, 56), UDim2.new(0, 2, 0, y)); c.ZIndex = 97
+            local l = label(c, text, UDim2.new(1, -90, 0, 24), UDim2.new(0, 16, 0, 16), 15, true); l.ZIndex = 98
+            local tg = button(c, get() and "ON" or "OFF", UDim2.new(0, 62, 0, 34), UDim2.new(1, -78, 0, 11), get()); tg.ZIndex = 98
+            tg.MouseButton1Click:Connect(function() set(not get()); saveUserData(); tg.Text = get() and "ON" or "OFF" end)
+            y = y + 64
+        end
+        toggleRow("Foto de fondo", function() return not userData.hidePhoto end, function(v)
+            userData.hidePhoto = not v
+            if scriptsList.bgPhoto then scriptsList.bgPhoto.Visible = v end
+        end)
+        local ob = button(body, "Ver bienvenida otra vez", UDim2.new(1, -4, 0, 48), UDim2.new(0, 2, 0, y), false); ob.ZIndex = 97; y = y + 56
+        ob.MouseButton1Click:Connect(function() f:Destroy(); scriptsList.showOnboarding() end)
+        local lg = button(body, "Idioma: " .. string.upper(userData.langChoice or userData.lang or "es"), UDim2.new(1, -4, 0, 48), UDim2.new(0, 2, 0, y), true); lg.ZIndex = 97
+        lg.MouseButton1Click:Connect(function() f:Destroy(); scriptsList.showLanguages() end)
+    end
+    -- Creador
+    scriptsList.showCreator = function()
+        local f, body = panel("Creator", "Creador")
+        local c = card(body, UDim2.new(1, -4, 0, 110), UDim2.new(0, 2, 0, 0)); c.ZIndex = 97
+        local logo = Instance.new("ImageLabel")
+        logo.Size = UDim2.new(0, 72, 0, 72); logo.Position = UDim2.new(0, 16, 0, 18)
+        logo.BackgroundTransparency = 1; logo.BorderSizePixel = 0; logo.ZIndex = 98
+        logo.Image = "rbxassetid://133893797792932"; logo.ScaleType = Enum.ScaleType.Fit; logo.Parent = c
+        label(c, "STAR BABY", UDim2.new(1, -120, 0, 28), UDim2.new(0, 104, 0, 22), 20, true).ZIndex = 98
+        label(c, "Scripts y juegos gratis, sin pagar. Hecho para la comunidad.", UDim2.new(1, -120, 0, 40), UDim2.new(0, 104, 0, 52), 13, false, Color3.fromRGB(220,208,214)).ZIndex = 98
+        local items = {
+            {"Discord STAR BABY SCRIPTS", "discord.gg/UHyqnW2cE7", "https://discord.gg/UHyqnW2cE7", "Unirse"},
+            {"Página de Delta", "star-baby-delta.netlify.app", "https://star-baby-delta.netlify.app", "Copiar"},
+            {"Página del hub", "sepa12.github.io/star-baby-scripts", PAGE_URL, "Copiar"},
+        }
+        for i, it in ipairs(items) do
+            local cc = card(body, UDim2.new(1, -4, 0, 72), UDim2.new(0, 2, 0, 122 + (i-1)*82)); cc.ZIndex = 97
+            label(cc, it[1], UDim2.new(0.62, 0, 0, 24), UDim2.new(0, 16, 0, 12), 16, true).ZIndex = 98
+            label(cc, it[2], UDim2.new(0.62, 0, 0, 20), UDim2.new(0, 16, 0, 38), 12, false, Color3.fromRGB(215,205,212)).ZIndex = 98
+            local b = button(cc, it[4], UDim2.new(0, 120, 0, 40), UDim2.new(1, -136, 0, 16), true); b.ZIndex = 98
+            b.MouseButton1Click:Connect(function() copyText(b, it[3]) end)
+        end
+    end
+    -- Top icons: creador / settings / idioma (perfil ya existe)
+    local cb = button(content, "★", UDim2.new(0, 34, 0, 30), UDim2.new(1, -210, 0, 10), false)
+    local sb = button(content, "⚙", UDim2.new(0, 34, 0, 30), UDim2.new(1, -172, 0, 10), false)
+    cb.MouseButton1Click:Connect(function() scriptsList.showCreator() end)
+    sb.MouseButton1Click:Connect(function() scriptsList.showSettings() end)
+    scriptsList.langBtn.MouseButton1Click:Connect(function()
+        scriptsList.langDrop.Visible = false
+        scriptsList.showLanguages()
+    end)
+    if scriptsList.bgPhoto and userData.hidePhoto then scriptsList.bgPhoto.Visible = false end
+end
 
 print("STAR BABY SCRIPTS Hub v" .. tostring(HUB_VERSION) .. " cargado.")
