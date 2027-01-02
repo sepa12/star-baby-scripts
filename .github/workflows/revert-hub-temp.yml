@@ -1,0 +1,23 @@
+name: revert-hub-temp
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/revert-hub-temp.yml'
+permissions:
+  contents: write
+jobs:
+  revert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restaurar hub desde 2c11d1f
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 2c11d1f -- star-baby-scripts-hub.lua
+          git add star-baby-scripts-hub.lua
+          git commit -m "hub v107: revertir rediseño Moondiety (volver a 2c11d1f)"
+          git push
