@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 108
+local HUB_VERSION = 109
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,29 +90,56 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Super Power Training Simulator", desc = "#1 NUEVO | Moondiety | Auto Farm de stats, Auto Kill y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 2202352383, universe 767752328; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; listado ScriptBlox [KEYLESS] Moondiety Auto Farm/Auto Kill, loader oficial moondiety.com, sin probar en juego
-    {name = "Throw a Seed", desc = "#2 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 129081220403721, universe 10775182046; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; juego visible en la vista previa oficial de moondiety.com (45+ juegos), loader oficial, sin probar en juego
-    {name = "Ability Arena", desc = "#3 NUEVO | Moondiety | Auto Farm, Auto Punch y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 110175021189594, universe 10230942274; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; tarjeta Rscripts de Moondiety marca Key aunque el titulo dice KEYLESS: etiquetado CON KEY por honestidad, loader oficial, sin probar en juego
-    {name = "Build the Pyramid!", desc = "NUEVO | Moondiety | OP Auto Farm, Everything Auto y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 123720558354386, universe 10765012427; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; tarjeta Rscripts [KEYLESS] Moondiety OP Auto Farm/Everything Auto, loader oficial, sin probar en juego
-    {name = "100 Miles Down the River", desc = "NUEVO | Moondiety | Auto Paddle, ESP y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 95105291546154, universe 10770526777; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; listado Moondiety Hub keyless Auto Paddle/ESP, loader oficial, sin probar en juego
-    {name = "Feed A Mosquito", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 125310131519813; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); funciones especificas de Moondiety verificadas en agregador, loader oficial, sin probar en juego
-    {name = "Land or Die!", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 75547400568620, universe 9312646406; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); ficha Land or Die Moondiety Hub probada nov 2026, loader oficial, sin probar en juego
-    {name = "Drain the Lake", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "CON KEY", url = "https://moondiety.com/loader"}, -- PlaceId 138381251771774, universe 10267363348; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); funciones especificas Moondiety; una fuente lo marca KEY SYSTEM: etiquetado CON KEY por honestidad, loader oficial, sin probar en juego
-    {name = "Grow a Garden 2", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 97598239454123, universe 10200395747; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); soporte Moondiety verificado en agregador, loader oficial, sin probar en juego
-    {name = "Plants vs Brainrots", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 127742093697776, universe 8316902627; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); soporte Moondiety verificado en agregador, loader oficial, sin probar en juego
-    {name = "Find The Anomaly", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 104950695908342, universe 10774254581; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha con pestanas Lobby/Anomaly/Code Rewards, loader oficial, sin probar en juego
-    {name = "Destroy Planets for Powers!", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 77455314188256, universe 10778768941; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha Auto Destroy/Auto Skill, loader oficial, sin probar en juego
-    {name = "OpenCraft", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 114933900009778, universe 10779178117; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha Mining/Fishing/Auto Sleep/Auto Torch, loader oficial, sin probar en juego
-    {name = "Bee Swarm Simulator", desc = "NUEVO | Moondiety | Full AFK Farm, Combat, Quest y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda donde ya esta); reemplaza Kron Hub, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
-    {name = "Blade Ball", desc = "NUEVO | Moondiety | Auto Parry, Rage Parry, Triggerbot y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza SP Hub, listado ScriptBlox [KEYLESS] Moondiety actualizado 2026-12-25, loader oficial, sin probar en juego
-    {name = "Blox Fruits", desc = "NUEVO | Moondiety | Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Axonic, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
-    {name = "Dandy's World", desc = "NUEVO | Moondiety | Auto Farm, movimientos y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Axonic, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
-    {name = "Fisch", desc = "NUEVO | Moondiety | Auto Fish, Auto Farm, Totem y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza VIXIE, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
-    {name = "Ink Game", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Horizon Hub CON KEY, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
-    {name = "Dead Rails", desc = "NUEVO | Moondiety | Auto Win y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Snowy Hub CON KEY, listado Moondiety Auto Win, loader oficial, sin probar en juego
-    {name = "Grow a Garden", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza ZapHub, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
-    {name = "99 Nights in the Forest", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza VOIDWARE, soporte Moondiety indicado en lista anterior del hub, loader oficial, sin probar en juego
-    {name = "Steal a Brainrot", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza script anterior, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
+    {name = "100 Days at Sea", desc = "#1 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 70411440483149, universe 9167377564; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Arsenal", desc = "#2 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 286090429, universe 111958650; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Blox Strike", desc = "#3 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 114234929420007, universe 7633926880; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Calamity", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 113191753203169, universe 10771959469; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Dont Splash", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 119958473240233, universe 10771421858; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego; place/universe del juego original (puede salir no disponible en API)
+    {name = "Dueling Battlegrounds", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 94217045453265, universe 9051406594; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego; juego Dueling Grounds en Roblox
+    {name = "Fish It!", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 121864768012064, universe 6701277882; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Fling Things and People", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 6961824067, universe 2668101271; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Notoriety", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 21532277, universe 16680835; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Phonk Chess", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 98440368952605, universe 10786884968; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Prison Life", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 155615604, universe 73885730; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Sniper Arena", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 122446657157717, universe 9534705677; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Sol's RNG", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 15532962292, universe 5361032378; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "The Bleak", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 127962920034579, universe 10781882949; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Unstable SMP FFA", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 107559353879320, universe 10777723460; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Velo", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 140143617091915, universe 10786038008; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Word Battle", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 83949585701274, universe 10780246050; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Brookhaven RP", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Build A Boat For Treasure", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Dress To Impress", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Forsaken", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "RoChess!", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Toilet Tower Defense", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Tower of Hell", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "untitled monkey game", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Volleyball Legends", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Voxel Wars", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 fotos supported-games Moondiety Working (60): actualizado a Moondiety sin duplicar (Sena se queda donde ya esta); loader oficial, sin probar en juego
+    {name = "Drain the Lake", desc = "NUEVO | Tora Hub | Auto Farm, Auto Upgrade, Auto Open Chests y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/DraintheLake"}, -- Moondiety lo marco Needs Update en supported-games; reemplazo Tora Hub SIN KEY, loader raw HTTP 200, sin probar en juego
+    {name = "Find The Anomaly", desc = "NUEVO | Stizzyy Hub | Auto Scan, Auto Shoot, Anomaly ESP y mas", icon = "★", key = "SIN KEY", url = "https://pastefy.app/qtSDE6q9/raw"}, -- Moondiety lo marco Not Working en supported-games; reemplazo Stizzyy Hub SIN KEY (listado keyless 2026-12-08), loader pastefy HTTP 200, sin probar en juego
+    {name = "Land or Die!", desc = "NUEVO | Tawxm Hub | Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/tawxm/NgThanhTam/refs/heads/main/LandOrDie.lua"}, -- Moondiety lo marco Not Working en supported-games; reemplazo Tawxm Hub SIN KEY (working keyless segun listados 2026-12-30), loader raw HTTP 200, sin probar en juego
+    {name = "Super Power Training Simulator", desc = "Moondiety | Auto Farm de stats, Auto Kill y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 2202352383, universe 767752328; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; listado ScriptBlox [KEYLESS] Moondiety Auto Farm/Auto Kill, loader oficial moondiety.com, sin probar en juego
+    {name = "Throw a Seed", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 129081220403721, universe 10775182046; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; juego visible en la vista previa oficial de moondiety.com (45+ juegos), loader oficial, sin probar en juego
+    {name = "Ability Arena", desc = "Moondiety | Auto Farm, Auto Punch y mas", icon = "★", key = "CON KEY", url = "https://moondiety.com/loader"}, -- PlaceId 110175021189594, universe 10230942274; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; tarjeta Rscripts de Moondiety marca Key aunque el titulo dice KEYLESS: etiquetado CON KEY por honestidad, loader oficial, sin probar en juego
+    {name = "Build the Pyramid!", desc = "Moondiety | OP Auto Farm, Everything Auto y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 123720558354386, universe 10765012427; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; tarjeta Rscripts [KEYLESS] Moondiety OP Auto Farm/Everything Auto, loader oficial, sin probar en juego
+    {name = "100 Miles Down the River", desc = "Moondiety | Auto Paddle, ESP y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 95105291546154, universe 10770526777; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; listado Moondiety Hub keyless Auto Paddle/ESP, loader oficial, sin probar en juego
+    {name = "Feed A Mosquito", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 125310131519813; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); funciones especificas de Moondiety verificadas en agregador, loader oficial, sin probar en juego
+    {name = "Grow a Garden 2", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 97598239454123, universe 10200395747; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); soporte Moondiety verificado en agregador, loader oficial, sin probar en juego
+    {name = "Plants vs Brainrots", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 127742093697776, universe 8316902627; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); soporte Moondiety verificado en agregador, loader oficial, sin probar en juego
+    {name = "Destroy Planets for Powers!", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 77455314188256, universe 10778768941; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha Auto Destroy/Auto Skill, loader oficial, sin probar en juego
+    {name = "OpenCraft", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 114933900009778, universe 10779178117; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha Mining/Fishing/Auto Sleep/Auto Torch, loader oficial, sin probar en juego
+    {name = "Bee Swarm Simulator", desc = "Moondiety | Full AFK Farm, Combat, Quest y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda donde ya esta); reemplaza Kron Hub, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Blade Ball", desc = "Moondiety | Auto Parry, Rage Parry, Triggerbot y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza SP Hub, listado ScriptBlox [KEYLESS] Moondiety actualizado 2026-12-25, loader oficial, sin probar en juego
+    {name = "Blox Fruits", desc = "Moondiety | Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Axonic, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Dandy's World", desc = "Moondiety | Auto Farm, movimientos y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Axonic, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Fisch", desc = "Moondiety | Auto Fish, Auto Farm, Totem y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza VIXIE, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Ink Game", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Horizon Hub CON KEY, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
+    {name = "Dead Rails", desc = "Moondiety | Auto Win y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Snowy Hub CON KEY, listado Moondiety Auto Win, loader oficial, sin probar en juego
+    {name = "Grow a Garden", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza ZapHub, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
+    {name = "99 Nights in the Forest", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza VOIDWARE, soporte Moondiety indicado en lista anterior del hub, loader oficial, sin probar en juego
+    {name = "Steal a Brainrot", desc = "Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza script anterior, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
     {name = "Murder Mystery 2", desc = "Moondiety | Auto Farm, ESP de roles, Silent Aim y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 142823291, universe 66654135; Brandon 2027-01-01 dijo X08 Hub v106 esta muy feo y pidio otro: Moondiety SIN KEY (listado ScriptBlox actualizado 2026-12-25, reportes de prueba 2026-12-21 en Delta Android sin key: Auto Farm monedas/Snow Tokens, ESP de roles, Silent Aim, Auto Shoot Murderer, recoger pistola; loader moondiety.com HTTP 200 -> flowauth, hosts ya autorizados; mismo loader ya usado en Evade/Adopt Me/TSB/Jujutsu), sin probar en juego por Brandon
     {name = "Knife Ability Test", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Knife-Ability-Test/main/Gui"}, -- PlaceId 621129760, universe 254394801; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
     {name = "Zombie: HyperLoot", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Zombie-HyperLoot/main/Main.lua"}, -- PlaceId 100822312246972, universe 8558608973; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
@@ -153,11 +180,9 @@ scriptsList.games = {
     {name = "Road to Area 51", desc = "Moondiety | Kill Aura, Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Road-to-Area-51-KEYLESS-Moondiety-or-Combat-Aim-Kill-Aura-Auto-Everything-241656"}, -- PlaceId 115862955981341, universe 10776816185; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 58 B, 131006 jugando al revisar, sin probar en juego
     {name = "Hyper Realistic Ragdoll", desc = "Godmode, Infinite KOs, Kill Aura y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Hyper-Realistic-Ragdoll-Godmode-Infinite-KOs-Free-gamepasses-Kill-aura-238304"}, -- PlaceId 101277003916102, universe 10773618503; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 56 B, 124582 jugando al revisar, sin probar en juego
     {name = "Build an AI", desc = "Rift | Auto Build, Training y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Build-an-AI-KEYLESS-Rift-or-Auto-Build-Open-Boxes-Training-and-ESP-243740"}, -- PlaceId 125668991074299, universe 10776505075; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 99873 jugando al revisar, sin probar en juego
-    {name = "Volleyball Legends", desc = "VALOR HUB | Auto Play, Auto Spike y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/UPD-Volleyball-Legends-VALOR-HUB-or-Auto-Play-AI-Auto-Spike-Auto-Serve-or-Free-Key-239325"}, -- PlaceId 73956553001240, universe 6931042565; ScriptBlox reciente/tendencia 2026-12-19, listado, listado CON KEY, loader HTTP 200 111 B, 85364 jugando al revisar, sin probar en juego
     {name = "Catalog Avatar Creator", desc = "ReefHub | Copia avatares y guarda outfits", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Catalog-Avatar-Creator-ReefHub-or-KEYLESS-Avatar-Copier-Save-Outfits-and-Much-More-238945"}, -- PlaceId 7041939546, universe 2711375305; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 179 B, 80839 jugando al revisar, sin probar en juego
     {name = "Practical Basketball", desc = "Rift | Auto Green, Auto Dunk y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/ALPHA-Practical-Basketball-Rift-or-Auto-Green-Auto-Guard-Auto-Dunk-Auto-Farm-and-ESP-240274"}, -- PlaceId 80681221431821, universe 7529591378; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 59 B, 69931 jugando al revisar, sin probar en juego
     {name = "Ragdoll Soccer", desc = "Silent Aim, Auto Farm, Ball Magnet y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Ragdoll-Soccer-KEYLESS-or-Silent-Aim-Autofarm-Ball-Magnet-Auto-Save-239761"}, -- PlaceId 106931373443671, universe 10770730129; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 54 B, 66123 jugando al revisar, sin probar en juego
-    {name = "untitled monkey game", desc = "Rift | Auto Escape, Auto Revive y ESP", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/untitled-monkey-game-Rift-KEYLESS-Auto-Escape-Auto-Revive-Inf-Stamina-and-ESP-240125"}, -- PlaceId 78203199643918, universe 10777305926; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 59 B, 57355 jugando al revisar, sin probar en juego
     {name = "Steal an Anime Pack", desc = "Axon Hub | Auto Steal, Auto Rebirth y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/X4-EVENT-Steal-an-Anime-Pack-Axon-Hub-or-Auto-Steal-Auto-Rebirth-Auto-Sell-and-NO-KEY-244167"}, -- PlaceId 133151378618377, universe 10701622575; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 83 B, 56268 jugando al revisar, sin probar en juego
     {name = "DON'T TRUST YOUR FRIENDS", desc = "Overflow | Auto Loot, Auto Floors y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/DONT-TRUST-YOUR-FRIENDS-SKINWALKER-Overflow-Auto-Loot-Auto-Floors-Infinite-Stamina-and-More-243980"}, -- PlaceId 123104944483519, universe 10773898062; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 60 B, 49988 jugando al revisar, sin probar en juego
     {name = "LifeTogether RP", desc = "Fling All, All Cars, Fly y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/LifeTogether-RP-STEPS-KEYLESS-or-Fling-All-Free-Gamepasses-All-Cars-Fly-and-More-238456"}, -- PlaceId 13967668166, universe 4839802560; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 54 B, 48076 jugando al revisar, sin probar en juego
@@ -167,23 +192,19 @@ scriptsList.games = {
     {name = "Clean a Pool!", desc = "Auto Collect, Auto Clean, Auto Sell y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Clean-a-Pool-BEST-SCRIPT-or-Auto-Collect-or-Auto-Clean-or-Auto-Sell-More-243235"}, -- PlaceId 105806886567421, universe 10774538332; ScriptBlox reciente/tendencia 2026-12-19, listado, listado CON KEY, loader HTTP 200 79 B, 42764 jugando al revisar, sin probar en juego
     {name = "The Forge", desc = "Auto Mine, Auto Forge, Auto Quest y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/The-Forge-x-BEST-FREE-SCRIPT-Auto-Mine-Auto-Forge-Auto-Quest-238463"}, -- PlaceId 76558904092080, universe 7671049560; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 59 B, 41982 jugando al revisar, sin probar en juego
     {name = "Violence District", desc = "Script keyless y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Violence-District-Script-keyless-239660"}, -- PlaceId 93978595733734, universe 6739698191; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 316 B, 38394 jugando al revisar, sin probar en juego
-    {name = "Voxel Wars", desc = "Silent Aim, No Recoil, Auto Fire y ESP", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Voxel-Wars-KEYLESS-or-Silent-Aim-No-Spread-No-Recoil-Auto-Fire-and-ESP-238775"}, -- PlaceId 78884249003161, universe 10773416193; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 54 B, 36388 jugando al revisar, sin probar en juego
     {name = "Illegal Soccer", desc = "Project Abyss | Auto Play, Auto GK y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Illegal-Soccer-Project-Abyss-or-Auto-Play-Auto-GK-Auto-Tackle-And-More-243941"}, -- PlaceId 126987974021910, universe 10155360168; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 78 B, 35514 jugando al revisar, sin probar en juego
     {name = "Attack on Titan Revolution", desc = "Instant Kill, Infinite Gas, Auto Farm y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Attack-on-Titan-Revolution-KEYLESS-or-Instant-Kill-All-Infinite-Gas-Auto-Farm-and-More-240443"}, -- PlaceId 13379208636, universe 4658598196; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 54 B, 29798 jugando al revisar, sin probar en juego
     {name = "Ability Craft", desc = "Snowy Hub | Auto Farm, Auto Craft y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/RIVALS-Ability-Craft-Snowy-Hub-or-Auto-Farm-Hits-Auto-Craft-Auto-Block-and-More-240511"}, -- PlaceId 100528969248837, universe 10769419495; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 93 B, 27990 jugando al revisar, sin probar en juego
     {name = "Squid Game X", desc = "Samaae | Auto Win, ESP, Hitbox y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Squid-Game-X-Best-Rework-Script-Samaae-Keyless-All-feauture-God-mode-238977"}, -- PlaceId 7554888362, universe 2936053166; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 82 B, 21431 jugando al revisar, sin probar en juego
     {name = "Blue Lock: Rivals", desc = "Horizon Hub | Auto Goal y Grab Ball", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Yukimiya-Blue-Lock-Rivals-Horizon-Hub-or-Auto-Goal-and-Grab-Ball-243973"}, -- PlaceId 18668065416, universe 6325068386; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 109 B, 19444 jugando al revisar, sin probar en juego
-    {name = "RoChess!", desc = "Axonic | Auto Play", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/RoChess-Axonic-or-Auto-Play-243540"}, -- PlaceId 130878180532794, universe 10773907070; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 122 B, 18474 jugando al revisar, sin probar en juego
     {name = "Mega Fun Obby", desc = "Auto Complete: pasa las etapas solo.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Mega-Fun-Obby-2895-Stages-Auto-Complete-57756"}, -- PlaceId 12996397, universe 5215344; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 1,316 B sin sistema de key, sin probar en juego
     {name = "Slap Battles", desc = "Forge Hub | Godmode, Combat, Slap Farms y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/UPDATE-Slap-Battles-Forge-Hub-18488"}, -- PlaceId 6403373529, universe 2380077519; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader Luarmor HTTP 200, sin probar en juego
     {name = "Westbound", desc = "Silent Aim, Animal ESP, Rob Aura y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Westbound-pro-7125"}, -- PlaceId 2474168535, universe 873703865; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 54,761 B, sin probar en juego
-    {name = "Build A Boat For Treasure", desc = "Auto Builds, Bloques infinitos y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Build-A-Boat-For-Treasure-Ultimte-B3BFT-Script-28601"}, -- PlaceId 537413528, universe 210851291; ScriptBlox API 2026-12-19, verificado, listado CON KEY, loader luau.pro HTTP 200, sin probar en juego
     {name = "Your Bizarre Adventure", desc = "MonHub | Auto Farm items, Auto Sell, Auto Server Hop y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/CDR-and-DD-Your-Bizarre-Adventure-MonHub-or-Item-Autofarm-AutoSell-Auto-ServerHop-and-more!-230405"}, -- PlaceId 2809202155, universe 1016936714; ScriptBlox API 2026-12-19, loader Luarmor HTTP 200 (key), sin probar en juego
     {name = "Flood Escape 2", desc = "Auto Farm rapido, Lost Page y Escapee.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/LUMINANCE-Flood-Escape-2-Flood-Escape-2-Quickest-Auto-Farm-and-Lost-Page-and-Escapee-49056"}, -- PlaceId 738339342, universe 323675642; ScriptBlox API 2026-12-19, verificado, codigo legible 100,586 B sin sistema de key, sin probar en juego
     {name = "FIGHT 999999 NOOBS", desc = "Ouroboros Hub | Auto Farm, Auto Skills, Auto Rebirth y mas.", icon = "★", key = "CON KEY", url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 121482018726795, universe 10775817418, BluePrintCreative; pedido id30 Estiven202674 2026-12-19 (Lucha contra 999999 novatos); Ouroboros Hub dedicado listado CON KEY, payload Luraph 1,520,845 B HTTP 200, sin probar en juego
     {name = "Fish for Secret Animals!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 107192230357786, universe 10774303559, Chill Shark; pedido id27 Tu_bot485 2026-12-18; cambiado de ValueHat a Sena Hub 2026-12-18 noche por Brandon (supported-games de Sena lo lista), sin probar en juego
     {name = "Kick a Lucky Block", desc = " Tora Hub | Perfect Kick, Auto Farm, Auto Train, Rebirth y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/gumanba/Scripts/main/KickaLuckyBlock"}, -- PlaceId 89469502395769 ([W3] 101156452064831), universe 10004244222; pedido id26 Josue0988e 2026-12-18; Tora Hub listado SIN KEY, payload ofuscado 77,672 B HTTP 200, sin probar en juego
-    {name = "Toilet Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 13775256536, universe 4778845442; pedido id25 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Toilet Tower Defense en su repo), listado CON KEY, payload Luraph 240,125 B HTTP 200, sin probar en juego
     {name = "Skibidi Astro Tower Defense", desc = "Kero Hub | Auto Join, Auto Summon, Auto Skip, Macro y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/KeroTwT/Kero-Hub/refs/heads/main/KeroHub"}, -- PlaceId 134030636172931, universe 10772478335; pedido id24 Josue0988e 2026-12-18; Kero Hub dedicado (Sources/Skibidi Astro TD), etiqueta CON KEY por listados contradictorios, payload Luraph 240,125 B, sin probar en juego
     {name = "SAB RNG", desc = "Maddura Universal | ESP y Aimbot universal.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/Flosseyy/universal/main/universall.lua"}, -- PlaceId 130031908619678, universe 10779357107; pedido id23 Josue0988e 2026-12-18; no hay script dedicado en ScriptBlox/web, universal Maddura CON KEY honesto como CHASING MEMES, cambiar cuando salga uno dedicado, sin probar en juego
     {name = "Find A Secret Room", desc = "Secret Room ++ | Ve a la habitacion secreta, ESP, Fly, Noclip y mas.", icon = "★", key = "SIN KEY", url = "https://pastebin.com/raw/qmh1UX7S"}, -- PlaceId 90797276427301, universe 10773593093, SECRET ADMIN CLUB; Brandon 2026-12-18; Secret Room ++ by retadent777, codigo legible 36,146 B, KeySystem=false verificado, sin probar en juego
@@ -221,13 +242,9 @@ scriptsList.games = {
     {name = "Anime Adventures", desc = "Mythios | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://mythios.online/api/freemium"},
     {name = "The Strongest Battlegrounds", desc = "Moondiety | Auto Farm, Invisibilidad y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Evade", desc = "Moondiety | Auto Farm, Fly, Troll y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
-    {name = "Forsaken", desc = "Forsaken Plus | Autogen, Anim Changer y mas.", icon = "★", key = "SIN KEY", url = "https://naikoscripts.pages.dev/ForsakenPlus"},
     {name = "King Legacy", desc = "IRIDIUM HUB.", icon = "★", key = "SIN KEY", url = "https://iridiumon.top/loader"},
-    {name = "Tower of Hell", desc = "Mystrix Hub | God Mode, Auto Win y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
     {name = "Driving Empire", desc = "Mystrix Hub | Auto Farm, Auto Races y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
-    {name = "Dress To Impress", desc = "Advanced Money ESP.", icon = "★", key = "SIN KEY", url = "https://pastebin.com/raw/fvnaQ0a8"},
     {name = "Adopt Me", desc = "Moondiety | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
-    {name = "Brookhaven RP", desc = "Sander XY.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/kigredns/testUIDK/refs/heads/main/panel.lua"},
     {name = "Pet Simulator 99", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- cambiado de 6FootScripts a Sena Hub 2026-12-18 noche por Brandon (player-active de Sena lo lista, 15o juego soportado), sin probar en juego
     {name = "Break and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
 }
@@ -241,6 +258,23 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [70411440483149] = "100 Days at Sea",
+    [286090429] = "Arsenal",
+    [114234929420007] = "Blox Strike",
+    [113191753203169] = "Calamity",
+    [119958473240233] = "Dont Splash",
+    [94217045453265] = "Dueling Battlegrounds",
+    [121864768012064] = "Fish It!",
+    [6961824067] = "Fling Things and People",
+    [21532277] = "Notoriety",
+    [98440368952605] = "Phonk Chess",
+    [155615604] = "Prison Life",
+    [122446657157717] = "Sniper Arena",
+    [15532962292] = "Sol's RNG",
+    [127962920034579] = "The Bleak",
+    [107559353879320] = "Unstable SMP FFA",
+    [140143617091915] = "Velo",
+    [83949585701274] = "Word Battle",
     [125310131519813] = "Feed A Mosquito",
     [75547400568620] = "Land or Die!",
     [138381251771774] = "Drain the Lake",
@@ -824,6 +858,37 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["100 days at sea"] = "100 Days at Sea",
+    ["100 dias en el mar"] = "100 Days at Sea",
+    ["arsenal"] = "Arsenal",
+    ["blox strike"] = "Blox Strike",
+    ["calamity"] = "Calamity",
+    ["calamidad"] = "Calamity",
+    ["dont splash"] = "Dont Splash",
+    ["no salpiques"] = "Dont Splash",
+    ["dueling battlegrounds"] = "Dueling Battlegrounds",
+    ["campos de duelo"] = "Dueling Battlegrounds",
+    ["fish it"] = "Fish It!",
+    ["pescalo"] = "Fish It!",
+    ["fling things and people"] = "Fling Things and People",
+    ["lanza cosas y gente"] = "Fling Things and People",
+    ["notoriety"] = "Notoriety",
+    ["notoriedad"] = "Notoriety",
+    ["phonk chess"] = "Phonk Chess",
+    ["ajedrez phonk"] = "Phonk Chess",
+    ["prison life"] = "Prison Life",
+    ["vida en prision"] = "Prison Life",
+    ["sniper arena"] = "Sniper Arena",
+    ["arena de francotiradores"] = "Sniper Arena",
+    ["sol s rng"] = "Sol's RNG",
+    ["sols rng"] = "Sol's RNG",
+    ["the bleak"] = "The Bleak",
+    ["unstable smp ffa"] = "Unstable SMP FFA",
+    ["velo"] = "Velo",
+    ["word battle"] = "Word Battle",
+    ["batalla de palabras"] = "Word Battle",
+    ["dueling grounds"] = "Dueling Battlegrounds",
+    ["bloxstrike"] = "Blox Strike",
     ["feed a mosquito"] = "Feed A Mosquito",
     ["land or die"] = "Land or Die!",
     ["drain the lake"] = "Drain the Lake",
@@ -1218,6 +1283,23 @@ scriptsList.detectAliases = {
 -- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
 -- todo el universo (Brandon 2026-12-28, sublugar Shred).
 scriptsList.detectUniverses = {
+    [9167377564] = "100 Days at Sea",
+    [111958650] = "Arsenal",
+    [7633926880] = "Blox Strike",
+    [10771959469] = "Calamity",
+    [10771421858] = "Dont Splash",
+    [9051406594] = "Dueling Battlegrounds",
+    [6701277882] = "Fish It!",
+    [2668101271] = "Fling Things and People",
+    [16680835] = "Notoriety",
+    [10786884968] = "Phonk Chess",
+    [73885730] = "Prison Life",
+    [9534705677] = "Sniper Arena",
+    [5361032378] = "Sol's RNG",
+    [10781882949] = "The Bleak",
+    [10777723460] = "Unstable SMP FFA",
+    [10786038008] = "Velo",
+    [10780246050] = "Word Battle",
     [9312646406] = "Land or Die!",
     [10267363348] = "Drain the Lake",
     [10200395747] = "Grow a Garden 2",
@@ -5077,6 +5159,23 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["100 Days at Sea"] = 9167377564,
+    ["Arsenal"] = 111958650,
+    ["Blox Strike"] = 7633926880,
+    ["Calamity"] = 10771959469,
+    ["Dont Splash"] = 10771421858,
+    ["Dueling Battlegrounds"] = 9051406594,
+    ["Fish It!"] = 6701277882,
+    ["Fling Things and People"] = 2668101271,
+    ["Notoriety"] = 16680835,
+    ["Phonk Chess"] = 10786884968,
+    ["Prison Life"] = 73885730,
+    ["Sniper Arena"] = 9534705677,
+    ["Sol's RNG"] = 5361032378,
+    ["The Bleak"] = 10781882949,
+    ["Unstable SMP FFA"] = 10777723460,
+    ["Velo"] = 10786038008,
+    ["Word Battle"] = 10780246050,
     ["Land or Die!"] = 9312646406,
     ["Drain the Lake"] = 10267363348,
     ["Grow a Garden 2"] = 10200395747,
