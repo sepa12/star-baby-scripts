@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 103
+local HUB_VERSION = 104
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Color Mix", desc = "#1 NUEVO | Real King | Perfect Match, Auto Color Mix, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/refs/heads/main/Color-Mix"}, -- PlaceId 109198498098714, universe 10790264741, 1000 CCU!; pedido id76 Tu_bot485 2027-01-01 ([fiesta] Mezcla de colores); Real King dedicado listado SIN KEY 2026-12-31 Perfect Match/Auto Color Mix/Auto Farm, loader raw HTTP 200, host ya autorizado, sin probar en juego
-    {name = "Pull an Animal", desc = "#2 NUEVO | Ouroboros Hub | Auto farm y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 74881901433804, universe 10774891466; pedido id75 Tu_bot485 2027-01-01 (Jalar un animal); Brandon ordeno borrar el propio STAR BABY v101 y dejar Ouroboros Hub CON KEY otra vez (v102); Ouroboros dedicado listado 2026-12-30, loader flowauth HTTP 200 con UA Roblox, host ya autorizado, sin probar en juego
-    {name = "Eat Tiramisu!", desc = "#3 NUEVO | STAR BABY | Auto ciclo comer/caminadora, Auto mejoras, Teleports y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/eat-tiramisu-star-baby.lua"}, -- PlaceId 123977685808949, universe/GameId 10782331009, Second Spoon; pedido id73 Tu_bot485 2026-12-30 ([CAPITULO 5] Come tiramisu); sin script dedicado SIN/CON KEY verificado, Brandon ordeno crear uno propio con su plantilla y aprobo funciones; solo y equipos: al hacer equipo manda a otro servidor reserved/sub-lugar, deteccion por GameId + busqueda en vivo del tiramisu/caminadora mas cercanos, sin posiciones fijas ni remotes inventados (prompts/herramientas/botones GUI reales, stats -- si no se detectan); SIN KEY, sin probar en juego
+    {name = "Cut To Fit", desc = "#1 NUEVO | ScriptNow Hub | Auto Puzzle, Auto Place, Auto Cut y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://pastefy.app/cXyXS9Wj/raw"}, -- PlaceId 110419815124197, universe 10787551808, is that boin?; pedido id77 Tu_bot485 2027-01-01 ([24H] Corte para ajustar); ScriptNow Hub dedicado listado SIN KEY 2026-12-31 Auto Puzzle/Auto Place/Auto Cut/Auto Next Level, loader pastefy HTTP 200 17,825 B Lua legible, host pastefy.app autorizado en v104, sin probar en juego
+    {name = "Color Mix", desc = "#2 NUEVO | Real King | Perfect Match, Auto Color Mix, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/refs/heads/main/Color-Mix"}, -- PlaceId 109198498098714, universe 10790264741, 1000 CCU!; pedido id76 Tu_bot485 2027-01-01 ([fiesta] Mezcla de colores); Real King dedicado listado SIN KEY 2026-12-31 Perfect Match/Auto Color Mix/Auto Farm, loader raw HTTP 200, host ya autorizado, sin probar en juego
+    {name = "Pull an Animal", desc = "#3 NUEVO | Ouroboros Hub | Auto farm y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 74881901433804, universe 10774891466; pedido id75 Tu_bot485 2027-01-01 (Jalar un animal); Brandon ordeno borrar el propio STAR BABY v101 y dejar Ouroboros Hub CON KEY otra vez (v102); Ouroboros dedicado listado 2026-12-30, loader flowauth HTTP 200 con UA Roblox, host ya autorizado, sin probar en juego
+    {name = "Eat Tiramisu!", desc = "STAR BABY | Auto ciclo comer/caminadora, Auto mejoras, Teleports y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/eat-tiramisu-star-baby.lua"}, -- PlaceId 123977685808949, universe/GameId 10782331009, Second Spoon; pedido id73 Tu_bot485 2026-12-30 ([CAPITULO 5] Come tiramisu); sin script dedicado SIN/CON KEY verificado, Brandon ordeno crear uno propio con su plantilla y aprobo funciones; solo y equipos: al hacer equipo manda a otro servidor reserved/sub-lugar, deteccion por GameId + busqueda en vivo del tiramisu/caminadora mas cercanos, sin posiciones fijas ni remotes inventados (prompts/herramientas/botones GUI reales, stats -- si no se detectan); SIN KEY, sin probar en juego
     {name = "Knife For Animals", desc = "FW Script | Auto Throw, Auto Training, Auto Sell, Auto Upgrade y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/BIANTCA/Script/refs/heads/main/FW%20Script/fwLoader.lua"}, -- PlaceId 103535523451445, universe 10781798986; pedido id72 TU_bot920 2026-12-30; Brandon pidio buscar SIN KEY: FW Script dedicado por GameId (archivo 10781798986.lua HTTP 200 51707 B, codigo legible Auto Throw/Training/Sell/Upgrade/Claims, sin key system en loader ni en el archivo del juego; loader HTTP 200 2074 B, host raw.githubusercontent ya autorizado), reemplaza Ouroboros CON KEY de v97, sin probar en juego
     {name = "Climb the Creepypasta Tower", desc = "STAR BABY | Auto subir, Anti-caida, ESP checkpoints y creepypastas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/climb-creepypasta-tower-star-baby.lua"}, -- PlaceId 93587364463265, universe 10773611097; pedidos id65/id66 no192411 2026-12-28 (Escala la Torre de Creepypastas), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; torre obby por pisos, sin remotes inventados: checkpoints reales del mapa, anti-caida, ESP, fullbright; SIN KEY, sin probar en juego
     {name = "Shred A Billion", desc = "STAR BABY | Auto aspirar, Auto triturar, Auto mejorar, ESP dinero y llave", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/shred-a-billion-star-baby.lua"}, -- PlaceId 125332227026284, universe 10773168221, Blue Chip studios; pedido id67 Tu_bot485 2026-12-28 (Destruye un billon), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; aspirar billetes/triturar/mejorar, sin remotes inventados: herramienta, prompts y botones GUI reales; SIN KEY, sin probar en juego
@@ -217,6 +218,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [110419815124197] = "Cut To Fit",
     [109198498098714] = "Color Mix",
     [74881901433804] = "Pull an Animal",
     [123977685808949] = "Eat Tiramisu!",
@@ -774,6 +776,9 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["cut to fit"] = "Cut To Fit",
+    ["corte para ajustar"] = "Cut To Fit",
+    ["cortar para ajustar"] = "Cut To Fit",
     ["color mix"] = "Color Mix",
     ["mezcla de colores"] = "Color Mix",
     ["pull an animal"] = "Pull an Animal",
@@ -1127,6 +1132,7 @@ scriptsList.detectAliases = {
 -- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
 -- todo el universo (Brandon 2026-12-28, sublugar Shred).
 scriptsList.detectUniverses = {
+    [10787551808] = "Cut To Fit",
     [10790264741] = "Color Mix",
     [10774891466] = "Pull an Animal",
     [10782331009] = "Eat Tiramisu!", -- equipos/reserved: mismo GameId en todo el universo
@@ -1788,6 +1794,7 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["Cut To Fit"] = {es = "Corte para ajustar", pt = "Cortar para ajustar"},
     ["Color Mix"] = {es = "Mezcla de colores", pt = "Mistura de cores"},
     ["Pull an Animal"] = {es = "Jalar un animal", pt = "Puxar um animal"},
     ["Eat Tiramisu!"] = {es = "Come tiramisu", pt = "Coma tiramisu"},
@@ -3489,7 +3496,7 @@ scriptsList.ALLOWED_SCRIPT_HOSTS = {
     ["scriptblox.com"] = true, ["rifton.top"] = true, ["pastebin.com"] = true,
     ["naikoscripts.pages.dev"] = true, ["mythios.online"] = true,
     ["iridiumon.top"] = true, ["files.vapevoidware.xyz"] = true,
-    ["gist.githubusercontent.com"] = true, ["api.luarmor.net"] = true, ["flowauth.net"] = true, ["rscripts.net"] = true, ["vynhub.cc"] = true,
+    ["gist.githubusercontent.com"] = true, ["api.luarmor.net"] = true, ["flowauth.net"] = true, ["rscripts.net"] = true, ["vynhub.cc"] = true, ["pastefy.app"] = true,
 }
 scriptsList.isAllowedScriptUrl = function(u)
     local host = tostring(u or ""):match("^https://([^/]+)")
@@ -4949,6 +4956,7 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["Cut To Fit"] = 10787551808,
     ["Color Mix"] = 10790264741,
     ["Pull an Animal"] = 10774891466,
     ["Eat Tiramisu!"] = 10782331009,
