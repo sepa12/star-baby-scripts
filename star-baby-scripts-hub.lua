@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 106
+local HUB_VERSION = 107
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,7 +90,7 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Murder Mystery 2", desc = "#1 NUEVO | X08 Hub | ESP, aim, fly, speed y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/Xnoname008/X08-HUB/main/loader.lua"}, -- PlaceId 142823291, universe 66654135; Brandon 2027-01-01 pidio buscar uno y ponerlo aunque no este en espanol; reemplaza rattex; X08 Hub de Xnoname008 SIN KEY, loader raw HTTP 200, host ya autorizado, sin probar en juego
+    {name = "Murder Mystery 2", desc = "#1 NUEVO | Moondiety | Auto Farm, ESP de roles, Silent Aim y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 142823291, universe 66654135; Brandon 2027-01-01 dijo X08 Hub v106 esta muy feo y pidio otro: Moondiety SIN KEY (listado ScriptBlox actualizado 2026-12-25, reportes de prueba 2026-12-21 en Delta Android sin key: Auto Farm monedas/Snow Tokens, ESP de roles, Silent Aim, Auto Shoot Murderer, recoger pistola; loader moondiety.com HTTP 200 -> flowauth, hosts ya autorizados; mismo loader ya usado en Evade/Adopt Me/TSB/Jujutsu), sin probar en juego por Brandon
     {name = "Knife Ability Test", desc = "#2 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/Knife-Ability-Test/main/Gui"}, -- PlaceId 621129760, universe 254394801; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
     {name = "Zombie: HyperLoot", desc = "#3 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/Zombie-HyperLoot/main/Main.lua"}, -- PlaceId 100822312246972, universe 8558608973; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
     {name = "SHARP: Murderers VS Sheriffs", desc = "NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/SHARP/main/Main.lua"}, -- PlaceId 113506071094099, universe 7996365376; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
