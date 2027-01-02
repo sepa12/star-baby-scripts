@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 110
+local HUB_VERSION = 111
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,10 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Be the Worst Student!", desc = "#1 NUEVO | Sakizu | Auto Prank, Auto Play, Anti-AFK y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/XuYuwan/Sakizu/main/Scripts/BTWS/Prank.lua"}, -- PlaceId 137507173301352, universe 10779111683, Strandawn; pedido id78 Tu_bot485 2027-01-02 (Se el peor estudiante); Sakizu dedicado SIN KEY listado 2026-12-31 Auto Prank/Auto Play/Anti-AFK, raw HTTP 200 codigo legible, host ya autorizado, sin probar en juego
-    {name = "100 Days at Sea", desc = "#2 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 70411440483149, universe 9167377564; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
-    {name = "Arsenal", desc = "#3 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 286090429, universe 111958650; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Steal A Pet And Ride It!", desc = "#1 NUEVO | Akkiwi Hub | Auto Farm, Auto Steal y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://scriptblox.com/raw/Akkiwis-Hub-243834"}, -- PlaceId 95168737547508, universe 10769315427, Snail Riders; pedido id79 Angel_MVP06 2027-01-02 (Roba una mascota); Akkiwi dedicado SIN KEY listado ScriptBlox 2026-12-17 AutoFarm/zonas/jaulas/mascotas, raw HTTP 200 a akkiwi.com/h, host scriptblox ya autorizado, sin probar en juego
+    {name = "Be the Worst Student!", desc = "#2 NUEVO | Sakizu | Auto Prank, Auto Play, Anti-AFK y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/XuYuwan/Sakizu/main/Scripts/BTWS/Prank.lua"}, -- PlaceId 137507173301352, universe 10779111683, Strandawn; pedido id78 Tu_bot485 2027-01-02 (Se el peor estudiante); Sakizu dedicado SIN KEY listado 2026-12-31 Auto Prank/Auto Play/Anti-AFK, raw HTTP 200 codigo legible, host ya autorizado, sin probar en juego
+    {name = "100 Days at Sea", desc = "#3 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 70411440483149, universe 9167377564; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
+    {name = "Arsenal", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 286090429, universe 111958650; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
     {name = "Blox Strike", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 114234929420007, universe 7633926880; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
     {name = "Calamity", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 113191753203169, universe 10771959469; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego
     {name = "Dont Splash", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 119958473240233, universe 10771421858; Brandon 2027-01-02 mando fotos supported-games Moondiety Working (60) y ordeno agregar faltantes sin repetidos (Sena se queda, Duels/Rivals fuera); loader oficial moondiety.com HTTP 200, sin probar en juego; place/universe del juego original (puede salir no disponible en API)
@@ -259,6 +260,7 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [95168737547508] = "Steal A Pet And Ride It!",
     [137507173301352] = "Be the Worst Student!",
     [70411440483149] = "100 Days at Sea",
     [286090429] = "Arsenal",
@@ -860,6 +862,8 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["steal a pet and ride it"] = "Steal A Pet And Ride It!",
+    ["roba una mascota y montala"] = "Steal A Pet And Ride It!",
     ["be the worst student"] = "Be the Worst Student!",
     ["se el peor estudiante"] = "Be the Worst Student!",
     ["se el peor alumno"] = "Be the Worst Student!",
@@ -1288,6 +1292,7 @@ scriptsList.detectAliases = {
 -- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
 -- todo el universo (Brandon 2026-12-28, sublugar Shred).
 scriptsList.detectUniverses = {
+    [10769315427] = "Steal A Pet And Ride It!",
     [10779111683] = "Be the Worst Student!",
     [9167377564] = "100 Days at Sea",
     [111958650] = "Arsenal",
@@ -5165,6 +5170,7 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Steal A Pet And Ride It!"] = 10769315427,
     ["Be the Worst Student!"] = 10779111683,
     ["100 Days at Sea"] = 9167377564,
     ["Arsenal"] = 111958650,
