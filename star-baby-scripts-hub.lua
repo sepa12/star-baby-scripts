@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 107
+local HUB_VERSION = 108
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,17 +90,40 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Murder Mystery 2", desc = "#1 NUEVO | Moondiety | Auto Farm, ESP de roles, Silent Aim y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 142823291, universe 66654135; Brandon 2027-01-01 dijo X08 Hub v106 esta muy feo y pidio otro: Moondiety SIN KEY (listado ScriptBlox actualizado 2026-12-25, reportes de prueba 2026-12-21 en Delta Android sin key: Auto Farm monedas/Snow Tokens, ESP de roles, Silent Aim, Auto Shoot Murderer, recoger pistola; loader moondiety.com HTTP 200 -> flowauth, hosts ya autorizados; mismo loader ya usado en Evade/Adopt Me/TSB/Jujutsu), sin probar en juego por Brandon
-    {name = "Knife Ability Test", desc = "#2 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/Knife-Ability-Test/main/Gui"}, -- PlaceId 621129760, universe 254394801; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "Zombie: HyperLoot", desc = "#3 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/Zombie-HyperLoot/main/Main.lua"}, -- PlaceId 100822312246972, universe 8558608973; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "SHARP: Murderers VS Sheriffs", desc = "NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/SHARP/main/Main.lua"}, -- PlaceId 113506071094099, universe 7996365376; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "Sell Lemons", desc = "NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Sell-Lemons/main/Main.lua"}, -- PlaceId 79268393072444, universe 7395930870; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "Rainbow Friends", desc = "NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Rainbow-Friends/main/Main.lua"}, -- PlaceId 7991339063, universe 3085257211; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "Piano Rhythm Tiles", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Piano-Rhythm-Tiles.lua"}, -- PlaceId 101999883467300, universe 10766845655; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "50 Player Musical Chairs", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/50-Player-Musical-Chairs.lua"}, -- PlaceId 127682143676579, universe 10774963532; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "Click the Flag", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Click-the-Flag"}, -- PlaceId 3408507762, universe 1217298587; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "Pillar Chase", desc = "NUEVO | Real King | Pillar Chase 2, script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Pillar-Chase-2"}, -- PlaceId 121255181515820, universe 9515324315; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
-    {name = "SNIPER BHOP", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Sniper-Bhop"}, -- PlaceId 132574656992851, universe 6828750170; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Super Power Training Simulator", desc = "#1 NUEVO | Moondiety | Auto Farm de stats, Auto Kill y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 2202352383, universe 767752328; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; listado ScriptBlox [KEYLESS] Moondiety Auto Farm/Auto Kill, loader oficial moondiety.com, sin probar en juego
+    {name = "Throw a Seed", desc = "#2 NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 129081220403721, universe 10775182046; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; juego visible en la vista previa oficial de moondiety.com (45+ juegos), loader oficial, sin probar en juego
+    {name = "Ability Arena", desc = "#3 NUEVO | Moondiety | Auto Farm, Auto Punch y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://moondiety.com/loader"}, -- PlaceId 110175021189594, universe 10230942274; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; tarjeta Rscripts de Moondiety marca Key aunque el titulo dice KEYLESS: etiquetado CON KEY por honestidad, loader oficial, sin probar en juego
+    {name = "Build the Pyramid!", desc = "NUEVO | Moondiety | OP Auto Farm, Everything Auto y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 123720558354386, universe 10765012427; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; tarjeta Rscripts [KEYLESS] Moondiety OP Auto Farm/Everything Auto, loader oficial, sin probar en juego
+    {name = "100 Miles Down the River", desc = "NUEVO | Moondiety | Auto Paddle, ESP y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 95105291546154, universe 10770526777; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos; listado Moondiety Hub keyless Auto Paddle/ESP, loader oficial, sin probar en juego
+    {name = "Feed A Mosquito", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 125310131519813; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); funciones especificas de Moondiety verificadas en agregador, loader oficial, sin probar en juego
+    {name = "Land or Die!", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 75547400568620, universe 9312646406; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); ficha Land or Die Moondiety Hub probada nov 2026, loader oficial, sin probar en juego
+    {name = "Drain the Lake", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "CON KEY", url = "https://moondiety.com/loader"}, -- PlaceId 138381251771774, universe 10267363348; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); funciones especificas Moondiety; una fuente lo marca KEY SYSTEM: etiquetado CON KEY por honestidad, loader oficial, sin probar en juego
+    {name = "Grow a Garden 2", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 97598239454123, universe 10200395747; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); soporte Moondiety verificado en agregador, loader oficial, sin probar en juego
+    {name = "Plants vs Brainrots", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 127742093697776, universe 8316902627; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); soporte Moondiety verificado en agregador, loader oficial, sin probar en juego
+    {name = "Find The Anomaly", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 104950695908342, universe 10774254581; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha con pestanas Lobby/Anomaly/Code Rewards, loader oficial, sin probar en juego
+    {name = "Destroy Planets for Powers!", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 77455314188256, universe 10778768941; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha Auto Destroy/Auto Skill, loader oficial, sin probar en juego
+    {name = "OpenCraft", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 114933900009778, universe 10779178117; Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); probable: ficha Mining/Fishing/Auto Sleep/Auto Torch, loader oficial, sin probar en juego
+    {name = "Bee Swarm Simulator", desc = "NUEVO | Moondiety | Full AFK Farm, Combat, Quest y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda donde ya esta); reemplaza Kron Hub, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Blade Ball", desc = "NUEVO | Moondiety | Auto Parry, Rage Parry, Triggerbot y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza SP Hub, listado ScriptBlox [KEYLESS] Moondiety actualizado 2026-12-25, loader oficial, sin probar en juego
+    {name = "Blox Fruits", desc = "NUEVO | Moondiety | Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Axonic, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Dandy's World", desc = "NUEVO | Moondiety | Auto Farm, movimientos y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Axonic, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Fisch", desc = "NUEVO | Moondiety | Auto Fish, Auto Farm, Totem y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza VIXIE, listado ScriptBlox [KEYLESS] Moondiety, loader oficial, sin probar en juego
+    {name = "Ink Game", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Horizon Hub CON KEY, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
+    {name = "Dead Rails", desc = "NUEVO | Moondiety | Auto Win y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza Snowy Hub CON KEY, listado Moondiety Auto Win, loader oficial, sin probar en juego
+    {name = "Grow a Garden", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza ZapHub, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
+    {name = "99 Nights in the Forest", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza VOIDWARE, soporte Moondiety indicado en lista anterior del hub, loader oficial, sin probar en juego
+    {name = "Steal a Brainrot", desc = "NUEVO | Moondiety | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- Brandon 2027-01-02 ordeno poner todos los scripts de Moondiety sin repetidos (Sena se queda); reemplaza script anterior, soporte Moondiety indicado en fuentes de terceros, loader oficial, sin probar en juego
+    {name = "Murder Mystery 2", desc = "Moondiety | Auto Farm, ESP de roles, Silent Aim y mas", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"}, -- PlaceId 142823291, universe 66654135; Brandon 2027-01-01 dijo X08 Hub v106 esta muy feo y pidio otro: Moondiety SIN KEY (listado ScriptBlox actualizado 2026-12-25, reportes de prueba 2026-12-21 en Delta Android sin key: Auto Farm monedas/Snow Tokens, ESP de roles, Silent Aim, Auto Shoot Murderer, recoger pistola; loader moondiety.com HTTP 200 -> flowauth, hosts ya autorizados; mismo loader ya usado en Evade/Adopt Me/TSB/Jujutsu), sin probar en juego por Brandon
+    {name = "Knife Ability Test", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Knife-Ability-Test/main/Gui"}, -- PlaceId 621129760, universe 254394801; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Zombie: HyperLoot", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Zombie-HyperLoot/main/Main.lua"}, -- PlaceId 100822312246972, universe 8558608973; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "SHARP: Murderers VS Sheriffs", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/SHARP/main/Main.lua"}, -- PlaceId 113506071094099, universe 7996365376; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Sell Lemons", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Sell-Lemons/main/Main.lua"}, -- PlaceId 79268393072444, universe 7395930870; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Rainbow Friends", desc = "King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Rainbow-Friends/main/Main.lua"}, -- PlaceId 7991339063, universe 3085257211; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Piano Rhythm Tiles", desc = "Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Piano-Rhythm-Tiles.lua"}, -- PlaceId 101999883467300, universe 10766845655; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "50 Player Musical Chairs", desc = "Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/50-Player-Musical-Chairs.lua"}, -- PlaceId 127682143676579, universe 10774963532; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Click the Flag", desc = "Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Click-the-Flag"}, -- PlaceId 3408507762, universe 1217298587; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Pillar Chase", desc = "Real King | Pillar Chase 2, script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Pillar-Chase-2"}, -- PlaceId 121255181515820, universe 9515324315; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "SNIPER BHOP", desc = "Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Sniper-Bhop"}, -- PlaceId 132574656992851, universe 6828750170; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
     {name = "Cut To Fit", desc = "ScriptNow Hub | Auto Puzzle, Auto Place, Auto Cut y mas", icon = "★", key = "SIN KEY", url = "https://pastefy.app/cXyXS9Wj/raw"}, -- PlaceId 110419815124197, universe 10787551808, is that boin?; pedido id77 Tu_bot485 2027-01-01 ([24H] Corte para ajustar); ScriptNow Hub dedicado listado SIN KEY 2026-12-31 Auto Puzzle/Auto Place/Auto Cut/Auto Next Level, loader pastefy HTTP 200 17,825 B Lua legible, host pastefy.app autorizado en v104, sin probar en juego
     {name = "Color Mix", desc = "Real King | Perfect Match, Auto Color Mix, Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/refs/heads/main/Color-Mix"}, -- PlaceId 109198498098714, universe 10790264741, 1000 CCU!; pedido id76 Tu_bot485 2027-01-01 ([fiesta] Mezcla de colores); Real King dedicado listado SIN KEY 2026-12-31 Perfect Match/Auto Color Mix/Auto Farm, loader raw HTTP 200, host ya autorizado, sin probar en juego
     {name = "Pull an Animal", desc = "Ouroboros Hub | Auto farm y mas", icon = "★", key = "CON KEY", url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 74881901433804, universe 10774891466; pedido id75 Tu_bot485 2027-01-01 (Jalar un animal); Brandon ordeno borrar el propio STAR BABY v101 y dejar Ouroboros Hub CON KEY otra vez (v102); Ouroboros dedicado listado 2026-12-30, loader flowauth HTTP 200 con UA Roblox, host ya autorizado, sin probar en juego
@@ -149,7 +172,6 @@ scriptsList.games = {
     {name = "Attack on Titan Revolution", desc = "Instant Kill, Infinite Gas, Auto Farm y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Attack-on-Titan-Revolution-KEYLESS-or-Instant-Kill-All-Infinite-Gas-Auto-Farm-and-More-240443"}, -- PlaceId 13379208636, universe 4658598196; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 54 B, 29798 jugando al revisar, sin probar en juego
     {name = "Ability Craft", desc = "Snowy Hub | Auto Farm, Auto Craft y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/RIVALS-Ability-Craft-Snowy-Hub-or-Auto-Farm-Hits-Auto-Craft-Auto-Block-and-More-240511"}, -- PlaceId 100528969248837, universe 10769419495; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 93 B, 27990 jugando al revisar, sin probar en juego
     {name = "Squid Game X", desc = "Samaae | Auto Win, ESP, Hitbox y mas", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Squid-Game-X-Best-Rework-Script-Samaae-Keyless-All-feauture-God-mode-238977"}, -- PlaceId 7554888362, universe 2936053166; ScriptBlox reciente/tendencia 2026-12-19, listado, listado SIN KEY, loader HTTP 200 82 B, 21431 jugando al revisar, sin probar en juego
-    {name = "Ink Game", desc = "Horizon Hub | Glass Vision, Tug of War y mas", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Ink-Game-Horizon-Hub-or-Glass-Vision-Tug-of-War-and-More-243850"}, -- PlaceId 99567941238278, universe 7008097940; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 109 B, 21113 jugando al revisar, sin probar en juego
     {name = "Blue Lock: Rivals", desc = "Horizon Hub | Auto Goal y Grab Ball", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Yukimiya-Blue-Lock-Rivals-Horizon-Hub-or-Auto-Goal-and-Grab-Ball-243973"}, -- PlaceId 18668065416, universe 6325068386; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado CON KEY, loader HTTP 200 109 B, 19444 jugando al revisar, sin probar en juego
     {name = "RoChess!", desc = "Axonic | Auto Play", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/RoChess-Axonic-or-Auto-Play-243540"}, -- PlaceId 130878180532794, universe 10773907070; ScriptBlox reciente/tendencia 2026-12-19, verificado, listado SIN KEY, loader HTTP 200 122 B, 18474 jugando al revisar, sin probar en juego
     {name = "Mega Fun Obby", desc = "Auto Complete: pasa las etapas solo.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Mega-Fun-Obby-2895-Stages-Auto-Complete-57756"}, -- PlaceId 12996397, universe 5215344; ScriptBlox API 2026-12-19, verificado, listado SIN KEY, codigo legible 1,316 B sin sistema de key, sin probar en juego
@@ -171,7 +193,6 @@ scriptsList.games = {
     {name = "Keyboard Wars", desc = " Auto Word Farm: completa palabras solo.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Keyboard-Wars-Auto-Word-Farm-232162"}, -- PlaceId 119355263204054; TheAuraFarmer, payload legible sin key verificado 2026-12-17, sin probar en juego; script propio STAR BABY borrado del hub por orden de Brandon 2026-12-17
     {name = "The Fortress", desc = " Auto Farm: recolecta mascotas solo, camina hasta ellas y las recoge con E (Gold, Diamond, Rainbow).", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/THE-FORTRESS-La-Fortaleza-Auto-Farm-Script-238594"}, -- PlaceId 72216813649086, SAMUjuega00 (The Fortress / Steal and Collect Pets)
     {name = "Pixel Blade", desc = "Generic Hub | Auto Farm, Kill Aura, Auto Dodge, Pesca y Quests.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/adnwack-hue/scripts/refs/heads/main/GPBHub.lua"}, -- PlaceId 18172550962; Generic Hub World 5 verificado SIN KEY ScriptBlox, payload 200 2026-12-17, obfuscado 2.8MB sin probar en juego; SP Hub anterior reemplazado a pedido de Brandon por uno mas completo
-    {name = "Blade Ball", desc = "SP Hub | Auto Parry y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Blade-Ball-SP-Hub-Loader-the-best-scripts-and-keyless-1"}, -- PlaceId 13772394625; pedido en chat 2026-12-17, listado SIN KEY, sin probar en juego
     {name = "Throw An Egg Into Space", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 128516664027669; SenaHub supported 2026-12-17 Brandon
     {name = "Melt & Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 111605641107400; SenaHub supported 2026-12-17 Brandon
     {name = "Grow Wings!", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 135213262003668; SenaHub supported 2026-12-17 Brandon
@@ -182,14 +203,12 @@ scriptsList.games = {
     {name = "Giftsplosion", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 132335197074703; SenaHub supported 2026-12-17 Brandon
     {name = "Build Your WaterPark", desc = "STAR BABY | Anti-AFK, volar, noclip y guia de construccion.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/build-your-waterpark-star-baby.lua"}, -- PlaceId 121405506891190; script propio Brandon 2026-12-16, sin probar, NO anunciar en Discord hasta que le convenza
     {name = "Anime Pixel Legends", desc = "Sena Hub | Auto Battle, Auto Story y Auto Boss.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- PlaceId 127888232241302; el mas jugado 2026-12-16, listado SIN KEY verificado, sin probar en juego
-    {name = "Dead Rails", desc = "Snowy Hub | Gun Aura, Auto Melee, Auto Pilot y mas.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/EVENT-Dead-Rails-Snowy-Hub-or-Gun-Aura-Auto-Melee-Auto-Pilot-TROLL-and-More-233089"}, -- PlaceId 116495829188952; reemplazo 2026-12-19 reporte huevito_KR8 no abre Foxname; Snowy Hub verificado ScriptBlox, listado CON KEY, loader HTTP 200, sin probar en juego
     {name = "DOORS", desc = "Abysall Hub | ESP y bypass de entidades.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bocaj111004/Abysall/refs/heads/main/Loader.luau"}, -- PlaceId 6516141723; agregado 2026-12-16 vacaciones, loader legible sin key, sin probar en juego
     {name = "Evolve A Pet", desc = "Auto Fruit, Auto spawn y x2 Train.", icon = "★", key = "CON KEY", url = "https://scriptblox.com/raw/Evolve-A-Pet-Auto-Fruit-Auto-spawn-x2-Train-241648"}, -- PlaceId 87702110422798; agregado 2026-12-13 CON KEY por Brandon
     {name = "Name Them All", desc = "SpecterHub | Respuesta automatica.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/Name-Them-All-SpecterHub-Keyless-auto-answer-238858"}, -- PlaceId 99066225512279; repuesto 2026-12-13 por Brandon
     {name = "BlockSpin", desc = "Robscript Team | Auto Job, ESP y AimLock.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/bobloscript/robscript/refs/heads/main/BlockSpin"}, -- PlaceId 104715542330896; sin key verificado en codigo legible 2026-12-12; sin probar en juego
     {name = "BedWars", desc = "Cornucopia | Kill Aura, Bed ESP, Fly, Scaffold, Auto Buy y mas.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/basaltwhaleravine/echo-hub-yvvb/main/Cornucopia-BedWars-script.lua"}, -- PlaceId 6872265039, Easy.gg (BedWars) | Cornucopia, listado SIN KEY en rscripts/GameGeekFusion PERO Brandon confirmo con foto 2026-12-11 que SI pide key (KEY SYSTEM, free key sin ads); etiqueta corregida a CON KEY, sin subir version; payload 291,185 B ofuscado
     {name = "Hoodside", desc = "Silent Aim, Auto Farm, ESP y desbloquea todos los carros.", icon = "★", key = "CON KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/hoodside-loader.lua"}, -- PlaceId 121821824337864, Tamal Studio (Hoodside) | Brandon lo pidio con key 2026-12-11 ('manquesea con key') y dijo 'Ponle Todo': la fila usa TODO el codigo que paso, con la analitica de rscripts + el loader ccrrrr7/sportsclub; script TODO ofuscado (Luraph), NO se puede verificar si pide key ni que hace; Brandon dice que SI agarra (2026-12-11)
-    {name = "Steal a Brainrot", desc = "Auto Steal: roba los mejores brainrots solo, bloquea tu base y evita trampas.", icon = "★", key = "SIN KEY", url = "https://gist.githubusercontent.com/snipcola/2be4691920e907c223243de4e9c277c3/raw/Steal%20a%20Brainrot.luau"}, -- PlaceId 109983668079237, BRAZILIAN SPYDER (Steal a Brainrot) | Snipcola, verificado SIN KEY 2026-12-11 (sin key en el codigo legible; trae una libreria ESP/Drawing ofuscada embebida que no se puede revisar del todo, NO PROBADO en el juego)
     {name = "Street Life Remastered", desc = "Vida de calle: roba bancos, pelea por territorios y compra carros exóticos.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ljjdwawdwd/StreetLifeMain/refs/heads/main/Slr.lua"}, -- PlaceId 71600459831333, flipsy's games
     {name = "Wheelie District", desc = "Haz caballitos en moto y bici por la ciudad y arma combos para ganar cash.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/GZSSF/Wheelie-District/main/Wheelie-District"}, -- PlaceId 89490838554710, Wheelie District Studios
     {name = "Murderers VS Sheriffs DUELS", desc = "CKO Hub.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/CKOHUB1/CKOHUB/refs/heads/main/CKOMVS"}, -- PlaceId 12355337193, Red21 Games | CKO Hub, loadstring pasado por Brandon 2026-12-18 ("Pon ese"); loader 84 B a api.obscuravm.com, payload interno ofuscado Obscura 10,609 B sin signos de key en texto plano, key no verificable, sin probar en juego; reemplaza Melon Hub v59
@@ -199,23 +218,17 @@ scriptsList.games = {
     {name = "Throw Food For Animals", desc = "Sena Hub | Auto Throw, Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
     {name = "Jujutsu Shenanigans", desc = "Moondiety | Auto Farm, Combat y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Anime Crusaders X", desc = "Rift | Auto Farm, Match Bot, ESP y mas.", icon = "★", key = "SIN KEY", url = "https://rifton.top/loader.lua"},
-    {name = "Fisch", desc = "VIXIE | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://scriptblox.com/raw/FischEVENT-VIXIE-FREE-OP-FISH-AUTOFARM-KEYLESS-32193"},
-    {name = "Dandy's World", desc = "Axonic.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/Kenniel123/Dandy-World/refs/heads/main/Dandy%20World"},
     {name = "Anime Adventures", desc = "Mythios | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://mythios.online/api/freemium"},
     {name = "The Strongest Battlegrounds", desc = "Moondiety | Auto Farm, Invisibilidad y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
-    {name = "Bee Swarm Simulator", desc = "Kron Hub.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/DevKron/Kron_Hub/refs/heads/main/version_1.0"},
     {name = "Evade", desc = "Moondiety | Auto Farm, Fly, Troll y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Forsaken", desc = "Forsaken Plus | Autogen, Anim Changer y mas.", icon = "★", key = "SIN KEY", url = "https://naikoscripts.pages.dev/ForsakenPlus"},
     {name = "King Legacy", desc = "IRIDIUM HUB.", icon = "★", key = "SIN KEY", url = "https://iridiumon.top/loader"},
     {name = "Tower of Hell", desc = "Mystrix Hub | God Mode, Auto Win y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
     {name = "Driving Empire", desc = "Mystrix Hub | Auto Farm, Auto Races y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs/heads/main/loader"},
     {name = "Dress To Impress", desc = "Advanced Money ESP.", icon = "★", key = "SIN KEY", url = "https://pastebin.com/raw/fvnaQ0a8"},
-    {name = "Blox Fruits", desc = "Axonic | Level Farm y mas.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/Kenniel123/BloxFruits/refs/heads/main/BloxFruits"},
     {name = "Adopt Me", desc = "Moondiety | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://moondiety.com/loader"},
     {name = "Brookhaven RP", desc = "Sander XY.", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/kigredns/testUIDK/refs/heads/main/panel.lua"},
-    {name = "99 Nights in the Forest", desc = "VOIDWARE.", icon = "★", key = "SIN KEY", url = "https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/loader.lua"},
     {name = "Pet Simulator 99", desc = "Sena Hub | Auto Farm y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"}, -- cambiado de 6FootScripts a Sena Hub 2026-12-18 noche por Brandon (player-active de Sena lo lista, 15o juego soportado), sin probar en juego
-    {name = "Grow a Garden", desc = "ZapHub.", icon = "★", key = "SIN KEY", url = "https://zaphub.xyz/Exec"},
     {name = "Break and Steal an Egg", desc = "Sena Hub | Auto Farm, Auto Steal y mas.", icon = "★", key = "SIN KEY", url = "https://senahub.xyz/senaexclusive"},
 }
 
@@ -228,6 +241,21 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [125310131519813] = "Feed A Mosquito",
+    [75547400568620] = "Land or Die!",
+    [138381251771774] = "Drain the Lake",
+    [97598239454123] = "Grow a Garden 2",
+    [127742093697776] = "Plants vs Brainrots",
+    [104950695908342] = "Find The Anomaly",
+    [77455314188256] = "Destroy Planets for Powers!",
+    [114933900009778] = "OpenCraft",
+    [95105291546154] = "100 Miles Down the River",
+    [2202352383] = "Super Power Training Simulator",
+    [117251918330975] = "Super Power Training Simulator",
+    [129081220403721] = "Throw a Seed",
+    [110175021189594] = "Ability Arena",
+    [106986181033085] = "Ability Arena",
+    [123720558354386] = "Build the Pyramid!",
     [621129760] = "Knife Ability Test",
     [100822312246972] = "Zombie: HyperLoot",
     [113506071094099] = "SHARP: Murderers VS Sheriffs",
@@ -796,6 +824,24 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["feed a mosquito"] = "Feed A Mosquito",
+    ["land or die"] = "Land or Die!",
+    ["drain the lake"] = "Drain the Lake",
+    ["grow a garden 2"] = "Grow a Garden 2",
+    ["plants vs brainrots"] = "Plants vs Brainrots",
+    ["find the anomaly"] = "Find The Anomaly",
+    ["destroy planets for powers"] = "Destroy Planets for Powers!",
+    ["opencraft"] = "OpenCraft",
+    ["100 miles down the river"] = "100 Miles Down the River",
+    ["100 millas rio abajo"] = "100 Miles Down the River",
+    ["super power training simulator"] = "Super Power Training Simulator",
+    ["simulador entrenamiento superpoderes"] = "Super Power Training Simulator",
+    ["throw a seed"] = "Throw a Seed",
+    ["lanza semilla"] = "Throw a Seed",
+    ["ability arena"] = "Ability Arena",
+    ["arena habilidades"] = "Ability Arena",
+    ["build the pyramid"] = "Build the Pyramid!",
+    ["construye piramide"] = "Build the Pyramid!",
     ["knife ability test"] = "Knife Ability Test",
     ["prueba de habilidad con cuchillo"] = "Knife Ability Test",
     ["zombie: hyperloot"] = "Zombie: HyperLoot",
@@ -1172,6 +1218,18 @@ scriptsList.detectAliases = {
 -- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
 -- todo el universo (Brandon 2026-12-28, sublugar Shred).
 scriptsList.detectUniverses = {
+    [9312646406] = "Land or Die!",
+    [10267363348] = "Drain the Lake",
+    [10200395747] = "Grow a Garden 2",
+    [8316902627] = "Plants vs Brainrots",
+    [10774254581] = "Find The Anomaly",
+    [10778768941] = "Destroy Planets for Powers!",
+    [10779178117] = "OpenCraft",
+    [10770526777] = "100 Miles Down the River",
+    [767752328] = "Super Power Training Simulator",
+    [10775182046] = "Throw a Seed",
+    [10230942274] = "Ability Arena",
+    [10765012427] = "Build the Pyramid!",
     [254394801] = "Knife Ability Test",
     [8558608973] = "Zombie: HyperLoot",
     [7996365376] = "SHARP: Murderers VS Sheriffs",
@@ -1424,7 +1482,7 @@ local searchText = ""
 -- sigue jalando, solo que los datos no se guardan al cerrar.
 local DATA_FOLDER = "StarBabyHub"
 local DATA_FILE = DATA_FOLDER .. "/userdata.json"
-local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, keyRemaining = nil, keyValidatedAt = nil, keyPermanent = false, counted = false, lang = "es" }
+local userData = { firstUse = os.time(), executed = 0, ownerPassHash = nil, key = nil, keyFirstUse = nil, welcomeUsed = false, keyRemaining = nil, keyValidatedAt = nil, keyPermanent = false, counted = false, lang = "es", theme = "starlight", onboardingDone = true }
 
 local function favoritesArray()
     local t = {}
@@ -1461,6 +1519,8 @@ local function saveUserData()
             keyPermanent = userData.keyPermanent,
             counted = userData.counted,
             lang = userData.lang,
+            theme = userData.theme,
+            onboardingDone = userData.onboardingDone,
         }
         writefile(DATA_FILE, HttpService:JSONEncode(data))
     end)
@@ -1481,6 +1541,8 @@ local function loadUserData()
             userData.keyValidatedAt = data.keyValidatedAt
             userData.keyPermanent = data.keyPermanent == true
             userData.counted = data.counted or false
+            userData.theme = type(data.theme) == "string" and data.theme or "starlight"
+            userData.onboardingDone = data.onboardingDone == true
             if data.lang == "es" or data.lang == "en" or data.lang == "pt" then
                 userData.lang = data.lang
             else
@@ -1506,10 +1568,22 @@ local function loadUserData()
     userData.keyPermanent = false
     userData.counted = false
     userData.lang = "es"
+    userData.theme = "starlight"
+    userData.onboardingDone = true
     saveUserData()
 end
 
 loadUserData()
+
+-- ===== PLANTILLA STAR BABY (blanco y negro, como antes) =====
+-- Brandon 2027-01-02: el rediseno estilo Moondiety quedo en pausa
+-- hasta que el lo explique paso por paso; se vuelve a B/N.
+scriptsList.themes = {
+    {id="starlight", name="Starlight", darkText=true, accent=Color3.fromRGB(245,245,245), bg=Color3.fromRGB(18,18,20), bg2=Color3.fromRGB(10,10,12), card=Color3.fromRGB(30,30,34), side=Color3.fromRGB(13,13,15)},
+}
+scriptsList.theme = function()
+    return scriptsList.themes[1]
+end
 
 -- ============================================================
 -- IDIOMAS (ES/EN/PT): todos los textos de la interfaz viven en LANGS
@@ -1809,6 +1883,19 @@ end
 -- solo se traduce lo que se muestra. Fisch, Evade y Brookhaven RP no
 -- estan aqui: son el nombre propio del juego y se quedan igual.
 scriptsList.GAME_NAMES = {
+    ["Feed A Mosquito"] = {es = "Alimenta un Mosquito", pt = "Alimenta un Mosquito"},
+    ["Land or Die!"] = {es = "Aterriza o Muere", pt = "Aterriza o Muere"},
+    ["Drain the Lake"] = {es = "Drena el Lago", pt = "Drena el Lago"},
+    ["Grow a Garden 2"] = {es = "Cultiva un Jardin 2", pt = "Cultiva un Jardin 2"},
+    ["Plants vs Brainrots"] = {es = "Plantas vs Brainrots", pt = "Plantas vs Brainrots"},
+    ["Find The Anomaly"] = {es = "Encuentra la Anomalia", pt = "Encuentra la Anomalia"},
+    ["Destroy Planets for Powers!"] = {es = "Destruye Planetas por Poderes", pt = "Destruye Planetas por Poderes"},
+    ["OpenCraft"] = {es = "OpenCraft", pt = "OpenCraft"},
+    ["100 Miles Down the River"] = {es = "100 Millas Rio Abajo", pt = "100 Milhas Rio Abaixo"},
+    ["Super Power Training Simulator"] = {es = "Simulador de Entrenamiento de Superpoderes", pt = "Simulador de Treino de Superpoderes"},
+    ["Throw a Seed"] = {es = "Lanza una Semilla", pt = "Jogue uma Semente"},
+    ["Ability Arena"] = {es = "Arena de Habilidades", pt = "Arena de Habilidades"},
+    ["Build the Pyramid!"] = {es = "Construye la Piramide", pt = "Construa a Piramide"},
     ["Road to Area 51"] = {es = "Camino al Area 51", pt = "Caminho para a Area 51"},
     ["Hyper Realistic Ragdoll"] = {es = "Muneco hiperrealista", pt = "Boneco hiper-realista"},
     ["Build an AI"] = {es = "Construye una IA", pt = "Construa uma IA"},
@@ -2252,7 +2339,7 @@ local main = Instance.new("Frame")
 main.Name = "Main"
 main.Size = UDim2.new(0, 820, 0, 460)
 main.Position = UDim2.new(0.5, -410, 0.5, -230)
-main.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+main.BackgroundColor3 = scriptsList.theme().bg
 main.BorderSizePixel = 0
 main.ClipsDescendants = true
 main.Active = true
@@ -2264,9 +2351,11 @@ mainCorner.CornerRadius = UDim.new(0, 18)
 mainCorner.Parent = main
 
 local mainStroke = Instance.new("UIStroke")
-mainStroke.Color = Color3.fromRGB(255, 255, 255)
+mainStroke.Color = scriptsList.theme().accent
 mainStroke.Thickness = 1
-mainStroke.Transparency = 0.6
+mainStroke.Transparency = 0.45
+scriptsList.mainStroke = mainStroke
+scriptsList.mainFrame = main
 mainStroke.Parent = main
 
 -- Fondo foto de Brandon (2026-12-17) estilo Sena: foto completa +
@@ -2279,8 +2368,10 @@ do
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
+    bg.ImageTransparency = 0.88
     bg.ScaleType = Enum.ScaleType.Crop
     bg.ZIndex = 0
+    scriptsList.bgPhoto = bg
     bg.ClipsDescendants = true
     bg.Parent = main
     -- Esquinas derechas redondas (ClipsDescendants no recorta al UICorner
@@ -2293,8 +2384,9 @@ do
     veil.Name = "BackgroundVeil"
     veil.Size = UDim2.new(0.81, 14, 1, 0)
     veil.Position = UDim2.new(0.19, -14, 0, 0)
-    veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-    veil.BackgroundTransparency = 0.25
+    veil.BackgroundColor3 = scriptsList.theme().bg2
+    veil.BackgroundTransparency = 0.18
+    scriptsList.bgVeil = veil
     veil.BorderSizePixel = 0
     veil.ZIndex = 0
     veil.ClipsDescendants = true
@@ -2341,14 +2433,16 @@ end
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
 sidebar.Size = UDim2.new(0.19, 0, 1, 0)
-sidebar.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
+sidebar.Position = UDim2.new(0, 0, 0, 0)
+sidebar.BackgroundColor3 = scriptsList.theme().side
+scriptsList.sidebarFrame = sidebar
 sidebar.BackgroundTransparency = 0
 sidebar.BorderSizePixel = 0
 sidebar.ClipsDescendants = true
 sidebar.Parent = main
 
 local sideCorner = Instance.new("UICorner")
-sideCorner.CornerRadius = UDim.new(0, 18)
+sideCorner.CornerRadius = UDim.new(0, 14)
 sideCorner.Parent = sidebar
 
 -- Relleno cuadrado en el borde derecho: el UICorner redondea las 4
@@ -2359,7 +2453,7 @@ do
     fill.Name = "SidebarRightFill"
     fill.Size = UDim2.new(0, 14, 1, 0)
     fill.Position = UDim2.new(1, -14, 0, 0)
-    fill.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
+    fill.BackgroundColor3 = scriptsList.theme().side
     fill.BackgroundTransparency = 0
     fill.BorderSizePixel = 0
     fill.ZIndex = 0
@@ -2406,7 +2500,8 @@ logoSub.TextXAlignment = Enum.TextXAlignment.Left
 logoSub.BackgroundTransparency = 1
 logoSub.Font = Enum.Font.GothamBold
 logoSub.TextSize = 11
-logoSub.TextColor3 = Color3.fromRGB(190, 190, 190)
+logoSub.TextColor3 = scriptsList.theme().accent
+scriptsList.logoSub = logoSub
 logoSub.Text = "SCRIPTS"
 logoSub.Parent = sidebar
 
@@ -2498,7 +2593,7 @@ do
             b.TextStrokeTransparency = 1
             b.Size = UDim2.new(1, -16, 0, 36)
             b.Position = UDim2.new(0, 6, 0, navY)
-            b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+            b.BackgroundColor3 = scriptsList.theme().accent
             b.BackgroundTransparency = 1
             b.BorderSizePixel = 0
             b.Font = Enum.Font.GothamBold
@@ -2508,15 +2603,15 @@ do
             b.TextXAlignment = Enum.TextXAlignment.Left
             b.Parent = navScroll
             local pad = Instance.new("UIPadding")
-            pad.PaddingLeft = UDim.new(0, 8)
+            pad.PaddingLeft = UDim.new(0, 12)
             pad.Parent = b
             local c = Instance.new("UICorner")
-            c.CornerRadius = UDim.new(0, 8)
+            c.CornerRadius = UDim.new(0, 10)
             c.Parent = b
             local st = Instance.new("UIStroke")
             st.Color = Color3.fromRGB(255, 255, 255)
             st.Thickness = 1
-            st.Transparency = 0.85
+            st.Transparency = 1
             st.Parent = b
             navBtns[n] = b
             navY = navY + 40
@@ -2559,7 +2654,7 @@ commSub.TextXAlignment = Enum.TextXAlignment.Left
 commSub.BackgroundTransparency = 1
 commSub.Font = Enum.Font.Gotham
 commSub.TextSize = 9
-commSub.TextColor3 = Color3.fromRGB(150, 190, 255)
+commSub.TextColor3 = scriptsList.theme().accent
 commSub.Text = "Free"
 commSub.Parent = sidebar
 
@@ -2591,8 +2686,8 @@ local minBtn = Instance.new("TextButton")
 minBtn.TextStrokeTransparency = 1
 minBtn.Size = UDim2.new(0, 24, 0, 24)
 minBtn.Position = UDim2.new(1, -64, 0, 10)
-minBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
-minBtn.BackgroundTransparency = 1
+minBtn.BackgroundColor3 = scriptsList.theme().card
+minBtn.BackgroundTransparency = 0
 minBtn.BorderSizePixel = 0
 minBtn.Font = Enum.Font.GothamBold
 minBtn.TextSize = 14
@@ -2615,8 +2710,8 @@ local closeBtn = Instance.new("TextButton")
 closeBtn.TextStrokeTransparency = 1
 closeBtn.Size = UDim2.new(0, 24, 0, 24)
 closeBtn.Position = UDim2.new(1, -36, 0, 10)
-closeBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
-closeBtn.BackgroundTransparency = 1
+closeBtn.BackgroundColor3 = scriptsList.theme().card
+closeBtn.BackgroundTransparency = 0
 closeBtn.BorderSizePixel = 0
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 14
@@ -2634,7 +2729,7 @@ floatBtn.TextStrokeTransparency = 1
 floatBtn.Name = "FloatBtn"
 floatBtn.Size = UDim2.new(0, 56, 0, 56)
 floatBtn.Position = UDim2.new(0, 10, 0, 60)
-floatBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+floatBtn.BackgroundColor3 = scriptsList.theme().bg2
 floatBtn.BorderSizePixel = 0
 floatBtn.Font = Enum.Font.GothamBold
 floatBtn.TextSize = 12
@@ -2666,9 +2761,10 @@ floatCorner.CornerRadius = UDim.new(0, 12)
 floatCorner.Parent = floatBtn
 
 local floatStroke = Instance.new("UIStroke")
-floatStroke.Color = Color3.fromRGB(255, 255, 255)
+floatStroke.Color = scriptsList.theme().accent
 floatStroke.Thickness = 2
-floatStroke.Transparency = 0.3
+floatStroke.Transparency = 0.15
+scriptsList.floatStroke = floatStroke
 floatStroke.Parent = floatBtn
 
 local function hideHub()
@@ -2694,7 +2790,7 @@ headerTitle.TextTruncate = Enum.TextTruncate.AtEnd
 headerTitle.Position = UDim2.new(0, 18, 0, 14)
 headerTitle.BackgroundTransparency = 1
 headerTitle.Font = Enum.Font.GothamBold
-headerTitle.TextSize = 16
+headerTitle.TextSize = 20
 headerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 headerTitle.TextXAlignment = Enum.TextXAlignment.Left
 headerTitle.Text = T("view_Inicio_t")
@@ -2758,7 +2854,7 @@ scriptsList.langBtn = Instance.new("TextButton")
 scriptsList.langBtn.TextStrokeTransparency = 1
 scriptsList.langBtn.Size = UDim2.new(0, 64, 0, 30)
 scriptsList.langBtn.Position = UDim2.new(1, -330, 0, 10)
-scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+scriptsList.langBtn.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
 scriptsList.langBtn.BackgroundTransparency = 0
 scriptsList.langBtn.BorderSizePixel = 0
 scriptsList.langBtn.Font = Enum.Font.GothamBold
@@ -2777,7 +2873,7 @@ end
 scriptsList.langDrop = Instance.new("Frame")
 scriptsList.langDrop.Size = UDim2.new(0, 110, 0, 78)
 scriptsList.langDrop.Position = UDim2.new(1, -330, 0, 44)
-scriptsList.langDrop.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+scriptsList.langDrop.BackgroundColor3 = scriptsList.theme().card
 scriptsList.langDrop.BorderSizePixel = 0
 scriptsList.langDrop.ZIndex = 10
 scriptsList.langDrop.Visible = false
@@ -3044,7 +3140,7 @@ end
 local searchFrame = Instance.new("Frame")
 searchFrame.Size = UDim2.new(0, 150, 0, 30)
 searchFrame.Position = UDim2.new(1, -258, 0, 10)
-searchFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+searchFrame.BackgroundColor3 = scriptsList.theme().card
 searchFrame.BackgroundTransparency = 0.25
 searchFrame.BorderSizePixel = 0
 searchFrame.Visible = false -- oculto por defecto (solo se ve en Scripts y Juegos)
@@ -3123,7 +3219,7 @@ emptyLabel.Parent = listScroll
 local homePanel = Instance.new("Frame")
 homePanel.Size = UDim2.new(1, -36, 1, -124)
 homePanel.Position = UDim2.new(0, 18, 0, 80)
-homePanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+homePanel.BackgroundColor3 = scriptsList.theme().card
 homePanel.BackgroundTransparency = 0.35
 homePanel.BorderSizePixel = 0
 homePanel.Visible = false
@@ -3146,7 +3242,7 @@ homeTitle.Position = UDim2.new(0, 12, 0, 14)
 homeTitle.BackgroundTransparency = 1
 homeTitle.Font = Enum.Font.GothamBold
 homeTitle.TextSize = 13
-homeTitle.TextColor3 = Color3.fromRGB(150, 200, 255)
+homeTitle.TextColor3 = scriptsList.theme().accent
 homeTitle.TextXAlignment = Enum.TextXAlignment.Left
 homeTitle.Text = T("home_title")
 homeTitle.Parent = homePanel
@@ -3165,7 +3261,7 @@ homeAvatarCorner.CornerRadius = UDim.new(0, 12)
 homeAvatarCorner.Parent = homeAvatar
 
 local homeAvatarStroke = Instance.new("UIStroke")
-homeAvatarStroke.Color = Color3.fromRGB(60, 140, 255)
+homeAvatarStroke.Color = scriptsList.theme().accent
 homeAvatarStroke.Thickness = 1
 homeAvatarStroke.Transparency = 0.5
 homeAvatarStroke.Parent = homeAvatar
@@ -3497,7 +3593,7 @@ end
 local suggPanel = Instance.new("ScrollingFrame")
 suggPanel.Size = UDim2.new(1, -36, 1, -124)
 suggPanel.Position = UDim2.new(0, 18, 0, 80)
-suggPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+suggPanel.BackgroundColor3 = scriptsList.theme().card
 suggPanel.BackgroundTransparency = 0.35
 suggPanel.BorderSizePixel = 0
 suggPanel.ScrollBarThickness = 5
@@ -3937,7 +4033,7 @@ end)
 local infoPanel = Instance.new("Frame")
 infoPanel.Size = UDim2.new(1, -36, 1, -124)
 infoPanel.Position = UDim2.new(0, 18, 0, 80)
-infoPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+infoPanel.BackgroundColor3 = scriptsList.theme().card
 infoPanel.BackgroundTransparency = 0.35
 infoPanel.BorderSizePixel = 0
 infoPanel.Visible = false
@@ -4151,7 +4247,7 @@ end
 local statusBar = Instance.new("Frame")
 statusBar.Size = UDim2.new(1, -28, 0, 26)
 statusBar.Position = UDim2.new(0, 14, 1, -40)
-statusBar.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+statusBar.BackgroundColor3 = scriptsList.theme().card
 statusBar.BackgroundTransparency = 0.35
 statusBar.BorderSizePixel = 0
 statusBar.Parent = content
@@ -4212,7 +4308,7 @@ statusBrand.Parent = statusBar
 local ownerPanel = Instance.new("Frame")
 ownerPanel.Size = UDim2.new(1, -36, 1, -124)
 ownerPanel.Position = UDim2.new(0, 18, 0, 80)
-ownerPanel.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+ownerPanel.BackgroundColor3 = scriptsList.theme().card
 ownerPanel.BorderSizePixel = 0
 ownerPanel.Visible = false
 ownerPanel.Parent = content
@@ -4878,14 +4974,14 @@ local function setView(view)
     currentView = view
     for n, b in pairs(navBtns) do
         if n == view then
-            b.BackgroundColor3 = Color3.fromRGB(52, 52, 58)
+            b.BackgroundColor3 = scriptsList.theme().accent
             b.BackgroundTransparency = 0
-            b.TextColor3 = Color3.fromRGB(255, 255, 255)
+            b.TextColor3 = scriptsList.theme().darkText and Color3.fromRGB(20,16,18) or Color3.fromRGB(255, 255, 255)
             b.Text = T("nav_" .. string.lower(n))
         else
-            b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+            b.BackgroundColor3 = scriptsList.theme().accent
             b.BackgroundTransparency = 1
-            b.TextColor3 = Color3.fromRGB(210, 210, 210)
+            b.TextColor3 = Color3.fromRGB(225, 215, 220)
             b.Text = T("nav_" .. string.lower(n))
         end
     end
@@ -4981,6 +5077,18 @@ end
 -- ej. Robar con brazos de arana) se cortaban con la fila de 84px, por
 -- eso la fila subio a 100px y las etiquetas bajaron a y=80.
 scriptsList.gameIcons = {
+    ["Land or Die!"] = 9312646406,
+    ["Drain the Lake"] = 10267363348,
+    ["Grow a Garden 2"] = 10200395747,
+    ["Plants vs Brainrots"] = 8316902627,
+    ["Find The Anomaly"] = 10774254581,
+    ["Destroy Planets for Powers!"] = 10778768941,
+    ["OpenCraft"] = 10779178117,
+    ["100 Miles Down the River"] = 10770526777,
+    ["Super Power Training Simulator"] = 767752328,
+    ["Throw a Seed"] = 10775182046,
+    ["Ability Arena"] = 10230942274,
+    ["Build the Pyramid!"] = 10765012427,
     ["Road to Area 51"] = 10776816185,
     ["Hyper Realistic Ragdoll"] = 10773618503,
     ["Build an AI"] = 10776505075,
@@ -5112,19 +5220,19 @@ scriptsList.gameIcons = {
 scriptsList.makeRow = function(info)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 100)
-    row.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
-    row.BackgroundTransparency = 0.35
+    row.BackgroundColor3 = scriptsList.theme().card
+    row.BackgroundTransparency = 0.12
     row.BorderSizePixel = 0
     row.Parent = listScroll
 
     local rowCorner = Instance.new("UICorner")
-    rowCorner.CornerRadius = UDim.new(0, 10)
+    rowCorner.CornerRadius = UDim.new(0, 14)
     rowCorner.Parent = row
 
     local rowStroke = Instance.new("UIStroke")
-    rowStroke.Color = Color3.fromRGB(255, 255, 255)
+    rowStroke.Color = scriptsList.theme().accent
     rowStroke.Thickness = 1
-    rowStroke.Transparency = 0.5
+    rowStroke.Transparency = 0.72
     rowStroke.Parent = row
 
     local icon = Instance.new("ImageLabel")
@@ -5166,8 +5274,8 @@ scriptsList.makeRow = function(info)
     keyBadge.Text = (info.key == "SIN KEY") and T("badge_nokey") or (info.key or "")
     keyBadge.Visible = info.key ~= nil
     if info.key == "SIN KEY" then
-        keyBadge.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        keyBadge.TextColor3 = Color3.fromRGB(0, 0, 0)
+        keyBadge.BackgroundColor3 = scriptsList.theme().accent
+        keyBadge.TextColor3 = Color3.fromRGB(255, 255, 255)
     else
         keyBadge.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
         keyBadge.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -5202,11 +5310,11 @@ scriptsList.makeRow = function(info)
     runBtn.TextStrokeTransparency = 1
     runBtn.Size = UDim2.new(0, 72, 0, 26)
     runBtn.Position = UDim2.new(1, -112, 0, 37)
-    runBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    runBtn.BackgroundColor3 = scriptsList.theme().accent
     runBtn.BorderSizePixel = 0
     runBtn.Font = Enum.Font.GothamBold
     runBtn.TextSize = 11
-    runBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    runBtn.TextColor3 = scriptsList.theme().darkText and Color3.fromRGB(20,16,18) or Color3.fromRGB(255, 255, 255)
     runBtn.Text = T("btn_run")
     runBtn.Parent = row
 
@@ -5218,7 +5326,7 @@ scriptsList.makeRow = function(info)
     favBtn.TextStrokeTransparency = 1
     favBtn.Size = UDim2.new(0, 26, 0, 26)
     favBtn.Position = UDim2.new(1, -34, 0, 37)
-    favBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    favBtn.BackgroundColor3 = scriptsList.theme().bg2
     favBtn.BorderSizePixel = 0
     favBtn.Font = Enum.Font.GothamBold
     favBtn.TextSize = 14
@@ -5241,7 +5349,7 @@ scriptsList.makeRow = function(info)
     reportBtn.TextStrokeTransparency = 1
     reportBtn.Size = UDim2.new(0, 72, 0, 16)
     reportBtn.Position = UDim2.new(1, -112, 0, 80)
-    reportBtn.BackgroundColor3 = Color3.fromRGB(75, 75, 75)
+    reportBtn.BackgroundColor3 = scriptsList.theme().bg2
     reportBtn.BorderSizePixel = 0
     reportBtn.Font = Enum.Font.GothamBold
     reportBtn.TextSize = 11
@@ -5392,7 +5500,7 @@ scriptsList.makeRow = function(info)
             -- (scriptsList.executeInfo, con host autorizado + compila).
             if scriptsList.executeInfo(info) then
                 runBtn.Text = T("btn_open")
-                runBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+                runBtn.BackgroundColor3 = scriptsList.theme().accent
             end
         else
             local on = not running[info.name]
@@ -5571,6 +5679,8 @@ resetBtn.MouseButton1Click:Connect(function()
     userData.keyRemaining = nil
     userData.keyValidatedAt = nil
     userData.keyPermanent = false
+    userData.theme = "starlight"
+    userData.onboardingDone = true
     for name, _ in pairs(favorites) do
         favorites[name] = nil
     end
@@ -5634,7 +5744,7 @@ if not isKeyValid() then
     local keyBox = Instance.new("Frame")
     keyBox.Size = UDim2.new(0, 380, 0, 260)
     keyBox.Position = UDim2.new(0.5, -190, 0.5, -130)
-    keyBox.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+    keyBox.BackgroundColor3 = scriptsList.theme().bg
     keyBox.BorderSizePixel = 0
     keyBox.Active = true
     keyBox.ClipsDescendants = true
@@ -5653,8 +5763,8 @@ if not isKeyValid() then
         bgCorner.Parent = bg
         local veil = Instance.new("Frame")
         veil.Size = UDim2.new(1, 0, 1, 0)
-        veil.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        veil.BackgroundTransparency = 0.45
+        veil.BackgroundColor3 = scriptsList.theme().bg2
+        veil.BackgroundTransparency = 0.35
         veil.BorderSizePixel = 0
         veil.ZIndex = 0
         veil.Parent = keyBox
@@ -5674,8 +5784,8 @@ if not isKeyValid() then
         keyBoxCorner.CornerRadius = UDim.new(0, 12)
         keyBoxCorner.Parent = keyBox
         local keyBoxStroke = Instance.new("UIStroke")
-        keyBoxStroke.Color = Color3.fromRGB(255, 255, 255)
-        keyBoxStroke.Thickness = 2
+        keyBoxStroke.Color = scriptsList.theme().accent
+        keyBoxStroke.Thickness = 1
         keyBoxStroke.Parent = keyBox
     end
 
@@ -5781,7 +5891,7 @@ if not isKeyValid() then
     keyEnterBtn.TextStrokeTransparency = 1
     keyEnterBtn.Size = UDim2.new(0, 170, 0, 34)
     keyEnterBtn.Position = UDim2.new(0, 16, 0, 142)
-    keyEnterBtn.BackgroundColor3 = Color3.fromRGB(59, 130, 246)
+    keyEnterBtn.BackgroundColor3 = scriptsList.theme().accent
     keyEnterBtn.Font = Enum.Font.GothamBold
     keyEnterBtn.TextSize = 15
     keyEnterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -6063,7 +6173,7 @@ scriptsList.retextRows = function()
                 labels.run.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
             else
                 labels.run.Text = T("btn_run")
-                labels.run.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                labels.run.BackgroundColor3 = scriptsList.theme().accent
             end
             if info.key == "SIN KEY" then
                 labels.key.Text = T("badge_nokey")
@@ -6146,4 +6256,4 @@ task.spawn(function()
     end
 end)
 
-print("STAR BABY SCRIPTS Hub v99 cargado.")
+print("STAR BABY SCRIPTS Hub v" .. tostring(HUB_VERSION) .. " cargado.")
