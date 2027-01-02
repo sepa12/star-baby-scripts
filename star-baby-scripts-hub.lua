@@ -38,7 +38,7 @@ local PAGE_URL = "https://sepa12.github.io/star-baby-scripts/"
 -- normal (nunca se bloquea por un error del chequeo).
 -- OJO: cada vez que se sube una version nueva del hub, hay que subir
 -- tambien version.txt con el numero nuevo, si no el aviso no sale.
-local HUB_VERSION = 104
+local HUB_VERSION = 105
 local VERSION_URL = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/version.txt"
 
 local function latestVersionFromWeb()
@@ -90,9 +90,19 @@ local scriptsList = {
 -- de esta lista en v8 (Brandon lo pidio); sigue en el repo y en el
 -- Universal loader.
 scriptsList.games = {
-    {name = "Cut To Fit", desc = "#1 NUEVO | ScriptNow Hub | Auto Puzzle, Auto Place, Auto Cut y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://pastefy.app/cXyXS9Wj/raw"}, -- PlaceId 110419815124197, universe 10787551808, is that boin?; pedido id77 Tu_bot485 2027-01-01 ([24H] Corte para ajustar); ScriptNow Hub dedicado listado SIN KEY 2026-12-31 Auto Puzzle/Auto Place/Auto Cut/Auto Next Level, loader pastefy HTTP 200 17,825 B Lua legible, host pastefy.app autorizado en v104, sin probar en juego
-    {name = "Color Mix", desc = "#2 NUEVO | Real King | Perfect Match, Auto Color Mix, Auto Farm y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/refs/heads/main/Color-Mix"}, -- PlaceId 109198498098714, universe 10790264741, 1000 CCU!; pedido id76 Tu_bot485 2027-01-01 ([fiesta] Mezcla de colores); Real King dedicado listado SIN KEY 2026-12-31 Perfect Match/Auto Color Mix/Auto Farm, loader raw HTTP 200, host ya autorizado, sin probar en juego
-    {name = "Pull an Animal", desc = "#3 NUEVO | Ouroboros Hub | Auto farm y mas", icon = "★", key = "CON KEY", isNew = true, url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 74881901433804, universe 10774891466; pedido id75 Tu_bot485 2027-01-01 (Jalar un animal); Brandon ordeno borrar el propio STAR BABY v101 y dejar Ouroboros Hub CON KEY otra vez (v102); Ouroboros dedicado listado 2026-12-30, loader flowauth HTTP 200 con UA Roblox, host ya autorizado, sin probar en juego
+    {name = "Knife Ability Test", desc = "#1 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/Knife-Ability-Test/main/Gui"}, -- PlaceId 621129760, universe 254394801; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Zombie: HyperLoot", desc = "#2 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/Zombie-HyperLoot/main/Main.lua"}, -- PlaceId 100822312246972, universe 8558608973; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "SHARP: Murderers VS Sheriffs", desc = "#3 NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", isNew = true, url = "https://raw.githubusercontent.com/zReal-King/SHARP/main/Main.lua"}, -- PlaceId 113506071094099, universe 7996365376; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Sell Lemons", desc = "NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Sell-Lemons/main/Main.lua"}, -- PlaceId 79268393072444, universe 7395930870; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Rainbow Friends", desc = "NUEVO | King's Hub / Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/Rainbow-Friends/main/Main.lua"}, -- PlaceId 7991339063, universe 3085257211; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Piano Rhythm Tiles", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Piano-Rhythm-Tiles.lua"}, -- PlaceId 101999883467300, universe 10766845655; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "50 Player Musical Chairs", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/50-Player-Musical-Chairs.lua"}, -- PlaceId 127682143676579, universe 10774963532; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Click the Flag", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Click-the-Flag"}, -- PlaceId 3408507762, universe 1217298587; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Pillar Chase", desc = "NUEVO | Real King | Pillar Chase 2, script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Pillar-Chase-2"}, -- PlaceId 121255181515820, universe 9515324315; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "SNIPER BHOP", desc = "NUEVO | Real King | script dedicado y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/main/Sniper-Bhop"}, -- PlaceId 132574656992851, universe 6828750170; Brandon 2027-01-01 ordeno poner scripts Real King sin repetir; duplicados omitidos Color Mix/Evade/Murder Mystery 2/Murderers VS Sheriffs; payload raw HTTP 200 sin signos de key system, sin probar en juego
+    {name = "Cut To Fit", desc = "ScriptNow Hub | Auto Puzzle, Auto Place, Auto Cut y mas", icon = "★", key = "SIN KEY", url = "https://pastefy.app/cXyXS9Wj/raw"}, -- PlaceId 110419815124197, universe 10787551808, is that boin?; pedido id77 Tu_bot485 2027-01-01 ([24H] Corte para ajustar); ScriptNow Hub dedicado listado SIN KEY 2026-12-31 Auto Puzzle/Auto Place/Auto Cut/Auto Next Level, loader pastefy HTTP 200 17,825 B Lua legible, host pastefy.app autorizado en v104, sin probar en juego
+    {name = "Color Mix", desc = "Real King | Perfect Match, Auto Color Mix, Auto Farm y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/zReal-King/miscellaneous/refs/heads/main/Color-Mix"}, -- PlaceId 109198498098714, universe 10790264741, 1000 CCU!; pedido id76 Tu_bot485 2027-01-01 ([fiesta] Mezcla de colores); Real King dedicado listado SIN KEY 2026-12-31 Perfect Match/Auto Color Mix/Auto Farm, loader raw HTTP 200, host ya autorizado, sin probar en juego
+    {name = "Pull an Animal", desc = "Ouroboros Hub | Auto farm y mas", icon = "★", key = "CON KEY", url = "https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"}, -- PlaceId 74881901433804, universe 10774891466; pedido id75 Tu_bot485 2027-01-01 (Jalar un animal); Brandon ordeno borrar el propio STAR BABY v101 y dejar Ouroboros Hub CON KEY otra vez (v102); Ouroboros dedicado listado 2026-12-30, loader flowauth HTTP 200 con UA Roblox, host ya autorizado, sin probar en juego
     {name = "Eat Tiramisu!", desc = "STAR BABY | Auto ciclo comer/caminadora, Auto mejoras, Teleports y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/eat-tiramisu-star-baby.lua"}, -- PlaceId 123977685808949, universe/GameId 10782331009, Second Spoon; pedido id73 Tu_bot485 2026-12-30 ([CAPITULO 5] Come tiramisu); sin script dedicado SIN/CON KEY verificado, Brandon ordeno crear uno propio con su plantilla y aprobo funciones; solo y equipos: al hacer equipo manda a otro servidor reserved/sub-lugar, deteccion por GameId + busqueda en vivo del tiramisu/caminadora mas cercanos, sin posiciones fijas ni remotes inventados (prompts/herramientas/botones GUI reales, stats -- si no se detectan); SIN KEY, sin probar en juego
     {name = "Knife For Animals", desc = "FW Script | Auto Throw, Auto Training, Auto Sell, Auto Upgrade y mas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/BIANTCA/Script/refs/heads/main/FW%20Script/fwLoader.lua"}, -- PlaceId 103535523451445, universe 10781798986; pedido id72 TU_bot920 2026-12-30; Brandon pidio buscar SIN KEY: FW Script dedicado por GameId (archivo 10781798986.lua HTTP 200 51707 B, codigo legible Auto Throw/Training/Sell/Upgrade/Claims, sin key system en loader ni en el archivo del juego; loader HTTP 200 2074 B, host raw.githubusercontent ya autorizado), reemplaza Ouroboros CON KEY de v97, sin probar en juego
     {name = "Climb the Creepypasta Tower", desc = "STAR BABY | Auto subir, Anti-caida, ESP checkpoints y creepypastas", icon = "★", key = "SIN KEY", url = "https://raw.githubusercontent.com/sepa12/star-baby-scripts/main/climb-creepypasta-tower-star-baby.lua"}, -- PlaceId 93587364463265, universe 10773611097; pedidos id65/id66 no192411 2026-12-28 (Escala la Torre de Creepypastas), sin script dedicado SIN/CON KEY, Brandon ordeno crear uno propio; torre obby por pisos, sin remotes inventados: checkpoints reales del mapa, anti-caida, ESP, fullbright; SIN KEY, sin probar en juego
@@ -218,6 +228,16 @@ scriptsList.games = {
 -- aunque el script ya estuviera en el hub. Solo deteccion: no
 -- sube la version (la version sube solo si cambia un script).
 scriptsList.detectPlaces = {
+    [621129760] = "Knife Ability Test",
+    [100822312246972] = "Zombie: HyperLoot",
+    [113506071094099] = "SHARP: Murderers VS Sheriffs",
+    [79268393072444] = "Sell Lemons",
+    [7991339063] = "Rainbow Friends",
+    [101999883467300] = "Piano Rhythm Tiles",
+    [127682143676579] = "50 Player Musical Chairs",
+    [3408507762] = "Click the Flag",
+    [121255181515820] = "Pillar Chase",
+    [132574656992851] = "SNIPER BHOP",
     [110419815124197] = "Cut To Fit",
     [109198498098714] = "Color Mix",
     [74881901433804] = "Pull an Animal",
@@ -776,6 +796,26 @@ scriptsList.detectPlaces = {
     [133470009013038] = "Sena Hub",
 }
 scriptsList.detectAliases = {
+    ["knife ability test"] = "Knife Ability Test",
+    ["prueba de habilidad con cuchillo"] = "Knife Ability Test",
+    ["zombie: hyperloot"] = "Zombie: HyperLoot",
+    ["zombi hyperloot"] = "Zombie: HyperLoot",
+    ["sharp: murderers vs sheriffs"] = "SHARP: Murderers VS Sheriffs",
+    ["sharp asesinos contra sheriffs"] = "SHARP: Murderers VS Sheriffs",
+    ["sell lemons"] = "Sell Lemons",
+    ["vende limones"] = "Sell Lemons",
+    ["rainbow friends"] = "Rainbow Friends",
+    ["amigos arcoiris"] = "Rainbow Friends",
+    ["piano rhythm tiles"] = "Piano Rhythm Tiles",
+    ["piano ritmo"] = "Piano Rhythm Tiles",
+    ["50 player musical chairs"] = "50 Player Musical Chairs",
+    ["sillas musicales 50 jugadores"] = "50 Player Musical Chairs",
+    ["click the flag"] = "Click the Flag",
+    ["haz clic en la bandera"] = "Click the Flag",
+    ["pillar chase"] = "Pillar Chase",
+    ["persecucion de pilares"] = "Pillar Chase",
+    ["sniper bhop"] = "SNIPER BHOP",
+    ["francotirador bhop"] = "SNIPER BHOP",
     ["cut to fit"] = "Cut To Fit",
     ["corte para ajustar"] = "Cut To Fit",
     ["cortar para ajustar"] = "Cut To Fit",
@@ -1132,6 +1172,16 @@ scriptsList.detectAliases = {
 -- y el nombre ('Juego') no alcanzan, pero el GameId es el mismo en
 -- todo el universo (Brandon 2026-12-28, sublugar Shred).
 scriptsList.detectUniverses = {
+    [254394801] = "Knife Ability Test",
+    [8558608973] = "Zombie: HyperLoot",
+    [7996365376] = "SHARP: Murderers VS Sheriffs",
+    [7395930870] = "Sell Lemons",
+    [3085257211] = "Rainbow Friends",
+    [10766845655] = "Piano Rhythm Tiles",
+    [10774963532] = "50 Player Musical Chairs",
+    [1217298587] = "Click the Flag",
+    [9515324315] = "Pillar Chase",
+    [6828750170] = "SNIPER BHOP",
     [10787551808] = "Cut To Fit",
     [10790264741] = "Color Mix",
     [10774891466] = "Pull an Animal",
@@ -1794,6 +1844,16 @@ scriptsList.GAME_NAMES = {
     ["Horror One Block [GUNS]"] = {es = "Horror de un bloque [armas]", pt = "Horror de um bloco [armas]"},
     ["Build to Defend Loot"] = {es = "Construye para defender el botin", pt = "Construa para defender o saque"},
     ["Eat 1 Million Cookies"] = {es = "Come 1 millon de galletas", pt = "Coma 1 milhao de biscoitos"},
+    ["Knife Ability Test"] = {es = "Prueba de habilidad con cuchillo", pt = "Knife Ability Test"},
+    ["Zombie: HyperLoot"] = {es = "Zombi HyperLoot", pt = "Zombie: HyperLoot"},
+    ["SHARP: Murderers VS Sheriffs"] = {es = "SHARP Asesinos contra Sheriffs", pt = "SHARP: Murderers VS Sheriffs"},
+    ["Sell Lemons"] = {es = "Vende limones", pt = "Sell Lemons"},
+    ["Rainbow Friends"] = {es = "Amigos arcoiris", pt = "Rainbow Friends"},
+    ["Piano Rhythm Tiles"] = {es = "Piano ritmo", pt = "Piano Rhythm Tiles"},
+    ["50 Player Musical Chairs"] = {es = "Sillas musicales 50 jugadores", pt = "50 Player Musical Chairs"},
+    ["Click the Flag"] = {es = "Haz clic en la bandera", pt = "Click the Flag"},
+    ["Pillar Chase"] = {es = "Persecucion de pilares", pt = "Pillar Chase"},
+    ["SNIPER BHOP"] = {es = "Francotirador Bhop", pt = "SNIPER BHOP"},
     ["Cut To Fit"] = {es = "Corte para ajustar", pt = "Cortar para ajustar"},
     ["Color Mix"] = {es = "Mezcla de colores", pt = "Mistura de cores"},
     ["Pull an Animal"] = {es = "Jalar un animal", pt = "Puxar um animal"},
@@ -4956,6 +5016,16 @@ scriptsList.gameIcons = {
     ["Horror One Block [GUNS]"] = 10780095983,
     ["Build to Defend Loot"] = 9496852407,
     ["Eat 1 Million Cookies"] = 10775760200,
+    ["Knife Ability Test"] = 254394801,
+    ["Zombie: HyperLoot"] = 8558608973,
+    ["SHARP: Murderers VS Sheriffs"] = 7996365376,
+    ["Sell Lemons"] = 7395930870,
+    ["Rainbow Friends"] = 3085257211,
+    ["Piano Rhythm Tiles"] = 10766845655,
+    ["50 Player Musical Chairs"] = 10774963532,
+    ["Click the Flag"] = 1217298587,
+    ["Pillar Chase"] = 9515324315,
+    ["SNIPER BHOP"] = 6828750170,
     ["Cut To Fit"] = 10787551808,
     ["Color Mix"] = 10790264741,
     ["Pull an Animal"] = 10774891466,
