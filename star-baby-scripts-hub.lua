@@ -2352,8 +2352,8 @@ end
 -- ---------- Ventana principal (ancha, como la foto) ----------
 local main = Instance.new("Frame")
 main.Name = "Main"
-main.Size = UDim2.new(0, 760, 0, 430)
-main.Position = UDim2.new(0.5, -380, 0.5, -215)
+main.Size = UDim2.new(0, 600, 0, 360)
+main.Position = UDim2.new(0.5, -300, 0.5, -180)
 main.BackgroundColor3 = scriptsList.theme().bg
 main.BorderSizePixel = 0
 main.ClipsDescendants = true
@@ -2378,8 +2378,8 @@ mainStroke.Parent = main
 do
     local bg = Instance.new("ImageLabel")
     bg.Name = "BackgroundPhoto"
-    bg.Size = UDim2.new(0.79, 14, 1, 0)
-    bg.Position = UDim2.new(0.21, -14, 0, 0)
+    bg.Size = UDim2.new(0.77, 14, 1, 0)
+    bg.Position = UDim2.new(0.23, -14, 0, 0)
     bg.BackgroundTransparency = 1
     bg.BorderSizePixel = 0
     bg.Image = "rbxassetid://112005693878234"
@@ -2397,8 +2397,8 @@ do
     bgCorner.Parent = bg
     local veil = Instance.new("Frame")
     veil.Name = "BackgroundVeil"
-    veil.Size = UDim2.new(0.79, 14, 1, 0)
-    veil.Position = UDim2.new(0.21, -14, 0, 0)
+    veil.Size = UDim2.new(0.77, 14, 1, 0)
+    veil.Position = UDim2.new(0.23, -14, 0, 0)
     veil.BackgroundColor3 = scriptsList.theme().bg2
     veil.BackgroundTransparency = 0.18
     scriptsList.bgVeil = veil
@@ -2422,8 +2422,8 @@ do
         local cam = workspace.CurrentCamera
         if not cam then return end
         local vp = cam.ViewportSize
-        local w = math.floor(math.min(vp.X * 0.92, 760) + 0.5)
-        local h = math.floor(math.min(vp.Y * 0.86, 430) + 0.5)
+        local w = math.floor(math.min(vp.X * 0.68, 600) + 0.5)
+        local h = math.floor(math.min(vp.Y * 0.88, 360) + 0.5)
         main.Size = UDim2.new(0, w, 0, h)
         local p = main.Position
         local x = center and math.floor((vp.X - w) / 2 + 0.5) or math.floor(p.X.Scale * vp.X + p.X.Offset + 0.5)
@@ -2447,7 +2447,7 @@ end
 
 -- ---------- Barra lateral (izquierda, como la foto) ----------
 local sidebar = Instance.new("Frame")
-sidebar.Size = UDim2.new(0.21, -8, 1, -16)
+sidebar.Size = UDim2.new(0.23, -8, 1, -16)
 sidebar.Position = UDim2.new(0, 8, 0, 8)
 sidebar.BackgroundColor3 = scriptsList.theme().side
 scriptsList.sidebarFrame = sidebar
@@ -2608,13 +2608,13 @@ do
         for _, n in ipairs(sec[2]) do
             local b = Instance.new("TextButton")
             b.TextStrokeTransparency = 1
-            b.Size = UDim2.new(1, -16, 0, 36)
+            b.Size = UDim2.new(1, -14, 0, 32)
             b.Position = UDim2.new(0, 6, 0, navY)
             b.BackgroundColor3 = scriptsList.theme().accent
             b.BackgroundTransparency = 1
             b.BorderSizePixel = 0
             b.Font = Enum.Font.GothamBold
-            b.TextSize = 14
+            b.TextSize = 13
             b.TextColor3 = Color3.fromRGB(255, 255, 255)
             b.Text = (navIcons[n] or "") .. T("nav_" .. string.lower(n))
             b.TextXAlignment = Enum.TextXAlignment.Left
@@ -2631,7 +2631,7 @@ do
             st.Transparency = 1
             st.Parent = b
             navBtns[n] = b
-            navY = navY + 40
+            navY = navY + 36
         end
         navY = navY + 6
     end
@@ -2689,8 +2689,8 @@ end
 
 -- ---------- Area de contenido (derecha) ----------
 local content = Instance.new("Frame")
-content.Size = UDim2.new(0.79, 0, 1, 0)
-content.Position = UDim2.new(0.21, 0, 0, 0)
+content.Size = UDim2.new(0.77, 0, 1, 0)
+content.Position = UDim2.new(0.23, 0, 0, 0)
 content.BackgroundTransparency = 1
 content.ClipsDescendants = true
 content.Parent = main
@@ -2802,12 +2802,12 @@ floatBtn.MouseButton1Click:Connect(showHub)
 -- Encabezado (titulo y subtitulo cambian en cada vista)
 local headerTitle = Instance.new("TextLabel")
 headerTitle.TextStrokeTransparency = 1
-headerTitle.Size = UDim2.new(1, -452, 0, 22)
+headerTitle.Size = UDim2.new(1, -318, 0, 22)
 headerTitle.TextTruncate = Enum.TextTruncate.AtEnd
 headerTitle.Position = UDim2.new(0, 18, 0, 14)
 headerTitle.BackgroundTransparency = 1
 headerTitle.Font = Enum.Font.GothamBold
-headerTitle.TextSize = 20
+headerTitle.TextSize = 17
 headerTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 headerTitle.TextXAlignment = Enum.TextXAlignment.Left
 headerTitle.Text = T("view_Inicio_t")
@@ -2828,7 +2828,7 @@ headerShineTween:Play()
 
 local headerSub = Instance.new("TextLabel")
 headerSub.TextStrokeTransparency = 1
-headerSub.Size = UDim2.new(1, -452, 0, 14)
+headerSub.Size = UDim2.new(1, -318, 0, 14)
 headerSub.TextTruncate = Enum.TextTruncate.AtEnd
 headerSub.Position = UDim2.new(0, 18, 0, 36)
 headerSub.Visible = false
@@ -2869,8 +2869,8 @@ scriptsList.saeLabel.Parent = content
 -- se vea por encima.
 scriptsList.langBtn = Instance.new("TextButton")
 scriptsList.langBtn.TextStrokeTransparency = 1
-scriptsList.langBtn.Size = UDim2.new(0, 64, 0, 30)
-scriptsList.langBtn.Position = UDim2.new(1, -330, 0, 10)
+scriptsList.langBtn.Size = UDim2.new(0, 50, 0, 28)
+scriptsList.langBtn.Position = UDim2.new(1, -302, 0, 10)
 scriptsList.langBtn.BackgroundColor3 = scriptsList.theme().accent
 scriptsList.langBtn.BackgroundTransparency = 0
 scriptsList.langBtn.BorderSizePixel = 0
@@ -2889,7 +2889,7 @@ end
 -- Menu desplegable con los 3 idiomas (nombres en su propio idioma).
 scriptsList.langDrop = Instance.new("Frame")
 scriptsList.langDrop.Size = UDim2.new(0, 110, 0, 78)
-scriptsList.langDrop.Position = UDim2.new(1, -330, 0, 44)
+scriptsList.langDrop.Position = UDim2.new(1, -302, 0, 42)
 scriptsList.langDrop.BackgroundColor3 = scriptsList.theme().card
 scriptsList.langDrop.BorderSizePixel = 0
 scriptsList.langDrop.ZIndex = 10
@@ -2996,14 +2996,14 @@ do
     local lbl = Instance.new("TextLabel")
     lbl.TextStrokeTransparency = 1
     lbl.Name = "OnlineLabel"
-    lbl.Size = UDim2.new(0, 92, 0, 30)
-    lbl.Position = UDim2.new(1, -430, 0, 10)
+    lbl.Size = UDim2.new(0, 96, 0, 16)
+    lbl.Position = UDim2.new(0, 128, 0, 35)
     lbl.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
     lbl.BackgroundTransparency = 0.25
     lbl.Font = Enum.Font.GothamBold
-    lbl.TextSize = 13
+    lbl.TextSize = 11
     lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-    lbl.TextXAlignment = Enum.TextXAlignment.Right
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Text = "● -- " .. T("online")
     lbl.Parent = content
     -- Ultimo numero de gente en linea (para refrescar el texto al
@@ -6503,7 +6503,7 @@ do
         bn.ZIndex = 82
         obBtns = {}
         for i, name in ipairs(steps) do
-            local b = button(obSide, name, UDim2.new(1,-16,0,40), UDim2.new(0,8,0,60+(i-1)*48), false)
+            local b = button(obSide, name, UDim2.new(1,-14,0,34), UDim2.new(0,7,0,56+(i-1)*40), false)
             b.TextXAlignment = Enum.TextXAlignment.Left; b.ZIndex = 82
             local pad = Instance.new("UIPadding"); pad.PaddingLeft = UDim.new(0,14); pad.Parent = b
             b.MouseButton1Click:Connect(function() showStep(i) end)
@@ -6518,9 +6518,9 @@ do
         obBody.ScrollingDirection = Enum.ScrollingDirection.Y
         obBody.CanvasSize = UDim2.new(0,0,0,360)
         obBody.ZIndex = 81; obBody.Parent = ob
-        obBack = button(ob, "Saltar", UDim2.new(0,120,0,44), UDim2.new(0.24,16,1,-60), false)
+        obBack = button(ob, "Saltar", UDim2.new(0,96,0,38), UDim2.new(0.24,14,1,-52), false)
         obBack.ZIndex = 82
-        obNext = button(ob, "Siguiente", UDim2.new(0,140,0,44), UDim2.new(1,-156,1,-60), true)
+        obNext = button(ob, "Siguiente", UDim2.new(0,116,0,38), UDim2.new(1,-130,1,-52), true)
         obNext.ZIndex = 82
         obDots = {}
         for i = 1, #steps do
@@ -6558,7 +6558,7 @@ do
         prof = Instance.new("Frame")
         prof.Name = "Profile"
         prof.AnchorPoint = Vector2.new(0.5,0.5)
-        prof.Size = UDim2.new(0.88,0,0.86,0); prof.Position = UDim2.new(0.5,0,0.5,0)
+        prof.Size = UDim2.new(0.68,0,0.88,0); prof.Position = UDim2.new(0.5,0,0.5,0)
         prof.BackgroundColor3 = th().bg; prof.BorderSizePixel = 0
         prof.ClipsDescendants = true; prof.ZIndex = 90; prof.Parent = gui
         corner(prof, 18); stroke(prof, th().accent, 0.35)
@@ -6720,7 +6720,7 @@ do
 
     -- Boton Perfil arriba (como el avatar de Moondiety)
     do
-        local pb = button(content, "Perfil", UDim2.new(0,64,0,30), UDim2.new(1,-132,0,10), true)
+        local pb = button(content, "Perfil", UDim2.new(0,54,0,28), UDim2.new(1,-184,0,10), true)
         scriptsList.profileBtn = pb
         pb.MouseButton1Click:Connect(function() scriptsList.showProfile() end)
     end
@@ -6758,7 +6758,7 @@ do
     local function panel(name, title)
         local f = Instance.new("Frame")
         f.Name = name; f.AnchorPoint = Vector2.new(0.5, 0.5)
-        f.Size = UDim2.new(0.88, 0, 0.86, 0); f.Position = UDim2.new(0.5, 0, 0.5, 0)
+        f.Size = UDim2.new(0.68, 0, 0.88, 0); f.Position = UDim2.new(0.5, 0, 0.5, 0)
         f.BackgroundColor3 = th().bg; f.BorderSizePixel = 0; f.ClipsDescendants = true
         f.ZIndex = 95; f.Parent = gui; corner(f, 18); stroke(f, th().accent, 0.35)
         local t = label(f, title, UDim2.new(1, -90, 0, 30), UDim2.new(0, 18, 0, 14), 20, true); t.ZIndex = 96
@@ -6880,8 +6880,8 @@ do
         end
     end
     -- Top icons: creador / settings / idioma (perfil ya existe)
-    local cb = button(content, "★", UDim2.new(0, 34, 0, 30), UDim2.new(1, -210, 0, 10), false)
-    local sb = button(content, "⚙", UDim2.new(0, 34, 0, 30), UDim2.new(1, -172, 0, 10), false)
+    local cb = button(content, "★", UDim2.new(0, 28, 0, 28), UDim2.new(1, -248, 0, 10), false)
+    local sb = button(content, "⚙", UDim2.new(0, 28, 0, 28), UDim2.new(1, -216, 0, 10), false)
     cb.MouseButton1Click:Connect(function() scriptsList.showCreator() end)
     sb.MouseButton1Click:Connect(function() scriptsList.showSettings() end)
     scriptsList.langBtn.MouseButton1Click:Connect(function()
